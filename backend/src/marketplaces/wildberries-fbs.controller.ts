@@ -20,6 +20,9 @@ class WildberriesMappingDto {
 export class WildberriesFbsController {
   constructor(private readonly service: WildberriesFbsService) {}
 
+  @Post('test-connection') @Permissions('marketplace.configure') @CompanyScope('marketplace.read', 'marketplace.configure')
+  testConnection() { return this.service.testConnection(); }
+
   @Post('sync') @Permissions('marketplace.write') @CompanyScope('marketplace.read', 'marketplace.write', 'customers.read', 'customers.write')
   sync(@Req() request: any) { return this.service.sync(request.user.sub); }
 

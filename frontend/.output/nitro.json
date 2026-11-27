@@ -1,12 +1,12 @@
 {
-  "date": "2026-10-29T13:43:00.518Z",
+  "date": "2026-11-27T15:07:11.437Z",
   "preset": "node-server",
   "framework": {
     "name": "nuxt",
-    "version": "4.6.2"
+    "version": "4.7.0"
   },
   "versions": {
-    "nitro": "2.13.5"
+    "nitro": "2.13.6"
   },
   "commands": {
     "preview": "node server/index.mjs"

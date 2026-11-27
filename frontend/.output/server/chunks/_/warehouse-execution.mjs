@@ -77,5 +77,5 @@ function orderSourceLabel(order) {
   return names[order == null ? void 0 : order.source] || (order == null ? void 0 : order.source) || "\u0418\u0441\u0442\u043E\u0447\u043D\u0438\u043A \u043D\u0435 \u0443\u043A\u0430\u0437\u0430\u043D";
 }
 
-export { warehouseStatusLabel as a, warehouseFactAt as b, warehouseNeedsReview as c, warehouseTotal as d, warehouseNumber as e, orderSourceLabel as f, warehouseQuantity as g, warehouseDocumentName as h, orderTransfer as o, warehouseExecution as w };;globalThis.__timing__.logEnd('Load chunks/_/warehouse-execution');
+export { warehouseStatusLabel as a, warehouseFactAt as b, warehouseNeedsReview as c, warehouseNumber as d, warehouseTotal as e, orderSourceLabel as f, warehouseQuantity as g, warehouseDocumentName as h, orderTransfer as o, warehouseExecution as w };;globalThis.__timing__.logEnd('Load chunks/_/warehouse-execution');
 //# sourceMappingURL=warehouse-execution.mjs.map

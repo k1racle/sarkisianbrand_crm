@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { orderTransfer, warehouseExecution, warehouseStatusLabel } from '~/shared/warehouse-execution';
 import { crmDestination } from '~/shared/crm-workspace';
-import { Award, Check, Coins, Eye, Gift, GripVertical, ImagePlus, Pencil, Plus, RefreshCw, Save, Search, Trash2, X } from "@lucide/vue";
+import { Award, Check, Coins, Eye, Gift, ImagePlus, Pencil, Plus, RefreshCw, Save, Search, Trash2, X } from "@lucide/vue";
 import { inlineProductPrices } from '~/shared/inline-product-prices';
 import { storefrontVariantPrice } from '~/shared/product-merchandising';
 import { storefrontProductImage } from '~/composables/useStorefrontCatalog';
@@ -25,7 +25,7 @@ const savingOrder = ref(false);
 const canEditCatalog=computed(()=>['ADMIN','CONTENT_MANAGER','MANAGER_SALES','SUPERVISOR'].includes(user.value?.role||'')&&productAccess.can('catalog.write'));
 const allProductsSelected=computed(()=>filteredProducts.value.length>0&&filteredProducts.value.every(p=>selectedProductIds.value.includes(p.id)));
 const { openContextMenu, copyText } = useContextMenu();
-const siteSections = ["loyalty-settings", "loyalty-members", "dashboard", "appearance", "site-content", "catalog-menu", "pages", "orders", "products", "categories", "product-badges", "customers", "loyalty", "promotions", "gift-cards"];
+const siteSections = ["loyalty-settings", "loyalty-members", "dashboard", "site-content", "catalog-menu", "pages", "orders", "products", "categories", "product-badges", "customers", "loyalty", "promotions", "gift-cards"];
 const initialSection = String(props.pageSection || route.query.section || "dashboard");
 const active = ref(siteSections.includes(initialSection) ? initialSection : "dashboard");
 watch(
@@ -48,52 +48,17 @@ function productPreviewFailed(product: any) {
 const orders = ref<any[]>([]);
 const customers = ref<any[]>([]);
 const categories = ref<any[]>([]);
-const storefrontSettings = reactive({ announcementText: "SARKISIAN BRAND – это официальный интернет-магазин скоростного мастера-блогера Светланы Саркисян" });
-const storefrontBanners = ref<any[]>([]);
-const storefrontSocialLinks = ref<any[]>([]);
-const storefrontMenuItems = ref<any[]>([]);
-const appearanceTabs = [{ id: 'banners', label: 'Баннеры' }, { id: 'menu', label: 'Меню сайта' }, { id: 'social', label: 'Социальные сети' }, { id: 'announcement', label: 'Верхняя строка' }];
-const appearanceTab = ref('banners');
-watch(() => route.query.tab, tab => { if (typeof tab === 'string' && appearanceTabs.some(item => item.id === tab)) appearanceTab.value = tab; }, { immediate: true });
-const appearanceRevision = ref('');
-const appearanceBaseline = ref('');
-const bannerEditor = ref<any | null>(null);
-const bannerEditorBaseline = ref('');
-const bannerEditorError = ref('');
-const bannerEditorDirty = computed(() => Boolean(bannerEditor.value && JSON.stringify(bannerEditor.value) !== bannerEditorBaseline.value));
-const { panel: bannerPanel, keyboard: bannerKeyboard } = useCatalogDialog(computed(() => Boolean(bannerEditor.value)), closeBannerEditor);
 const loyaltyBaseline = ref('');
-function appearanceSnapshot() { return JSON.stringify({ settings: storefrontSettings, banners: storefrontBanners.value, menu: storefrontMenuItems.value, social: storefrontSocialLinks.value }); }
-const appearanceDirty = computed(() => bannerEditorDirty.value || Boolean(appearanceBaseline.value && appearanceSnapshot() !== appearanceBaseline.value));
 const loyaltyDirty = computed(() => Boolean(loyaltyBaseline.value && JSON.stringify(loyaltySettings) !== loyaltyBaseline.value));
 onBeforeRouteLeave(() => {
   if(savingPrice.value) return false;
   if(priceEditing.value && !confirm('Есть несохранённые цены. Перейти без сохранения?')) return false;
-  if(savingAppearance.value){notice.value='Дождитесь завершения сохранения.';return false;}
   if(bulkSaving.value){notice.value='Дождитесь завершения обновления товаров.';return false;}
-  if ((active.value === 'appearance' && appearanceDirty.value) || (['loyalty', 'loyalty-settings'].includes(active.value) && loyaltyDirty.value)) return confirm('Есть несохранённые изменения. Перейти без сохранения?');
+  if (['loyalty', 'loyalty-settings'].includes(active.value) && loyaltyDirty.value) return confirm('Есть несохранённые изменения. Перейти без сохранения?');
 });
 onBeforeRouteUpdate((to, from) => {
-  if(savingAppearance.value)return false;
-  if (to.query.section !== from.query.section && ((active.value === 'appearance' && appearanceDirty.value) || (['loyalty', 'loyalty-settings'].includes(active.value) && loyaltyDirty.value))) return confirm('Есть несохранённые изменения. Перейти без сохранения?');
+  if (to.query.section !== from.query.section && ['loyalty', 'loyalty-settings'].includes(active.value) && loyaltyDirty.value) return confirm('Есть несохранённые изменения. Перейти без сохранения?');
 });
-let appearanceDragged: { collection: 'banners' | 'menu' | 'social'; id: string } | undefined;
-function appearanceItems(collection: 'banners' | 'menu' | 'social') { return collection === 'banners' ? storefrontBanners.value : collection === 'menu' ? storefrontMenuItems.value : storefrontSocialLinks.value; }
-function dragAppearance(event: DragEvent, collection: 'banners' | 'menu' | 'social', item: any) {
-  if (savingAppearance.value) { event.preventDefault(); return; }
-  appearanceDragged = { collection, id: item.id }; event.dataTransfer?.setData('text/plain', item.id);
-  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
-}
-function moveAppearance(collection: 'banners' | 'menu' | 'social', id: string, target: number) {
-  if (savingAppearance.value) return;
-  const items = appearanceItems(collection), index = items.findIndex(item => item.id === id);
-  if (index < 0 || target < 0 || target >= items.length || index === target) return;
-  items.splice(target, 0, items.splice(index, 1)[0]); items.forEach((item, order) => item.sortOrder = order);
-}
-function dropAppearance(collection: 'banners' | 'menu' | 'social', targetId: string) {
-  if (appearanceDragged?.collection !== collection) return;
-  moveAppearance(collection, appearanceDragged.id, appearanceItems(collection).findIndex(item => item.id === targetId)); appearanceDragged = undefined;
-}
 const loyaltyDashboard = ref<any>(null);
 const loyaltySearch = ref("");
 const loyaltyAccountEditor = ref<any | null>(null);
@@ -106,8 +71,6 @@ const loyaltySettings = reactive({
 const savingLoyalty = ref(false);
 function closeLoyaltyAccount() { if (!savingLoyalty.value && (!loyaltyAdjustment.reason.trim() || window.confirm('Закрыть без проведения бонусной операции?'))) loyaltyAccountEditor.value = null; }
 const { panel: loyaltyPanel, keyboard: loyaltyKeys } = useCatalogDialog(computed(() => Boolean(loyaltyAccountEditor.value)), closeLoyaltyAccount);
-const savingAppearance = ref(false);
-const uploadingMedia = ref(false);
 const busy = ref(false);
 const loadError = ref("");
 const pageLoaded = ref(false);
@@ -160,7 +123,6 @@ const canConfigureLoyalty = computed(() => ['ADMIN', 'SUPERVISOR'].includes(user
 const canAdjustLoyalty = computed(() => ['ADMIN', 'SUPERVISOR', 'MANAGER_SALES'].includes(user.value?.role || '') && productAccess.can('loyalty.write'));
 const menu = [
   { id: "dashboard", label: "Обзор магазина" },
-  { id: "appearance", label: "Витрина" },
   { id: "site-content", label: "Контент сайта" },
   { id: "catalog-menu", label: "Меню каталога" },
   { id: "pages", label: "Страницы" },
@@ -233,9 +195,6 @@ function oneCLabel(order: any) {
   return orderTransfer(order).label;
 }
 async function load() {
-  if(savingAppearance.value)return;
-  if (active.value === 'appearance' && pageLoaded.value && appearanceDirty.value && !confirm('Обновить список и потерять несохранённые изменения?')) return;
-  bannerEditor.value = null;
   loadController?.abort();
   const generation = ++loadGeneration;
   const section = active.value;
@@ -267,16 +226,6 @@ async function load() {
       const result = await $fetch<any[]>('/crm/customers', options);
       if (generation !== loadGeneration) return;
       customers.value = result;
-    } else if (section === 'appearance') {
-      const storefront = await $fetch<any>('/admin/storefront', options);
-      if (generation !== loadGeneration) return;
-      storefrontSettings.announcementText = storefront.settings?.announcementText ?? storefrontSettings.announcementText;
-      appearanceRevision.value = storefront.revision || '';
-      storefrontBanners.value = (storefront.banners || []).map((banner: any) => ({ ...banner, startsAt: bannerLocalDate(banner.startsAt), endsAt: bannerLocalDate(banner.endsAt) }));
-      storefrontSocialLinks.value = storefront.socialLinks || [];
-      storefrontMenuItems.value = storefront.menuItems || [];
-      categories.value = storefront.categories || [];
-      appearanceBaseline.value = appearanceSnapshot();
     } else if (['loyalty', 'loyalty-settings', 'loyalty-members'].includes(section)) {
       const loyalty = await $fetch<any>('/loyalty/admin/overview', options);
       if (generation !== loadGeneration) return;
@@ -354,151 +303,6 @@ function loyaltyMenu(event: MouseEvent, account: any) {
     { label: "Копировать email", icon: "copy", action: () => copyText(account.email, "Email скопирован") },
   ], `${account.balance} бонусов`);
 }
-function appearanceBannerPayload(banner: any, sortOrder: number) {
-  if (!banner.imageUrl?.trim()) throw new Error('Выберите изображение для каждого баннера.');
-  const startsAt = banner.startsAt ? new Date(banner.startsAt).toISOString() : undefined;
-  const endsAt = banner.endsAt ? new Date(banner.endsAt).toISOString() : undefined;
-  if (startsAt && endsAt && startsAt >= endsAt) throw new Error('Окончание показа баннера должно быть позже начала.');
-  return {
-    id: banner._new ? undefined : banner.id,
-    title: banner.title || '', subtitle: banner.subtitle || '',
-    buttonLabel: banner.buttonLabel || 'Перейти в каталог', linkUrl: banner.linkUrl || '/catalog',
-    imageUrl: banner.imageUrl.trim(), mobileImageUrl: banner.mobileImageUrl || undefined,
-    isActive: Boolean(banner.isActive), sortOrder, startsAt, endsAt,
-  };
-}
-async function saveStorefrontAppearance() {
-  if (savingAppearance.value || uploadingMedia.value || !appearanceDirty.value) return;
-  let payload: any;
-  try {
-    payload = {
-      revision: appearanceRevision.value, settings: { ...storefrontSettings },
-      banners: storefrontBanners.value.map(appearanceBannerPayload),
-      menuItems: storefrontMenuItems.value.map((item, sortOrder) => {
-        if (!item.label?.trim() || !item.url?.trim()) throw new Error('Заполните название и ссылку каждого пункта меню.');
-        return { id: item._new ? undefined : item.id, label: item.label.trim(), url: item.url.trim(), newTab: Boolean(item.newTab), isActive: Boolean(item.isActive), sortOrder };
-      }),
-      socialLinks: storefrontSocialLinks.value.map((item, sortOrder) => {
-        if (!item.name?.trim() || !item.url?.trim()) throw new Error('Заполните название и ссылку каждой социальной сети.');
-        return { id: item._new ? undefined : item.id, name: item.name.trim(), iconKey: item.iconKey, url: item.url.trim(), isActive: Boolean(item.isActive), sortOrder };
-      }),
-    };
-  } catch (error: any) { notice.value = error.message || 'Проверьте обязательные поля.'; return; }
-  const actorToken = token.value;
-  savingAppearance.value = true;
-  try {
-    const saved = await $fetch<any>('/admin/storefront/appearance', {
-      baseURL: config.public.apiBase, method: 'PATCH',
-      headers: { Authorization: `Bearer ${actorToken}` }, body: payload,
-    });
-    if (token.value !== actorToken) return;
-    if (!saved?.revision || !Array.isArray(saved.banners) || !Array.isArray(saved.menuItems) || !Array.isArray(saved.socialLinks)) throw new Error('Некорректный ответ сохранения.');
-    Object.assign(storefrontSettings, { announcementText: saved.settings.announcementText });
-    storefrontBanners.value = saved.banners.map((row: any) => ({ ...row, startsAt: bannerLocalDate(row.startsAt), endsAt: bannerLocalDate(row.endsAt) }));
-    storefrontMenuItems.value = saved.menuItems; storefrontSocialLinks.value = saved.socialLinks;
-    appearanceRevision.value = saved.revision; appearanceBaseline.value = appearanceSnapshot();
-    notice.value = 'Все настройки витрины сохранены.';
-  } catch (error: any) {
-    if (token.value === actorToken) notice.value = Array.isArray(error?.data?.message) ? error.data.message.join('. ') : error?.data?.message || error?.message || 'Не удалось сохранить настройки. Черновик остался на экране.';
-  } finally { savingAppearance.value = false; }
-}
-function closeBannerEditor() {
-  if(savingAppearance.value)return false;
-  if(bannerEditorDirty.value&&!window.confirm('Закрыть настройки без применения изменений в черновик?'))return false;
-  bannerEditor.value=null;bannerEditorError.value='';return true;
-}
-function openBannerEditor(banner:any) {
-  if(savingAppearance.value||!closeBannerEditor())return;
-  bannerEditor.value=JSON.parse(JSON.stringify(banner));
-  bannerEditorBaseline.value=JSON.stringify(bannerEditor.value);bannerEditorError.value='';
-}
-function addStorefrontBanner() {
-  openBannerEditor({
-    id: `new-${Date.now()}`,
-    _new: true,
-    title: "",
-    subtitle: "",
-    buttonLabel: "Перейти в каталог",
-    linkUrl: "/catalog",
-    imageUrl: "",
-    mobileImageUrl: "",
-    isActive: true,
-    sortOrder: storefrontBanners.value.length,
-  });
-}
-function bannerDisplayStatus(banner:any) {
-  if(!banner.isActive)return 'Скрыт';
-  if(banner.startsAt&&new Date(banner.startsAt).getTime()>Date.now())return 'Запланирован';
-  if(banner.endsAt&&new Date(banner.endsAt).getTime()<=Date.now())return 'Завершён';
-  return 'Активен';
-}
-async function saveBannerEditor(){
-  if(!bannerEditor.value||savingAppearance.value)return;
-  if(await saveStorefrontBanner(bannerEditor.value)){bannerEditor.value=null;bannerEditorError.value='';}
-}
-function bannerLocalDate(value?: string | null) {
-  if (!value) return '';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-}
-async function saveStorefrontBanner(banner: any) {
-  if (savingAppearance.value) return false;
-  try {
-    appearanceBannerPayload(banner, Number(banner.sortOrder || 0));
-    const existing = storefrontBanners.value.find(item => item.id === banner.id);
-    if (existing) Object.assign(existing, JSON.parse(JSON.stringify(banner)));
-    else storefrontBanners.value.push(JSON.parse(JSON.stringify(banner)));
-    bannerEditorError.value = ''; notice.value = 'Баннер добавлен в черновик. Сохраните общие настройки витрины.';
-    return true;
-  } catch (error: any) { bannerEditorError.value = error.message || 'Проверьте настройки баннера.'; return false; }
-}
-function deleteStorefrontBanner(banner: any) {
-  if (savingAppearance.value || !window.confirm('Убрать баннер? Изменение вступит в силу после общего сохранения.')) return;
-  storefrontBanners.value = storefrontBanners.value.filter(item => item.id !== banner.id);
-  if (bannerEditor.value?.id === banner.id) bannerEditor.value = null;
-  notice.value = 'Баннер убран из черновика.';
-}
-async function saveCategoryImage(category: any, imageUrl: string) {
-  if (uploadingMedia.value) return;
-  uploadingMedia.value = true;
-  try {
-    const updated = await $fetch<any>(`/admin/categories/${category.id}/presentation`, {
-    baseURL: config.public.apiBase,
-    method: "PATCH",
-    headers: { Authorization: `Bearer ${token.value}` },
-    body: { imageUrl },
-  });
-  Object.assign(category, updated);
-  notice.value = "Фото категории обновлено";
-  setTimeout(() => (notice.value = ""), 2200);
-  } catch (error: any) {
-    notice.value = error?.data?.message || "Не удалось сохранить фото категории. Попробуйте ещё раз.";
-  } finally { uploadingMedia.value = false; }
-}
-function storefrontPreview(url?: string) {
-  if (!url) return "";
-  return url.startsWith("/api/") ? new URL(url, config.public.apiBase).toString() : url;
-}
-
-function addStorefrontMenuItem() {
-  const sortOrder = storefrontMenuItems.value.reduce((max, item) => Math.max(max, Number(item.sortOrder) || 0), -1) + 1;
-  storefrontMenuItems.value.push({ id: `new-menu-${Date.now()}`, _new: true, label: "", url: "/", newTab: false, isActive: true, sortOrder });
-}
-function deleteStorefrontMenuItem(item: any) {
-  if (savingAppearance.value || !confirm(`Убрать пункт «${item.label || 'Новый пункт'}»? Сама страница останется на сайте. Изменение применится после общего сохранения.`)) return;
-  storefrontMenuItems.value = storefrontMenuItems.value.filter(row => row.id !== item.id);
-  notice.value = 'Пункт меню убран из черновика.';
-}
-
-function addStorefrontSocialLink() {
-  storefrontSocialLinks.value.push({ id: `new-social-${Date.now()}`, _new: true, name: "", iconKey: "vk", url: "", isActive: true, sortOrder: storefrontSocialLinks.value.length });
-}
-function deleteStorefrontSocialLink(social: any) {
-  if (savingAppearance.value || !window.confirm(`Убрать «${social.name || 'социальную сеть'}»? Изменение применится после общего сохранения.`)) return;
-  storefrontSocialLinks.value = storefrontSocialLinks.value.filter(item => item.id !== social.id);
-  notice.value = 'Социальная сеть убрана из черновика.';
-}
-
 async function archiveProduct(product: any) {
   await $fetch(`/admin/products/${product.id}`, {
     baseURL: config.public.apiBase,
@@ -763,11 +567,10 @@ onBeforeUnmount(() => {
         </div>
         <div data-v-ui-642ff821094a v-if="active !== 'catalog-menu' && !(route.path.startsWith('/crm/') && active === 'promotions')" class="header-actions">
           <select class="crm-input" v-if="active === 'dashboard'" v-model.number="dashboardDays" aria-label="Период обзора" :disabled="busy" @change="load"><option :value="7">За 7 дней</option><option :value="30">За 30 дней</option></select>
-          <button class="crm-button crm-button--refresh" data-v-ui-642ff821094a :disabled="busy || savingAppearance || priceEditing || catalogSettingsEditor?.busy" @click="refreshSection">
+          <button class="crm-button crm-button--refresh" data-v-ui-642ff821094a :disabled="busy || priceEditing || catalogSettingsEditor?.busy" @click="refreshSection">
             <RefreshCw data-v-ui-642ff821094a :size="16" :class="{ spin: busy }" /> Обновить
           </button>
           <button v-if="['categories','product-badges'].includes(active)" type="button" class="cs-primary crm-button" :disabled="!catalogSettingsEditor?.canAdd" @click="catalogSettingsEditor?.add()"><Plus :size="16"/>{{active === 'categories' ? 'Добавить категорию' : 'Добавить бейдж'}}</button>
-          <button data-v-ui-642ff821094a v-if="active === 'appearance'" type="button" class="appearance-save appearance-save-all crm-button" :disabled="savingAppearance || uploadingMedia || !appearanceDirty" @click="saveStorefrontAppearance"><Save data-v-ui-642ff821094a :size="16" /> {{ savingAppearance ? 'Сохраняем…' : 'Сохранить изменения' }}</button>
         </div>
       </header>
       <div data-v-ui-642ff821094a class="admin-body crm-page-content">
@@ -780,114 +583,6 @@ onBeforeUnmount(() => {
         <SiteProductBadgesEditor v-else-if="active === 'product-badges'" ref="catalogSettingsEditor" />
         <SitePromoCodesEditor v-else-if="active === 'promotions'" :compact="route.path.startsWith('/crm/')" :api-base="String(config.public.apiBase)" :token="token" />
         <SiteGiftCardsEditor v-else-if="active === 'gift-cards'" ref="catalogSettingsEditor" :api-base="String(config.public.apiBase)" :token="token" :role="user?.role" />
-        <section data-v-ui-642ff821094a v-else-if="active === 'appearance'" class="appearance-workspace">
-          <nav data-v-ui-642ff821094a class="appearance-tabs" aria-label="Настройки оформления"><button class="crm-button" data-v-ui-642ff821094a v-for="tab in appearanceTabs" :key="tab.id" type="button" :aria-pressed="appearanceTab === tab.id" @click="appearanceTab = tab.id">{{ tab.label }}</button></nav>
-          <p data-v-ui-642ff821094a class="appearance-guidance">Перетаскивайте элементы за ручку слева. Все разделы сохраняются одной кнопкой «Сохранить изменения».</p>
-          <fieldset data-v-ui-642ff821094a class="ui-fieldset-reset" :disabled="savingAppearance">
-          <article data-v-ui-642ff821094a v-if="appearanceTab === 'announcement'" class="panel appearance-panel crm-surface">
-            <div data-v-ui-642ff821094a class="panel-head">
-              <div data-v-ui-642ff821094a><p data-v-ui-642ff821094a class="kicker">ВЕРХНЯЯ СТРОКА</p><h2 data-v-ui-642ff821094a>Информационное сообщение</h2><span data-v-ui-642ff821094a>Текст отображается над основной шапкой сайта</span></div>
-            </div>
-            <div data-v-ui-642ff821094a class="appearance-form">
-              <label data-v-ui-642ff821094a>Текст верхней строки<textarea class="crm-input" data-v-ui-642ff821094a v-model="storefrontSettings.announcementText" maxlength="280" rows="3"></textarea><small data-v-ui-642ff821094a>{{ storefrontSettings.announcementText.length }} / 280</small></label>
-            </div>
-          </article>
-
-          <article data-v-ui-642ff821094a v-if="appearanceTab === 'menu'" class="panel appearance-panel menu-settings-panel crm-surface">
-            <div data-v-ui-642ff821094a class="panel-head appearance-panel-head">
-              <div data-v-ui-642ff821094a><p data-v-ui-642ff821094a class="kicker">НАВИГАЦИЯ</p><h2 data-v-ui-642ff821094a>Меню сайта</h2><span data-v-ui-642ff821094a>Пункты отображаются в центре шапки на ПК и в мобильном меню. Страницы: /about, /delivery, /contacts, /club. Их содержимое редактируется в разделе «Страницы».</span></div>
-              <button data-v-ui-642ff821094a class="appearance-add crm-button" @click="addStorefrontMenuItem"><Plus data-v-ui-642ff821094a :size="16" /> Добавить пункт</button>
-            </div>
-            <div data-v-ui-642ff821094a class="menu-admin-list">
-              <section data-v-ui-642ff821094a v-for="(item,index) in storefrontMenuItems" :key="item.id" class="menu-admin-row" @dragover.prevent @drop.prevent="dropAppearance('menu', item.id)">
-                <div data-v-ui-642ff821094a class="appearance-order-tools"><button class="crm-button crm-button--icon" data-v-ui-642ff821094a type="button" :disabled="savingAppearance" :draggable="!savingAppearance" aria-label="Перетащить пункт меню" @dragstart="dragAppearance($event, 'menu', item)" @dragend="appearanceDragged = undefined"><GripVertical data-v-ui-642ff821094a :size="18" /></button></div>
-                <label data-v-ui-642ff821094a>Название<input class="crm-input" data-v-ui-642ff821094a v-model="item.label" maxlength="60" placeholder="О бренде" /></label>
-                <label data-v-ui-642ff821094a>Ссылка<input class="crm-input" data-v-ui-642ff821094a v-model="item.url" maxlength="500" placeholder="/#about или /страница" /></label>
-                <label data-v-ui-642ff821094a class="banner-active crm-toggle-row"><input class="crm-check" data-v-ui-642ff821094a v-model="item.isActive" type="checkbox" /> Показывать</label>
-                <label data-v-ui-642ff821094a class="banner-active crm-toggle-row"><input class="crm-check" data-v-ui-642ff821094a v-model="item.newTab" type="checkbox" /> В новой вкладке</label>
-                <div data-v-ui-642ff821094a class="menu-admin-actions"><button data-v-ui-642ff821094a class="danger crm-button crm-button--danger crm-button--icon" :disabled="savingAppearance" aria-label="Удалить пункт меню" @click="deleteStorefrontMenuItem(item)"><Trash2 data-v-ui-642ff821094a :size="16" /></button></div>
-              </section>
-              <div data-v-ui-642ff821094a v-if="!storefrontMenuItems.length" class="appearance-empty"><span data-v-ui-642ff821094a>Меню пока пустое — добавьте ссылки на страницы сайта.</span></div>
-            </div>
-          </article>
-
-          <article data-v-ui-642ff821094a v-if="appearanceTab === 'banners'" class="panel appearance-panel crm-surface">
-            <div data-v-ui-642ff821094a class="panel-head appearance-panel-head">
-              <div data-v-ui-642ff821094a><p data-v-ui-642ff821094a class="kicker">ГЛАВНЫЙ ЭКРАН</p><h2 data-v-ui-642ff821094a>Баннеры</h2><span data-v-ui-642ff821094a>Можно создать несколько баннеров — на сайте они сменяются автоматически</span></div>
-              <button data-v-ui-642ff821094a class="appearance-add crm-button" @click="addStorefrontBanner"><Plus data-v-ui-642ff821094a :size="16" /> Новый баннер</button>
-            </div>
-            <div data-v-ui-642ff821094a class="banner-admin-list">
-              <section data-v-ui-642ff821094a v-for="(banner,index) in storefrontBanners" :key="banner.id" :data-banner-id="banner.id" class="banner-admin-card" @dragover.prevent @drop.prevent="dropAppearance('banners', banner.id)">
-                <div data-v-ui-642ff821094a class="appearance-order-tools"><button class="crm-button crm-button--icon" data-v-ui-642ff821094a type="button" :disabled="savingAppearance" :draggable="!savingAppearance" aria-label="Перетащить баннер" title="Перетащить; с клавиатуры Alt + ↑ / ↓" @keydown.alt.up.prevent="moveAppearance('banners',banner.id,index-1)" @keydown.alt.down.prevent="moveAppearance('banners',banner.id,index+1)" @dragstart="dragAppearance($event, 'banners', banner)" @dragend="appearanceDragged = undefined"><GripVertical data-v-ui-642ff821094a :size="18" /></button></div>
-                <div data-v-ui-642ff821094a class="banner-admin-preview" :class="{ empty: !banner.imageUrl }">
-                  <img data-v-ui-642ff821094a v-if="banner.imageUrl" :src="storefrontPreview(banner.imageUrl)" alt="Предпросмотр баннера" />
-                  <ImagePlus data-v-ui-642ff821094a v-else :size="30" />
-                </div>
-                <div data-v-ui-642ff821094a class="banner-admin-summary">
-                  <strong data-v-ui-642ff821094a>{{banner.title || `Баннер ${index+1}`}}</strong>
-                  <small data-v-ui-642ff821094a>{{banner.linkUrl || 'Без перехода'}}</small>
-                  <span data-v-ui-642ff821094a class="studio-status">{{bannerDisplayStatus(banner)}}</span>
-                </div>
-                <div data-v-ui-642ff821094a class="banner-admin-actions">
-                  <button class="crm-button" data-v-ui-642ff821094a type="button" :disabled="savingAppearance" :aria-label="'Настройки баннера '+(index+1)" @click="openBannerEditor(banner)"><Pencil data-v-ui-642ff821094a :size="16"/><span data-v-ui-642ff821094a>Настройки</span></button>
-                  <button data-v-ui-642ff821094a type="button" class="danger crm-button crm-button--danger" :disabled="savingAppearance" :aria-label="'Удалить баннер '+(index+1)" @click="deleteStorefrontBanner(banner)"><Trash2 data-v-ui-642ff821094a :size="16"/></button>
-                </div>
-              </section>
-              <div data-v-ui-642ff821094a v-if="!storefrontBanners.length" class="appearance-empty"><ImagePlus data-v-ui-642ff821094a :size="28" /><span data-v-ui-642ff821094a>Баннеров пока нет</span><button class="crm-button" data-v-ui-642ff821094a @click="addStorefrontBanner">Создать первый баннер</button></div>
-            </div>
-            <Teleport to="body">
-              <div data-v-ui-642ff821094a v-if="bannerEditor" class="banner-editor-backdrop admin-dialog-backdrop crm-management-backdrop" @click.self="closeBannerEditor">
-                <form data-v-ui-642ff821094a ref="bannerPanel" class="banner-editor-drawer admin-dialog admin-dialog--drawer crm-management-dialog" role="dialog" aria-modal="true" aria-labelledby="banner-editor-title" :aria-busy="savingAppearance" tabindex="-1" @keydown="bannerKeyboard" @submit.prevent="saveBannerEditor">
-                  <header data-v-ui-642ff821094a><div data-v-ui-642ff821094a><p data-v-ui-642ff821094a class="eyebrow">Сайт / Баннеры</p><h2 data-v-ui-642ff821094a id="banner-editor-title">{{bannerEditor._new?'Новый баннер':'Настройки баннера'}}</h2><p data-v-ui-642ff821094a class="editor-subtitle">{{bannerEditorDirty?'Есть несохранённые изменения':'Главный экран сайта'}}</p></div><button class="crm-button crm-button--icon" data-v-ui-642ff821094a type="button" :disabled="savingAppearance" aria-label="Закрыть настройки баннера" @click="closeBannerEditor"><X data-v-ui-642ff821094a :size="20"/></button></header>
-                  <div data-v-ui-642ff821094a class="admin-dialog-body">
-                    <fieldset data-v-ui-642ff821094a class="banner-admin-fields" :disabled="savingAppearance">
-                      <section data-v-ui-642ff821094a class="cs-category-section" aria-labelledby="banner-image-heading">
-                        <h3 data-v-ui-642ff821094a id="banner-image-heading">Изображение</h3>
-                        <div data-v-ui-642ff821094a v-if="bannerEditor.imageUrl" class="banner-editor-preview"><img data-v-ui-642ff821094a :src="storefrontPreview(bannerEditor.imageUrl)" alt="Предпросмотр баннера"/></div>
-                        <AdminMediaPicker v-model="bannerEditor.imageUrl" :disabled="savingAppearance" :show-preview="false" label="Изображение баннера" />
-                        <label data-v-ui-642ff821094a>Описание изображения<input class="crm-input" data-v-ui-642ff821094a v-model="bannerEditor.title" placeholder="Для доступности, не выводится поверх фото" /></label>
-                        <label data-v-ui-642ff821094a>Внутреннее описание<textarea class="crm-input" data-v-ui-642ff821094a v-model="bannerEditor.subtitle" rows="2" placeholder="Не выводится поверх баннера"></textarea></label>
-                      </section>
-                      <section data-v-ui-642ff821094a class="cs-category-section" aria-labelledby="banner-link-heading">
-                        <h3 data-v-ui-642ff821094a id="banner-link-heading">Переход и расписание</h3>
-                        <div data-v-ui-642ff821094a class="banner-editor-grid"><label data-v-ui-642ff821094a>Описание перехода<input class="crm-input" data-v-ui-642ff821094a v-model="bannerEditor.buttonLabel" /></label><label data-v-ui-642ff821094a>Ссылка<input class="crm-input" data-v-ui-642ff821094a v-model="bannerEditor.linkUrl" placeholder="/catalog" /></label><label data-v-ui-642ff821094a>Начало показа<input class="crm-input" data-v-ui-642ff821094a v-model="bannerEditor.startsAt" type="datetime-local" /></label><label data-v-ui-642ff821094a>Окончание показа<input class="crm-input" data-v-ui-642ff821094a v-model="bannerEditor.endsAt" type="datetime-local" /></label></div>
-                        <label data-v-ui-642ff821094a class="banner-active crm-toggle-row"><input class="crm-check" data-v-ui-642ff821094a v-model="bannerEditor.isActive" type="checkbox" /> Показывать на сайте</label>
-                      </section>
-                      <section data-v-ui-642ff821094a class="cs-category-section" aria-labelledby="banner-mobile-heading">
-                        <h3 data-v-ui-642ff821094a id="banner-mobile-heading">Изображение для телефона</h3>
-                        <small data-v-ui-642ff821094a>Необязательно. Без него используется основное изображение.</small>
-                        <AdminMediaPicker v-model="bannerEditor.mobileImageUrl" :disabled="savingAppearance" label="Мобильное изображение" />
-                      </section>
-                    </fieldset>
-                    <p data-v-ui-642ff821094a v-if="bannerEditorError" class="cs-error" role="alert">{{bannerEditorError}}</p>
-                  </div>
-                  <footer data-v-ui-642ff821094a><button class="crm-button" data-v-ui-642ff821094a type="button" :disabled="savingAppearance" @click="closeBannerEditor">Отмена</button><button data-v-ui-642ff821094a type="button" class="primary crm-button crm-button--primary" :disabled="savingAppearance || uploadingMedia" @click="saveBannerEditor">Готово</button></footer>
-                </form>
-              </div>
-            </Teleport>
-          </article>
-
-          <article data-v-ui-642ff821094a v-if="appearanceTab === 'social'" class="panel appearance-panel crm-surface">
-            <div data-v-ui-642ff821094a class="panel-head appearance-panel-head">
-              <div data-v-ui-642ff821094a><p data-v-ui-642ff821094a class="kicker">ПОДВАЛ САЙТА</p><h2 data-v-ui-642ff821094a>Социальные сети</h2><span data-v-ui-642ff821094a>Добавляйте ссылки, меняйте порядок и скрывайте временно неиспользуемые каналы</span></div>
-              <button data-v-ui-642ff821094a class="appearance-add crm-button" @click="addStorefrontSocialLink"><Plus data-v-ui-642ff821094a :size="16" /> Добавить соцсеть</button>
-            </div>
-            <div data-v-ui-642ff821094a class="social-admin-list">
-              <section data-v-ui-642ff821094a v-for="(social,index) in storefrontSocialLinks" :key="social.id" class="social-admin-row" @dragover.prevent @drop.prevent="dropAppearance('social', social.id)">
-                <div data-v-ui-642ff821094a class="appearance-order-tools"><button class="crm-button crm-button--icon" data-v-ui-642ff821094a type="button" :disabled="savingAppearance" :draggable="!savingAppearance" aria-label="Перетащить социальную сеть" @dragstart="dragAppearance($event, 'social', social)" @dragend="appearanceDragged = undefined"><GripVertical data-v-ui-642ff821094a :size="18" /></button></div>
-                <div data-v-ui-642ff821094a class="social-admin-icon"><img data-v-ui-642ff821094a v-if="['vk', 'telegram', 'max'].includes(social.iconKey)" :src="`/storefront/icons/${social.iconKey}.svg`" alt="" /><span data-v-ui-642ff821094a v-else>↗</span></div>
-                <label data-v-ui-642ff821094a>Название<input class="crm-input" data-v-ui-642ff821094a v-model="social.name" placeholder="Например, ВКонтакте" /></label>
-                <label data-v-ui-642ff821094a>Иконка<select class="crm-input" data-v-ui-642ff821094a v-model="social.iconKey"><option data-v-ui-642ff821094a value="vk">ВКонтакте</option><option data-v-ui-642ff821094a value="telegram">Telegram</option><option data-v-ui-642ff821094a value="max">MAX</option><option data-v-ui-642ff821094a value="link">Другая ссылка</option></select></label>
-                <label data-v-ui-642ff821094a class="social-url">Ссылка<input class="crm-input" data-v-ui-642ff821094a v-model="social.url" placeholder="https://..." /></label>
-                <label data-v-ui-642ff821094a class="banner-active crm-toggle-row"><input class="crm-check" data-v-ui-642ff821094a v-model="social.isActive" type="checkbox" /> Показывать</label>
-                <div data-v-ui-642ff821094a class="social-admin-actions"><button data-v-ui-642ff821094a class="danger crm-button crm-button--danger"   type="button" :aria-label="'Удалить социальную ссылку: ' + (social.name || social.url)" @click="deleteStorefrontSocialLink(social)"><Trash2 data-v-ui-642ff821094a :size="15" /></button></div>
-              </section>
-              <div data-v-ui-642ff821094a v-if="!storefrontSocialLinks.length" class="appearance-empty"><span data-v-ui-642ff821094a>Социальные сети пока не добавлены</span><button class="crm-button" data-v-ui-642ff821094a @click="addStorefrontSocialLink"><Plus data-v-ui-642ff821094a :size="15" /> Добавить первую</button></div>
-            </div>
-          </article>
-          </fieldset>
-          <p data-v-ui-642ff821094a class="appearance-draft-status" role="status">{{ appearanceDirty ? 'Есть несохранённые изменения во вкладках витрины.' : 'Все изменения сохранены.' }}</p>
-        </section>
         <section data-v-ui-642ff821094a v-else-if="['loyalty', 'loyalty-settings', 'loyalty-members'].includes(active)" class="loyalty-workspace">
           <template v-if="loyaltyDashboard">
             <div data-v-ui-642ff821094a v-if="active === 'loyalty-members'" class="loyalty-kpis">

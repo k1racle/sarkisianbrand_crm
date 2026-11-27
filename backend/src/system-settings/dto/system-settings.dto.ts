@@ -52,6 +52,10 @@ export class ReviewProfileChangeDto {
   @IsOptional() @IsString() @MaxLength(500) comment?: string;
 }
 
+export class TestSmtpDto {
+  @IsEmail() @MaxLength(254) recipient!: string;
+}
+
 export class UpdateIntegrationDto {
   @IsOptional() @IsBoolean() isEnabled?: boolean;
   @IsOptional() @IsEnum(IntegrationEnvironment) environment?: IntegrationEnvironment;

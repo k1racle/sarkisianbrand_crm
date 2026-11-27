@@ -16,6 +16,8 @@ class OzonMappingDto { @IsString() @Matches(/^(sku|product):[a-zA-Z0-9_-]{1,100}
 @Roles('ADMIN', 'MARKETPLACE_MANAGER', 'SUPERVISOR', 'EXECUTIVE', 'WAREHOUSE')
 export class OzonSyncController {
   constructor(private readonly syncService: OzonSyncService) {}
+  @Post('test-connection') @Permissions('marketplace.configure') @CompanyScope('marketplace.read', 'marketplace.configure')
+  testConnection() { return this.syncService.testConnection(); }
   @Post('sync') @Permissions('marketplace.write') @CompanyScope('marketplace.read', 'marketplace.write', 'customers.read', 'customers.write')
   sync(@Body() dto: OzonSyncDto, @Req() request: any) { return this.syncService.sync(request.user.sub, dto.mode); }
   @Get('status') @Permissions('marketplace.read') @CompanyScope('marketplace.read') status() { return this.syncService.status(); }

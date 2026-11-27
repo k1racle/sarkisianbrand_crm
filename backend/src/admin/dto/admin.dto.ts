@@ -143,6 +143,7 @@ export class StorefrontFounderSocialsDto {
 }
 
 export class StorefrontPageBlockDto {
+  @IsOptional() @IsBoolean() visible?: boolean;
   @IsString() @MaxLength(80) @Matches(/^[a-zA-Z0-9_-]+$/) id!: string;
   @IsString() @MaxLength(180) title!: string;
   @IsString() @MaxLength(20000) body!: string;

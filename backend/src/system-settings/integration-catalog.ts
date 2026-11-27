@@ -40,7 +40,7 @@ function botDefinitions(
     name: `${name} ${botAudienceLabels[audience]}`,
     category: IntegrationCategory.BOT,
     audience,
-    description: `Отдельный бот ${botAudienceLabels[audience]} с независимым токеном и webhook.`,
+    description: `Приём webhook и журнал команд ${botAudienceLabels[audience]}. Исходящие ответы и рабочие сценарии бота пока не реализованы.`,
     documentationUrl,
     fields,
   }));
@@ -87,7 +87,7 @@ export const integrationDefinitions: IntegrationDefinition[] = [
   },
   {
     key: 'OZON_SELLER', provider: 'OZON', name: 'Ozon Seller', category: IntegrationCategory.MARKETPLACE,
-    description: 'Товары, цены, остатки, заказы, отправления и возвраты Ozon.',
+    description: 'Чтение заказов Ozon FBS и сопоставление товаров. Цены, остатки, FBO, отправления и возвраты пока не автоматизированы.',
     documentationUrl: 'https://docs.ozon.ru/api/seller/',
     fields: [
       { key: 'clientId', label: 'Client ID', type: 'text', required: true },
@@ -98,7 +98,7 @@ export const integrationDefinitions: IntegrationDefinition[] = [
   },
   {
     key: 'WILDBERRIES', provider: 'WILDBERRIES', name: 'Wildberries', category: IntegrationCategory.MARKETPLACE,
-    description: 'Контент, цены, остатки, поставки, заказы и аналитика Wildberries.',
+    description: 'Чтение заказов и статусов Wildberries FBS с сопоставлением вариантов. Контент, цены, остатки, FBW/FBO и возвраты пока не автоматизированы.',
     documentationUrl: 'https://dev.wildberries.ru/',
     fields: [
       { key: 'apiToken', label: 'Единый API-токен', type: 'secret', required: true },
@@ -108,7 +108,7 @@ export const integrationDefinitions: IntegrationDefinition[] = [
   },
   {
     key: 'YANDEX_MARKET', provider: 'YANDEX_MARKET', name: 'Яндекс Маркет', category: IntegrationCategory.MARKETPLACE,
-    description: 'Ассортимент, цены, остатки, заказы и API-уведомления Яндекс Маркета.',
+    description: 'Карточка будущего подключения. Рабочий адаптер заказов, цен и остатков Яндекс Маркета пока не реализован.',
     documentationUrl: 'https://yandex.ru/dev/market/partner-api/doc/ru/',
     fields: [
       { key: 'campaignId', label: 'ID магазина / кампании', type: 'text', required: true },
@@ -119,7 +119,7 @@ export const integrationDefinitions: IntegrationDefinition[] = [
   },
   {
     key: 'CDEK', provider: 'CDEK', name: 'СДЭК', category: IntegrationCategory.DELIVERY,
-    description: 'Расчёт доставки, ПВЗ, создание отправлений, печатные формы и статусы.',
+    description: 'Проверка API, расчёт тарифа, города и ПВЗ. Создание отправлений, этикетки и статусы пока не реализованы.',
     documentationUrl: 'https://apidoc.cdek.ru/',
     fields: [
       { key: 'clientId', label: 'Account / Client ID', type: 'text', required: true },
@@ -130,7 +130,7 @@ export const integrationDefinitions: IntegrationDefinition[] = [
   },
   {
     key: 'OZON_LOGISTICS', provider: 'OZON_LOGISTICS', name: 'Ozon Логистика', category: IntegrationCategory.DELIVERY,
-    description: 'Методы Seller API для логистики и доставки отправлений Ozon.',
+    description: 'Карточка будущего подключения. Автоматическая доставка Ozon пока не реализована.',
     documentationUrl: 'https://dev.ozon.ru/start/448-Spravochnik-metodov-Seller-API-dlia-Ozon-logistiki/',
     fields: [
       { key: 'clientId', label: 'Client ID', type: 'text', required: true },
@@ -140,7 +140,7 @@ export const integrationDefinitions: IntegrationDefinition[] = [
   },
   {
     key: 'YANDEX_DELIVERY', provider: 'YANDEX_DELIVERY', name: 'Яндекс Доставка', category: IntegrationCategory.DELIVERY,
-    description: 'Расчёт стоимости, создание заказа доставки и отслеживание статусов.',
+    description: 'Карточка будущего подключения. Расчёт и создание доставки пока не реализованы.',
     documentationUrl: 'https://dostavka.yandex.ru/integrations/api/',
     fields: [
       { key: 'apiToken', label: 'API-токен', type: 'secret', required: true },
@@ -209,7 +209,7 @@ export const integrationDefinitions: IntegrationDefinition[] = [
   },
   {
     key: 'CLOUDKASSIR', provider: 'CLOUDKASSIR', name: 'CloudKassir', category: IntegrationCategory.FISCAL,
-    description: 'Фискализация платежей и возвратов, чеки и статусы онлайн-кассы.',
+    description: 'Карточка будущего подключения. Фискализация через CloudKassir пока не реализована; используйте подтверждённый бухгалтерией процесс.',
     documentationUrl: 'https://developers.cloudkassir.ru/',
     fields: [
       { key: 'publicId', label: 'Public ID', type: 'text', required: true },
@@ -220,7 +220,7 @@ export const integrationDefinitions: IntegrationDefinition[] = [
   },
   {
     key: 'SMS_AERO', provider: 'SMS_AERO', name: 'SMS Aero', category: IntegrationCategory.COMMUNICATION,
-    description: 'Сервисные SMS: коды, статусы заказов, доставка и уведомления.',
+    description: 'Карточка настроек SMS Aero. Реальная отправка SMS и кодов пока не реализована; email использует отдельный SMTP-канал.',
     documentationUrl: 'https://smsaero.ru/integration/documentation/api/',
     fields: [
       { key: 'email', label: 'Email кабинета', type: 'text', required: true },

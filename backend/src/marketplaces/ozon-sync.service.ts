@@ -65,6 +65,26 @@ export class OzonSyncService implements OnApplicationBootstrap, OnModuleDestroy 
     return this.prisma.marketplaceVariantMapping.upsert({ where: { channel_externalVariantId: { channel: 'OZON', externalVariantId } }, create: { channel: 'OZON', externalVariantId, variantId }, update: { variantId }, select: { externalVariantId: true, variantId: true } });
   }
 
+  async testConnection() {
+    try {
+      if (process.env.STOREFRONT_EXTERNAL_CALLS_ENABLED !== 'true') throw new BadRequestException('Внешние вызовы отключены. Разрешите их только на изолированном стенде');
+      const settings = await this.prisma.ecosystemIntegration.findUnique({ where: { key: 'OZON_SELLER' } });
+      const config = settings?.config as Record<string, unknown> | null | undefined;
+      const clientId = typeof config?.clientId === 'string' ? config.clientId.trim() : '';
+      const apiKey = this.secrets.decrypt(settings?.encryptedSecrets).apiKey;
+      if (!settings?.isEnabled || !clientId || !apiKey) throw new BadRequestException('Настройте и включите Ozon Seller в центре интеграций');
+      const to = new Date(), since = new Date(to.getTime() - 3600_000).toISOString();
+      await readOzonPage({ clientId, apiKey }, 'FBS', { since, to: to.toISOString(), cursor: '' });
+      const message = 'Ozon Seller API доступен; страница FBS прочитана без импорта заказов';
+      await this.prisma.ecosystemIntegration.update({ where: { key: 'OZON_SELLER' }, data: { status: 'CONNECTED', lastTestAt: new Date(), lastTestMessage: message } });
+      return { success: true, message };
+    } catch (error) {
+      const message = String((error as Error)?.message || error).slice(0, 500);
+      await this.prisma.ecosystemIntegration.updateMany({ where: { key: 'OZON_SELLER' }, data: { status: 'ERROR', lastTestAt: new Date(), lastTestMessage: message } });
+      throw error;
+    }
+  }
+
   async sync(actor: string, mode: OzonMode) {
     if (!actor) throw new ForbiddenException('Не указан сотрудник');
     if (!['FBS', 'FBO'].includes(mode)) throw new BadRequestException('Неизвестная схема Ozon');

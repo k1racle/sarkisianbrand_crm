@@ -1,14 +1,15 @@
 import { CompanyScope, CompanyScopeGuard } from '../common/guards/company-scope.guard';
-import { Body, Controller, Delete, Get, Header, Param, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Param, Patch, Post, Put, Query, Req, ServiceUnavailableException, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Permissions } from '../common/decorators/permissions.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
-import { AccountListQueryDto, CreateBotCommandDto, CreateEmployeeDto, ReviewProfileChangeDto, SetTemporaryPasswordDto, UpdateAccountDto, UpdateBotCommandDto, UpdateEmployeeDto, UpdateEmployeePermissionsDto, UpdateIntegrationDto, UpsertBotIdentityDto } from './dto/system-settings.dto';
+import { AccountListQueryDto, CreateBotCommandDto, CreateEmployeeDto, ReviewProfileChangeDto, SetTemporaryPasswordDto, TestSmtpDto, UpdateAccountDto, UpdateBotCommandDto, UpdateEmployeeDto, UpdateEmployeePermissionsDto, UpdateIntegrationDto, UpsertBotIdentityDto } from './dto/system-settings.dto';
 import { SystemSettingsService } from './system-settings.service';
 import { DepartmentsService } from './departments.service';
 import { DepartmentDto, UpdateDepartmentDto, DepartmentVersionDto, DepartmentListDto } from './dto/department.dto';
+import { SmtpMailService } from '../notifications/smtp-mail.service';
 
 @ApiTags('system-settings')
 @ApiBearerAuth()
@@ -18,7 +19,7 @@ import { DepartmentDto, UpdateDepartmentDto, DepartmentVersionDto, DepartmentLis
 @Roles('ADMIN')
 @Permissions('system.manage')
 export class SystemSettingsController {
-  constructor(private readonly settings: SystemSettingsService, private readonly departments: DepartmentsService) {}
+  constructor(private readonly settings: SystemSettingsService, private readonly departments: DepartmentsService, private readonly smtp: SmtpMailService) {}
   @Get('departments') @Header('Cache-Control', 'private, no-store') listDepartments(@Query() query: DepartmentListDto) { return this.departments.list(query.status === 'archived'); }
   @Post('departments') createDepartment(@Body() dto: DepartmentDto, @Req() request: any) { return this.departments.save(dto, request.user.sub); }
   @Patch('departments/:id') updateDepartment(@Param('id') id: string, @Body() dto: UpdateDepartmentDto, @Req() request: any) { return this.departments.save(dto, request.user.sub, id); }
@@ -42,6 +43,14 @@ export class SystemSettingsController {
   @Post('jobs/:id/retry') retryJob(@Param('id') id: string, @Req() request: any) { return this.settings.retryJob(id, request.user.sub); }
   @Get('integrations') @Header('Cache-Control', 'private, no-store') integrations() { return this.settings.integrations(); }
   @Put('integrations/:key') updateIntegration(@Param('key') key: string, @Body() dto: UpdateIntegrationDto) { return this.settings.updateIntegration(key, dto); }
+  @Post('integrations/smtp/test') async testSmtp(@Body() dto: TestSmtpDto) {
+    try {
+      await this.smtp.send({ recipient: dto.recipient, subject: 'SARKISIAN: проверка SMTP', text: 'Это тестовое письмо для проверки подключения SMTP. Заказы, записи и другие бизнес-операции не затронуты.' });
+      return { success: true, message: 'Тестовое письмо принято SMTP-сервером' };
+    } catch {
+      throw new ServiceUnavailableException('Не удалось отправить тестовое письмо. Проверьте SMTP-настройки и доступность сервера.');
+    }
+  }
   @Post('integrations/:key/test') testIntegration(@Param('key') key: string) { return this.settings.testIntegration(key); }
   @Get('bot-commands') @Header('Cache-Control', 'private, no-store') botCommands() { return this.settings.botCommands(); }
   @Post('bot-commands') createBotCommand(@Body() dto: CreateBotCommandDto) { return this.settings.createBotCommand(dto); }

@@ -416,7 +416,7 @@ export class SystemSettingsService {
       .filter((field) => field.type === 'secret' ? !configuredSecrets.has(field.key) : !config[field.key])
       .map((field) => field.label);
     if (missing.length) throw new BadRequestException(`Заполните обязательные поля: ${missing.join(', ')}`);
-    const message = 'Обязательные параметры заполнены. Подключение готово к реализации рабочего адаптера.';
+    const message = 'Обязательные параметры заполнены. Доступность внешнего API этой проверкой не подтверждается.';
     const updated = await this.prisma.ecosystemIntegration.update({
       where: { key },
       data: { status: current.isEnabled ? IntegrationStatus.CONFIGURED : IntegrationStatus.DISABLED, lastTestAt: new Date(), lastTestMessage: message },

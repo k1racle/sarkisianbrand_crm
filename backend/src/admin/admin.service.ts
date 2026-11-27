@@ -45,6 +45,7 @@ export class AdminService {
     if (dto.blocks.filter(block => block.kind === 'hero').length > 1) throw new BadRequestException('На странице может быть только одна обложка');
     const blocks = dto.blocks.map(block => {
       const result: Record<string, any> = { id: block.id, title: block.title.trim(), body: block.body };
+      if (typeof block.visible === 'boolean') result.visible = block.visible;
       for (const key of ['kind', 'icon', 'buttonLabel', 'buttonUrl', 'secondaryLabel', 'secondaryUrl'] as const) {
         if (block[key] != null) result[key] = block[key]!.trim();
       }

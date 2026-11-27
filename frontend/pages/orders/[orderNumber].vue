@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, CheckCircle2, Clock3, Copy, CreditCard, LockKeyhole, Mail, MapPin, Package, RefreshCw, UserRound } from '@lucide/vue';
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock3, Copy, CreditCard, LockKeyhole, Mail, MapPin, Package, RefreshCw, UserRound } from '@lucide/vue';
 import { customerWarehouseApplies, customerWarehouseAsOf, customerWarehouseLabel } from '~/shared/customer-warehouse-status';
 import { officialPaymentUrl, submitRobokassaCourseForm } from '~/shared/payment-providers';
 
@@ -132,9 +132,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <SiteShell><div class="sb-order-page sb-cart-page">
-    <div class="sb-breadcrumbs"><NuxtLink to="/">Главная</NuxtLink><span>/</span><span>Заказ</span></div>
-    <header class="sb-page-title sb-checkout-heading"><div><p>ВАШ ЗАКАЗ</p><h1>{{ validNumber ? 'Заказ ' + orderNumber : 'Заказ' }}</h1></div></header>
+  <SiteShell editorial bare-header><div class="sb-order-page sb-cart-page sd-cart sd-cart-receipt">
+    <nav class="sd-cart-toolbar" aria-label="Навигация заказа">
+      <NuxtLink to="/catalog" aria-label="Вернуться в каталог"><ArrowLeft :size="19" /></NuxtLink>
+    </nav>
+    <header class="sb-checkout-heading"><div class="sd-cart-meta"><span>SARKISIAN</span><span>Ваш заказ</span></div><h1 class="sd-heading-glow">{{ validNumber ? 'Заказ ' + orderNumber : 'Заказ' }}</h1></header>
     <div v-if="loading" class="sb-state" role="status">Загружаем защищённые данные заказа…</div>
     <section v-else-if="error || !order" class="sb-checkout-panel sb-order-access"><LockKeyhole :size="32" /><h2>Защищённый доступ к заказу</h2><p role="alert">{{ error }}</p><div class="sb-order-actions"><button class="sb-primary" @click="openAuth('login')">Войти <ArrowRight :size="18" /></button><button class="sb-checkout-secondary" @click="retry">Повторить <RefreshCw :size="18" /></button></div><NuxtLink to="/catalog" class="sb-checkout-text">Вернуться в каталог</NuxtLink></section>
     <template v-else>
@@ -154,7 +156,8 @@ onBeforeUnmount(() => {
           </section>
           <section class="sb-checkout-panel"><h2><Package :size="20" /> Состав заказа</h2><div class="sb-order-items"><article v-for="(item, index) in order.items" :key="item.id || index"><div><b>{{ item.productName || item.variant?.product?.nameRu || 'Товар' }}</b><small>{{ item.variantName || item.variant?.name }}<template v-if="item.externalSku || item.variant?.sku"> · {{ item.externalSku || item.variant?.sku }}</template></small><span>{{ item.quantity }} шт. × {{ money(item.price) }}</span></div><strong>{{ money(item.total ?? Number(item.price) * item.quantity) }}</strong></article></div></section>
         </div>
-        <aside class="sb-checkout-summary sb-checkout-panel sb-order-summary">
+        <aside class="sb-checkout-summary sb-checkout-panel sb-order-summary" :class="{ 'sd-order-paper': paid }">
+          <header v-if="paid" class="sd-order-paper-label"><b>SARKISIAN</b><p>{{ orderNumber }}</p></header>
           <p class="sb-kicker">{{ confirmed ? 'ИТОГО' : 'ПРЕДВАРИТЕЛЬНАЯ СУММА' }}</p><h2>{{ money(order.finalAmount) }}</h2>
           <div v-if="snapshot.subtotal !== undefined || order.totalAmount !== undefined"><span>{{ courseOrder ? 'Курс' : 'Товары' }}</span><b>{{ money(snapshot.subtotal ?? order.totalAmount) }}</b></div>
           <div v-if="Number(snapshot.discount ?? order.discountAmount) > 0"><span>Скидка</span><b>−{{ money(snapshot.discount ?? order.discountAmount) }}</b></div>

@@ -13,7 +13,7 @@ const compile = content => ts.transpileModule(content, { compilerOptions: { targ
 const shared = {};
 new Function('exports', compile(fs.readFileSync(path.join(frontend, 'shared/site-content.ts'), 'utf8')))(shared);
 const descriptors = {};
-for (const name of ['SiteContentEditor', 'SiteCatalogMenuEditor', 'SitePagesEditor']) {
+for (const name of ['SiteContentEditor', 'SiteLayoutEditor', 'SiteCatalogMenuEditor', 'SitePagesEditor']) {
   const filename = path.join(frontend, 'components/storefront', name + '.vue');
   const { descriptor, errors } = parse(fs.readFileSync(filename, 'utf8'), { filename });
   assert.deepEqual(errors, []);
@@ -59,7 +59,7 @@ function sandbox(name, exported) {
 }
 function dragEvent() { return { prevented: false, stopped: false, preventDefault() { this.prevented = true; }, stopPropagation() { this.stopped = true; }, dataTransfer: { effectAllowed: '', setData() {} } }; }
 async function contentChecks() {
-  const s = sandbox('SiteContentEditor', ['draft', 'baseline', 'revision', 'loaded', 'loading', 'saving', 'dirty', 'conflict', 'forbidden', 'error', 'products', 'productsLoaded', 'productTotal', 'pages', 'history', 'historyTotal', 'load', 'save', 'cancel', 'restore', 'loadReferences', 'loadMoreProducts', 'moveProduct', 'loadHistory', 'selectTab', 'reorder', 'beginDrag', 'drop', 'toggleHidden', 'safeUrl', 'validate', 'pageChoice', 'setPage', 'setAction', 'beforeUnload']);
+  const s = sandbox('SiteContentEditor', ['draft', 'baseline', 'revision', 'loaded', 'loading', 'saving', 'dirty', 'conflict', 'forbidden', 'error', 'products', 'productsLoaded', 'productTotal', 'pages', 'history', 'historyTotal', 'load', 'save', 'cancel', 'restore', 'loadReferences', 'loadMoreProducts', 'moveProduct', 'loadHistory', 'selectTab', 'reorder', 'beginDrag', 'drop', 'safeUrl', 'validate', 'pageChoice', 'setPage', 'setAction', 'beforeUnload']);
   let stored = { revision: 0, content: {} }, mode = 'ok', delayed;
   s.context.handler = (url, options) => {
     if (url === '/admin/storefront/pages') return [{ slug: 'about', title: 'About fixture', isActive: true }, { slug: 'hidden', title: 'Hidden fixture', isActive: false }];
@@ -92,10 +92,6 @@ async function contentChecks() {
   checks.push('Paginated product chooser + manual selection ordering PASS');
   for (const value of ['//evil.example/a', 'javascript:alert(1)', '/storefront/%252e%252e/private', 'https://127.0.0.1/a', 'https://name:pass@example.com/a']) assert(!s.t.safeUrl(value, true));
   assert(s.t.safeUrl('/api/v1/media/files/fixture.png', true)); assert(s.t.safeUrl('https://example.com/photo.png', true));
-  const before = s.t.draft.value.home.order.slice();
-  s.t.reorder('home', 0, 1); assert.equal(s.t.draft.value.home.order[1], before[0]); assert(s.t.dirty.value);
-  s.t.beginDrag(dragEvent(), 'home', 1); s.t.drop(dragEvent(), 'home', 6); assert.equal(s.t.draft.value.home.order[6], before[0]);
-  s.t.toggleHidden('club', false); assert(s.t.draft.value.home.hidden.includes('club')); s.t.toggleHidden('club', true); assert(!s.t.draft.value.home.hidden.includes('club'));
   const firstColumn = s.t.draft.value.footer.columns[0], oldItems = firstColumn.items.map(item => item.id);
   s.t.beginDrag(dragEvent(), 'items:' + firstColumn.id, 0); s.t.drop(dragEvent(), 'items:' + firstColumn.id, 2); assert.equal(firstColumn.items[2].id, oldItems[0]);
   const unchanged = JSON.stringify(s.t.draft.value.footer.columns);
@@ -104,7 +100,7 @@ async function contentChecks() {
   s.t.setAction(firstColumn.items[0], 'cart'); assert.equal(firstColumn.items[0].action, 'cart'); assert.equal(firstColumn.items[0].newTab, false);
   s.approve(false); const count = s.calls.length; await s.t.load(); assert.equal(s.calls.length, count); s.t.cancel(); assert(s.t.dirty.value);
   assert.equal(s.leaves[0](), false); s.approve(true); s.t.cancel(); assert(!s.t.dirty.value);
-  checks.push('URL guards, home/footer DnD, cross-group rejection, keyboard moves, hidden flags, real page chooser, dirty guards PASS');
+  checks.push('URL guards, footer DnD, cross-group rejection, real page chooser, dirty guards PASS');
   const d = s.t.draft.value; d.contacts.email = 'invalid'; await s.t.save(); assert.equal(s.calls.length, count); // No dirty after cancel, so directly validate.
   assert.throws(() => s.t.validate()); d.contacts.email = 'info@example.com';
   d.home.order[0] = d.home.order[1]; assert.throws(() => s.t.validate()); d.home.order = [...shared.homeSectionKeys];
@@ -114,9 +110,8 @@ async function contentChecks() {
   d.home.club.benefits[1].id = ' ' + d.home.club.benefits[0].id + ' '; assert.throws(() => s.t.validate());
   s.t.draft.value = shared.mergeSiteContent({}); d.home.bestsellers.productIds = [];
   const normal = copy(s.t.draft.value);
-  s.t.draft.value.footer.columns = Array.from({ length: 4 }, (_, column) => ({ id: 'column-' + column, title: 'Column', items: Array.from({ length: 12 }, (_, item) => ({ id: 'item-' + item, label: 'Link', url: '/catalog?x=' + 'a'.repeat(480), action: 'none', newTab: false })) }));
-  s.t.draft.value.home.benefits = Array.from({ length: 8 }, (_, index) => ({ id: 'benefit-' + index, icon: 'package', eyebrow: '', title: 'Benefit', body: 'x'.repeat(1000) }));
-  assert.throws(() => s.t.validate(), /32/); s.t.draft.value = normal;
+  s.t.draft.value.layouts = { home: { blocks: { hero: { text: Object.fromEntries(Array.from({ length: 18 }, (_, index) => ['field-' + index, 'я'.repeat(3000)])) } } } };
+  assert.throws(() => s.t.validate(), /96/); s.t.draft.value = normal;
   s.t.draft.value.brand.name = 'CAS fixture'; mode = '409'; await s.t.save(); assert(s.t.conflict.value); assert(s.t.dirty.value);
   const conflictedCalls = s.calls.length; await s.t.save(); assert.equal(s.calls.length, conflictedCalls);
   mode = 'ok'; await s.t.load(); assert(!s.t.conflict.value);

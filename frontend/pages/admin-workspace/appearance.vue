@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import StoreWorkspacePage from '~/components/workspace/StoreWorkspacePage.vue';
-useHead({ meta: [{ name: 'robots', content: 'noindex, nofollow' }] });
+definePageMeta({ redirect: '/admin-workspace/site-content' });
 </script>
-<template><StoreWorkspacePage page-section="appearance" /></template>
+
+<template><div /></template>

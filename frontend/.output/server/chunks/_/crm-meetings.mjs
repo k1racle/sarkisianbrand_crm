@@ -7,5 +7,5 @@ function meetingMonthDays(month) {
   return Array.from({ length: 42 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
 }
 
-export { meetingKind as a, meetingResponse as b, calendarDay as c, meetingMonthDays as m };;globalThis.__timing__.logEnd('Load chunks/_/crm-meetings');
+export { meetingResponse as a, meetingMonthDays as b, calendarDay as c, meetingKind as m };;globalThis.__timing__.logEnd('Load chunks/_/crm-meetings');
 //# sourceMappingURL=crm-meetings.mjs.map

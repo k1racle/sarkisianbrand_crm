@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { homeRegions } from '~/composables/useHomeLocale';
+defineProps<{ label?: string; russianFlag?: string }>();
 const { region, t, selectRegion } = useHomeLocale();
 const open = ref(false);
 const root = ref<HTMLElement | null>(null);
@@ -25,8 +26,9 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside));
 
 <template>
   <div ref="root" class="sh-region" @keydown="keydown" @focusout="blur">
-    <button ref="trigger" class="sh-language" :aria-label="`${t('Язык и валюта')}: ${region.label}`" aria-haspopup="menu" :aria-expanded="open" aria-controls="home-region-menu" @click="show">
-      <span class="sh-flag" :class="`sh-flag-${region.flag}`" aria-hidden="true"><span v-if="region.flag === 'eu'">✦</span></span>
+    <button ref="trigger" class="sh-language" :aria-label="(label || t('Язык и валюта')) + ': ' + region.label" aria-haspopup="menu" :aria-expanded="open" aria-controls="home-region-menu" @click="show">
+      <img v-if="region.flag === 'ru' && russianFlag" class="sh-flag" :src="russianFlag" alt="" />
+      <span v-else class="sh-flag" :class="'sh-flag-' + region.flag" aria-hidden="true"><span v-if="region.flag === 'eu'">✦</span></span>
     </button>
     <div v-if="open" id="home-region-menu" class="sh-region-popover" role="menu" :aria-label="t('Язык и валюта')">
       <button v-for="item in homeRegions" :key="item.id" role="menuitemradio" :aria-checked="region.id === item.id" @click="selectRegion(item.id); close(true)">

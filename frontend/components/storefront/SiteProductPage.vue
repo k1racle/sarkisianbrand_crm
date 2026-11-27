@@ -102,8 +102,9 @@ useStorefrontSeo({
 <template>
   <SiteShell editorial product>
     <div v-if="product" class="sp-page sh-container">
+      <SiteLayoutFlow page="product" photos>
+      <template #hero="{ text }">
       <header class="sp-masthead">
-        <NuxtLink to="/" class="sp-wordmark" :aria-label="t('На главную')"><img src="/storefront/home/hero-wordmark.svg" alt="SARKISIAN" width="1412" height="196" /></NuxtLink>
         <div class="sp-toolbar">
           <nav class="sp-breadcrumbs" :aria-label="t('Навигация по каталогу')">
             <NuxtLink to="/">{{ t('Главная') }}</NuxtLink><span aria-hidden="true">/</span><NuxtLink to="/catalog">{{ t('Каталог') }}</NuxtLink>
@@ -127,8 +128,9 @@ useStorefrontSeo({
         </div>
 
         <section class="sp-info" aria-labelledby="product-heading">
-          <div class="sp-eyebrow"><span>SARKISIAN BRAND</span><button type="button" class="sp-favorite" :class="{ 'is-active': inFavorite }" :aria-label="t(inFavorite ? 'Убрать из избранного' : 'Добавить в избранное')" :aria-pressed="Boolean(inFavorite)" @click="toggleFavorite(product.id)"><Heart :size="25" :stroke-width="1.3" :fill="inFavorite ? 'currentColor' : 'none'" /></button></div>
-          <h1 id="product-heading">{{ name }}</h1>
+          <div class="sp-eyebrow"><span>{{ text.title }}</span><button type="button" class="sp-favorite" :class="{ 'is-active': inFavorite }" :aria-label="t(inFavorite ? 'Убрать из избранного' : 'Добавить в избранное')" :aria-pressed="Boolean(inFavorite)" @click="toggleFavorite(product.id)"><Heart :size="25" :stroke-width="1.3" :fill="inFavorite ? 'currentColor' : 'none'" /></button></div>
+          <h1 id="product-heading" class="sd-heading-glow">{{ name }}</h1>
+          <p v-if="text.body">{{ text.body }}</p>
           <div class="sp-meta"><span v-if="variant?.sku || product.sku">{{ t('Артикул') }}: {{ variant?.sku || product.sku }}</span><span class="sp-stock" :class="{ 'is-unavailable': !available }">{{ t(isGiftCard ? 'Электронная карта' : available ? 'В наличии' : 'Нет в наличии') }}</span></div>
 
           <div class="sp-price" aria-live="polite" aria-atomic="true"><strong>{{ formatPrice(price, product.currency) }}</strong><del v-if="regularPrice > price">{{ formatPrice(regularPrice, product.currency) }}</del><span v-if="volume">{{ volume }}</span></div>
@@ -137,7 +139,7 @@ useStorefrontSeo({
 
           <div class="sp-buy">
             <SiteQuantityControl :quantity="quantity" :max="available" :disabled="adding || !available" @change="quantity = $event" />
-            <button type="button" class="sb-design-button sp-add" :disabled="adding || !available" @click="add"><Check v-if="added" :size="18" /><ShoppingBag v-else :size="18" :stroke-width="1.5" />{{ t(adding ? 'Добавляем…' : added ? 'Добавлено' : available ? 'Добавить в корзину' : 'Нет в наличии') }}</button>
+            <button type="button" class="sb-design-button sp-add" :disabled="adding || !available" @click="add"><Check v-if="added" :size="18" /><ShoppingBag v-else :size="18" :stroke-width="1.5" />{{ t(adding ? 'Добавляем…' : added ? 'Добавлено' : available ? text.action : 'Нет в наличии') }}</button>
           </div>
           <span class="sb-visually-hidden" role="status">{{ added ? t('Добавлено в корзину') : '' }}</span>
           <p v-if="addError" class="sp-error" role="alert">{{ addError }}</p>
@@ -147,21 +149,32 @@ useStorefrontSeo({
             <div><ShieldCheck :size="21" :stroke-width="1.3" /><span>{{ t('Оригинальный продукт') }}<small>{{ t('Напрямую от производителя') }}</small></span></div>
           </div>
 
-          <div class="sp-details">
-            <details open><summary>{{ t('О продукте') }}<span aria-hidden="true"></span></summary><div class="sp-detail-body"><p>{{ description }}</p></div></details>
-            <details><summary>{{ t('Сведения о товаре') }}<span aria-hidden="true"></span></summary><div class="sp-detail-body"><dl><div><dt>{{ t('Артикул') }}</dt><dd>{{ variant?.sku || product.sku }}</dd></div><div v-if="variant"><dt>{{ t('Вариант') }}</dt><dd>{{ t(variant.name) }}</dd></div><div v-for="[key, value] in options" :key="key"><dt>{{ t(optionLabels[key] || key) }}</dt><dd>{{ value }}</dd></div></dl></div></details>
-            <details><summary>{{ t('Покупка и возврат') }}<span aria-hidden="true"></span></summary><div class="sp-detail-body"><p>{{ t('Проверьте выбранный вариант и ознакомьтесь с условиями магазина.') }}</p><NuxtLink to="/returns">{{ t('Правила возврата') }}</NuxtLink><NuxtLink to="/oferta">{{ t('Публичная оферта') }}</NuxtLink></div></details>
-          </div>
           <NuxtLink to="/contacts" class="sp-help">{{ t('Поможем с выбором') }}<ArrowRight :size="19" :stroke-width="1.3" /></NuxtLink>
         </section>
       </div>
-
+      </template>
+      <template #details="{ text }">
+          <section class="sp-details sd-product-details">
+            <details open><summary>{{ t(text.title) }}<span aria-hidden="true"></span></summary><div class="sp-detail-body"><p>{{ description }}</p><p v-if="text.body">{{ text.body }}</p></div></details>
+            <details><summary>{{ t('Сведения о товаре') }}<span aria-hidden="true"></span></summary><div class="sp-detail-body"><dl><div><dt>{{ t('Артикул') }}</dt><dd>{{ variant?.sku || product.sku }}</dd></div><div v-if="variant"><dt>{{ t('Вариант') }}</dt><dd>{{ t(variant.name) }}</dd></div><div v-for="[key, value] in options" :key="key"><dt>{{ t(optionLabels[key] || key) }}</dt><dd>{{ value }}</dd></div></dl></div></details>
+            <details><summary>{{ t('Покупка и возврат') }}<span aria-hidden="true"></span></summary><div class="sp-detail-body"><p>{{ t('Проверьте выбранный вариант и ознакомьтесь с условиями магазина.') }}</p><NuxtLink to="/returns">{{ t('Правила возврата') }}</NuxtLink><NuxtLink to="/oferta">{{ t('Публичная оферта') }}</NuxtLink></div></details>
+          </section>
+      </template>
+      <template #story="{ text, images }">
+        <section v-if="!isGiftCard && (images.left || images.right || text.title || text.body)" class="sd-product-story">
+          <header v-if="text.title || text.body"><h2 v-if="text.title" class="sd-display sd-heading-glow">{{ text.title }}</h2><p v-if="text.body">{{ text.body }}</p></header>
+          <div><img v-for="id in ['left', 'right'].filter(key => images[key])" :key="id" :src="storefrontMediaUrl(images[id])" loading="lazy" alt="" /></div>
+        </section>
+      </template>
+      <template #recommendations="{ text }">
       <section v-if="boughtTogether.length" class="sp-recommendations" aria-labelledby="product-related-heading">
-        <header class="sp-section-heading"><p>{{ t('Дополните свой набор') }}</p><div><h2 id="product-related-heading">{{ t('Вам также может понравиться') }}</h2><NuxtLink to="/catalog" class="sp-catalog-link">{{ t('Весь каталог') }}<ArrowRight :size="32" :stroke-width="1" /></NuxtLink></div></header>
+        <header class="sp-section-heading"><p v-if="text.body">{{ t(text.body) }}</p><div><h2 id="product-related-heading" class="sd-heading-glow">{{ t(text.title) }}</h2><NuxtLink to="/catalog" class="sp-catalog-link">{{ t('Весь каталог') }}<ArrowRight :size="32" :stroke-width="1" /></NuxtLink></div></header>
         <div class="sp-related-grid"><ProductCard v-for="item in boughtTogether" :key="item.id" :product="item" catalog /></div>
       </section>
+      </template>
+      </SiteLayoutFlow>
       <section v-if="similarProducts.length" class="sp-recommendations" aria-labelledby="product-similar-heading">
-        <header class="sp-section-heading"><p>{{ t('Продолжите знакомство') }}</p><div><h2 id="product-similar-heading">{{ t('Похожие товары') }}</h2><NuxtLink :to="productCategory ? storefrontCatalogLink(productCategory) : '/catalog'" class="sp-catalog-link">{{ t('Смотреть все') }}<ArrowRight :size="32" :stroke-width="1" /></NuxtLink></div></header>
+        <header class="sp-section-heading"><p>{{ t('Продолжите знакомство') }}</p><div><h2 id="product-similar-heading" class="sd-heading-glow">{{ t('Похожие товары') }}</h2><NuxtLink :to="productCategory ? storefrontCatalogLink(productCategory) : '/catalog'" class="sp-catalog-link">{{ t('Смотреть все') }}<ArrowRight :size="32" :stroke-width="1" /></NuxtLink></div></header>
         <div class="sp-related-grid"><ProductCard v-for="item in similarProducts" :key="item.id" :product="item" catalog /></div>
       </section>
       <NuxtLink to="/catalog" class="sp-back sb-design-button"><ArrowLeft :size="18" />{{ t('Вернуться в каталог') }}</NuxtLink>

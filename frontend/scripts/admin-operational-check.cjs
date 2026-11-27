@@ -37,6 +37,10 @@ function harness(file, query = {}, props = {}) {
     require(name) {
       if (name === 'vue') return { ...Vue, onMounted: fn => { lifecycle.mounted = fn; }, onUnmounted: fn => { lifecycle.unmounted = fn; } };
       if (name === '@lucide/vue') return new Proxy({}, { get: () => () => null });
+      if (name === '~/shared/crm-task-draft') return { crmTaskDraft: task => { const copy = clone(task); copy.status = copy.workflowStatus || copy.status; for (const field of ['startDate', 'dueDate']) copy[field] = copy[field] ? String(copy[field]).slice(0, 10) : ''; return copy; } };
+      if (name === '~/shared/request-key') return { requestKey: () => 'qa-request-key' };
+      if (name === '~/shared/crm-workspace') return { crmDestination: () => undefined };
+      if (name === '~/shared/marketplace-workspace') return { marketplaceWorkspaceSection: section => section === 'orders' ? 'orders' : ['integrations', 'settings'].includes(section) ? 'integrations' : 'dashboard' };
       throw new Error('Unmocked import: ' + name);
     },
     onMounted: fn => { lifecycle.mounted = fn; },
@@ -47,6 +51,10 @@ function harness(file, query = {}, props = {}) {
     useRoute: () => route,
     useRouter: () => ({ beforeEach: fn => { lifecycle.guard = fn; return () => {}; } }),
     useRuntimeConfig: () => ({ public: { apiBase: 'http://mock.invalid/api/v1' } }),
+    useHead: () => {},
+    useCatalogDialog: () => ({ panel: Vue.ref(null), keyboard: () => {} }),
+    useWorkspaceAccess: () => ({ can: () => true, ready: Vue.ref(true) }),
+    useCrmCardDrag: () => ({ finish: () => {} }),
     useWorkspaceSession: () => ({ token: Vue.ref('mock-not-a-jwt'), user: Vue.ref({ id: 'qa-operator', role: 'ADMIN', email: 'operator@example.invalid' }) }),
     useContextMenu: () => ({ openContextMenu: (...args) => menus.push(args), copyText: () => {} }),
     navigateTo: async (target, options) => { navigations.push({ target: clone(target), options: options && clone(options) }); },
@@ -69,8 +77,8 @@ function harness(file, query = {}, props = {}) {
   return { api, state, calls, navigations, menus, lifecycle, route, events };
 }
 const task = () => ({ id: 'qa-task', title: 'Synthetic task', description: '', status: 'TODO', priority: 'MEDIUM', progress: 0, startDate: '2026-09-16T00:00:00Z', dueDate: '2026-09-20T00:00:00Z', assignedToId: 'qa-operator', comments: [], _count: { comments: 0 } });
-const ticket = () => ({ id: 'qa-ticket', number: 'QA-001', subject: 'Synthetic ticket', queue: 'Первая линия', source: 'EMPLOYEE', status: 'NEW', priority: 'MEDIUM', assignedToId: 'qa-operator', comments: [] });
-const order = (status = 'NEW') => ({ id: 'qa-order', externalId: 'QA-001', orderNumber: 'QA-OMS-001', channel: 'OZON', status });
+const ticket = () => ({ id: 'qa-ticket', number: 'QA-001', subject: 'Synthetic ticket', queue: 'Первая линия', source: 'EMPLOYEE', status: 'NEW', priority: 'MEDIUM', assignedToId: 'qa-operator', comments: [], canWrite: true });
+const order = (status = 'NEW') => ({ id: 'qa-order', externalId: 'QA-001', orderNumber: 'QA-OMS-001', channel: 'OZON', status, canWrite: true });
 const rejected = () => { throw { data: { message: 'Synthetic denied request' } }; };
 function defer() { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; }
 const tests = [];
@@ -87,7 +95,7 @@ test('task draft is detached; cancel respects dirty confirmation', () => {
 test('failed task save preserves draft and list; retry commits detached success', async () => {
   const h = taskHarness(); h.api.selected.value.title = 'Saved task'; h.state.handler = rejected;
   await h.api.saveSelected(); assert.equal(h.api.tasks.value[0].title, 'Synthetic task'); assert.equal(h.api.selected.value.title, 'Saved task'); assert.ok(h.api.error.value); assert.equal(h.api.saving.value, false);
-  h.state.handler = (endpoint, options) => ({ ...task(), ...options.body }); await h.api.saveSelected();
+  const saved = { ...task(), title: 'Saved task' }; h.state.handler = endpoint => endpoint === '/crm/tasks' ? [saved] : saved; await h.api.saveSelected();
   assert.equal(h.api.tasks.value[0].title, 'Saved task'); assert.equal(h.api.dirty.value, false);
   h.api.selected.value.title = 'Another draft'; assert.equal(h.api.tasks.value[0].title, 'Saved task');
 });
@@ -112,7 +120,7 @@ test('comment failure preserves text; successful comment does not save task draf
 });
 test('task archive failure retains list; retry removes only on success', async () => {
   const h = taskHarness(); h.state.handler = rejected; await h.api.archiveTask(h.api.tasks.value[0]); assert.equal(h.api.tasks.value.length, 1);
-  h.state.handler = () => ({}); await h.api.archiveTask(h.api.tasks.value[0]); assert.equal(h.api.tasks.value.length, 0); assert.equal(h.api.selected.value, null);
+  h.state.handler = endpoint => endpoint === '/crm/tasks' ? [] : ({}); await h.api.archiveTask(h.api.tasks.value[0]); assert.equal(h.api.tasks.value.length, 0); assert.equal(h.api.selected.value, null);
 });
 test('task comment is single-flight and draft remains detached', async () => {
   const h = taskHarness(), pending = defer(); h.api.comment.value = 'Synthetic comment'; h.state.handler = () => pending.promise;
@@ -265,6 +273,28 @@ test('integration single-flight blocks close and duplicate save', async () => {
   const h=harness(files[4]), pending=defer(); h.api.edit(integrationFixture()); h.state.handler=()=>pending.promise;
   const first=h.api.save(); await h.api.save(); assert.equal(h.calls.length,1); assert.equal(h.api.close({type:'click'}),false); assert.equal(h.lifecycle.leave(),false);
   pending.resolve(integrationFixture()); await first; assert.equal(h.api.selected.value,null); assert.deepEqual(clone(h.api.draft.secrets),{});
+});
+test('SMTP acceptance posts only the explicit recipient', async () => {
+  const h = harness(files[4]); h.api.smtpRecipient.value = 'admin@example.test';
+  h.state.handler = () => ({ success: true, message: 'SMTP accepted' });
+  await h.api.testSmtp();
+  assert.equal(h.calls.length, 1);
+  assert.equal(h.calls[0].endpoint, '/system-settings/integrations/smtp/test');
+  assert.equal(h.calls[0].method, 'POST');
+  assert.deepEqual(clone(h.calls[0].body), { recipient: 'admin@example.test' });
+  assert.match(h.api.notice.value, /SMTP accepted/);
+});
+test('CDEK acceptance uses the read-only provider endpoint after saving settings', async () => {
+  const h = harness(files[4]), fixture = { ...integrationFixture(), key: 'CDEK', isEnabled: true };
+  h.api.edit(fixture);
+  h.state.handler = endpoint => endpoint === '/shipping/cdek/test' ? { success: true, message: 'CDEK read-only check passed' } : endpoint === '/system-settings/integrations' ? [fixture] : fixture;
+  await h.api.testCurrent();
+  assert.deepEqual(h.calls.map(call => [call.endpoint, call.method]), [
+    ['/system-settings/integrations/CDEK', 'PUT'],
+    ['/shipping/cdek/test', 'POST'],
+    ['/system-settings/integrations', 'GET'],
+  ]);
+  assert.match(h.api.notice.value, /read-only/);
 });
 test('bot command close respects dirty state and event arguments', () => {
   const h=harness(files[5]); h.api.edit(); h.api.draft.title='Unsaved'; h.state.confirm=false;

@@ -49,5 +49,5 @@ function salonMinute(date, timeZone) {
   return Number((_a = p.find((x) => x.type === "hour")) == null ? void 0 : _a.value) * 60 + Number((_b = p.find((x) => x.type === "minute")) == null ? void 0 : _b.value);
 }
 
-export { salonDay as a, salonCalendarPeriod as b, salonInstant as c, salonMinute as d, salonMonthDays as e, shiftSalonDay as s };;globalThis.__timing__.logEnd('Load chunks/_/salon-calendar');
+export { salonDay as a, salonInstant as b, salonMinute as c, salonCalendarPeriod as d, salonMonthDays as e, shiftSalonDay as s };;globalThis.__timing__.logEnd('Load chunks/_/salon-calendar');
 //# sourceMappingURL=salon-calendar.mjs.map

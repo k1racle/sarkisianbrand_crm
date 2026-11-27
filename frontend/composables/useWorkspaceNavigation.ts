@@ -107,7 +107,6 @@ export const WORKSPACE_NAVIGATION: readonly WorkspaceGroup[] = [
     { id: 'gift-cards', label: 'Подарочные карты', to: '/admin-workspace/gift-cards', anyOf: ['gift_card_product.read', 'gift_cards.read'], roles: MARKETING, keywords: 'сертификаты номиналы' },
   ] },
   { id: 'site', label: 'Сайт', description: 'Витрина, содержание страниц и навигация магазина.', icon: 'Palette', items: [
-    { id: 'appearance', label: 'Витрина и баннеры', to: '/admin-workspace/appearance', permission: 'catalog.read', roles: SITE, keywords: 'главная фото категории соцсети меню' },
     { id: 'site-content', label: 'Контент сайта', to: '/admin-workspace/site-content', permission: 'catalog.read', roles: SITE, keywords: 'главная блоки тексты' },
     { id: 'pages', label: 'Страницы сайта', to: '/admin-workspace/pages', permission: 'catalog.read', roles: SITE, keywords: 'доставка контакты оферта политика' },
     { id: 'catalog-menu', label: 'Меню каталога', to: '/admin-workspace/catalog-menu', permission: 'catalog.read', roles: SITE, keywords: 'категории навигация' },

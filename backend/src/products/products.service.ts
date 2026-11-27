@@ -223,7 +223,8 @@ export class ProductsService {
   async storefrontPage(slug: string) {
     const page = await this.prisma.storefrontPage.findFirst({ where: { slug, isActive: true } });
     if (!page) throw new NotFoundException('Страница не найдена');
-    return page;
+    const blocks = Array.isArray(page.blocks) ? page.blocks.filter(block => !(block && typeof block === 'object' && !Array.isArray(block) && block.visible === false)) : page.blocks;
+    return { ...page, blocks };
   }
 
   async storefrontMedia(fileName: string) {

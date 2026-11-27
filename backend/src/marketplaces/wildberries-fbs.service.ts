@@ -68,6 +68,24 @@ export class WildberriesFbsService implements OnModuleInit, OnModuleDestroy {
     return { row, token };
   }
 
+  async testConnection() {
+    try {
+      if (process.env.STOREFRONT_EXTERNAL_CALLS_ENABLED !== 'true') throw new BadRequestException('Внешние вызовы отключены. Разрешите их только на изолированном стенде');
+      const settings = await this.settings();
+      const end = Math.floor(Date.now() / 1000);
+      const client = new WildberriesFbsClient(settings.token, settings.row.environment);
+      const page = await client.orders(end - 3600, end, 0);
+      await client.statuses(page.orders.map((order: any) => order?.id));
+      const message = 'Wildberries API доступен; заказы и статусы FBS прочитаны без импорта';
+      await this.prisma.ecosystemIntegration.update({ where: { key: 'WILDBERRIES' }, data: { status: 'CONNECTED', lastTestAt: new Date(), lastTestMessage: message } });
+      return { success: true, message };
+    } catch (error) {
+      const message = String((error as Error)?.message || error).slice(0, 500);
+      await this.prisma.ecosystemIntegration.updateMany({ where: { key: 'WILDBERRIES' }, data: { status: 'ERROR', lastTestAt: new Date(), lastTestMessage: message } });
+      throw error;
+    }
+  }
+
   async sync(actorId: string) {
     await this.oms.assertMarketplaceImport(actorId);
     const settings = await this.settings();

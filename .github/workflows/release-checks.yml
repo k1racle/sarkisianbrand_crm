@@ -92,7 +92,7 @@ jobs:
         working-directory: frontend
       - run: npm run prebuild && npm run check:ui-css && npm run check:workspace-routes
         working-directory: frontend
-      - run: npm run check:crm-design
+      - run: npm run check:crm-design && npm run check:admin-usability
         working-directory: frontend
       - run: node scripts/lms-live-validation-check.cjs
         working-directory: frontend

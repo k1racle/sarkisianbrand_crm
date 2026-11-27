@@ -39,7 +39,7 @@ useSeoMeta({ title: 'Избранное — SARKISIAN BRAND' });
 <template>
   <SiteShell><div class="sb-simple-page">
     <div class="sb-breadcrumbs"><NuxtLink to="/">Главная</NuxtLink><span>/</span><span>Избранное</span></div>
-    <div class="sb-page-title"><p>ВАША ПОДБОРКА</p><h1>Избранное</h1></div>
+    <div class="sb-page-title"><p>ВАША ПОДБОРКА</p><h1 class="sd-heading-glow">Избранное</h1></div>
     <div v-if="loading" class="sb-state" role="status">Загружаем товары…</div>
     <div v-else-if="error" class="sb-state"><p role="alert">{{ error }}</p><button type="button" class="sb-primary" @click="load(true)">Повторить загрузку</button></div>
     <template v-else>

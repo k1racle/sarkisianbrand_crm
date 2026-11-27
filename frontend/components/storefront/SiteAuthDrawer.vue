@@ -67,7 +67,7 @@ async function social(provider: 'yandex' | 'vk') {
           <div class="sd-content sd-auth-content">
           <header class="sd-heading sd-auth-heading">
             <span>Личный кабинет</span>
-            <h2 id="auth-drawer-title">{{ resetting ? 'Восстановить пароль' : mode === 'login' ? 'Вход' : 'Регистрация' }}</h2>
+            <h2 id="auth-drawer-title" class="sd-heading-glow">{{ resetting ? 'Восстановить пароль' : mode === 'login' ? 'Вход' : 'Регистрация' }}</h2>
             <p>{{ resetting ? 'Отправим ссылку для смены пароля на ваш email.' : mode === 'login' ? 'Войдите, чтобы продолжить покупки.' : 'Бонусы и история заказов — в одном месте.' }}</p>
           </header>
 

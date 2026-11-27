@@ -29,7 +29,8 @@ const { data, pending, error, refresh } = await useFetch<any>('/products', { key
 const { data: filterData, error: filterError, refresh: refreshFilters } = await useFetch<any>('/products/filters', { key: 'catalog-design-facets', baseURL: apiBase });
 const facets = computed(() => ({ categories: [], purposes: [], features: [], volumes: [], price: { min: 0, max: 0 }, ...filterData.value }));
 const selectedCategory = computed(() => model.value.categories.length === 1 ? facets.value.categories.find((category: any) => category.slug === model.value.categories[0]) : null);
-const catalogTitle = computed(() => t(selectedCategory.value?.nameRu || 'Каталог'));
+const { allBlocks } = useSiteLayout('catalog');
+const catalogTitle = computed(() => t(selectedCategory.value?.nameRu || allBlocks.value.find(block => block.id === 'filters')?.text.title || 'Каталог'));
 const collectionWordScale = computed(() => Math.min(1, 4 / Array.from(catalogTitle.value).length));
 const categoryDescription = computed(() => typeof selectedCategory.value?.description === 'string' ? selectedCategory.value.description : selectedCategory.value?.description?.ru || '');
 const products = computed(() => data.value?.items || []);
@@ -50,29 +51,35 @@ useStorefrontSeo({ title: () => `${selectedCategory.value?.nameRu || 'Катал
 <template>
   <SiteShell editorial catalog>
     <div class="sc-page">
-      <header class="sc-hero sh-container">
-        <NuxtLink to="/" class="sc-wordmark" aria-label="SARKISIAN — на главную"><img src="/storefront/home/hero-wordmark.svg" alt="SARKISIAN" width="1412" height="196" fetchpriority="high" /></NuxtLink>
-        <div class="sc-hero-copy"><p>{{ t('Премиальный бренд для мастеров маникюра, который понимает профессию изнутри.') }}<br />{{ t('Материалы, которые помогают работать быстрее и увереннее') }}</p><span>{{ t('От мастера — к мастерам') }}</span></div>
-      </header>
+      <SiteLayoutFlow page="catalog" photos>
+      <template #hero="{ text }">
+        <SiteDesktopHero :title="text.title" :body="text.body" :slogan="text.slogan" :level="2" compact heading-glow />
+      </template>
+      <template #filters="{ text }">
       <section class="sc-catalog sh-container" aria-labelledby="catalog-heading">
         <header class="sc-heading">
-          <h1 id="catalog-heading" :class="{ 'sc-category-title': selectedCategory }">{{ catalogTitle }}</h1>
+          <h1 id="catalog-heading" class="sd-heading-glow" :class="{ 'sc-category-title': selectedCategory }">{{ catalogTitle }}</h1>
           <button type="button" class="sc-favorites" :aria-label="t('Избранное')" @click="openFavorites"><Heart :stroke-width="1.5" /><span v-if="favoriteIds.length">{{ favoriteIds.length }}</span></button>
         </header>
-        <p v-if="categoryDescription" class="sc-category-description">{{ categoryDescription }}</p>
+        <p v-if="categoryDescription || text.body" class="sc-category-description">{{ categoryDescription || text.body }}</p>
         <p v-if="filterError" class="sc-state" role="alert">{{ t('Не удалось загрузить фильтры.') }} <button type="button" class="sb-design-button" @click="refreshFilters()">{{ t('Повторить') }}</button></p>
         <SiteCatalogDesignFilters :model="model" :facets="facets" @apply="apply" @reset="reset" />
-        <section class="sc-results" :aria-label="t('Товары')" :aria-busy="pending">
+      </section>
+      </template>
+      <template #products="{ text }">
+        <section class="sc-results sh-container" :aria-label="t(text.title)" :aria-busy="pending">
+          <p v-if="text.body" class="sc-category-description">{{ t(text.body) }}</p>
           <div v-if="pending" class="sc-state" role="status">{{ t('Загружаем товары…') }}</div>
           <div v-else-if="error" class="sc-state" role="alert"><p>{{ t('Не удалось загрузить каталог.') }}</p><button type="button" class="sb-design-button" @click="refresh()">{{ t('Повторить') }}</button></div>
           <div v-else-if="products.length" class="sc-product-grid" :class="`sc-count-${products.length}`">
             <span class="sc-collection-word" :style="{ '--sc-word-scale': collectionWordScale }" aria-hidden="true">{{ catalogTitle }}</span>
             <ProductCard v-for="product in products" :key="product.id" :product="product" :volumes="model.volumes" catalog />
           </div>
-          <div v-else class="sc-state"><h2>{{ t('Товары не найдены') }}</h2><p>{{ t('Измените параметры или сбросьте фильтры.') }}</p><button type="button" class="sb-design-button" @click="reset">{{ t('Сбросить фильтры') }}</button></div>
+          <div v-else class="sc-state"><h2>{{ t(text.empty) }}</h2><p>{{ t(text.hint) }}</p><button type="button" class="sb-design-button" @click="reset">{{ t('Сбросить фильтры') }}</button></div>
           <nav v-if="pagination.pages > 1" class="sc-pagination" :aria-label="t('Страницы каталога')"><button type="button" :disabled="model.page <= 1" :aria-label="t('Предыдущая страница')" @click="changePage(model.page - 1)"><ChevronLeft :size="20" /></button><span>{{ model.page }} / {{ pagination.pages }}</span><button type="button" :disabled="model.page >= pagination.pages" :aria-label="t('Следующая страница')" @click="changePage(model.page + 1)"><ChevronRight :size="20" /></button></nav>
         </section>
-      </section>
+      </template>
+      </SiteLayoutFlow>
     </div>
   </SiteShell>
 </template>

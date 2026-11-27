@@ -4,8 +4,7 @@ import { ArrowRight, ChevronLeft, ShoppingBag, Trash2, X } from '@lucide/vue';
 const props = defineProps<{ open: boolean }>();
 const emit = defineEmits<{ close: []; 'after-leave': [] }>();
 const motionDuration = useStorefrontMotion();
-const config = useRuntimeConfig();
-const { cartSession, cart, cartCount, loadCart, authHeaders } = useStorefront();
+const { cart, cartCount, loadCart, setCartItemQuantity } = useStorefront();
 const loading = ref(false);
 const busy = ref(''); const error = ref('');
 function message(exception: any) { return Array.isArray(exception?.data?.message) ? exception.data.message.join('. ') : exception?.data?.message || 'Не удалось обновить корзину. Попробуйте ещё раз.'; }
@@ -18,25 +17,12 @@ const countLabel = computed(() => {
 
 async function change(item: any, quantity: number) {
   if (busy.value) return; busy.value = item.id; error.value = '';
-  try {
-  cart.value = await $fetch(`/cart/items/${item.id}`, {
-    baseURL: config.public.apiBase,
-    method: 'PATCH',
-    headers: { ...authHeaders.value, 'x-cart-session': cartSession.value },
-    body: { quantity: Math.max(1, quantity) },
-  });
-  } catch (exception) { error.value = message(exception); } finally { busy.value = ''; }
+  try { await setCartItemQuantity(item.id, Math.max(0, quantity)); }
+  catch (exception) { error.value = message(exception); } finally { busy.value = ''; }
 }
 
 async function remove(item: any) {
-  if (busy.value) return; busy.value = item.id; error.value = '';
-  try {
-  cart.value = await $fetch(`/cart/items/${item.id}`, {
-    baseURL: config.public.apiBase,
-    method: 'DELETE',
-    headers: { ...authHeaders.value, 'x-cart-session': cartSession.value },
-  });
-  } catch (exception) { error.value = message(exception); } finally { busy.value = ''; }
+  await change(item, 0);
 }
 
 watch(() => props.open, async (value) => {
@@ -57,7 +43,7 @@ watch(() => props.open, async (value) => {
             <button type="button" aria-label="Закрыть" @click="emit('close')"><X :size="32" :stroke-width="1.5" /></button>
           </div>
           <div class="sd-content">
-          <header class="sd-heading sd-cart-heading"><h2 id="cart-drawer-title">Корзина</h2><span aria-live="polite">{{ countLabel }}</span></header>
+          <header class="sd-heading sd-cart-heading"><h2 id="cart-drawer-title" class="sd-heading-glow">Корзина</h2><span aria-live="polite">{{ countLabel }}</span></header>
 
           <p v-if="error" class="sb-form-error" role="alert">{{ error }}</p>
           <div v-if="loading" class="sb-drawer-state">Загружаем корзину…</div>

@@ -1,74 +1,118 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowRight, ArrowUpRight, Gift, Link2, UserRound } from '@lucide/vue';
 import { safeSiteContentUrl } from '~/shared/site-content';
 
 const props = defineProps<{ page: any }>();
+const { openAuth } = useStorefrontPanels();
+const { user } = useStorefront();
+const { storefrontMediaUrl } = useStorefrontContent();
 const referral = computed(() => (props.page.blocks || []).find((block: any) => block.id === 'referral') || {});
-const paragraphs = computed(() => String(referral.value.body || '').split(/\n+/).filter(Boolean));
 const actionUrl = computed(() => safeSiteContentUrl(referral.value.buttonUrl) ? referral.value.buttonUrl : '/account?tab=referrals');
-const actionLabel = computed(() => referral.value.buttonLabel || 'Моя ссылка и бонусы');
+const join = () => user.value ? navigateTo(actionUrl.value) : openAuth('register');
+const formats = [{ key: 'buyers', to: '/club' }, { key: 'salons', to: '/business' }, { key: 'authors', to: '/partnerships#bloggers' }];
 </script>
 
 <template>
-  <article class="sb-referrals-page">
-    <section class="sb-referrals-hero" aria-labelledby="referrals-title">
-      <div class="sb-referrals-hero__intro">
-        <h1 id="referrals-title"><span>SARK</span><span>ISIAN</span><span>CLUB</span></h1>
-        <p>{{ page.lead || 'Рассказывайте друзьям о любимых материалах SARKISIAN и получайте бонусы за их покупки.' }}</p>
-      </div>
-      <div class="sb-referrals-hero__aside">
-        <span class="sb-referrals-rule"></span>
-        <p>Порекомендуйте то, чем сами работаете. Друзья оформят заказ по вашей ссылке, а бонусы появятся в личном кабинете.</p>
-        <NuxtLink :to="actionUrl">{{ actionLabel }} <ArrowUpRight :size="18" aria-hidden="true" /></NuxtLink>
-      </div>
-      <a class="sb-referrals-scroll" href="#how-it-works" aria-label="Как работает программа"><ArrowDown :size="20" /></a>
-    </section>
-
-    <section class="sb-referrals-manifesto" aria-label="Как работает клуб">
-      <div class="sb-referrals-manifesto__line"><h2>ОДИН КЛУБ</h2><p>Для тех, кто выбирает SARKISIAN и делится находками с друзьями.</p></div>
-      <div class="sb-referrals-manifesto__line sb-referrals-manifesto__line--second"><h2>СВОЙ ФОРМАТ</h2><span>Личные покупки и рекомендации — в одном кабинете</span></div>
-      <div class="sb-referrals-benefits">
-        <p><Link2 :size="18" /> Ваша персональная ссылка</p>
-        <p><Gift :size="18" /> Бонусы за подходящие покупки</p>
-        <p><UserRound :size="18" /> Баланс и начисления в кабинете</p>
-      </div>
-    </section>
-
-    <section class="sb-referrals-brand" aria-label="SARKISIAN CLUB">
-      <p>Покупайте любимое</p>
-      <h2><span>SARK</span><span>ISIAN</span><span>CLUB</span></h2>
-      <p>Получайте больше</p>
-      <NuxtLink :to="actionUrl">О клубе <ArrowRight :size="16" /></NuxtLink>
-      <NuxtLink :to="actionUrl">Вступить в клуб <ArrowRight :size="16" /></NuxtLink>
-    </section>
-
-    <section id="how-it-works" class="sb-referrals-story">
-      <div class="sb-referrals-story__copy">
-        <p class="sb-referrals-story__intro">Расскажите друзьям о SARKISIAN по персональной ссылке. За подходящие покупки приглашённых клиентов начисляются бонусы для следующих заказов на сайте.</p>
-        <p class="sb-referrals-story__lead">ОТ МАСТЕРА — ДРУЗЬЯМ</p>
-        <div v-if="paragraphs.length" class="sb-referrals-story__body">
-          <p v-for="(text, index) in paragraphs" :key="index">{{ text }}</p>
-        </div>
-        <p v-else class="sb-referrals-story__body">Отправьте друзьям персональную ссылку. Когда они оформят подходящий заказ, вам начислят бонусы для следующих покупок на сайте.</p>
-        <NuxtLink class="sb-referrals-link" :to="actionUrl">{{ actionLabel }} <ArrowRight :size="18" aria-hidden="true" /></NuxtLink>
-      </div>
-      <div class="sb-referrals-media" aria-label="Любимые материалы SARKISIAN">
-        <a href="/catalog" aria-label="Перейти в каталог SARKISIAN"><img src="/storefront/svetlana-creator-youtube.jpg" alt="Мастер рассказывает о любимых материалах SARKISIAN" /></a>
-        <a href="/catalog" aria-label="Выбрать материалы SARKISIAN"><img src="/storefront/products/gel-skorostnoy-011-30-ml.jpg" alt="Скоростной гель SARKISIAN" /></a>
-      </div>
-    </section>
-
-    <section class="sb-referrals-how" aria-labelledby="referrals-how-title">
-      <div class="sb-referrals-how__heading">
-        <h2 id="referrals-how-title"><span>КЛУБ</span><span>ПОДСТРАИВАЕТСЯ</span><span>ПОД ВАШУ</span><span>РАБОТУ</span></h2>
-        <p>Делитесь тем, что сами выбираете для работы. А бонусы используйте для новых покупок.</p>
-      </div>
-      <div class="sb-referrals-how__gallery">
-        <figure><img src="/storefront/products/nozhnitsy-pro-pravsha.jpg" alt="Ножницы SARKISIAN для профессионального маникюра" /><NuxtLink :to="actionUrl">О клубе <ArrowRight :size="16" /></NuxtLink></figure>
-        <figure><img src="/storefront/products/gel-skorostnoy-111-30-ml.jpg" alt="Густой скоростной гель SARKISIAN" /><NuxtLink :to="actionUrl">О клубе <ArrowRight :size="16" /></NuxtLink></figure>
-        <figure><img src="/storefront/products/gel-skorostnoy-021-shimmer-30-ml.jpg" alt="Скоростной гель с шиммером SARKISIAN" /><NuxtLink :to="actionUrl">О клубе <ArrowRight :size="16" /></NuxtLink></figure>
-      </div>
-      <NuxtLink class="sb-referrals-link" :to="actionUrl">{{ actionLabel }} <ArrowRight :size="18" aria-hidden="true" /></NuxtLink>
-    </section>
+  <article class="sd-referrals">
+    <SiteLayoutFlow page="referrals" photos>
+      <template #hero="{ text }">
+        <section class="sd-referrals-hero sh-container">
+          <h1 class="sd-referrals-hero-title" :aria-label="text.first + text.second + ' ' + text.third">
+            <span v-for="key in ['first', 'second', 'third']" :key="key" class="sd-heading-glow sd-heading-glow--right">{{ text[key] }}</span>
+          </h1>
+          <p class="sd-referrals-intro">{{ text.body }}</p><p class="sd-referrals-note">{{ text.note }}</p><p class="sd-referrals-subtext">{{ text.subtext }}</p>
+        </section>
+      </template>
+      <template #manifesto="{ text }">
+        <section class="sd-referrals-manifesto sh-container">
+          <div class="sd-referrals-section-top"><h2 class="sd-display sd-heading-glow sd-heading-glow--right">{{ text.title }}</h2><div><NuxtLink :to="actionUrl">{{ text.secondary }}</NuxtLink><button class="sh-pill" type="button" @click="join">{{ text.action }}</button></div></div>
+          <div class="sd-referrals-manifesto-line"><strong class="sd-display sd-heading-glow sd-heading-glow--right">{{ text.left }}</strong><p>{{ text.body }}</p><strong class="sd-display sd-heading-glow sd-heading-glow--right">{{ text.right }}</strong></div>
+          <div class="sd-referral-benefits"><p>{{ text.balance }}</p><p>{{ text.level }}</p><p>{{ text.bonus }}</p></div>
+        </section>
+      </template>
+      <template #club="{ text }">
+        <section class="sh-club sh-container">
+          <p>{{ text.body }}</p>
+          <h2 class="sd-club-word">
+            <span v-for="key in ['first', 'second', 'third']" :key="key" class="sd-heading-glow sd-heading-glow--right">{{ text[key] }}</span>
+          </h2>
+          <p>{{ text.note }}</p>
+          <div class="sh-club-actions"><NuxtLink to="/club" class="sh-pill">{{ text.secondary }}</NuxtLink><button type="button" class="sh-pill" @click="join">{{ text.action }}</button></div>
+        </section>
+      </template>
+      <template #referral="{ text, images }"><SiteDesktopReferralBand :text="text" :images="images" to="#how-it-works" heading-shift /></template>
+      <template #formats="{ text, images }">
+        <section id="how-it-works" class="sd-referral-formats sh-container">
+          <div><h2 class="sd-display sd-heading-glow sd-heading-glow--right">{{ text.title }}</h2><p>{{ text.body }}</p></div>
+          <div class="sd-format-gallery">
+            <figure v-for="item in formats" :key="item.key">
+              <NuxtLink :to="item.to"><img v-if="images[item.key]" :src="storefrontMediaUrl(images[item.key])" alt="" loading="lazy" /></NuxtLink>
+              <figcaption>{{ text[item.key] }}<NuxtLink :to="item.to" class="sh-pill">{{ text.action }}</NuxtLink></figcaption>
+            </figure>
+          </div>
+        </section>
+      </template>
+      <template #action="{ text }">
+        <section class="sd-referrals-final sh-container">
+          <h2 class="sd-display sd-heading-glow sd-heading-glow--right">{{ text.title }}</h2><p>{{ text.body }}</p>
+          <div><NuxtLink to="/contacts" class="sh-pill">{{ text.secondary }}</NuxtLink><NuxtLink :to="actionUrl" class="sh-pill">{{ text.action }}</NuxtLink></div>
+        </section>
+      </template>
+    </SiteLayoutFlow>
   </article>
 </template>
+
+<style scoped>
+@media (min-width: 1101px) {
+  .sd-referrals {
+    --referral-unit: calc(min(100vw, 1512px) / 1512);
+  }
+
+  .sd-referrals:has(> [data-site-block="hero"]:first-child) {
+    padding-top: max(0px, calc(193.37 * var(--referral-unit) - var(--sd-head-size)));
+  }
+
+  .sd-referrals-hero {
+    grid-template-columns:
+      [first] calc(368.65 * var(--referral-unit))
+      [second] calc(186.36 * var(--referral-unit))
+      [copy] calc(188.77 * var(--referral-unit))
+      [third] minmax(0, 1fr);
+    grid-template-rows:
+      minmax(calc(155.92 * var(--referral-unit)), auto)
+      minmax(calc(153.12 * var(--referral-unit)), auto)
+      minmax(calc(157 * var(--referral-unit)), auto) auto;
+    align-items: start;
+    gap: 0;
+    padding-inline: calc(99.99 * var(--referral-unit)) 0;
+  }
+
+  .sd-referrals-hero-title > span {
+    justify-self: start;
+    letter-spacing: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .sd-referrals-hero-title > span:nth-child(1) {
+    grid-area: 1 / first / span 1 / copy;
+    font-size: calc(175.14 * var(--referral-unit));
+    line-height: calc(155.92 * var(--referral-unit));
+  }
+
+  .sd-referrals-hero-title > span:nth-child(2) {
+    grid-area: 2 / second / span 1 / -1;
+    font-size: calc(176.63 * var(--referral-unit));
+    line-height: calc(153.12 * var(--referral-unit));
+  }
+
+  .sd-referrals-hero-title > span:nth-child(3) {
+    grid-area: 3 / third / span 1 / -1;
+    font-size: calc(174.33 * var(--referral-unit));
+    line-height: calc(157 * var(--referral-unit));
+  }
+
+  .sd-referrals-intro { grid-area: 1 / copy / span 1 / -1; max-width: calc(620 * var(--referral-unit)); }
+  .sd-referrals-note { grid-area: 3 / first / span 1 / third; align-self: start; margin-top: calc(33.36 * var(--referral-unit)); }
+  .sd-referrals-subtext { grid-area: 4 / second / span 1 / -1; padding-top: calc(29.36 * var(--referral-unit)); }
+}
+</style>

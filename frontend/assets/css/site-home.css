@@ -314,7 +314,7 @@
 .sh-dock button { width:46px; height:46px; padding:6px; border-radius:50%; transition:background .2s,box-shadow .2s; }
 .sh-dock button:hover { background:#d96a2f2b; box-shadow:0 0 24px #d96a2f36; }
 .sh-dock button:focus-visible { outline:2px solid var(--site-text); outline-offset:2px; }
-.sh-reveal { opacity:0; translate:0 24px; transition:opacity .8s ease,translate .8s cubic-bezier(.2,.7,.2,1); }
+.sh-reveal { opacity:0; translate:0 24px; transition:opacity .8s ease,translate .8s cubic-bezier(.2,.7,.2,1),text-shadow .6s; }
 .sh-reveal.is-revealed { opacity:1; translate:0 0; }
 .sh-product-label { transition:border-color .3s,color .3s,box-shadow .3s; }
 .sh-product-image,.sh-orbit-chip { transition:scale .4s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s; }

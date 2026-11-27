@@ -659,7 +659,7 @@ watch(() => session.token.value, (value, previous) => {
   <main data-v-ui-5c3d2dc5697c class="portal">
     <header data-v-ui-5c3d2dc5697c class="top">
       <div data-v-ui-5c3d2dc5697c>
-        <h1 data-v-ui-5c3d2dc5697c>{{ currentTitle[1] }}</h1>
+        <h1 data-v-ui-5c3d2dc5697c class="sd-heading-glow">{{ currentTitle[1] }}</h1>
         <span data-v-ui-5c3d2dc5697c>{{ currentTitle[2] }}</span>
       </div>
       <div data-v-ui-5c3d2dc5697c class="top-actions">

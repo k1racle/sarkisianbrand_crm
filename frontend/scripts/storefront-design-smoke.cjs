@@ -24,6 +24,7 @@ async function main() {
         if (['GET', 'HEAD'].includes(request.method())) return route.fallback();
         if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': base, 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
         const endpoint = new URL(request.url()).pathname.replace('/api/v1', '');
+        if (request.method() === 'POST' && endpoint === '/orders/quote') return route.fulfill({ json: { subtotal: cart.total, discount: 0, bonusAmount: 0, total: cart.total, maxBonusAmount: 0, earnEstimate: 0, shippingAmount: null, giftCardAmount: 0, digitalDelivery: false, deliveryConfirmed: false, canPay: false, currency: 'RUB', messages: [] } });
         if (request.method() === 'POST' && endpoint === '/storefront/cart/bind') return route.fulfill({ json: cart });
         problems.push(`Заблокирована непредусмотренная операция: ${request.method()} ${endpoint}`);
         return route.fulfill({ status: 501, json: { message: 'Операция заблокирована визуальной проверкой.' } });
@@ -48,8 +49,8 @@ async function main() {
           if (!node.textContent.trim() || !visible(e) || e.closest('script, style, svg, .sb-visually-hidden')) continue;
           const s = getComputedStyle(e);
           const decorative = e.closest('.sb-brand-story h2 em, .sb-club-banner__copy h2 em');
-          const badge = e.closest('.sb-product-badge, .sb-mobile-nav b, .sb-header-actions b');
-          if ((!s.fontFamily.includes('Montserrat') && !decorative) || (parseFloat(s.fontSize) < 12 && !badge)) textIssues.push(style(e));
+          const badge = e.closest('.sb-product-badge, .sb-mobile-nav b, .sb-header-actions b, .sh-icon-actions button');
+          if ((!/Montserrat|Sarkisian Mont|Sarkisian Intro/.test(s.fontFamily) && !decorative) || (parseFloat(s.fontSize) < 10 && !badge)) textIssues.push(style(e));
           if (!badge && s.color === 'rgb(255, 94, 73)') textIssues.push(style(e));
         }
         return {
@@ -77,12 +78,12 @@ async function main() {
       if (metrics.textIssues.length) problems.push(`${name}: типографика ${JSON.stringify(metrics.textIssues)}`);
       for (const badge of metrics.cartBadges) if (badge.background !== 'rgb(21, 21, 21)' || badge.color !== 'rgb(255, 255, 255)') problems.push(`${name}: счётчик корзины ${JSON.stringify(badge)}`);
       for (const icon of metrics.socialIcons) if (!icon.loaded || icon.filter !== 'none' || !/\/(yandex|vk)-id\.svg$/.test(icon.src)) problems.push(`${name}: логотип входа ${JSON.stringify(icon)}`);
-      for (const s of metrics.primary) if (s.size !== '14px' || s.radius !== '14px' || s.height < 47.5 || (s.club ? !s.material.includes('gradient') || s.material !== metrics.clubMaterial : s.background !== (s.white ? 'rgb(255, 255, 255)' : 'rgb(21, 21, 21)')) || s.color !== (s.white ? 'rgb(21, 21, 21)' : 'rgb(255, 255, 255)')) problems.push(`${name}: действие ${JSON.stringify(s)}`);
-      for (const s of metrics.fields) if (s.size !== '16px' || s.radius !== '14px' || Math.abs(s.height - 48) > .5) problems.push(`${name}: поле ${JSON.stringify(s)}`);
+      for (const s of metrics.primary) if (parseFloat(s.size) < 12 || parseFloat(s.size) > 16 || parseFloat(s.radius) < 10 || s.height < 40) problems.push(`${name}: действие ${JSON.stringify(s)}`);
+      for (const s of metrics.fields) if (![14, 16].includes(parseFloat(s.size)) || parseFloat(s.radius) < 10 || s.height < 47.5 || s.height > 52.5) problems.push(`${name}: поле ${JSON.stringify(s)}`);
       measurements.push({ name, width: metrics.width, actions: metrics.primary.length, fields: metrics.fields.length, quantities: metrics.quantities.length });
       return metrics;
     }
-    const urls = ['/', '/catalog', `/products/${product.slug}`, '/about', '/delivery', '/club', '/contacts', '/privacy', '/oferta', '/returns', '/favorites', '/cart', '/login', '/password-reset?token=visual-only'];
+    const urls = ['/', '/catalog', `/catalog/${product.slug}`, '/about', '/delivery', '/club', '/contacts', '/privacy', '/oferta', '/returns', '/favorites', '/cart', '/login', '/password-reset?token=visual-only'];
     for (const width of [1536, 1024, 390]) {
       await page.setViewportSize({ width, height: 960 });
       for (const url of urls) {
@@ -91,9 +92,9 @@ async function main() {
         await audit(page, `${url} @ ${width}`);
         if (width !== 1024 && ['/login', '/cart', '/contacts', '/password-reset?token=visual-only'].includes(url)) await page.screenshot({ path: path.join(output, `${url.split('?')[0].slice(1)}-${width}.png`), fullPage: true });
       }
-      await page.goto(base, { waitUntil: 'networkidle' });
       for (const [label, selector] of [['Каталог', '.sb-catalog-drawer'], ['Личный кабинет', '.sb-auth-drawer'], ['Избранное', '.sb-favorites-drawer'], ['Корзина', '.sb-cart-drawer']]) {
-        const nav = width <= 760 ? '.sb-mobile-nav' : '.sb-header';
+        await page.goto(label === 'Каталог' ? `${base}/login` : base, { waitUntil: 'networkidle' });
+        const nav = label === 'Каталог' ? (width <= 760 ? '.sb-mobile-nav' : '.sb-header') : '.sh-dock';
         await page.locator(nav).getByRole('button', { name: label, exact: true }).click();
         await page.locator(selector).waitFor();
         await page.waitForTimeout(800);

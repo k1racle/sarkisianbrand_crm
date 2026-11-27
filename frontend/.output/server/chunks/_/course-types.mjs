@@ -16,6 +16,9 @@ function safeCourseLink(value) {
     return null;
   }
 }
+function safeCourseCover(value) {
+  return value && /^\/api\/v1\/media\/files\/[0-9a-f-]{36}\.(?:jpg|png|webp|avif)$/i.test(value) ? value : null;
+}
 
-export { coursePrice as a, courseDescription as c, safeCourseLink as s };;globalThis.__timing__.logEnd('Load chunks/_/course-types');
+export { safeCourseCover as a, courseDescription as b, coursePrice as c, safeCourseLink as s };;globalThis.__timing__.logEnd('Load chunks/_/course-types');
 //# sourceMappingURL=course-types.mjs.map

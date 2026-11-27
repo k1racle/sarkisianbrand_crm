@@ -14,6 +14,12 @@ import { CdekProvider } from './cdek.provider';
 export class ShippingController {
   constructor(private readonly shipping: ShippingService, private readonly cdek: CdekProvider) {}
 
+  @Post('cdek/test')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
+  @Permissions('system.manage')
+  testCdek() { return this.cdek.testConnection(); }
+
   @Get('capabilities')
   capabilities() { return this.shipping.capabilities(); }
 

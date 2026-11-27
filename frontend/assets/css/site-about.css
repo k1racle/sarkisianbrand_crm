@@ -24,6 +24,7 @@
 .sa-founder-stage { position: relative; padding-top: 3.754%; }
 .sa-founder-stage h2 { position: absolute; inset: 0; font-size: clamp(56px,7.9365vw,120px); line-height: 1; text-transform: uppercase; letter-spacing: 0; pointer-events: none; }
 .sa-founder-stage h2 > span { position: absolute; top: 0; left: 0; }
+.sa-founder-stage h2 > .sd-heading-glow { pointer-events: auto; }
 .sa-founder-stage h2 > span:last-child { top: clamp(40px,5.62vw,85px); left: auto; right: 0; }
 .sa-founder-portrait { display: block; width: 42.5637%; height: auto; margin-left: 23.2295%; }
 .sa-role { position: absolute; font-size: 14px; }

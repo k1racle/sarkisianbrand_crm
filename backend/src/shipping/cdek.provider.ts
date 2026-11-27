@@ -28,6 +28,21 @@ export class CdekProvider extends ShippingProvider {
     const enabled = externalShippingCallsEnabled(this.config);
     return { provider: 'CDEK', configured, available: configured && enabled, requiresConfiguration: !configured, canEstimate: configured && enabled, canListPickupPoints: configured && enabled, canCreateShipment: false, message: !enabled ? 'Внешние запросы отключены. Доставка подтверждается до оплаты' : configured ? 'Для расчёта нужны веса товаров и код города' : 'Заполните реквизиты СДЭК и код города отправителя в настройках экосистемы' };
   }
+  async testConnection() {
+    try {
+      const settings = await this.settings();
+      if (!settings) throw new ServiceUnavailableException('Заполните и включите интеграцию СДЭК, включая код города отправителя');
+      const result = await this.request('/calculator/tariff', settings, { type: 1, currency: 1, tariff_code: 137, from_location: { code: settings.senderCityCode }, to_location: { code: settings.senderCityCode }, packages: [{ weight: 100 }] }) as { total_sum?: number; errors?: unknown[] };
+      if (result.errors?.length || typeof result.total_sum !== 'number' || !Number.isFinite(result.total_sum) || result.total_sum < 0) throw new ServiceUnavailableException('СДЭК не подтвердил тестовый расчёт тарифа');
+      const message = 'API СДЭК доступен; тестовый расчёт выполнен без создания отправления';
+      await this.prisma.ecosystemIntegration.update({ where: { key: 'CDEK' }, data: { status: 'CONNECTED', lastTestAt: new Date(), lastTestMessage: message } });
+      return { success: true, message };
+    } catch (error) {
+      const message = String((error as Error)?.message || error).slice(0, 500);
+      await this.prisma.ecosystemIntegration.updateMany({ where: { key: 'CDEK' }, data: { status: 'ERROR', lastTestAt: new Date(), lastTestMessage: message } });
+      throw error;
+    }
+  }
   private async request(path: string, settings: NonNullable<Awaited<ReturnType<CdekProvider['settings']>>>, body?: unknown) {
     // The guard covers OAuth as well as every carrier request.
     if (!externalShippingCallsEnabled(this.config)) throw new ServiceUnavailableException('Внешние запросы доставки отключены');

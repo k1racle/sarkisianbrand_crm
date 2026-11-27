@@ -95,7 +95,7 @@ onBeforeUnmount(() => { loadRevision++; clearTimeout(addedTimer); });
             <button type="button" aria-label="Закрыть" @click="emit('close')"><X :size="32" :stroke-width="1.5" /></button>
           </div>
           <div class="sd-content">
-            <header class="sd-heading sd-cart-heading"><h2 id="favorites-drawer-title">Избранное</h2><span aria-live="polite">{{ countLabel }}</span></header>
+            <header class="sd-heading sd-cart-heading"><h2 id="favorites-drawer-title" class="sd-heading-glow">Избранное</h2><span aria-live="polite">{{ countLabel }}</span></header>
 
             <div v-if="loading" class="sb-drawer-state" role="status">Загружаем избранное…</div>
             <div v-else-if="loadError" class="sd-favorites-error">

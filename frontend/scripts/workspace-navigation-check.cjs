@@ -44,10 +44,11 @@ check('only-real-page-routes-and-coordinated-site-content', () => {
     assert.ok(!/warehouse|refund/.test(leaf.to), leaf.id);
   }
   assert.equal(leaves.filter(x => x.id === 'site-content').length, 1);
+  assert.ok(!leaves.some(x => x.id === 'appearance'));
 });
 check('settings-include-salon-subscription', () => { const items=all.find(x => x.id === 'settings').items;assert.equal(items.length,11);assert.ok(items.some(item=>item.id==='salon-subscription'&&item.permission==='system.manage')); });
 check('human-group-order-and-no-duplicate-channel-settings', () => {
-  assert.deepEqual(plain(all.map(group => group.id)), ['dashboard', 'sales', 'catalog', 'site', 'loyalty', 'referral', 'bloggers', 'marketing', 'crm', 'support', 'channels', 'reports', 'media', 'settings']);
+  assert.deepEqual(plain(all.map(group => group.id)), ['courses', 'studio', 'dashboard', 'sales', 'catalog', 'site', 'loyalty', 'referral', 'bloggers', 'partner-documents', 'marketing', 'crm', 'support', 'channels', 'reports', 'media', 'settings']);
   assert.deepEqual(plain(all.find(group => group.id === 'loyalty').items.map(item => item.id)), ['loyalty-settings', 'loyalty-members']);
   assert.ok(!all.find(group => group.id === 'marketing').items.some(item => item.id.startsWith('loyalty')));
   assert.ok(!leaves.some(item => item.id === 'channel-settings'));
@@ -63,7 +64,7 @@ check('two-spaces-and-consolidated-marketplace-sales', () => {
   assert.ok(rail.includes('useWorkspaceAreaSelection') && !rail.includes('platform-chat-button'));
   const areaSelection = fs.readFileSync(path.join(root, 'composables/useWorkspaceAreaSelection.ts'), 'utf8');
   assert.ok(areaSelection.includes('WORKSPACE_AREAS'));
-  assert.ok(toolbar.includes('workspace-area-switch') && toolbar.includes('switchArea'));
+  assert.ok(!toolbar.includes('workspace-area-switch') && !toolbar.includes('switchArea'));
   assert.ok(toolbar.includes('wn-chat-trigger') && toolbar.includes('wn-signout'));
 });
 check('unknown-and-client-roles-fail-closed', () => {
@@ -161,7 +162,7 @@ async function main() {
   await vue.nextTick();
   check('recent-and-breadcrumbs-derived-from-registry', () => {
     assert.equal(navigation.recent.value[0].id, 'products');
-    assert.deepEqual(plain(navigation.breadcrumbs.value.map(x => x.label)), ['Рабочий стол', 'Каталог', 'Товары']);
+    assert.deepEqual(plain(navigation.breadcrumbs.value.map(x => x.label)), ['Админка сайта', 'Каталог', 'Товары']);
   });
   identity.value = { id: 'fixture-b', role: 'CONTENT_MANAGER' };
   await vue.nextTick();

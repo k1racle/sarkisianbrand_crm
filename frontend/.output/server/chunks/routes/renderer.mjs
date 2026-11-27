@@ -1,11 +1,27 @@
-globalThis.__timing__.logStart('Load chunks/routes//renderer');import { j as joinRelativeURL, u as useRuntimeConfig, k as appRootTag, l as appRootAttrs, m as appSpaLoaderTag, n as appSpaLoaderAttrs, w as writeEarlyHints, e as createError, b as useNitroApp, o as getRouteRules, q as createHead, N as NUXT_PRERENDER_NO_SSR_ROUTES, r as unheadOptions, v as appId, x as getQuery, y as appHead, d as destr, z as NUXT_SSR_STREAMING, A as renderSSRHeadOptions, B as appTeleportAttrs, C as NUXT_NO_SCRIPTS_PATTERNS, D as relative, E as joinURL, F as appTeleportTag, G as NUXT_PAGE_PATTERNS, H as defineRenderHandler, I as toRequestEvent, h as setResponseHeader } from '../_/nitro.mjs';
+globalThis.__timing__.logStart('Load chunks/routes//renderer');import { u as useRuntimeConfig, j as joinRelativeURL, k as appSpaLoaderTag, l as appSpaLoaderAttrs, m as appRootTag, n as appRootAttrs, w as writeEarlyHints, e as createError, o as toPortableEvent, b as useNitroApp, q as getRouteRules, r as appId, v as createHead, N as NUXT_PRERENDER_NO_SSR_ROUTES, x as unheadOptions, y as appTeleportTag, z as appTeleportAttrs, A as NUXT_NO_SCRIPTS_PATTERNS, B as relative, C as joinURL, D as NUXT_PAGE_PATTERNS, E as getQuery, F as appHead, d as destr, G as appComponentHead, H as NUXT_SSR_STREAMING, I as renderSSRHeadOptions, J as defineRenderHandler, K as toRequestEvent, h as setResponseHeader } from '../_/nitro.mjs';
 import { defineDiagnostics, createConsoleReporter } from 'nostics';
-import { renderToString } from 'vue/server-renderer';
 import { createRenderer, getRequestDependencies, getPreloadLinks, getPrefetchLinks } from 'vue-bundle-renderer/runtime';
+import { r as renderToSimpleStream, i as isReactive, a as isShallow, s as shallowReactive, b as reactive, t as toRaw } from '../_/vue.mjs';
 import { propsToString, renderSSRHead } from 'unhead/server';
 import { stringify, uneval } from 'devalue';
 
-//#region src/runtime/utils/response.ts
+// src/runtime/utils/paths.ts
+function baseURL() {
+	return useRuntimeConfig().app.baseURL;
+}
+function buildAssetsDir() {
+	return useRuntimeConfig().app.buildAssetsDir;
+}
+function buildAssetsURL(...path) {
+	return joinRelativeURL(publicAssetsURL(), buildAssetsDir(), ...path);
+}
+function publicAssetsURL(...path) {
+	const app = useRuntimeConfig().app;
+	const publicBase = app.cdnURL || app.baseURL;
+	return path.length ? joinRelativeURL(publicBase, ...path) : publicBase;
+}
+
+// src/runtime/utils/response.ts
 /**
 * The response the renderer builds, keeping its body as the renderer produced it.
 *
@@ -18,6 +34,8 @@ var NodeRenderResponse = class {
 	status;
 	statusText;
 	headers;
+	/** The rendered document as ordered chunks, which the render handler encodes in place of `body`. */
+	chunks;
 	constructor(body, init) {
 		this.body = body;
 		this.status = init?.status || 200;
@@ -76,34 +94,6 @@ function createResponseHeaderRecord(res) {
 	});
 }
 
-//#region src/runtime/utils/paths.ts
-function baseURL() {
-	return useRuntimeConfig().app.baseURL;
-}
-function buildAssetsDir() {
-	return useRuntimeConfig().app.buildAssetsDir;
-}
-function buildAssetsURL(...path) {
-	return joinRelativeURL(publicAssetsURL(), buildAssetsDir(), ...path);
-}
-function publicAssetsURL(...path) {
-	const app = useRuntimeConfig().app;
-	const publicBase = app.cdnURL || app.baseURL;
-	return path.length ? joinRelativeURL(publicBase, ...path) : publicBase;
-}
-
-//#region src/runtime/server/renderer/cache.ts
-function lazyCachedFunction(fn) {
-	let res = null;
-	return () => {
-		if (res === null) res = fn().catch((err) => {
-			res = null;
-			throw err;
-		});
-		return res;
-	};
-}
-
 /**
 * E8xxx
 * SSR rendering diagnostics, sharing the range with the server runtime that
@@ -145,10 +135,22 @@ const rendererDiagnostics = /* #__PURE__ */ defineDiagnostics({
 	}
 });
 
-//#region src/runtime/server/renderer/build-files.ts
+// src/runtime/server/renderer/cache.ts
+function lazyCachedFunction(fn) {
+	let res = null;
+	return () => {
+		if (res === null) res = fn().catch((err) => {
+			res = null;
+			throw err;
+		});
+		return res;
+	};
+}
+
+// src/runtime/server/renderer/build-files.ts
 const APP_ROOT_OPEN_TAG = `<${appRootTag}${propsToString(appRootAttrs)}>`;
 const APP_ROOT_CLOSE_TAG = `</${appRootTag}>`;
-const getServerEntry = () => import('../virtual/entry.mjs').then(function (n) { return n.a1; }).then((r) => r.default || r);
+const getServerEntry = () => import('../virtual/entry.mjs').then(function (n) { return n.a9; }).then((r) => r.default || r);
 const getPrecomputedDependencies = () => import('../virtual/precomputed.mjs').then((r) => "default" in r ? r.default : r).then((r) => typeof r === "function" ? r() : r);
 /** Load the build artifacts for a set of renderer options, caching each of them on the returned object. */
 function createBuildFiles(options) {
@@ -160,12 +162,18 @@ function createBuildFiles(options) {
 		const renderer = createRenderer(createSSRApp, {
 			precomputed,
 			manifest: void 0,
-			renderToString: renderToString$1,
+			renderToString,
 			buildAssetsURL
 		});
-		async function renderToString$1(input, context) {
-			const html = await renderToString(input, context);
-			return APP_ROOT_OPEN_TAG + html + APP_ROOT_CLOSE_TAG;
+		async function renderToString(input, context = {}) {
+			const chunks = await renderToChunks(input, context);
+			let html = APP_ROOT_OPEN_TAG;
+			for (const chunk of chunks) html += chunk;
+			html += APP_ROOT_CLOSE_TAG;
+			chunks.unshift(APP_ROOT_OPEN_TAG);
+			chunks.push(APP_ROOT_CLOSE_TAG);
+			context["~htmlChunks"] = chunks;
+			return html;
 		}
 		return renderer;
 	});
@@ -200,6 +208,19 @@ function createBuildFiles(options) {
 		getServerApp: lazyCachedFunction(getServerEntry)
 	};
 }
+/** Render through Vue's simple stream so the markup is kept as the chunks Vue produced. */
+function renderToChunks(input, context) {
+	return new Promise((resolve, reject) => {
+		const chunks = [];
+		renderToSimpleStream(input, context, {
+			push(chunk) {
+				if (chunk === null) resolve(chunks);
+				else chunks.push(chunk);
+			},
+			destroy: reject
+		});
+	});
+}
 function renderSPATemplate() {
 	{
 		`<${appSpaLoaderTag}${propsToString(appSpaLoaderAttrs)}>`;
@@ -209,9 +230,257 @@ function renderSPATemplate() {
 const getSSRStyles = lazyCachedFunction(() => import('../virtual/styles.mjs').then((r) => r.default || r));
 const getInlinedCSS = lazyCachedFunction(() => import('../virtual/styles.mjs').then((r) => r.inlinedCSS || {}));
 
-//#region src/runtime/server/renderer/instance.ts
+function flatHooks(configHooks, hooks = {}, parentName) {
+	for (const key in configHooks) {
+		const subHook = configHooks[key];
+		const name = parentName ? `${parentName}:${key}` : key;
+		if (typeof subHook === "object" && subHook !== null) flatHooks(subHook, hooks, name);
+		else if (typeof subHook === "function") hooks[name] = subHook;
+	}
+	return hooks;
+}
+const createTask = /* @__PURE__ */ (() => {
+	if (console.createTask) return console.createTask;
+	const defaultTask = { run: (fn) => fn() };
+	return () => defaultTask;
+})();
+function callHooks(hooks, args, startIndex, task) {
+	for (let i = startIndex; i < hooks.length; i += 1) try {
+		const result = task ? task.run(() => hooks[i](...args)) : hooks[i](...args);
+		if (result && typeof result.then === "function") return Promise.resolve(result).then(() => callHooks(hooks, args, i + 1, task));
+	} catch (error) {
+		return Promise.reject(error);
+	}
+}
+function serialTaskCaller(hooks, args, name) {
+	if (hooks.length > 0) return callHooks(hooks, args, 0, createTask(name));
+}
+function parallelTaskCaller(hooks, args, name) {
+	if (hooks.length > 0) {
+		const task = createTask(name);
+		return Promise.all(hooks.map((hook) => task.run(() => hook(...args))));
+	}
+}
+function callEachWith(callbacks, arg0) {
+	for (const callback of [...callbacks]) callback(arg0);
+}
+var Hookable = class {
+	_hooks;
+	_before;
+	_after;
+	_deprecatedHooks;
+	_deprecatedMessages;
+	constructor() {
+		this._hooks = {};
+		this._before = void 0;
+		this._after = void 0;
+		this._deprecatedMessages = void 0;
+		this._deprecatedHooks = {};
+		this.hook = this.hook.bind(this);
+		this.callHook = this.callHook.bind(this);
+		this.callHookWith = this.callHookWith.bind(this);
+	}
+	hook(name, function_, options = {}) {
+		if (!name || typeof function_ !== "function") return () => {};
+		const originalName = name;
+		let dep;
+		while (this._deprecatedHooks[name]) {
+			dep = this._deprecatedHooks[name];
+			name = dep.to;
+		}
+		if (dep && !options.allowDeprecated) {
+			let message = dep.message;
+			if (!message) message = `${originalName} hook has been deprecated` + (dep.to ? `, please use ${dep.to}` : "");
+			if (!this._deprecatedMessages) this._deprecatedMessages = /* @__PURE__ */ new Set();
+			if (!this._deprecatedMessages.has(message)) {
+				console.warn(message);
+				this._deprecatedMessages.add(message);
+			}
+		}
+		if (!function_.name) try {
+			Object.defineProperty(function_, "name", {
+				get: () => "_" + name.replace(/\W+/g, "_") + "_hook_cb",
+				configurable: true
+			});
+		} catch {}
+		this._hooks[name] = this._hooks[name] || [];
+		this._hooks[name].push(function_);
+		return () => {
+			if (function_) {
+				this.removeHook(name, function_);
+				function_ = void 0;
+			}
+		};
+	}
+	hookOnce(name, function_) {
+		let _unreg;
+		let _function = (...arguments_) => {
+			if (typeof _unreg === "function") _unreg();
+			_unreg = void 0;
+			_function = void 0;
+			return function_(...arguments_);
+		};
+		_unreg = this.hook(name, _function);
+		return _unreg;
+	}
+	removeHook(name, function_) {
+		const hooks = this._hooks[name];
+		if (hooks) {
+			const index = hooks.indexOf(function_);
+			if (index !== -1) hooks.splice(index, 1);
+			if (hooks.length === 0) this._hooks[name] = void 0;
+		}
+	}
+	clearHook(name) {
+		this._hooks[name] = void 0;
+	}
+	deprecateHook(name, deprecated) {
+		this._deprecatedHooks[name] = typeof deprecated === "string" ? { to: deprecated } : deprecated;
+		const _hooks = this._hooks[name] || [];
+		this._hooks[name] = void 0;
+		for (const hook of _hooks) this.hook(name, hook);
+	}
+	deprecateHooks(deprecatedHooks) {
+		for (const name in deprecatedHooks) this.deprecateHook(name, deprecatedHooks[name]);
+	}
+	addHooks(configHooks) {
+		const hooks = flatHooks(configHooks);
+		const removeFns = Object.keys(hooks).map((key) => this.hook(key, hooks[key]));
+		return () => {
+			for (const unreg of removeFns) unreg();
+			removeFns.length = 0;
+		};
+	}
+	removeHooks(configHooks) {
+		const hooks = flatHooks(configHooks);
+		for (const key in hooks) this.removeHook(key, hooks[key]);
+	}
+	removeAllHooks() {
+		this._hooks = {};
+	}
+	callHook(name, ...args) {
+		return this.callHookWith(serialTaskCaller, name, args);
+	}
+	callHookParallel(name, ...args) {
+		return this.callHookWith(parallelTaskCaller, name, args);
+	}
+	callHookWith(caller, name, args) {
+		const event = this._before || this._after ? {
+			name,
+			args,
+			context: {}
+		} : void 0;
+		if (this._before) callEachWith(this._before, event);
+		const result = caller(this._hooks[name] ? [...this._hooks[name]] : [], args, name);
+		if (result instanceof Promise) return result.finally(() => {
+			if (this._after && event) callEachWith(this._after, event);
+		});
+		if (this._after && event) callEachWith(this._after, event);
+		return result;
+	}
+	beforeEach(function_) {
+		this._before = this._before || [];
+		this._before.push(function_);
+		return () => {
+			if (this._before !== void 0) {
+				const index = this._before.indexOf(function_);
+				if (index !== -1) this._before.splice(index, 1);
+			}
+		};
+	}
+	afterEach(function_) {
+		this._after = this._after || [];
+		this._after.push(function_);
+		return () => {
+			if (this._after !== void 0) {
+				const index = this._after.indexOf(function_);
+				if (index !== -1) this._after.splice(index, 1);
+			}
+		};
+	}
+};
+function createHooks() {
+	return new Hookable();
+}
+var HookableCore = class {
+	_hooks;
+	constructor() {
+		this._hooks = {};
+	}
+	hook(name, fn) {
+		if (!name || typeof fn !== "function") return () => {};
+		this._hooks[name] = this._hooks[name] || [];
+		this._hooks[name].push(fn);
+		return () => {
+			if (fn) {
+				this.removeHook(name, fn);
+				fn = void 0;
+			}
+		};
+	}
+	removeHook(name, function_) {
+		const hooks = this._hooks[name];
+		if (hooks) {
+			const index = hooks.indexOf(function_);
+			if (index !== -1) hooks.splice(index, 1);
+			if (hooks.length === 0) this._hooks[name] = void 0;
+		}
+	}
+	callHook(name, ...args) {
+		const hooks = this._hooks[name];
+		if (!hooks || hooks.length === 0) return;
+		return callHooks(hooks.slice(), args, 0);
+	}
+};
+const isBrowser = "undefined" !== "undefined";
+function createDebugger(hooks, _options = {}) {
+	const options = {
+		inspect: isBrowser,
+		group: isBrowser,
+		filter: () => true,
+		..._options
+	};
+	const _filter = options.filter;
+	const filter = typeof _filter === "string" ? (name) => name.startsWith(_filter) : _filter;
+	const _tag = options.tag ? `[${options.tag}] ` : "";
+	const logPrefix = (event) => _tag + event.name + "".padEnd(event._id, "\0");
+	const _idCtr = {};
+	const unsubscribeBefore = hooks.beforeEach((event) => {
+		if (filter !== void 0 && !filter(event.name)) return;
+		_idCtr[event.name] = _idCtr[event.name] || 0;
+		event._id = _idCtr[event.name]++;
+		console.time(logPrefix(event));
+	});
+	const unsubscribeAfter = hooks.afterEach((event) => {
+		if (filter !== void 0 && !filter(event.name)) return;
+		if (options.group) console.groupCollapsed(event.name);
+		if (options.inspect) console.timeLog(logPrefix(event), event.args);
+		else console.timeEnd(logPrefix(event));
+		if (options.group) console.groupEnd();
+		_idCtr[event.name]--;
+	});
+	return { close: () => {
+		unsubscribeBefore();
+		unsubscribeAfter();
+	} };
+}
+
+const plugins = [];
+
+// src/runtime/server/renderer/plugins.ts
+/** Fresh hooks with every renderer plugin registered on them, or `undefined` when there are none. */
+function createRendererPluginHooks() {
+	if (!plugins.length) return;
+	const hooks = new HookableCore();
+	const context = { hooks: { hook: hooks.hook.bind(hooks) } };
+	for (const plugin of plugins) plugin(context);
+	return hooks;
+}
+
+// src/runtime/server/renderer/instance.ts
 /**
-* Create the renderer state for a set of options.
+* Create the renderer state for a set of options, calling each renderer plugin with the
+* hooks of the new renderer.
 *
 * Called by `createNuxtRenderer()`; call it directly only to render against the same
 * artifacts as a renderer created elsewhere (an island handler sharing the server bundle
@@ -220,11 +489,27 @@ const getInlinedCSS = lazyCachedFunction(() => import('../virtual/styles.mjs').t
 function createRendererInstance(options) {
 	return {
 		options,
+		hooks: createRendererHooks(options),
 		...createBuildFiles(options)
 	};
 }
+function createRendererHooks(options) {
+	const own = createRendererPluginHooks();
+	if (!own) return { callHook: (name, ...args) => options.hooks().callHook(name, ...args) };
+	const pluginEvent = options.pluginEvent;
+	return { callHook(name, ...args) {
+		const [context, extra] = args;
+		const pluginArgs = pluginEvent ? [context, {
+			...extra,
+			event: pluginEvent(extra.event)
+		}] : args;
+		const result = own.callHook(name, ...pluginArgs);
+		if (result instanceof Promise) return result.then(() => options.hooks().callHook(name, ...args));
+		return options.hooks().callHook(name, ...args);
+	} };
+}
 
-//#region src/runtime/server/renderer/runtime.ts
+// src/runtime/server/renderer/runtime.ts
 /** The event to pass to application code and to the render hooks. */
 function appEvent(event) {
 	return event["~app"] ?? event;
@@ -233,7 +518,7 @@ function getRequestState(event) {
 	return event.context.nuxt;
 }
 
-//#region src/runtime/utils/renderer/options.ts
+// src/runtime/utils/renderer/options.ts
 globalThis.__buildAssetsURL = buildAssetsURL;
 globalThis.__publicAssetsURL = publicAssetsURL;
 /** The capabilities a nitropack v2 host provides to the Nuxt renderer. */
@@ -243,7 +528,9 @@ const rendererOptions = {
 	publicAssetsURL,
 	getRouteRules: (event) => getRouteRules(appEvent(event)),
 	hooks: () => useNitroApp().hooks,
+	pluginEvent: (event) => toPortableEvent(event),
 	createResponse: (body, init) => new NodeRenderResponse(body, init),
+	createDocumentResponse: (chunks, init) => Object.assign(new NodeRenderResponse(null, init), { chunks }),
 	createError: (init) => createError({
 		statusCode: init.status,
 		statusMessage: init.statusText,
@@ -260,7 +547,63 @@ const rendererOptions = {
 */
 const rendererInstance = createRendererInstance(rendererOptions);
 
-//#region src/runtime/server/renderer/url.ts
+function renderPayloadJsonScript(opts) {
+	const contents = opts.data ? encodeForwardSlashes(stringify(sortContainers(omitEmptyContainers(opts.data)), opts.ssrContext["~payloadReducers"])) : "";
+	const payload = {
+		"type": "application/json",
+		"innerHTML": contents,
+		"data-nuxt-data": appId,
+		"data-ssr": !(opts.ssrContext.noSSR)
+	};
+	payload.id = "__NUXT_DATA__";
+	const config = uneval(opts.ssrContext.config);
+	return [payload, { innerHTML: `window.__NUXT__={};window.__NUXT__.config=${config}` }];
+}
+const PAYLOAD_CONTAINERS = [
+	"data",
+	"state",
+	"once",
+	"_errors"
+];
+/** The client creates these containers itself, so empty ones are left out of the document. */
+function omitEmptyContainers(data) {
+	let result = data;
+	for (const key of PAYLOAD_CONTAINERS) {
+		const value = data[key];
+		if (value && typeof value === "object" && (value instanceof Set ? value.size === 0 : Object.keys(value).length === 0)) {
+			if (result === data) result = { ...data };
+			delete result[key];
+		}
+	}
+	return result;
+}
+/** Keys are added in the order async work settles, so they are sorted to keep the output stable. */
+function sortContainers(data) {
+	const result = { ...data };
+	for (const key of PAYLOAD_CONTAINERS) {
+		const value = data[key];
+		if (value instanceof Set) result[key] = new Set([...value].sort());
+		else if (value && typeof value === "object") result[key] = withSortedKeys(value);
+	}
+	return result;
+}
+function withSortedKeys(container) {
+	const raw = toRaw(container);
+	const sorted = {};
+	for (const key of Object.keys(raw).sort()) sorted[key] = raw[key];
+	if (!isReactive(container)) return sorted;
+	return isShallow(container) ? shallowReactive(sorted) : reactive(sorted);
+}
+/**
+* Encode forward slashes as unicode escape sequences to prevent
+* Google from treating them as internal links and trying to crawl them.
+* @see https://github.com/nuxt/nuxt/issues/24175
+*/
+function encodeForwardSlashes(str) {
+	return str.replaceAll("/", "\\u002F");
+}
+
+// src/runtime/server/renderer/url.ts
 /**
 * The fragment of a request URL, avoiding the lazy URL parse that reading `hash` triggers when
 * there is none. A fragment is never sent over the wire, so it can only appear on a URL the
@@ -270,7 +613,17 @@ function urlHash(url) {
 	return url.href.includes("#") ? url.hash : "";
 }
 
-//#region src/runtime/server/renderer/app.ts
+/** Hand the error to the server runtime's error sink, which must never replace the error. */
+async function captureError(runtime, event, error, tags) {
+	try {
+		await runtime.captureError?.(error, {
+			event,
+			tags
+		});
+	} catch {}
+}
+
+// src/runtime/server/renderer/app.ts
 new Set(NUXT_PRERENDER_NO_SSR_ROUTES);
 function createServerHead() {
 	return createHead(unheadOptions);
@@ -287,6 +640,9 @@ function createSSRContext(options, event) {
 		nuxt: void 0,
 		payload: {},
 		["~payloadReducers"]: Object.create(null),
+		["~captureError"]: (error) => {
+			captureError(options, event, error, ["async-data"]);
+		},
 		modules: /* @__PURE__ */ new Set()
 	};
 	return ssrContext;
@@ -298,11 +654,13 @@ function createSSRContext(options, event) {
 function returnRenderResponse(options, event, response) {
 	const headers = new Headers(event.res.headers);
 	for (const name in response.headers) headers.set(name, response.headers[name]);
-	return options.createResponse(response.body ?? null, {
+	const init = {
 		status: response.statusCode ?? event.res.status,
 		statusText: response.statusMessage ?? event.res.statusText,
 		headers
-	});
+	};
+	if (response.chunks) return options.createDocumentResponse ? options.createDocumentResponse(response.chunks, init) : options.createResponse(response.chunks.join(""), init);
+	return options.createResponse(response.body ?? null, init);
 }
 function setSSRError(ssrContext, error) {
 	ssrContext.error = true;
@@ -310,39 +668,31 @@ function setSSRError(ssrContext, error) {
 	ssrContext.url = error.url;
 }
 
-function renderPayloadJsonScript(opts) {
-	const contents = opts.data ? encodeForwardSlashes(stringify(opts.data, opts.ssrContext["~payloadReducers"])) : "";
-	const payload = {
-		"type": "application/json",
-		"innerHTML": contents,
-		"data-nuxt-data": appId,
-		"data-ssr": !(opts.ssrContext.noSSR)
-	};
-	payload.id = "__NUXT_DATA__";
-	if (opts.src) payload["data-src"] = opts.src;
-	const config = uneval(opts.ssrContext.config);
-	return [payload, { innerHTML: `window.__NUXT__={};window.__NUXT__.config=${config}` }];
+const loadedStyles = /* @__PURE__ */ new WeakMap();
+function loadStyles(loader) {
+	return loadedStyles.get(loader) ?? loader().then((styles) => {
+		loadedStyles.set(loader, styles);
+		return styles;
+	});
 }
-/**
-* Encode forward slashes as unicode escape sequences to prevent
-* Google from treating them as internal links and trying to crawl them.
-* @see https://github.com/nuxt/nuxt/issues/24175
-*/
-function encodeForwardSlashes(str) {
-	return str.replaceAll("/", "\\u002F");
-}
-
-//#region src/runtime/server/renderer/inline-styles.ts
-async function renderInlineStyles(usedModules) {
+async function renderSplitInlineStyles(usedModules, entryModules) {
 	const styleMap = await getSSRStyles();
-	const inlinedStyles = /* @__PURE__ */ new Set();
-	const promises = [];
-	for (const mod of usedModules) if (mod in styleMap && styleMap[mod]) promises.push(styleMap[mod]());
-	for (const styles of await Promise.all(promises)) for (const style of styles) inlinedStyles.add(style);
-	return Array.from(inlinedStyles).map((style) => ({ innerHTML: style }));
+	const entry = new Set(entryModules);
+	const pending = [];
+	for (const mod of usedModules) if (mod in styleMap && styleMap[mod]) {
+		const styles = loadStyles(styleMap[mod]);
+		pending.push(Array.isArray(styles) ? [entry.has(mod), styles] : styles.then((styles) => [entry.has(mod), styles]));
+	}
+	const results = await Promise.all(pending);
+	const entryStyles = new Set(results.flatMap(([isEntry, styles]) => isEntry ? styles : []));
+	const restStyles = new Set(results.flatMap(([isEntry, styles]) => isEntry ? [] : styles.filter((style) => !entryStyles.has(style))));
+	return [toStyles(entryStyles), toStyles(restStyles)];
+}
+function toStyles(styles) {
+	return Array.from(styles).map((style) => ({ innerHTML: style }));
 }
 
-//#region src/runtime/server/renderer/inlined-css.ts
+// src/runtime/server/renderer/inlined-css.ts
 /**
 * Build a predicate telling whether the contents of an emitted CSS file were
 * inlined as `<style>` tags for this request, meaning its `<link>` can be
@@ -373,155 +723,78 @@ async function createInlinedCSSFilter(modules) {
 	};
 }
 
-const entryIds = [];
+// src/runtime/server/renderer/document.ts
+const APP_TELEPORT_ID = appTeleportAttrs.id ? `#${appTeleportAttrs.id}` : void 0;
+const APP_TELEPORT_OPEN_TAG = APP_TELEPORT_ID ? `<${appTeleportTag}${propsToString(appTeleportAttrs)}>` : "";
+const APP_TELEPORT_CLOSE_TAG = APP_TELEPORT_ID ? `</${appTeleportTag}>` : "";
+/** The app teleport target, holding what the render teleported into it. */
+function renderAppTeleports(ssrContext) {
+	return APP_TELEPORT_OPEN_TAG + (APP_TELEPORT_ID ? ssrContext.teleports?.[APP_TELEPORT_ID] ?? "" : "") + APP_TELEPORT_CLOSE_TAG;
+}
+function normalizeChunks(chunks) {
+	const result = [];
+	for (const _chunk of chunks) {
+		const chunk = _chunk?.trim();
+		if (chunk) result.push(chunk);
+	}
+	return result;
+}
+function joinTags(tags) {
+	return tags.join("");
+}
+function joinAttrs(chunks) {
+	if (chunks.length === 0) return "";
+	return " " + chunks.join(" ");
+}
+/** The document up to and including `bodyPrepend`. */
+function renderDocumentOpen(html) {
+	return `<!DOCTYPE html><html${joinAttrs(html.htmlAttrs)}><head>${joinTags(html.head)}</head><body${joinAttrs(html.bodyAttrs)}>${joinTags(html.bodyPrepend)}`;
+}
+function renderHTMLDocument(html) {
+	return renderDocumentOpen(html) + `${joinTags(html.body)}${joinTags(html.bodyAppend)}</body></html>`;
+}
+/** The document with the app markup kept as the chunks it was rendered in. */
+function renderHTMLDocumentChunks(html, appChunks) {
+	return [
+		renderDocumentOpen(html),
+		...appChunks,
+		`${html.body[1]}${joinTags(html.bodyAppend)}</body></html>`
+	];
+}
 
-const entryFileName = "8IKesExM.js";
+const entryFileName = "mVnMLtog.js";
 
-//#region src/runtime/server/renderer/index.ts
-const HAS_APP_TELEPORTS = !!(appTeleportAttrs.id);
-const APP_TELEPORT_OPEN_TAG = HAS_APP_TELEPORTS ? `<${appTeleportTag}${propsToString(appTeleportAttrs)}>` : "";
-const APP_TELEPORT_CLOSE_TAG = HAS_APP_TELEPORTS ? `</${appTeleportTag}>` : "";
+/** A stylesheet Vite serves inline in development, which needs no link. */
+function isDevInlineStyle(file) {
+	return false;
+}
+function pushEntryScripts(ssrContext, scripts, rendererContext, tagPosition = "head") {
+	ssrContext.head.push({ script: Object.values(scripts).map((resource) => ({
+		type: resource.module ? "module" : null,
+		src: rendererContext.buildAssetsURL(resource.file),
+		defer: resource.module ? null : true,
+		tagPosition,
+		crossorigin: ""
+	})) });
+}
 /**
-* Create a Nuxt SSR renderer, returning a web-standard handler for the requests a Nuxt
-* app serves from its pages.
-*
-* Everything the renderer reads belongs to the renderer it was created for, so a bundle
-* may create as many as it needs. Pass an instance from `createRendererInstance()` to
-* render against the artifacts already loaded for another renderer.
+* The payload, inlined in full or split into the initial state and an external `_payload.json`.
+* `prefetchLinks` is only read from a `_payload.json` another page prefetched, so an inlined
+* payload leaves it out.
 */
-function createNuxtRenderer(optionsOrInstance) {
-	const instance = "getRenderer" in optionsOrInstance ? optionsOrInstance : createRendererInstance(optionsOrInstance);
-	return { fetch: (event) => fetch(instance, event) };
-}
-function fetch(instance, event) {
-	const runtime = instance.options;
-	const isErrorRoute = event.url.pathname.startsWith("/__nuxt_error");
-	if (isErrorRoute && !getRequestState(event)?.["~rendering-error"]) {
-		return Promise.reject(runtime.createError({
-			status: 404,
-			statusText: "Page Not Found: /__nuxt_error"
-		}));
-	}
-	const ssrError = isErrorRoute ? getQuery(event.url.href) : null;
-	const render = () => renderRoute(instance, event, ssrError).then((response) => returnRenderResponse(runtime, event, response));
-	const rendering = render();
-	return rendering;
-}
-async function renderRoute(instance, event, ssrError) {
-	const runtime = instance.options;
-	const hooks = runtime.hooks();
-	const hookEvent = appEvent(event);
-	runtime.prerender?.payloadCache;
-	const ssrContext = createSSRContext(runtime, event);
-	ssrContext.head.push(appHead);
-	if (ssrError) {
-		const status = ssrError.status || ssrError.statusCode;
-		if (status) ssrError.status = ssrError.statusCode = Number.parseInt(status);
-		if (typeof ssrError.data === "string") try {
-			ssrError.data = destr(ssrError.data);
-		} catch {}
-		setSSRError(ssrContext, ssrError);
-	}
-	const routeOptions = runtime.getRouteRules(event);
-	const NO_SCRIPTS = !!routeOptions.noScripts;
-	if (routeOptions.ssr === false && true) ssrContext.noSSR = true;
-	!ssrContext.noSSR && !ssrError && false;
-	const renderer = await instance.getRenderer(ssrContext);
-	for (const id of entryIds) ssrContext.modules.add(id);
-	const canStream = NUXT_SSR_STREAMING;
-	const renderRouteContext = {
-		canStream,
-		prefersStream: false
-	};
-	await hooks.callHook("render:route", renderRouteContext, { event: hookEvent });
-	const _rendered = await (renderer.renderToString(ssrContext)).catch(async (error) => {
-		if ((ssrContext["~renderResponse"] || ssrContext._renderResponse) && error.message === "skipping render") return {};
-		const _err = !ssrError && ssrContext.payload?.error || error;
-		await ssrContext.nuxt?.hooks.callHook("app:error", _err);
-		throw _err;
-	});
-	const inlinedStyles = !ssrContext["~renderResponse"] && !ssrContext._renderResponse && true ? await renderInlineStyles(ssrContext.modules ?? []) : [];
-	await ssrContext.nuxt?.hooks.callHook("app:rendered", {
+function pushPayloadScript(ssrContext, inline, src, routeOptions) {
+	const data = withoutPrefetchLinks(ssrContext.payload) ;
+	ssrContext.head.push({ script: renderPayloadJsonScript({
 		ssrContext,
-		renderResult: _rendered
-	});
-	if (ssrContext["~renderResponse"] || ssrContext._renderResponse) return ssrContext["~renderResponse"] || ssrContext._renderResponse;
-	if (ssrContext.payload?.error && !ssrError) throw ssrContext.payload.error;
-	const { styles, scripts } = getRequestDependencies(ssrContext, renderer.rendererContext);
-	pushNoScriptsHints(ssrContext, NO_SCRIPTS);
-	if (!NO_SCRIPTS) {
-		const path = entryImportMapPath(instance, event, ssrContext);
-		ssrContext.head.push({ script: [{
-			type: "importmap",
-			innerHTML: { imports: { "#entry": path } }
-		}] });
-	}
-	if (inlinedStyles.length) ssrContext.head.push({ style: inlinedStyles });
-	const link = [];
-	const inlinedHrefs = [];
-	const isCSSInlined = await createInlinedCSSFilter(ssrContext.modules) ;
-	for (const resource of Object.values(styles)) {
-		if (isCSSInlined?.(resource.file)) {
-			inlinedHrefs.push(renderer.rendererContext.buildAssetsURL(resource.file));
-			continue;
-		}
-		link.push({
-			rel: "stylesheet",
-			href: renderer.rendererContext.buildAssetsURL(resource.file),
-			crossorigin: ""
-		});
-	}
-	if (link.length) ssrContext.head.push({ link });
-	const dependencyOptions = {
-		exclude: ssrContext["~lazyHydratedModules"]?.size ? ssrContext["~lazyHydratedModules"] : void 0,
-		scripts: !NO_SCRIPTS
-	};
-	const excludeHrefs = new Set(link.map((l) => l.href));
-	for (const href of inlinedHrefs) excludeHrefs.add(href);
-	for (const id of ssrContext["~neverHydratedModules"] ?? []) {
-		const file = renderer.rendererContext.manifest?.[id]?.file;
-		if (file) excludeHrefs.add(renderer.rendererContext.buildAssetsURL(file));
-	}
-	const hints = [];
-	for (const l of getPreloadLinks(ssrContext, renderer.rendererContext, dependencyOptions)) if (!excludeHrefs.has(l.href)) hints.push(l);
-	for (const l of getPrefetchLinks(ssrContext, renderer.rendererContext, dependencyOptions)) if (!excludeHrefs.has(l.href)) hints.push(l);
-	if (hints.length) ssrContext.head.push({ link: hints });
-	if (!NO_SCRIPTS) ssrContext.head.push({ script: renderPayloadJsonScript({
-		ssrContext,
-		data: stripInlineOnlyPayloadFields(ssrContext.payload)
-	})   }, {
+		data})  }, {
 		tagPosition: "bodyClose",
 		tagPriority: "high"
 	});
-	if (!routeOptions.noScripts) {
-		const tagPosition = "head";
-		ssrContext.head.push({ script: Object.values(scripts).map((resource) => ({
-			type: resource.module ? "module" : null,
-			src: renderer.rendererContext.buildAssetsURL(resource.file),
-			defer: resource.module ? null : true,
-			tagPosition,
-			crossorigin: ""
-		})) });
-	}
-	const { headTags, bodyTags, bodyTagsOpen, htmlAttrs, bodyAttrs } = renderSSRHead(ssrContext.head, renderSSRHeadOptions);
-	const htmlContext = {
-		htmlAttrs: htmlAttrs ? [htmlAttrs] : [],
-		head: normalizeChunks([headTags]),
-		bodyAttrs: bodyAttrs ? [bodyAttrs] : [],
-		bodyPrepend: normalizeChunks([bodyTagsOpen, ssrContext.teleports?.body]),
-		body: [_rendered.html, APP_TELEPORT_OPEN_TAG + (HAS_APP_TELEPORTS ? joinTags([ssrContext.teleports?.[`#${appTeleportAttrs.id}`]]) : "") + APP_TELEPORT_CLOSE_TAG],
-		bodyAppend: [bodyTags]
-	};
-	await hooks.callHook("render:html", htmlContext, { event: hookEvent });
-	return {
-		body: renderHTMLDocument(htmlContext),
-		statusCode: event.res.status,
-		statusMessage: event.res.statusText,
-		headers: {
-			"content-type": "text/html;charset=utf-8",
-			"x-powered-by": "Nuxt"
-		}
-	};
+}
+function withoutPrefetchLinks(payload) {
+	if (!payload.prefetchLinks) return payload;
+	const { prefetchLinks: _, ...rest } = payload;
+	return rest;
 }
 /**
 * Routes served without scripts navigate with full-page loads. This emits the
@@ -542,19 +815,6 @@ function pushNoScriptsHints(ssrContext, noScripts) {
 	else if (NUXT_NO_SCRIPTS_PATTERNS.length) pushSpeculationRulesScript(ssrContext, NUXT_NO_SCRIPTS_PATTERNS);
 	else return;
 }
-const entryPaths = /* @__PURE__ */ new WeakMap();
-/** URL of the hashed entry chunk, which `#entry` is pinned to so chunk hashes stay stable across it. */
-function entryImportMapPath(instance, event, ssrContext) {
-	const cached = entryPaths.get(instance);
-	if (cached) return cached;
-	const url = instance.options.buildAssetsURL(entryFileName);
-	if (ssrContext.runtimeConfig.app.cdnURL || /^(?:\/|\.+\/)/.test(url)) {
-		entryPaths.set(instance, url);
-		return url;
-	}
-	const path = relative(event.url.pathname.replace(/\/[^/]+$/, "/"), joinURL("/", url));
-	return /^(?:\/|\.+\/)/.test(path) ? path : `./${path}`;
-}
 function pushSpeculationRulesScript(ssrContext, patterns) {
 	const rules = patterns.map((href_matches) => ({
 		where: { href_matches },
@@ -569,28 +829,284 @@ function pushSpeculationRulesScript(ssrContext, patterns) {
 		}
 	}] });
 }
-function normalizeChunks(chunks) {
-	const result = [];
-	for (const _chunk of chunks) {
-		const chunk = _chunk?.trim();
-		if (chunk) result.push(chunk);
+const entryPaths = /* @__PURE__ */ new WeakMap();
+/** Import map pinning `#entry` to the hashed entry chunk, so chunk hashes stay stable across it. */
+function pushEntryImportMap(instance, event, ssrContext, options) {
+	let path = entryPaths.get(instance);
+	if (!path) {
+		path = instance.options.buildAssetsURL(entryFileName);
+		if (ssrContext.runtimeConfig.app.cdnURL || /^(?:\/|\.+\/)/.test(path)) entryPaths.set(instance, path);
+		else {
+			path = relative(event.url.pathname.replace(/\/[^/]+$/, "/"), joinURL("/", path));
+			if (!/^(?:\/|\.+\/)/.test(path)) path = `./${path}`;
+		}
 	}
-	return result;
+	ssrContext.head.push({ script: [{
+		...options,
+		type: "importmap",
+		innerHTML: { imports: { "#entry": path } }
+	}] });
 }
-function joinTags(tags) {
-	return tags.join("");
+/** Prefetch hints in an inert `<template>`, which the client moves into the head to activate them. */
+function renderDeferredPrefetchHints(links) {
+	let html = "";
+	for (const link of links) html += `<link${propsToString("crossorigin" in link && link.crossorigin === "" ? {
+		...link,
+		crossorigin: true
+	} : link)}>`;
+	return html && `<template data-nuxt-prefetch>${html}</template>`;
 }
-function joinAttrs(chunks) {
-	if (chunks.length === 0) return "";
-	return " " + chunks.join(" ");
+
+const entryIds = [];
+
+/**
+* Create a Nuxt SSR renderer, returning a web-standard handler for the requests a Nuxt
+* app serves from its pages.
+*
+* Everything the renderer reads belongs to the renderer it was created for, so a bundle
+* may create as many as it needs. Pass an instance from `createRendererInstance()` to
+* render against the artifacts already loaded for another renderer.
+*/
+function createNuxtRenderer(optionsOrInstance) {
+	const instance = "getRenderer" in optionsOrInstance ? optionsOrInstance : createRendererInstance(optionsOrInstance);
+	return { fetch: (event) => fetch(instance, event) };
 }
-function renderHTMLDocument(html) {
-	return `<!DOCTYPE html><html${joinAttrs(html.htmlAttrs)}><head>${joinTags(html.head)}</head><body${joinAttrs(html.bodyAttrs)}>${joinTags(html.bodyPrepend)}${joinTags(html.body)}${joinTags(html.bodyAppend)}</body></html>`;
+function fetch(instance, event) {
+	const runtime = instance.options;
+	const isErrorRoute = event.url.pathname.startsWith("/__nuxt_error");
+	if (isErrorRoute && !getRequestState(event)?.["~rendering-error"]) {
+		const error = runtime.createError({
+			status: 404,
+			statusText: "Page Not Found: /__nuxt_error"
+		});
+		return Promise.reject(error);
+	}
+	const ssrError = isErrorRoute ? getQuery(event.url.href) : null;
+	const render = () => renderRoute(instance, event, ssrError).then((response) => returnRenderResponse(runtime, event, response));
+	const rendering = render();
+	return rendering;
 }
-function stripInlineOnlyPayloadFields(payload) {
-	if (!payload.prefetchLinks) return payload;
-	const { prefetchLinks: _, ...rest } = payload;
-	return rest;
+async function renderRoute(instance, event, ssrError) {
+	const runtime = instance.options;
+	const hooks = instance.hooks;
+	const hookEvent = appEvent(event);
+	runtime.prerender?.payloadCache;
+	const ssrContext = createSSRContext(runtime, event);
+	ssrContext.head.push(appHead);
+	if (ssrError) {
+		const status = ssrError.status || ssrError.statusCode;
+		if (status) ssrError.status = ssrError.statusCode = Number.parseInt(status);
+		if (typeof ssrError.data === "string") try {
+			ssrError.data = destr(ssrError.data);
+		} catch {}
+		setSSRError(ssrContext, ssrError);
+	}
+	const routeOptions = runtime.getRouteRules(event);
+	const NO_SCRIPTS = !!routeOptions.noScripts;
+	const DEFER_PREFETCH = !NO_SCRIPTS;
+	if (routeOptions.ssr === false && true) ssrContext.noSSR = true;
+	if (ssrContext.noSSR) for (const input of appComponentHead) ssrContext.head.push(input);
+	!ssrContext.noSSR && !ssrError && false;
+	const renderer = await instance.getRenderer(ssrContext);
+	const { rendererContext } = renderer;
+	for (const id of entryIds) ssrContext.modules.add(id);
+	const canStream = NUXT_SSR_STREAMING;
+	const renderRouteContext = {
+		canStream,
+		prefersStream: false
+	};
+	await hooks.callHook("render:route", renderRouteContext, { event: hookEvent });
+	const _rendered = await (renderer.renderToString(ssrContext)).catch(async (error) => {
+		if ((ssrContext["~renderResponse"] || ssrContext._renderResponse) && error.message === "skipping render") return {};
+		const _err = !ssrError && ssrContext.payload?.error || error;
+		await ssrContext.nuxt?.hooks.callHook("app:error", _err);
+		throw _err;
+	});
+	const renderedHtml = _rendered.html;
+	const [entryInlinedStyles, componentInlinedStyles] = !ssrContext["~renderResponse"] && !ssrContext._renderResponse && true ? await renderSplitInlineStyles(ssrContext.modules ?? [], entryIds) : [[], []];
+	await ssrContext.nuxt?.hooks.callHook("app:rendered", {
+		ssrContext,
+		renderResult: _rendered
+	});
+	if (ssrContext["~renderResponse"] || ssrContext._renderResponse) return ssrContext["~renderResponse"] || ssrContext._renderResponse;
+	if (ssrContext.payload?.error && !ssrError) throw ssrContext.payload.error;
+	const { styles, scripts } = getRequestDependencies(ssrContext, rendererContext);
+	pushNoScriptsHints(ssrContext, NO_SCRIPTS);
+	if (!NO_SCRIPTS) pushEntryImportMap(instance, event, ssrContext);
+	if (entryInlinedStyles.length) ssrContext.head.push({ style: entryInlinedStyles });
+	const link = [];
+	const inlinedHrefs = [];
+	const isCSSInlined = await createInlinedCSSFilter(ssrContext.modules) ;
+	for (const resource of Object.values(styles)) {
+		if (isDevInlineStyle(resource.file)) ;
+		if (isCSSInlined?.(resource.file)) {
+			inlinedHrefs.push(rendererContext.buildAssetsURL(resource.file));
+			continue;
+		}
+		link.push({
+			rel: "stylesheet",
+			href: rendererContext.buildAssetsURL(resource.file),
+			crossorigin: ""
+		});
+	}
+	if (!NO_SCRIPTS) for (const href of inlinedHrefs) link.push({
+		rel: "stylesheet",
+		href,
+		disabled: true
+	});
+	if (link.length) ssrContext.head.push({ link });
+	if (componentInlinedStyles.length) ssrContext.head.push({ style: componentInlinedStyles });
+	const dependencyOptions = {
+		exclude: ssrContext["~lazyHydratedModules"]?.size ? ssrContext["~lazyHydratedModules"] : void 0,
+		scripts: !NO_SCRIPTS
+	};
+	const excludeHrefs = new Set(link.map((l) => l.href));
+	for (const href of inlinedHrefs) excludeHrefs.add(href);
+	for (const resource of Object.values(scripts)) excludeHrefs.add(rendererContext.buildAssetsURL(resource.file));
+	for (const id of ssrContext["~neverHydratedModules"] ?? []) {
+		const file = (rendererContext.manifest ?? rendererContext.precomputed?.modules)?.[id]?.file;
+		if (file) excludeHrefs.add(rendererContext.buildAssetsURL(file));
+	}
+	const hints = [];
+	const deferredHints = [];
+	let preloadContext = ssrContext;
+	for (const l of getPreloadLinks(preloadContext, rendererContext, dependencyOptions)) if (!excludeHrefs.has(l.href)) hints.push(l);
+	for (const l of getPrefetchLinks(preloadContext, rendererContext, dependencyOptions)) if (!excludeHrefs.has(l.href)) (DEFER_PREFETCH ? deferredHints : hints).push(l);
+	if (hints.length) ssrContext.head.push({ link: hints });
+	if (!NO_SCRIPTS) pushPayloadScript(ssrContext);
+	if (!routeOptions.noScripts) pushEntryScripts(ssrContext, scripts, rendererContext, "head");
+	const { headTags, bodyTags, bodyTagsOpen, htmlAttrs, bodyAttrs } = renderSSRHead(ssrContext.head, renderSSRHeadOptions);
+	const devBadge = void 0;
+	const htmlContext = {
+		htmlAttrs: htmlAttrs ? [htmlAttrs] : [],
+		head: normalizeChunks([
+			headTags,
+			renderDeferredPrefetchHints(deferredHints),
+			devBadge
+		]),
+		bodyAttrs: bodyAttrs ? [bodyAttrs] : [],
+		bodyPrepend: normalizeChunks([bodyTagsOpen, ssrContext.teleports?.body]),
+		body: [_rendered.html, renderAppTeleports(ssrContext)],
+		bodyAppend: [bodyTags]
+	};
+	await hooks.callHook("render:html", htmlContext, { event: hookEvent });
+	let documentHtml;
+	let replaced = false;
+	const documentContext = {
+		get html() {
+			return documentHtml ??= renderHTMLDocument(htmlContext);
+		},
+		set html(value) {
+			documentHtml = value;
+			replaced = true;
+		}
+	};
+	await hooks.callHook("render:document", documentContext, { event: hookEvent });
+	const response = {
+		statusCode: event.res.status,
+		statusMessage: event.res.statusText,
+		headers: {
+			"content-type": "text/html;charset=utf-8",
+			"x-powered-by": "Nuxt"
+		}
+	};
+	const chunks = ssrContext["~htmlChunks"];
+	if (!replaced && runtime.createDocumentResponse && chunks && htmlContext.body.length === 2 && htmlContext.body[0] === renderedHtml) return {
+		...response,
+		chunks: renderHTMLDocumentChunks(htmlContext, chunks)
+	};
+	return {
+		...response,
+		body: documentContext.html
+	};
+}
+
+// src/runtime/server/renderer/encode.ts
+const hasBuffer = typeof Buffer !== "undefined";
+const textEncoder = new TextEncoder();
+const MIN_SCRATCH_SIZE = 65536;
+const MAX_SCRATCH_SIZE = 4194304;
+const MIN_TRANSCODE_LENGTH = 2048;
+const NON_LATIN1_RE = /[^\0-\xFF]/;
+let scratch;
+let utf16Scratch;
+const nodeBuffer = hasBuffer && hasSlowUtf8Write() ? resolveTranscoder() : void 0;
+function hasSlowUtf8Write() {
+	const versions = globalThis.process?.versions;
+	if (!versions?.node || versions.bun || versions.deno) return false;
+	const [major = 0, minor = 0] = String(versions.node).split(".").map(Number);
+	return major < 26 || major === 26 && minor < 8;
+}
+function resolveTranscoder() {
+	try {
+		const mod = globalThis.process?.getBuiltinModule?.("node:buffer");
+		if (mod?.transcode && mod.transcode(Buffer.from("→", "utf16le"), "utf16le", "utf8").equals(Buffer.from("→"))) return mod;
+	} catch {}
+}
+function writeUtf8(target, chunk, offset) {
+	if (nodeBuffer && chunk.length >= MIN_TRANSCODE_LENGTH && NON_LATIN1_RE.test(chunk)) {
+		const size = chunk.length * 2;
+		if (!utf16Scratch || utf16Scratch.length < size) utf16Scratch = Buffer.allocUnsafeSlow(Math.max(size, (utf16Scratch?.length ?? 0) * 2));
+		try {
+			const bytes = nodeBuffer.transcode(utf16Scratch.subarray(0, utf16Scratch.write(chunk, 0, "utf16le")), "utf16le", "utf8");
+			target.set(bytes, offset);
+			return bytes.length;
+		} catch {} finally {
+			if (utf16Scratch.length > MAX_SCRATCH_SIZE) utf16Scratch = void 0;
+		}
+	}
+	return target.write(chunk, offset);
+}
+/**
+* Encode a rendered document, given as chunks, into one UTF-8 buffer. Each chunk is written
+* separately, so a non-Latin1 character only affects the encoding speed of its own chunk.
+*
+* Documents are encoded through a reused buffer of at most 4MiB; larger documents get a
+* buffer of their own, which is not retained.
+*/
+function encodeDocument(chunks) {
+	let length = 0;
+	for (const chunk of chunks) length += chunk.length;
+	const needed = length * 3;
+	if (needed > MAX_SCRATCH_SIZE) return hasBuffer ? encodeExact(chunks) : encodeVia(chunks, new Uint8Array(needed));
+	if (!scratch || scratch.length < needed) {
+		const size = Math.min(MAX_SCRATCH_SIZE, Math.max(needed, MIN_SCRATCH_SIZE, (scratch?.length ?? 0) * 2));
+		scratch = hasBuffer ? Buffer.allocUnsafeSlow(size) : new Uint8Array(size);
+	}
+	return encodeVia(chunks, scratch);
+}
+/** Write each chunk in turn, rewriting a high surrogate that ends a chunk with the chunk after it. */
+function writeChunks(chunks, write) {
+	let offset = 0;
+	let carry = "";
+	for (let chunk of chunks) {
+		if (carry) {
+			chunk = carry + chunk;
+			carry = "";
+		}
+		offset += write(chunk, offset);
+		const last = chunk.charCodeAt(chunk.length - 1);
+		if (last >= 55296 && last <= 56319) {
+			offset -= 3;
+			carry = chunk.slice(-1);
+		}
+	}
+	if (carry) offset += write(carry, offset);
+	return offset;
+}
+function encodeVia(chunks, target) {
+	if (hasBuffer) {
+		const offset = writeChunks(chunks, (chunk, offset) => writeUtf8(target, chunk, offset));
+		return Buffer.from(target.subarray(0, offset));
+	}
+	const offset = writeChunks(chunks, (chunk, offset) => textEncoder.encodeInto(chunk, target.subarray(offset)).written);
+	return target.slice(0, offset);
+}
+function encodeExact(chunks) {
+	let size = 0;
+	for (const chunk of chunks) size += Buffer.byteLength(chunk);
+	const bytes = Buffer.allocUnsafe(size);
+	return bytes.subarray(0, writeChunks(chunks, (chunk, offset) => writeUtf8(bytes, chunk, offset)));
 }
 
 const renderer = createNuxtRenderer(rendererInstance);
@@ -600,18 +1116,28 @@ const handler = defineRenderHandler(async (event) => {
 		if (name === "set-cookie") continue;
 		setResponseHeader(event, name, value);
 	}
+	const { chunks } = response;
 	return {
-		body: response.body,
+		body: chunks ? toDocumentBody(event, chunks) : response.body,
 		statusCode: response.status,
 		statusMessage: response.statusText || void 0,
 		headers: createResponseHeaderRecord(event.node.res)
 	};
 });
+/**
+* `render:response` listeners and nitro's cached handlers both expect a string body, so the
+* document is only encoded to bytes when neither will read it.
+*/
+function toDocumentBody(event, chunks) {
+	const listeners = useNitroApp().hooks._hooks?.["render:response"];
+	if (event.context.cache || listeners?.length) return chunks.join("");
+	return encodeDocument(chunks);
+}
 
 const renderer$1 = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
 	__proto__: null,
 	default: handler
 }, Symbol.toStringTag, { value: 'Module' }));
 
-export { baseURL as b, publicAssetsURL as p, renderer$1 as r };;globalThis.__timing__.logEnd('Load chunks/routes//renderer');
+export { createDebugger as a, baseURL as b, createHooks as c, publicAssetsURL as p, renderer$1 as r };;globalThis.__timing__.logEnd('Load chunks/routes//renderer');
 //# sourceMappingURL=renderer.mjs.map

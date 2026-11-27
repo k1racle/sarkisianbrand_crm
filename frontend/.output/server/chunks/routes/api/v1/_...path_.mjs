@@ -1,6 +1,6 @@
 globalThis.__timing__.logStart('Load chunks/routes/api/v1/_...path_');import { f as defineEventHandler, u as useRuntimeConfig, e as createError, g as getRequestURL, p as proxyRequest, h as setResponseHeader } from '../../../_/nitro.mjs';
 import 'unhead/server';
-import 'vue';
+import '../../../_/vue.mjs';
 import 'unhead/legacy';
 import 'unhead/plugins';
 import 'node:http';

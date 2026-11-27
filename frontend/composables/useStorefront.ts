@@ -77,6 +77,17 @@ export function useStorefront() {
     return cart.value;
   }
 
+  async function setCartItemQuantity(itemId: string, quantity: number) {
+    cart.value = await $fetch('/cart/items/' + encodeURIComponent(itemId), {
+      baseURL: config.public.apiBase,
+      method: quantity > 0 ? 'PATCH' : 'DELETE',
+      headers: { ...authHeaders.value, 'x-cart-session': cartSession.value },
+      body: quantity > 0 ? { quantity } : undefined,
+      retry: 0,
+    });
+    return cart.value;
+  }
+
   async function loadMe() {
     if (!accessToken.value) {
       user.value = null;
@@ -248,7 +259,7 @@ export function useStorefront() {
 
   return {
     accessToken, refreshToken, cartSession, user, cart, authReady, favoriteIds, favoriteSyncError,
-    authHeaders, cartCount, loadCart, addToCart, loadMe, login, register, logout,
+    authHeaders, cartCount, loadCart, addToCart, setCartItemQuantity, loadMe, login, register, logout,
     bindCart, loadLocalFavorites, syncFavorites, toggleFavorite,
   };
 }

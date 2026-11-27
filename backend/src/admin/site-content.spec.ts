@@ -114,15 +114,28 @@ describe('site content strict bounded contract', () => {
     { home: { benefits: [{ icon: 'gift' }] } }, { home: { club: { benefits: [{ icon: 'package' }] } } },
     { footer: { columns: [{ items: [{ action: 'delete' }] }] } }, { brand: { name: 'x'.repeat(81) } },
     { footer: { columns: Array.from({ length: 5 }, (_, i) => ({ id: String(i) })) } },
+    { layouts: { home: { order: ['hero', 'hero'] } } },
+    { layouts: { home: { hidden: ['hero', 'hero'] } } },
+    { layouts: { home: { blocks: { hero: { images: { photo: 'javascript:alert(1)' } } } } } },
+    JSON.parse('{"layouts":{"home":{"blocks":{"__proto__":{"text":{"title":"bad"}}}}}}'),
     JSON.parse('{"__proto__":{"polluted":true}}'),
   ])('rejects invalid content %# without accepting arbitrary JSON', content => {
     expect(() => validateSiteContent(content)).toThrow(BadRequestException);
   });
   it('limits UTF-8 bytes, not only character count', () => {
-    const content = { footer: { columns: Array.from({ length: 4 }, (_, c) => ({ id: `c${c}`, title: 'я'.repeat(100),
-      items: Array.from({ length: 12 }, (_, i) => ({ id: `i${i}`, label: 'я'.repeat(80), url: `https://example.com/${'я'.repeat(350)}`, newTab: false, action: 'none' })) })) } };
-    expect(Buffer.byteLength(JSON.stringify(content))).toBeGreaterThan(32768);
-    expect(() => validateSiteContent(content)).toThrow('32 КБ');
+    const fields = Object.fromEntries(Array.from({ length: 18 }, (_, index) => ['field-' + index, 'я'.repeat(3000)]));
+    const content = { layouts: { home: { blocks: { hero: { text: fields } } } } };
+    expect(JSON.stringify(content).length).toBeLessThan(96 * 1024);
+    expect(() => validateSiteContent(content)).toThrow('96 КБ');
+  });
+  it('retains independent block order, visibility and draft fields for each storefront page', () => {
+    const workPhotos = Object.fromEntries(Array.from({ length: 16 }, (_, index) => ['work' + (index + 1), '/storefront/work-' + (index + 1) + '.webp']));
+    const content = { layouts: { home: {
+      order: ['faq', 'hero'],
+      hidden: ['hero'],
+      blocks: { faq: { text: { title: 'Вопросы' }, images: { photo: '/storefront/desktop/logo.png' } } },
+    }, catalog: { blocks: { hero: { images: { photo: '' } } } }, courses: { blocks: { works: { images: workPhotos } } } } };
+    expect(validateSiteContent(content)).toEqual(content);
   });
   it.each(['javascript:alert(1)', '//example.com/a', '/%2fexample.com', '/storefront/../secret.png',
     '/storefront/%252e%252e/secret.png', 'https://user:password@example.com/a', 'http://example.com/a',

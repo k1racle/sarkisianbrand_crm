@@ -22,6 +22,7 @@ const contactEmail = computed(() => structuredContacts.value ? siteContent.value
 
 <template>
   <SiteAboutPage v-if="page.slug === 'about'" :page="page" />
+  <SiteDesktopContacts v-else-if="page.slug === 'contacts'" :page="page" />
   <SiteClubHub v-else-if="clubHub" :page="page" />
   <SiteBusinessPage v-else-if="page.slug === 'business'" :page="page" />
   <SiteBloggersPage v-else-if="page.slug === 'partnerships'" :page="page" />
@@ -48,7 +49,7 @@ const contactEmail = computed(() => structuredContacts.value ? siteContent.value
     <aside v-if="page.reviewRequired" class="sb-review-notice" role="note"><b>Редакция для новой платформы</b><p>Перед публичным запуском документ должен быть проверен и утверждён оператором. Реквизиты, условия работы и подключённые сервисы необходимо сверить с фактическими данными.</p></aside>
     <div class="sb-content-layout">
       <aside v-if="page.blocks?.length && !club && page.slug !== 'about' && page.slug !== 'contacts' && page.slug !== 'delivery'" class="sb-content-toc"><span>На этой странице</span><nav aria-label="Содержание страницы"><a v-for="block in page.blocks" :key="block.id" :href="`#${block.id}`">{{ block.title }}</a></nav></aside>
-      <div class="sb-content-sections"><template v-for="block in page.blocks" :key="block.id"><SiteFounderBiography v-if="page.slug === 'about' && block.kind === 'biography'" :block="block" /><SiteClubReferral v-else-if="club && block.id === 'referral'" :block="block" /><section v-else :id="block.id" class="sb-content-block"><h2>{{ block.title }}</h2><p v-for="(text, index) in paragraphs(block.body)" :key="index">{{ text }}</p><NuxtLink v-if="block.buttonLabel && safeSiteContentUrl(block.buttonUrl)" :to="block.buttonUrl" class="sb-primary">{{ block.buttonLabel }} <ArrowRight :size="16" /></NuxtLink></section></template></div>
+      <div class="sb-content-sections"><template v-for="block in page.blocks" :key="block.id"><SiteFounderBiography v-if="page.slug === 'about' && block.kind === 'biography'" :block="block" /><SiteClubReferral v-else-if="club && block.id === 'referral'" :block="block" /><section v-else :id="block.id" class="sb-content-block"><h2>{{ block.title }}</h2><p v-for="(text, index) in paragraphs(block.body)" :key="index">{{ text }}</p><SitePageBlockImages :images="block.images" /><NuxtLink v-if="block.buttonLabel && safeSiteContentUrl(block.buttonUrl)" :to="block.buttonUrl" class="sb-primary">{{ block.buttonLabel }} <ArrowRight :size="16" /></NuxtLink></section></template></div>
     </div>
     <div v-if="page.slug === 'contacts' && content.socialLinks.length" class="sb-content-socials"><span>Мы в социальных сетях</span><a v-for="social in content.socialLinks" :key="social.id" :href="social.url" target="_blank" rel="noopener noreferrer"><img v-if="socialIcon(social.iconKey)" :src="socialIcon(social.iconKey)" alt="" /><span>{{ social.name }}</span></a></div>
     <footer class="sb-content-help"><div><span>Остались вопросы?</span><h2>Мы рядом, чтобы помочь.</h2></div><NuxtLink class="sb-primary" :to="page.slug === 'contacts' ? '/catalog' : '/contacts'">{{ page.slug === 'contacts' ? 'Вернуться к покупкам' : 'Связаться с нами' }} <ArrowRight :size="18" /></NuxtLink></footer>

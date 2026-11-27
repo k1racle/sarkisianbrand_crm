@@ -1,6 +1,6 @@
-globalThis.__timing__.logStart('Load chunks/_/error-template');import { escapeHtml } from '@vue/shared';
+globalThis.__timing__.logStart('Load chunks/_/error-template');import { e as escapeHtml } from './vue.mjs';
 
-//#region src/runtime/server/renderer/error-template.ts
+// src/runtime/server/renderer/error-template.ts
 const _messages = {
 	"appName": "Nuxt",
 	"status": 500,

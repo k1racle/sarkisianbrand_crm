@@ -46,7 +46,6 @@
 @import "./catalog-settings.css";
 @import "./product-merchandising.css";
 @import "./workspace-dialogs.css";
-@import "./workspace-banner-editor.css";
 @import "./workspace-layout.css";
 @import "./workspace-typography.css";
 @import "./workspace-shared.css";
@@ -60,3 +59,4 @@
 @import "./contact-inbox.css";
 @import "./crm-course-management.css";
 @import "./crm-course-students.css";
+@import "./crm-liquid-glass.css";

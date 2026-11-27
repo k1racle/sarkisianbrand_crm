@@ -1,6 +1,6 @@
 globalThis.__timing__.logStart('Load chunks/routes/api/storefront/exchange-rates.get');import { c as defineCachedEventHandler, e as createError } from '../../../_/nitro.mjs';
 import 'unhead/server';
-import 'vue';
+import '../../../_/vue.mjs';
 import 'unhead/legacy';
 import 'unhead/plugins';
 import 'node:http';

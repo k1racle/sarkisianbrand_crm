@@ -21,9 +21,23 @@ describe('Production configuration boundary', () => {
     expect(() => validate({ ...config(), CORS_ORIGIN: '*' })).toThrow('CORS_ORIGIN');
     expect(() => validate({ ...config(), PUBLIC_APP_URL: 'https://other.invalid' })).toThrow('PUBLIC_APP_URL');
   });
-  it.each(['WB_FBS_AUTOPOLL_ENABLED', 'WB_FBS_ALLOW_SANDBOX_IMPORT'])('accepts explicit boolean %s and rejects typos', key => {
+  it.each(['WB_FBS_AUTOPOLL_ENABLED', 'WB_FBS_ALLOW_SANDBOX_IMPORT', 'STOREFRONT_EXTERNAL_CALLS_ENABLED', 'ECOSYSTEM_AUTOMATION_ENABLED'])('accepts explicit boolean %s and rejects typos', key => {
     expect(() => validate({ ...config(), [key]: 'false' })).not.toThrow();
     expect(() => validate({ ...config(), [key]: 'true' })).not.toThrow();
     expect(() => validate({ ...config(), [key]: 'yes' })).toThrow(`${key} must be true or false`);
+  });
+  it('accepts disabled mail and rejects a non-boolean mail flag', () => {
+    expect(() => validate({ ...config(), MAIL_DELIVERY_ENABLED: 'false' })).not.toThrow();
+    expect(() => validate({ ...config(), MAIL_DELIVERY_ENABLED: 'yes' })).toThrow('MAIL_DELIVERY_ENABLED must be true or false');
+  });
+  it('accepts a complete explicitly enabled SMTP configuration', () => {
+    expect(() => validate({ ...config(), MAIL_DELIVERY_ENABLED: 'true', STOREFRONT_EXTERNAL_CALLS_ENABLED: 'true', SMTP_HOST: 'smtp.example.invalid', SMTP_FROM: 'sender@example.invalid', SMTP_PORT: '587' })).not.toThrow();
+    expect(() => validate({ ...config(), MAIL_DELIVERY_ENABLED: 'true', STOREFRONT_EXTERNAL_CALLS_ENABLED: 'true', SMTP_HOST: 'smtp.example.invalid', SMTP_FROM: 'sender@example.invalid', SMTP_PORT: '465', SMTP_USER: 'user', SMTP_PASSWORD: 'secret' })).not.toThrow();
+  });
+  it('rejects mail delivery without external opt-in or complete SMTP settings', () => {
+    expect(() => validate({ ...config(), MAIL_DELIVERY_ENABLED: 'true', SMTP_HOST: 'smtp.example.invalid', SMTP_FROM: 'sender@example.invalid' })).toThrow('external calls');
+    expect(() => validate({ ...config(), MAIL_DELIVERY_ENABLED: 'true', STOREFRONT_EXTERNAL_CALLS_ENABLED: 'true', SMTP_FROM: 'sender@example.invalid' })).toThrow('SMTP_HOST');
+    expect(() => validate({ ...config(), MAIL_DELIVERY_ENABLED: 'true', STOREFRONT_EXTERNAL_CALLS_ENABLED: 'true', SMTP_HOST: 'smtp.example.invalid', SMTP_FROM: 'invalid' })).toThrow('SMTP_FROM');
+    expect(() => validate({ ...config(), MAIL_DELIVERY_ENABLED: 'true', STOREFRONT_EXTERNAL_CALLS_ENABLED: 'true', SMTP_HOST: 'smtp.example.invalid', SMTP_FROM: 'sender@example.invalid', SMTP_USER: 'user' })).toThrow('together');
   });
 });

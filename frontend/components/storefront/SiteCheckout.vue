@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, CreditCard, Mail, MapPin, Package, ShoppingBag, Trash2, Truck, UserRound, X } from '@lucide/vue';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronLeft, CreditCard, Mail, MapPin, Package, Trash2, Truck, UserRound, X } from '@lucide/vue';
 import { officialPaymentUrl, PAYMENT_PROVIDER_NAMES } from '~/shared/payment-providers';
 
 type DeliveryMethod = 'COURIER' | 'PICKUP_POINT';
@@ -13,7 +13,13 @@ const config = useRuntimeConfig();
 const partnerToken=useCookie<string|null>('sb-partner-attribution');
 // Checkout must remain private even before parent replaces the cart page SEO hook.
 useSeoMeta({ robots: 'noindex, nofollow' });
-const { cartSession, cart, loadCart, user, accessToken, authHeaders } = useStorefront();
+const { cartSession, cart, cartCount, loadCart, setCartItemQuantity, user, accessToken, authHeaders } = useStorefront();
+const { siteContent } = useStorefrontContent();
+const date = useState('storefront-cart-date', () => new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Moscow',
+}).format(new Date()));
+const productPlural = new Intl.PluralRules('ru-RU');
+const cartSize = computed(() => cartCount.value + ' ' + ({ one: 'товар', few: 'товара', many: 'товаров' }[productPlural.select(cartCount.value) as 'one' | 'few' | 'many'] || 'товаров'));
 const { openAuth } = useStorefrontPanels();
 const loading = ref(true), busy = ref(false), modifying = ref(false), error = ref(''), quoteError = ref('');
 const success = ref<any>(null), step = ref(1), accepted = ref(false), formElement = ref<HTMLFormElement>();
@@ -32,7 +38,9 @@ const cities = ref<ShippingCity[]>([]), selectedCity = ref<ShippingCity | null>(
 const intent = ref<CheckoutIntent | null>(null);
 const isGiftOrder = computed(() => cart.value?.items?.length ? cart.value.items.every((item: any) => item.variant?.product?.productType === 'GIFT_CARD') : intent.value?.quote?.digitalDelivery === true || quote.value?.digitalDelivery === true);
 const mixedBasket = computed(() => Boolean(cart.value?.items?.some((item: any) => item.variant?.product?.productType === 'GIFT_CARD') && cart.value?.items?.some((item: any) => item.variant?.product?.productType !== 'GIFT_CARD')));
-const steps = computed(() => ['Корзина', 'Контактные данные', isGiftOrder.value ? 'Получение карты' : 'Доставка', 'Проверка и оплата']);
+const { allBlocks: cartLayout } = useSiteLayout('cart');
+const cartCopy = computed(() => cartLayout.value.find(block => block.id === 'checkout')!.text);
+const steps = computed(() => [cartLayout.value.find(block => block.id === 'hero')!.text.title, cartCopy.value.contact, isGiftOrder.value ? 'Получение карты' : cartCopy.value.delivery, cartCopy.value.review]);
 const locked = computed(() => busy.value || Boolean(intent.value?.uncertain));
 const contactValid = computed(() => Boolean(contact.firstName.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim()) && /^(?=(?:\D*\d){7,})\+?[\d\s()-]{7,24}$/.test(contact.phone.trim())));
 const cityCode = computed(() => shippingProvider.value === 'CDEK' && selectedCity.value?.city === address.city.trim() && selectedCity.value.code === Number(address.cityCode) ? selectedCity.value.code : undefined);
@@ -297,16 +305,12 @@ async function loadCapabilities() {
 async function change(item: any, quantity: number) {
   if (modifying.value || locked.value) return;
   modifying.value = true; error.value = '';
-  try { cart.value = await $fetch('/cart/items/' + item.id, { baseURL: config.public.apiBase, method: 'PATCH', headers: { ...authHeaders.value, 'x-cart-session': cartSession.value }, body: { quantity }, retry: 0 }); }
+  try { await setCartItemQuantity(item.id, quantity); }
   catch (e: any) { error.value = friendlyError(e); }
   finally { modifying.value = false; }
 }
 async function remove(item: any) {
-  if (modifying.value || locked.value) return;
-  modifying.value = true; error.value = '';
-  try { cart.value = await $fetch('/cart/items/' + item.id, { baseURL: config.public.apiBase, method: 'DELETE', headers: { ...authHeaders.value, 'x-cart-session': cartSession.value }, retry: 0 }); }
-  catch (e: any) { error.value = friendlyError(e); }
-  finally { modifying.value = false; }
+  await change(item, 0);
 }
 async function retryCart() {
   loading.value = true; error.value = ''; cart.value = null;
@@ -450,9 +454,23 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="sb-cart-page">
-    <div class="sb-breadcrumbs"><NuxtLink to="/">Главная</NuxtLink><span>/</span><span>Оформление заказа</span></div>
-    <header class="sb-page-title sb-checkout-heading"><div><p>ВАШ ЗАКАЗ</p><h1>{{ success ? 'Заказ принят' : steps[step - 1] }}</h1></div></header>
+  <div class="sb-cart-page sh-container sd-cart sd-cart-receipt">
+    <nav class="sd-cart-toolbar" aria-label="Навигация корзины">
+      <button v-if="step > 1 && !success" type="button" aria-label="К предыдущему шагу" :disabled="locked" @click="go(step - 1)"><ChevronLeft :size="19" :stroke-width="1.5" /></button>
+      <NuxtLink v-else to="/catalog" aria-label="Вернуться в каталог"><ChevronLeft :size="19" :stroke-width="1.5" /></NuxtLink>
+      <NuxtLink to="/" aria-label="Закрыть корзину"><X :size="19" :stroke-width="1.5" /></NuxtLink>
+    </nav>
+    <SiteLayoutFlow page="cart" photos>
+    <template #hero="{ text }">
+      <header class="sb-checkout-heading">
+        <div class="sd-cart-meta"><span>{{ siteContent.brand.name }}</span><span>{{ success ? success.orderNumber : text.note }}</span><span>{{ date }}</span></div>
+        <h1 class="sd-heading-glow">{{ success ? 'Заказ принят' : steps[step - 1] }}</h1>
+        <p v-if="step === 1 && !loading && !success" class="sd-cart-size" aria-live="polite">{{ cartSize }}</p>
+        <p v-if="text.body">{{ text.body }}</p>
+      </header>
+    </template>
+    <template #checkout="{ text }">
+    <header v-if="text.title || text.body" class="sd-checkout-intro"><h2 v-if="text.title">{{ text.title }}</h2><p v-if="text.body">{{ text.body }}</p></header>
     <section v-if="success" class="sb-checkout-confirmation sb-checkout-panel" role="status">
       <CheckCircle2 :size="32" /><h2>Спасибо за заказ!</h2><strong>{{ success.orderNumber }}</strong>
       <p>{{ success.requiresDeliveryConfirmation ? 'Заказ сохранён. Способ получения и стоимость доставки подтвердим до оплаты.' : 'Заказ сохранён. Статус и условия оплаты доступны на его странице.' }}</p>
@@ -462,7 +480,7 @@ onBeforeUnmount(() => {
     </section>
     <div v-else-if="loading" class="sb-state" role="status">Загружаем корзину…</div>
     <div v-else-if="cart?.items?.length || intent?.uncertain">
-      <nav class="sb-checkout-steps" aria-label="Шаги оформления">
+      <nav v-if="step > 1 || intent?.uncertain" class="sb-checkout-steps" aria-label="Шаги оформления">
         <button v-for="(label, index) in steps" :key="label" type="button" :aria-current="step === index + 1 ? 'step' : undefined" :class="{ active: step === index + 1, complete: step > index + 1 }" :disabled="locked || index + 1 > step" @click="go(index + 1)"><i><Check v-if="step > index + 1" :size="16" /><template v-else>{{ index + 1 }}</template></i><span>{{ label }}</span><ArrowRight v-if="index < 3" :size="18" aria-hidden="true" /><Check v-else :size="18" aria-hidden="true" /></button>
       </nav>
       <p v-if="error" class="sb-form-error" role="alert">{{ error }}</p>
@@ -477,12 +495,14 @@ onBeforeUnmount(() => {
         <div class="sb-checkout-stage">
           <template v-if="step === 1"><section class="sb-cart-items">
             <article v-for="item in cart.items" :key="item.id" class="sb-cart-item">
-              <NuxtLink :to="storefrontProductLink(item.variant.product)" class="sb-cart-thumb"><img v-if="storefrontProductImage(item.variant.product)" :src="storefrontProductImage(item.variant.product)!" :alt="item.variant.product.nameRu" /><span v-else>S</span></NuxtLink>
-              <div><h2><NuxtLink :to="storefrontProductLink(item.variant.product)">{{ item.variant.product.nameRu }}</NuxtLink></h2><p>{{ item.variant.name }} · {{ item.variant.sku }}</p><SiteQuantityControl :quantity="item.quantity" :disabled="modifying || locked" compact @change="change(item, $event)" /></div>
+              <div class="sd-cart-product-media">
+                <NuxtLink :to="storefrontProductLink(item.variant.product)" class="sb-cart-thumb"><img v-if="storefrontProductImage(item.variant.product)" :src="storefrontProductImage(item.variant.product)!" :alt="item.variant.product.nameRu" /><span v-else>S</span></NuxtLink>
+                <SiteQuantityControl :quantity="item.quantity" :disabled="modifying || locked" compact @change="change(item, $event)" />
+              </div>
+              <div><h2><NuxtLink :to="storefrontProductLink(item.variant.product)">{{ item.variant.product.nameRu }}</NuxtLink></h2><p>{{ item.variant.name }} · {{ item.variant.sku }}</p></div>
               <strong>{{ money(Number(item.variant.price) * item.quantity) }}</strong><button class="sb-remove" :disabled="modifying || locked" aria-label="Удалить товар" @click="remove(item)"><Trash2 :size="18" /></button>
             </article>
-          </section>
-          <SiteCartRecommendations v-if="!isGiftOrder" /></template>
+          </section></template>
           <section v-else-if="step === 2" class="sb-checkout-panel sb-checkout">
             <h2><UserRound :size="20" /> Контактные данные</h2><p>Укажите, с кем связаться по заказу. Покупка доступна и без регистрации.</p>
             <div v-if="!user" class="sb-checkout-auth"><span>Есть аккаунт? Войдите, чтобы сохранить заказ в кабинете и использовать бонусы.</span><div><button type="button" class="sb-checkout-text" @click="openAuth('login')">Войти</button><button type="button" class="sb-checkout-text" @click="openAuth('register')">Зарегистрироваться</button></div></div>
@@ -583,6 +603,10 @@ onBeforeUnmount(() => {
       </div>
     </div>
     <div v-else-if="error" class="sb-empty"><h2>Корзина недоступна</h2><p>{{ error }}</p><button class="sb-primary" @click="retryCart">Повторить <ArrowRight :size="18" /></button></div>
-    <div v-else class="sb-empty"><ShoppingBag :size="32" /><h2>Корзина пока пуста</h2><p>Добавьте продукты, с которыми хочется работать.</p><NuxtLink to="/catalog" class="sb-primary">Перейти в каталог <ArrowRight :size="18" /></NuxtLink></div>
+    <div v-else class="sd-cart-empty"><h2>{{ text.empty }}</h2><p>{{ text.emptybody }}</p><NuxtLink to="/catalog" class="sh-pill">{{ text.action }}</NuxtLink></div>
+    </template>
+    <template #recommendations="{ text }"><div v-if="step === 1 && !success && !isGiftOrder && !loading && !error"><p v-if="text.body">{{ text.body }}</p><SiteCartRecommendations :title="text.title" /></div></template>
+    <template #help="{ text }"><section class="sd-account-help"><div><h2>{{ text.title }}</h2><p>{{ text.body }}</p></div><NuxtLink to="/contacts" class="sh-pill">{{ text.action }}</NuxtLink></section></template>
+    </SiteLayoutFlow>
   </div>
 </template>

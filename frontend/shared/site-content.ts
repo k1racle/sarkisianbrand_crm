@@ -1,3 +1,5 @@
+import type { SiteLayouts } from './site-layout';
+
 export const homeSectionKeys = ['hero', 'categories', 'bestsellers', 'business', 'club', 'referral', 'bloggers', 'manifesto', 'story', 'benefits'] as const;
 const legacyHomeSections = homeSectionKeys.filter(key => !['business', 'referral', 'bloggers'].includes(key));
 export type HomeSection = typeof homeSectionKeys[number];
@@ -27,6 +29,7 @@ export type SiteContentAction = 'none' | 'account' | 'favorites' | 'cart';
 export interface SiteContentLink { id: string; label: string; url: string; newTab: boolean }
 export interface SiteContentFooterItem extends SiteContentLink { action: SiteContentAction }
 export interface SiteContent {
+  layouts: SiteLayouts;
   contacts: { phone: string; email: string; country: string };
   brand: { name: string; logoUrl: string; footerText: string };
   home: {
@@ -46,6 +49,7 @@ type DeepOptional<T> = T extends Array<infer U> ? Array<DeepOptional<U>> : T ext
 
 const link = (id: string, label: string, url: string, action: SiteContentAction = 'none'): SiteContentFooterItem => ({ id, label, url, action, newTab: false });
 export const defaultSiteContent: SiteContent = {
+  layouts: {},
   contacts: { phone: '8 (918) 449-63-94', email: 'info@sarkisianbrand.ru', country: 'Россия' },
   brand: { name: 'SARKISIAN BRAND', logoUrl: '/sarkisian-logo.png', footerText: 'Профессиональные материалы и инструменты для мастеров маникюра. От мастера — мастерам.' },
   home: {
@@ -150,5 +154,31 @@ function mergeValue(base: any, input: unknown, path: string): any {
 }
 /** Whitelisted deep defaults; arrays replace atomically, missing nested fields retain defaults. */
 export function mergeSiteContent(input?: unknown): SiteContent {
-  return mergeValue(defaultSiteContent, input, '') as SiteContent;
+  const result = mergeValue(defaultSiteContent, input, '') as SiteContent;
+  result.layouts = normalizeSiteLayouts(object(input) ? input.layouts : undefined);
+  return result;
+}
+
+const layoutKeyValid = (key: string) => /^[a-z][a-z0-9-]{0,63}$/.test(key) && !['constructor', 'prototype'].includes(key);
+export function normalizeSiteLayouts(value: unknown): SiteLayouts {
+  if (!object(value)) return {};
+  const keys = (items: unknown) => Array.isArray(items)
+    ? [...new Set(items.filter((key): key is string => typeof key === 'string' && layoutKeyValid(key)))].slice(0, 40)
+    : undefined;
+  function fields(input: unknown, image = false): Record<string, string> {
+    if (!object(input)) return {};
+    const valid = Object.entries(input).filter((entry): entry is [string, string] => {
+      const [key, text] = entry;
+      return layoutKeyValid(key) && typeof text === 'string' &&
+        (image ? text === '' || safeSiteContentUrl(text, true) : text.length <= 3000);
+    });
+    return Object.fromEntries(valid.slice(0, image ? 20 : 40));
+  }
+  return Object.fromEntries(Object.entries(value).filter(([key, page]) => layoutKeyValid(key) && object(page)).slice(0, 24).map(([key, page]) => {
+    const saved = page as Record<string, unknown>;
+    const blocks = object(saved.blocks) ? Object.fromEntries(Object.entries(saved.blocks)
+      .filter(([id, block]) => layoutKeyValid(id) && object(block)).slice(0, 40)
+      .map(([id, block]) => [id, { text: fields((block as Record<string, unknown>).text), images: fields((block as Record<string, unknown>).images, true) }])) : undefined;
+    return [key, { order: keys(saved.order), hidden: keys(saved.hidden), blocks }];
+  }));
 }

@@ -16,8 +16,16 @@ function validate(environment = process.env) {
   assert.equal(environment.CORS_ORIGIN, origin.origin, 'CORS_ORIGIN must match SITE_URL');
   assert.equal(environment.TRUST_PROXY_HOPS, '1', 'Production bundle expects exactly one private reverse proxy');
   assert.equal(environment.API_DOCS_ENABLED, 'false', 'Public API docs must be disabled');
-  for (const key of ['WB_FBS_AUTOPOLL_ENABLED', 'WB_FBS_ALLOW_SANDBOX_IMPORT']) {
+  for (const key of ['WB_FBS_AUTOPOLL_ENABLED', 'WB_FBS_ALLOW_SANDBOX_IMPORT', 'STOREFRONT_EXTERNAL_CALLS_ENABLED', 'MAIL_DELIVERY_ENABLED', 'ECOSYSTEM_AUTOMATION_ENABLED']) {
     assert.ok(['true', 'false'].includes(environment[key] ?? 'false'), `${key} must be true or false`);
+  }
+  if (environment.MAIL_DELIVERY_ENABLED === 'true') {
+    assert.equal(environment.STOREFRONT_EXTERNAL_CALLS_ENABLED, 'true', 'Mail delivery requires explicit external calls opt-in');
+    assert.ok(String(environment.SMTP_HOST || '').trim(), 'SMTP_HOST is required when mail delivery is enabled');
+    assert.match(String(environment.SMTP_FROM || ''), /^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'SMTP_FROM must be a valid sender email');
+    const port = Number(environment.SMTP_PORT || 587);
+    assert.ok(Number.isInteger(port) && port >= 1 && port <= 65535, 'SMTP_PORT must be a valid TCP port');
+    assert.equal(Boolean(environment.SMTP_USER), Boolean(environment.SMTP_PASSWORD), 'SMTP_USER and SMTP_PASSWORD must be configured together');
   }
 }
 if (require.main === module) {

@@ -162,13 +162,42 @@ async function testCurrent() {
       flash(result.message || 'Соединение с 1С установлено');
       return;
     }
+    const connectionEndpoints: Record<string, string> = {
+      CDEK: '/shipping/cdek/test',
+      OZON_SELLER: '/marketplaces/ozon/test-connection',
+      WILDBERRIES: '/marketplaces/wildberries/fbs/test-connection',
+    };
+    const endpoint = connectionEndpoints[updated.key];
+    if (endpoint) {
+      const result = await $fetch<any>(endpoint, { baseURL: config.public.apiBase, method: 'POST', headers: headers.value });
+      await load();
+      const checked = integrations.value.find((item) => item.key === updated.key);
+      if (checked) edit(checked);
+      flash(result.message || 'Подключение проверено');
+      return;
+    }
     const checked = await $fetch<any>(`/system-settings/integrations/${updated.key}/test`, { baseURL: config.public.apiBase, method: 'POST', headers: headers.value });
     integrations.value = integrations.value.map((item) => item.key === checked.key ? checked : item);
     edit(checked);
-    flash('Готовность подключения проверена');
+    flash('Заполнение настроек проверено');
   } catch (reason: any) {
     error.value = reason?.data?.message || 'Проверка не выполнена';
   } finally { saving.value = false; }
+}
+const smtpRecipient = ref('');
+const smtpTesting = ref(false);
+async function testSmtp() {
+  if (smtpTesting.value || !smtpRecipient.value.trim()) return;
+  smtpTesting.value = true;
+  error.value = '';
+  try {
+    const result = await $fetch<any>('/system-settings/integrations/smtp/test', { baseURL: config.public.apiBase, method: 'POST', headers: headers.value, body: { recipient: smtpRecipient.value.trim() } });
+    flash(result.message || 'Тестовое письмо отправлено');
+  } catch (reason: any) {
+    error.value = reason?.data?.message || 'Не удалось отправить тестовое письмо';
+  } finally {
+    smtpTesting.value = false;
+  }
 }
 async function runOneCExchange() {
   const updated = await save(false);
@@ -234,6 +263,14 @@ onMounted(async () => {
       <p data-v-ui-1e872dee0e70 v-if="error && !selected" class="form-error">{{ error }}</p>
     </article>
 
+    <article v-if="loaded && !coursePaymentsOnly" class="registry panel crm-surface">
+      <header class="registry-head"><div><p class="kicker">ПОЧТА</p><h2>Проверка SMTP</h2><span>Одно тестовое письмо без заказа, записи и фоновой рассылки. Требуются включённые MAIL_DELIVERY_ENABLED и STOREFRONT_EXTERNAL_CALLS_ENABLED.</span></div></header>
+      <form class="fields" @submit.prevent="testSmtp">
+        <label><span>Email получателя</span><input v-model="smtpRecipient" class="crm-input" type="email" maxlength="254" autocomplete="email" required placeholder="admin@example.ru" /></label>
+        <p v-if="error && !selected" class="form-error">{{ error }}</p>
+        <button class="crm-button" type="submit" :disabled="smtpTesting || !smtpRecipient.trim()"><Check :size="15" /> {{ smtpTesting ? 'Отправляем…' : 'Отправить тестовое письмо' }}</button>
+      </form>
+    </article>
     <Teleport :disabled="!route.path.startsWith('/crm/')" to="body"><aside data-v-ui-1e872dee0e70 v-if="selected" class="drawer-backdrop admin-dialog-backdrop crm-management-backdrop" @click.self="close">
       <form data-v-ui-1e872dee0e70 ref="settingsPanel" tabindex="-1" @keydown="settingsKeys" class="integration-drawer admin-dialog admin-dialog--drawer crm-management-dialog" role="dialog" aria-modal="true" aria-label="Настройки интеграции" @submit.prevent="save(true)">
         <header data-v-ui-1e872dee0e70><IntegrationBrandLogo :provider="selected.provider" :size="42" /><div data-v-ui-1e872dee0e70><p data-v-ui-1e872dee0e70 class="kicker">{{ categoryLabels[selected.category] }}</p><h2 data-v-ui-1e872dee0e70>{{ selected.name }}</h2><small data-v-ui-1e872dee0e70 v-if="selected.audience">Аудитория: {{ audienceLabels[selected.audience] }}</small></div><button data-v-ui-1e872dee0e70 type="button" class="close crm-button crm-button--icon" aria-label="Закрыть интеграцию" @click="close"><X data-v-ui-1e872dee0e70 :size="18" /></button></header>
@@ -260,7 +297,7 @@ onMounted(async () => {
           <div data-v-ui-1e872dee0e70 v-if="selected.lastTestMessage" class="last-check" :data-status="selected.status"><CircleAlert v-if="selected.status==='ERROR'" :size="17"/><CheckCircle2 v-else data-v-ui-1e872dee0e70 :size="17" /><span data-v-ui-1e872dee0e70><b data-v-ui-1e872dee0e70>Последняя проверка</b><small data-v-ui-1e872dee0e70>{{ selected.lastTestMessage }}<template v-if="selected.lastTestAt"> · {{ new Date(selected.lastTestAt).toLocaleString('ru-RU') }}</template></small></span></div>
           <p data-v-ui-1e872dee0e70 v-if="error" class="form-error"><CircleAlert data-v-ui-1e872dee0e70 :size="15" /> {{ error }}</p>
         </div>
-        <footer data-v-ui-1e872dee0e70><button class="crm-button crm-button--refresh" data-v-ui-1e872dee0e70 v-if="selected.key === 'ONE_C'" type="button" :disabled="saving" @click="runOneCExchange"><RefreshCw data-v-ui-1e872dee0e70 :size="15" /> Запустить обмен</button><button class="crm-button" data-v-ui-1e872dee0e70 type="button" :disabled="saving" @click="testCurrent"><Check data-v-ui-1e872dee0e70 :size="15" /> {{ selected.key === 'ONE_C' ? 'Проверить соединение' : 'Проверить заполнение' }}</button><button data-v-ui-1e872dee0e70 class="primary crm-button crm-button--primary" type="submit" :disabled="saving"><Save data-v-ui-1e872dee0e70 :size="15" /> {{ saving ? 'Сохраняем…' : 'Сохранить' }}</button></footer>
+        <footer data-v-ui-1e872dee0e70><button class="crm-button crm-button--refresh" data-v-ui-1e872dee0e70 v-if="selected.key === 'ONE_C'" type="button" :disabled="saving" @click="runOneCExchange"><RefreshCw data-v-ui-1e872dee0e70 :size="15" /> Запустить обмен</button><button class="crm-button" data-v-ui-1e872dee0e70 type="button" :disabled="saving" @click="testCurrent"><Check data-v-ui-1e872dee0e70 :size="15" /> {{ ['ONE_C', 'CDEK', 'OZON_SELLER', 'WILDBERRIES'].includes(selected.key) ? 'Проверить подключение' : 'Проверить заполнение' }}</button><button data-v-ui-1e872dee0e70 class="primary crm-button crm-button--primary" type="submit" :disabled="saving"><Save data-v-ui-1e872dee0e70 :size="15" /> {{ saving ? 'Сохраняем…' : 'Сохранить' }}</button></footer>
       </form>
     </aside></Teleport>
     <div data-v-ui-1e872dee0e70 v-if="notice" class="integration-toast">{{ notice }}</div>
