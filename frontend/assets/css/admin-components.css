@@ -12023,6 +12023,28 @@ button[data-v-ui-6d8134092fd8]:disabled {
   display: grid;
   place-items: center;
   font-style: normal;
+  overflow: hidden;
+  flex: none;
+}
+.staff-row i.staff-avatar img[data-v-ui-c4cc81726fbf] {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.employee-avatar-preview[data-v-ui-c4cc81726fbf] {
+  width: fit-content;
+  padding: 6px;
+  border: 1px solid var(--sb-line);
+  border-radius: 12px;
+  background: #fff;
+}
+.employee-avatar-preview img[data-v-ui-c4cc81726fbf] {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
 }
 .staff-row div span[data-v-ui-c4cc81726fbf],
 .audit-row div[data-v-ui-c4cc81726fbf] {

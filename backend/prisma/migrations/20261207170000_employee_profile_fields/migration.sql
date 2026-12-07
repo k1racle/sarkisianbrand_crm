@@ -1,0 +1,2 @@
+ALTER TABLE "User" ADD COLUMN "position" TEXT,
+ADD COLUMN "birthDate" TIMESTAMP(3);

@@ -700,3 +700,12 @@ Production Docker build — PASS. Проверены 11 публичных ма�
 Backend `nest build` — PASS. Frontend `DEBUG= NODE_ENV=production npm run build` — PASS. `production-tools-check` — PASS. Повторный изолированный `release-smoke.cjs --build` на финальном дереве — PASS: 115 миграций на пустой PostgreSQL, отдельная роль без superuser, офлайн-валидация proxy, создание только первого администратора, реальный login/permissions, health backend/frontend, Nuxt API proxy, read-only filesystem и не-root, concurrent backup isolation, AES-256-GCM backup/restore точных файлов и graceful SIGTERM без OOM/SIGKILL. Живые сервисы и бизнес-данные не изменялись.
 
 Git-коммит содержит исходники, storefront-медиа, layout CMS, Liquid Glass skill/implementation и lock-файлы; локальные `.nuxt/.output`, пользовательские reference-файлы корня, секреты и временные audit-отчёты не публикуются. Тестовая установка на VPS готова по коду и production-упаковке; до фактического запуска на сервере по-прежнему нужны DNS/Portainer/NPM, сгенерированный `.env.production`, сеть `sarkisian-npm`, первый администратор и отключённые боевые внешние интеграции. Полные Jest/Playwright-наборы владелец ранее просил отложить.
+
+
+## 34. Расширенная карточка сотрудника CRM
+
+В модель `User` добавлены `position` и `birthDate` через миграцию `20261207170000_employee_profile_fields`; телефон, отдел и аватар используют уже существующие поля. API `system-settings/staff` принимает и возвращает должность, отдел, телефон, дату рождения и аватар; добавлены защищённые endpoint загрузки и удаления аватара сотрудника с проверкой формата и размера до 5 МБ.
+
+Форма «Добавить сотрудника» получила поля должности, отдела, телефона, даты рождения и аватара с предпросмотром. После создания аватар загружается отдельным multipart-запросом; в списке сотрудников отображаются фото/инициал, email, должность, отдел, телефон и дата рождения. Для существующих сотрудников в контекстном меню добавлены «Заменить аватар» и «Удалить аватар».
+
+Проверки: `prisma generate` — PASS; backend build — PASS; frontend production build — PASS; точечные Jest `system-settings` — 38/38; отдельный production Docker build — PASS; изолированный release-smoke с новой миграцией — PASS, 116 миграций на пустой базе, API/Nuxt health, backup/restore и graceful shutdown. Пользовательские reference-файлы корня и временные env/audit-файлы не публикуются.

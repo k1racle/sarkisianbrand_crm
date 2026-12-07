@@ -1,5 +1,5 @@
 import { BotAudience, IntegrationEnvironment, ProfileChangeStatus, UserRole } from '@prisma/client';
-import { IsArray, IsBoolean, IsEmail, IsEnum, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsArray, IsBoolean, IsDateString, IsEmail, IsEnum, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 const employeeRoles = [
   UserRole.ADMIN, UserRole.CONTENT_MANAGER, UserRole.MANAGER_B2B, UserRole.MANAGER_SALES,
@@ -12,12 +12,20 @@ export class CreateEmployeeDto {
   @IsString() @MinLength(10) password!: string;
   @IsString() @MinLength(1) firstName!: string;
   @IsOptional() @IsString() lastName?: string;
+  @IsOptional() @IsString() @MaxLength(120) position?: string;
+  @IsOptional() @IsUUID() departmentId?: string;
+  @IsOptional() @IsString() @Matches(/^\+?[0-9 ()-]{7,24}$/) phone?: string;
+  @IsOptional() @IsDateString() birthDate?: string;
   @IsIn(employeeRoles) role!: UserRole;
 }
 
 export class UpdateEmployeeDto {
   @IsOptional() @IsString() @MinLength(1) firstName?: string;
   @IsOptional() @IsString() lastName?: string;
+  @IsOptional() @IsString() @MaxLength(120) position?: string;
+  @IsOptional() @IsUUID() departmentId?: string;
+  @IsOptional() @IsString() @Matches(/^\+?[0-9 ()-]{7,24}$/) phone?: string;
+  @IsOptional() @IsDateString() birthDate?: string;
   @IsOptional() @IsIn(employeeRoles) role?: UserRole;
   @IsOptional() @IsBoolean() isActive?: boolean;
 }

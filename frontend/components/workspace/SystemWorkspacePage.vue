@@ -21,6 +21,11 @@ const section = computed(() => props.pageSection || String(route.query.section |
 const dashboard = ref<any>(null);
 const staff = ref<any[]>([]);
 const access = ref<any>({ roles: [], permissions: [] });
+const departments = ref<any[]>([]);
+const employeeAvatarFile = ref<File | null>(null);
+const employeeAvatarPreview = ref("");
+const employeeAvatarInput = ref<HTMLInputElement | null>(null);
+const selectedAvatarEmployeeId = ref("");
 const accessTab = ref('matrix');
 const audit = ref<any[]>([]);
 const logs = ref<any>({
@@ -47,6 +52,10 @@ const showAccessReview = ref(false);
 const employee = reactive({
   firstName: "",
   lastName: "",
+  position: "",
+  departmentId: "",
+  phone: "",
+  birthDate: "",
   email: "",
   password: "",
   role: "MANAGER_SALES",
@@ -104,7 +113,7 @@ const filteredStaff = computed(() =>
   staff.value.filter(
     (item) =>
       !search.value ||
-      `${item.firstName || ""} ${item.lastName || ""} ${item.email} ${roleLabels.value[item.role] || ""}`
+      `${item.firstName || ""} ${item.lastName || ""} ${item.email} ${item.phone || ""} ${item.position || ""} ${item.department?.name || ""} ${roleLabels.value[item.role] || ""}`
         .toLowerCase()
         .includes(search.value.toLowerCase()),
   ),
@@ -119,12 +128,13 @@ async function load() {
   try {
     const options = { baseURL: config.public.apiBase, headers: { Authorization: `Bearer ${identity}` }, signal: controller.signal, timeout: 20000 };
     const request = (sections: string[], endpoint: string) => sections.includes(section.value) ? $fetch<any>(endpoint, options) : Promise.resolve(null);
-    const [nextDashboard, nextStaff, nextAccess, nextAudit, nextLogs] = await Promise.all([
+    const [nextDashboard, nextStaff, nextAccess, nextAudit, nextLogs, nextDepartments] = await Promise.all([
       request(['overview'], '/system-settings/dashboard'),
       request(['staff'], '/system-settings/staff'),
       request(['staff', 'access'], '/system-settings/access'),
       request(['audit'], '/audit'),
       request(['overview', 'logs'], '/system-settings/logs'),
+      request(['staff'], '/system-settings/departments'),
     ]);
     if (version !== loadVersion || token.value !== identity) return;
     if (nextDashboard) dashboard.value = nextDashboard;
@@ -132,6 +142,7 @@ async function load() {
     if (nextAccess) access.value = nextAccess;
     if (nextAudit) audit.value = nextAudit;
     if (nextLogs) logs.value = nextLogs;
+    if (nextDepartments) departments.value = nextDepartments;
     pageLoaded.value = true;
   } catch (error: any) {
     if (version === loadVersion && token.value === identity && !controller.signal.aborted) loadError.value = typeof error?.data?.message === 'string' ? error.data.message : 'Не удалось загрузить настройки. Повторите попытку.';
@@ -146,22 +157,42 @@ function reviewEmployee(item: any) {
 async function createEmployee() {
   if (mutating.value) return;
   mutating.value = true; mutationError.value = '';
-  try { await $fetch("/system-settings/staff", {
-    baseURL: config.public.apiBase,
-    method: "POST",
-    headers: headers.value,
-    body: employee,
-  });
-  Object.assign(employee, {
-    firstName: "",
-    lastName: "",
-    email: "",
-    password: "",
-    role: "MANAGER_SALES",
-  });
-  showCreate.value = false;
-  await load();
-  showNotice("Сотрудник создан");
+  try {
+    const body: Record<string, any> = { ...employee };
+    for (const key of ['position', 'departmentId', 'phone', 'birthDate']) if (!body[key]) delete body[key];
+    const created = await $fetch<any>("/system-settings/staff", {
+      baseURL: config.public.apiBase,
+      method: "POST",
+      headers: headers.value,
+      body,
+    });
+    if (employeeAvatarFile.value) {
+      const form = new FormData();
+      form.append('file', employeeAvatarFile.value);
+      await $fetch(`/system-settings/staff/${created.id}/avatar`, {
+        baseURL: config.public.apiBase,
+        method: 'POST',
+        headers: headers.value,
+        body: form,
+      });
+    }
+    Object.assign(employee, {
+      firstName: "",
+      lastName: "",
+      position: "",
+      departmentId: "",
+      phone: "",
+      birthDate: "",
+      email: "",
+      password: "",
+      role: "MANAGER_SALES",
+    });
+    employeeAvatarFile.value = null;
+    if (employeeAvatarPreview.value) URL.revokeObjectURL(employeeAvatarPreview.value);
+    employeeAvatarPreview.value = '';
+    showCreate.value = false;
+    await load();
+    showNotice("Сотрудник создан");
   } catch (error: any) { mutationError.value = actionError(error); }
   finally { mutating.value = false; }
 }
@@ -201,7 +232,52 @@ async function revokeSessions(item: any) {
 }
 const actionError = (error: any) => Array.isArray(error?.data?.message) ? error.data.message.join(' · ') : error?.data?.message || 'Изменение не подтверждено. Проверьте данные и повторите попытку.';
 async function changeRole(event: Event, item: any) { const input = event.target as HTMLSelectElement; await changeEmployee(item, { role: input.value }); input.value = staff.value.find(row => row.id === item.id)?.role || item.role; }
-const createDirty = computed(() => Boolean(employee.firstName || employee.lastName || employee.email || employee.password));
+function chooseEmployeeAvatar(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0] || null;
+  employeeAvatarFile.value = file;
+  if (employeeAvatarPreview.value) URL.revokeObjectURL(employeeAvatarPreview.value);
+  employeeAvatarPreview.value = file ? URL.createObjectURL(file) : '';
+}
+function chooseExistingAvatar(item: any) {
+  selectedAvatarEmployeeId.value = item.id;
+  nextTick(() => employeeAvatarInput.value?.click());
+}
+async function uploadExistingEmployeeAvatar(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0] || null;
+  input.value = '';
+  const id = selectedAvatarEmployeeId.value;
+  if (!file || !id) return;
+  mutating.value = true; mutationError.value = '';
+  try {
+    const form = new FormData();
+    form.append('file', file);
+    await $fetch(`/system-settings/staff/${id}/avatar`, {
+      baseURL: config.public.apiBase,
+      method: 'POST',
+      headers: headers.value,
+      body: form,
+    });
+    await load();
+    showNotice('Аватар обновлён');
+  } catch (error: any) { mutationError.value = actionError(error); }
+  finally { mutating.value = false; selectedAvatarEmployeeId.value = ''; }
+}
+async function removeEmployeeAvatar(item: any) {
+  if (mutating.value || busy.value) return;
+  mutating.value = true; mutationError.value = '';
+  try {
+    await $fetch(`/system-settings/staff/${item.id}/avatar`, {
+      baseURL: config.public.apiBase,
+      method: 'DELETE',
+      headers: headers.value,
+    });
+    await load();
+    showNotice('Аватар удалён');
+  } catch (error: any) { mutationError.value = actionError(error); }
+  finally { mutating.value = false; }
+}
+const createDirty = computed(() => Boolean(employee.firstName || employee.lastName || employee.position || employee.departmentId || employee.phone || employee.birthDate || employee.email || employee.password || employeeAvatarFile.value));
 function closeCreate() { if (!mutating.value && (!createDirty.value || window.confirm('Закрыть форму без создания сотрудника?'))) showCreate.value = false; }
 const { panel: createPanel, keyboard: createKeys } = useCatalogDialog(computed(() => showCreate.value), closeCreate);
 onBeforeRouteLeave(() => !mutating.value && (!showCreate.value || !createDirty.value || window.confirm('Уйти без создания сотрудника?')));
@@ -248,6 +324,20 @@ function employeeMenu(event: MouseEvent, item: any) {
         icon: "open",
         action: () => reviewEmployee(item),
       },
+      {
+        label: "Заменить аватар",
+        icon: "open",
+        action: () => chooseExistingAvatar(item),
+      },
+      ...(item.avatarUrl
+        ? [{
+            label: "Удалить аватар",
+            icon: "block" as const,
+            danger: true,
+            confirm: `Удалить аватар сотрудника «${name}»?`,
+            action: () => removeEmployeeAvatar(item),
+          }]
+        : []),
       {
         label: "Копировать email",
         icon: "copy",
@@ -480,16 +570,14 @@ watch(section, () => {
             @contextmenu.prevent="employeeMenu($event, item)"
           >
             <div data-v-ui-c4cc81726fbf>
-              <i data-v-ui-c4cc81726fbf>{{
-                (item.firstName || item.email).slice(0, 1).toUpperCase()
-              }}</i
-              ><span data-v-ui-c4cc81726fbf
-                ><strong data-v-ui-c4cc81726fbf>{{
-                  [item.firstName, item.lastName].filter(Boolean).join(" ") ||
-                  "Без имени"
-                }}</strong
-                ><small data-v-ui-c4cc81726fbf :title="item.email">{{ item.email }}</small></span
-              >
+              <i class="staff-avatar" data-v-ui-c4cc81726fbf><img data-v-ui-c4cc81726fbf v-if="item.avatarUrl" :src="item.avatarUrl" alt="" /><template v-else>{{ (item.firstName || item.email).slice(0, 1).toUpperCase() }}</template></i>
+              <span data-v-ui-c4cc81726fbf><strong data-v-ui-c4cc81726fbf>{{ [item.firstName, item.lastName].filter(Boolean).join(" ") || "Без имени" }}</strong>
+                <small data-v-ui-c4cc81726fbf :title="item.email">{{ item.email }}</small>
+                <small data-v-ui-c4cc81726fbf v-if="item.position">{{ item.position }}</small>
+                <small data-v-ui-c4cc81726fbf v-if="item.department?.name">Отдел: {{ item.department.name }}</small>
+                <small data-v-ui-c4cc81726fbf v-if="item.phone">Телефон: {{ item.phone }}</small>
+                <small data-v-ui-c4cc81726fbf v-if="item.birthDate">Дата рождения: {{ new Date(item.birthDate).toLocaleDateString("ru-RU") }}</small>
+              </span>
             </div>
             <select class="crm-input" data-v-ui-c4cc81726fbf
               :value="item.role"
@@ -705,6 +793,7 @@ watch(section, () => {
         </article>
       </section>
     </div>
+    <input ref="employeeAvatarInput" class="sb-visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Выбрать аватар сотрудника" @change="uploadExistingEmployeeAvatar" />
     <Teleport :disabled="!route.path.startsWith('/crm/')" to="body"><aside data-v-ui-c4cc81726fbf
       v-if="showCreate"
       class="drawer-backdrop admin-dialog-backdrop crm-management-backdrop"
@@ -715,8 +804,13 @@ watch(section, () => {
         <div data-v-ui-c4cc81726fbf class="admin-dialog-body fields"><p v-if="mutationError" class="operation-error" role="alert">{{ mutationError }}</p><fieldset class="ui-fieldset-reset crm-stack" :disabled="mutating">
         <label data-v-ui-c4cc81726fbf>Имя<input class="crm-input" data-v-ui-c4cc81726fbf v-model="employee.firstName" required /></label
         ><label data-v-ui-c4cc81726fbf>Фамилия<input class="crm-input" data-v-ui-c4cc81726fbf v-model="employee.lastName" /></label
-        ><label data-v-ui-c4cc81726fbf
-          >Email<input class="crm-input" data-v-ui-c4cc81726fbf v-model="employee.email" type="email" required /></label
+        ><label data-v-ui-c4cc81726fbf>Должность<input class="crm-input" data-v-ui-c4cc81726fbf v-model="employee.position" placeholder="Например, менеджер продаж" /></label
+        ><label data-v-ui-c4cc81726fbf>Отдел<select class="crm-input" data-v-ui-c4cc81726fbf v-model="employee.departmentId"><option data-v-ui-c4cc81726fbf value="">Без отдела</option><option data-v-ui-c4cc81726fbf v-for="department in departments" :key="department.id" :value="department.id">{{ department.name }}</option></select></label
+        ><label data-v-ui-c4cc81726fbf>Телефон<input class="crm-input" data-v-ui-c4cc81726fbf v-model="employee.phone" type="tel" placeholder="+7 (999) 000-00-00" /></label
+        ><label data-v-ui-c4cc81726fbf>Дата рождения<input class="crm-input" data-v-ui-c4cc81726fbf v-model="employee.birthDate" type="date" /></label
+        ><label data-v-ui-c4cc81726fbf>Email<input class="crm-input" data-v-ui-c4cc81726fbf v-model="employee.email" type="email" required /></label
+        ><label data-v-ui-c4cc81726fbf>Аватар<input class="crm-input" data-v-ui-c4cc81726fbf type="file" accept="image/jpeg,image/png,image/webp" @change="chooseEmployeeAvatar" /></label
+        ><div data-v-ui-c4cc81726fbf v-if="employeeAvatarPreview" class="employee-avatar-preview"><img data-v-ui-c4cc81726fbf :src="employeeAvatarPreview" alt="Предпросмотр аватара" /></div
         ><label data-v-ui-c4cc81726fbf
           >Временный пароль<input class="crm-input" data-v-ui-c4cc81726fbf
             v-model="employee.password"
@@ -728,8 +822,7 @@ watch(section, () => {
             <option data-v-ui-c4cc81726fbf v-for="role in access.roles" :key="role" :value="role">
               {{ roleLabels[role] }}
             </option>
-          </select></label
-        ></fieldset></div><footer data-v-ui-c4cc81726fbf><button class="crm-button" data-v-ui-c4cc81726fbf type="button" :disabled="mutating" @click="closeCreate">Отмена</button><button data-v-ui-c4cc81726fbf class="primary crm-button crm-button--primary" type="submit" :disabled="mutating">{{ mutating ? 'Создаём…' : 'Создать сотрудника' }}</button></footer>
+          </select></label></fieldset></div><footer data-v-ui-c4cc81726fbf><button class="crm-button" data-v-ui-c4cc81726fbf type="button" :disabled="mutating" @click="closeCreate">Отмена</button><button data-v-ui-c4cc81726fbf class="primary crm-button crm-button--primary" type="submit" :disabled="mutating">{{ mutating ? 'Создаём…' : 'Создать сотрудника' }}</button></footer>
       </form>
     </aside></Teleport>
     <div data-v-ui-c4cc81726fbf v-if="notice" class="toast">{{ notice }}</div>

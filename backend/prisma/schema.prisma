@@ -288,6 +288,8 @@ model User {
   password  String
   firstName String?
   lastName  String?
+  position  String?
+  birthDate DateTime?
   role      UserRole @default(CUSTOMER_B2C)
   isActive  Boolean  @default(true)
   departmentId String?

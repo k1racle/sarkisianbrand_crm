@@ -2,7 +2,9 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException, 
 import { ConfigService } from '@nestjs/config';
 import { BotAudience, IntegrationStatus, PermissionEffect, Prisma, ProfileChangeStatus, UserRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
-import { createHash, randomBytes } from 'crypto';
+import { createHash, randomBytes, randomUUID } from 'crypto';
+import { mkdir, unlink, writeFile } from 'fs/promises';
+import { extname, resolve } from 'path';
 import { PrismaService } from '../prisma/prisma.service';
 import { BackgroundJobsService } from '../background-jobs/background-jobs.service';
 import { AccountListQueryDto, CreateBotCommandDto, CreateEmployeeDto, ReviewProfileChangeDto, SetTemporaryPasswordDto, UpdateAccountDto, UpdateBotCommandDto, UpdateEmployeeDto, UpdateEmployeePermissionsDto, UpdateIntegrationDto, UpsertBotIdentityDto } from './dto/system-settings.dto';
@@ -39,16 +41,35 @@ export class SystemSettingsService {
 
   async staff() {
     const trashed = await this.prisma.dataTrashEntry.findMany({ where: { entityType: 'USER', status: 'TRASHED' }, select: { entityId: true } });
-    return this.prisma.user.findMany({
+    const items = await this.prisma.user.findMany({
       where: { role: { in: internalRoles }, id: { notIn: trashed.map((item) => item.entityId) } },
-      select: { id: true, email: true, firstName: true, lastName: true, role: true, isActive: true, departmentId: true, department: { select: { id: true, name: true } }, createdAt: true, updatedAt: true, _count: { select: { sessions: true } }, permissionOverrides: { include: { permission: true } } },
+      select: this.employeeSelect(),
       orderBy: [{ isActive: 'desc' }, { firstName: 'asc' }],
     });
+    return items.map((item) => this.employeePayload(item));
   }
 
   async createEmployee(dto: CreateEmployeeDto) {
     if (await this.prisma.user.findUnique({ where: { email: dto.email.toLowerCase() } })) throw new ConflictException('Сотрудник с таким email уже существует');
-    return this.prisma.user.create({ data: { email: dto.email.toLowerCase(), password: await bcrypt.hash(dto.password, 12), firstName: dto.firstName, lastName: dto.lastName, role: dto.role }, select: { id: true, email: true, firstName: true, lastName: true, role: true, isActive: true, createdAt: true } });
+    await this.assertDepartment(dto.departmentId);
+    const data: Prisma.UserUncheckedCreateInput = {
+      email: dto.email.toLowerCase(),
+      password: await bcrypt.hash(dto.password, 12),
+      firstName: dto.firstName.trim(),
+      lastName: dto.lastName?.trim() || null,
+      position: dto.position?.trim() || null,
+      phone: dto.phone?.trim() || null,
+      birthDate: dto.birthDate ? new Date(`${dto.birthDate}T00:00:00.000Z`) : null,
+      departmentId: dto.departmentId || null,
+      role: dto.role,
+    };
+    try {
+      const created = await this.prisma.user.create({ data, select: this.employeeSelect() });
+      return this.employeePayload(created);
+    } catch (error: any) {
+      if (error?.code === 'P2002') throw new ConflictException('Email или телефон уже используется другой учётной записью');
+      throw error;
+    }
   }
 
   async updateEmployee(id: string, dto: UpdateEmployeeDto, actorId: string) {
@@ -56,11 +77,26 @@ export class SystemSettingsService {
     if (id === actorId && dto.role && dto.role !== UserRole.ADMIN) throw new ConflictException('Нельзя понизить собственную роль администратора');
     const employee = await this.prisma.user.findUnique({ where: { id } });
     if (!employee || !internalRoles.includes(employee.role)) throw new NotFoundException('Сотрудник не найден');
-    return this.prisma.$transaction(async tx => {
-      const updated = await tx.user.update({ where: { id }, data: dto, select: { id: true, email: true, firstName: true, lastName: true, role: true, isActive: true, updatedAt: true } });
-      if (dto.isActive === false || (dto.role && dto.role !== employee.role)) await tx.session.deleteMany({ where: { userId: id } });
-      return updated;
-    });
+    if (dto.departmentId !== undefined) await this.assertDepartment(dto.departmentId);
+    const data: Prisma.UserUncheckedUpdateInput = {};
+    if (dto.firstName !== undefined) data.firstName = dto.firstName.trim();
+    if (dto.lastName !== undefined) data.lastName = dto.lastName?.trim() || null;
+    if (dto.position !== undefined) data.position = dto.position?.trim() || null;
+    if (dto.phone !== undefined) data.phone = dto.phone?.trim() || null;
+    if (dto.birthDate !== undefined) data.birthDate = dto.birthDate ? new Date(`${dto.birthDate}T00:00:00.000Z`) : null;
+    if (dto.departmentId !== undefined) data.departmentId = dto.departmentId || null;
+    if (dto.role !== undefined) data.role = dto.role;
+    if (dto.isActive !== undefined) data.isActive = dto.isActive;
+    try {
+      return await this.prisma.$transaction(async tx => {
+        const updated = await tx.user.update({ where: { id }, data, select: this.employeeSelect() });
+        if (dto.isActive === false || (dto.role && dto.role !== employee.role)) await tx.session.deleteMany({ where: { userId: id } });
+        return this.employeePayload(updated);
+      });
+    } catch (error: any) {
+      if (error?.code === 'P2002') throw new ConflictException('Email или телефон уже используется другой учётной записью');
+      throw error;
+    }
   }
 
   async revokeSessions(id: string) {
@@ -530,5 +566,73 @@ export class SystemSettingsService {
     if (!await this.prisma.botIdentity.findUnique({ where: { id }, select: { id: true } })) throw new NotFoundException('Привязка мессенджера не найдена');
     await this.prisma.botIdentity.delete({ where: { id } });
     return { id, deleted: true };
+  }
+
+  async saveEmployeeAvatar(id: string, file?: { buffer: Buffer; mimetype: string; size: number }) {
+    const employee = await this.prisma.user.findUnique({ where: { id }, select: { id: true, role: true, avatarStorageKey: true } });
+    if (!employee || !internalRoles.includes(employee.role)) throw new NotFoundException('Сотрудник не найден');
+    if (!file) throw new BadRequestException('Выберите изображение');
+    if (file.size > 5 * 1024 * 1024) throw new BadRequestException('Размер изображения не должен превышать 5 МБ');
+    const extension = this.imageExtension(file.buffer, file.mimetype);
+    if (!extension) throw new BadRequestException('Поддерживаются изображения JPG, PNG и WEBP');
+    const directory = this.avatarDirectory();
+    await mkdir(directory, { recursive: true });
+    const key = `${randomUUID()}.${extension}`;
+    await writeFile(resolve(directory, key), file.buffer);
+    await this.prisma.user.update({ where: { id }, data: { avatarStorageKey: key } });
+    if (employee.avatarStorageKey) await this.removeAvatarFile(employee.avatarStorageKey);
+    return { avatarUrl: this.employeeAvatarUrl(id, key) };
+  }
+
+  async removeEmployeeAvatar(id: string) {
+    const employee = await this.prisma.user.findUnique({ where: { id }, select: { id: true, role: true, avatarStorageKey: true } });
+    if (!employee || !internalRoles.includes(employee.role)) throw new NotFoundException('Сотрудник не найден');
+    await this.prisma.user.update({ where: { id }, data: { avatarStorageKey: null } });
+    if (employee.avatarStorageKey) await this.removeAvatarFile(employee.avatarStorageKey);
+    return { removed: true };
+  }
+
+  private employeeSelect() {
+    return {
+      id: true, email: true, phone: true, firstName: true, lastName: true, position: true, birthDate: true,
+      role: true, isActive: true, departmentId: true, department: { select: { id: true, name: true } },
+      avatarStorageKey: true, createdAt: true, updatedAt: true,
+      _count: { select: { sessions: true } },
+      permissionOverrides: { include: { permission: true } },
+    } as const;
+  }
+
+  private employeePayload(employee: any) {
+    return {
+      ...employee,
+      avatarUrl: employee.avatarStorageKey ? this.employeeAvatarUrl(employee.id, employee.avatarStorageKey) : null,
+      avatarStorageKey: undefined,
+    };
+  }
+
+  private async assertDepartment(departmentId?: string) {
+    if (!departmentId) return;
+    const department = await this.prisma.crmDepartment.findFirst({ where: { id: departmentId, archivedAt: null }, select: { id: true } });
+    if (!department) throw new BadRequestException('Отдел не найден или находится в архиве');
+  }
+
+  private avatarDirectory() {
+    return resolve(process.cwd(), this.config.get('AVATAR_STORAGE_PATH', 'uploads/avatars'));
+  }
+
+  private employeeAvatarUrl(userId: string, key: string) {
+    return `/api/v1/auth/avatar/${userId}?v=${encodeURIComponent(key)}`;
+  }
+
+  private async removeAvatarFile(key: string) {
+    if (key !== key.split(/[\\/]/).pop()) return;
+    try { await unlink(resolve(this.avatarDirectory(), key)); } catch { /* already removed */ }
+  }
+
+  private imageExtension(buffer: Buffer, mime: string) {
+    if (mime === 'image/png' && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return 'png';
+    if (mime === 'image/jpeg' && buffer[0] === 0xff && buffer[1] === 0xd8) return 'jpg';
+    if (mime === 'image/webp' && buffer.subarray(0, 4).toString() === 'RIFF' && buffer.subarray(8, 12).toString() === 'WEBP') return 'webp';
+    return null;
   }
 }

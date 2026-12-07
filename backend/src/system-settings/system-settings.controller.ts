@@ -1,6 +1,7 @@
 import { CompanyScope, CompanyScopeGuard } from '../common/guards/company-scope.guard';
-import { Body, Controller, Delete, Get, Header, Param, Patch, Post, Put, Query, Req, ServiceUnavailableException, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, Header, Param, Patch, Post, Put, Query, Req, ServiceUnavailableException, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Permissions } from '../common/decorators/permissions.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -29,6 +30,11 @@ export class SystemSettingsController {
   @Get('staff') @Header('Cache-Control', 'private, no-store') staff() { return this.settings.staff(); }
   @Post('staff') createEmployee(@Body() dto: CreateEmployeeDto) { return this.settings.createEmployee(dto); }
   @Patch('staff/:id') updateEmployee(@Param('id') id: string, @Body() dto: UpdateEmployeeDto, @Req() request: any) { return this.settings.updateEmployee(id, dto, request.user.sub); }
+  @Post('staff/:id/avatar')
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024, files: 1 } }))
+  uploadEmployeeAvatar(@Param('id') id: string, @UploadedFile() file: any) { return this.settings.saveEmployeeAvatar(id, file); }
+  @Delete('staff/:id/avatar') removeEmployeeAvatar(@Param('id') id: string) { return this.settings.removeEmployeeAvatar(id); }
   @Delete('staff/:id/sessions') revokeSessions(@Param('id') id: string) { return this.settings.revokeSessions(id); }
   @Get('accounts') @Header('Cache-Control', 'private, no-store') accounts(@Query() query: AccountListQueryDto) { return this.settings.accounts(query); }
   @Patch('accounts/:id') updateAccount(@Param('id') id: string, @Body() dto: UpdateAccountDto, @Req() request: any) { return this.settings.updateAccount(id, dto, request.user.sub); }
