@@ -136,3 +136,25 @@
   .sb-product-editorial .sc-product h3 { font-size:14px; }
   .sp-related-grid .sc-product-meta { font-size:14px; }
 }
+@media (min-width:1101px) {
+  .sb-product-editorial .sp-masthead { display:none; }
+  .sb-product-editorial .sp-layout {
+    grid-template-columns:calc(540 * var(--sd-unit)) minmax(0,1fr);
+    gap:calc(121 * var(--sd-unit));
+    margin-top:calc(14 * var(--sd-unit));
+  }
+  .sb-product-editorial .sp-gallery {
+    aspect-ratio:auto;
+    padding:0;
+    border:0;
+    background:transparent;
+    box-shadow:none;
+  }
+  .sb-product-editorial .sp-gallery-label,
+  .sb-product-editorial .sp-gallery-caption { display:none; }
+  .sb-product-editorial .sp-main-image { width:100%; max-height:720px; margin:0; border-radius:0; }
+  .sb-product-editorial .sp-info { position:relative; padding-top:calc(78 * var(--sd-unit)); }
+  .sb-product-editorial .sp-eyebrow { position:absolute; top:0; right:0; min-height:44px; margin:0; }
+  .sb-product-editorial .sp-eyebrow > span { display:none; }
+  .sb-product-editorial .sp-info h1 { font-size:calc(88 * var(--sd-unit)); line-height:.95; }
+}

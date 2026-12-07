@@ -44,7 +44,7 @@ async function buy(tariff: CourseTariff) {
 useSeoMeta({ title: () => data.value ? `${data.value.titleRu} — SARKISIAN` : 'Курс — SARKISIAN' });
 </script>
 <template>
-  <SiteShell editorial bare-header hide-dock><div class="site-courses">
+  <SiteShell editorial><div class="site-courses">
     <NuxtLink class="site-courses-link site-courses-back" to="/courses">← Все курсы</NuxtLink>
     <p v-if="status==='pending'" class="site-courses-state" role="status">Загружаем курс…</p>
     <div v-else-if="error || !data" class="site-courses-state" role="alert"><h1>Курс недоступен</h1><p>Не удалось загрузить программу. Проверьте соединение и повторите попытку.</p><button type="button" class="site-courses-button" @click="refresh()">Повторить</button></div>

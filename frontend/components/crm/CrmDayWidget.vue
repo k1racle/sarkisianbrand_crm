@@ -7,7 +7,8 @@ const definition = computed(() => DAY_WIDGETS.find(widget => widget.id === props
 </script>
 <template>
   <section class="crm-day-widget" :class="{ 'crm-day-widget--editing': editing, 'crm-day-widget--dragging': dragging }" :data-day-widget="id" :data-width="width" :style="{ '--day-widget-span': width }" @dragover.prevent="editing && $event.dataTransfer && ($event.dataTransfer.dropEffect = 'move')" @drop.prevent="editing && emit('dropWidget', $event)">
-    <div v-if="editing" class="crm-day-widget-tools" :aria-label="`Настройка виджета ${definition.title}`">
+    <CrmLiquidMaterial v-if="id === 'clock' && !editing" :displacement="36" :blur="5" :saturation="150" mode="standard" />
+    <div v-else-if="editing" class="crm-day-widget-tools" :aria-label="`Настройка виджета ${definition.title}`">
       <button class="crm-button crm-button--icon crm-widget-handle crm-day-widget-grip" type="button" draggable="true" :aria-label="`Переместить ${definition.title}. Используйте стрелки вверх и вниз`" title="Перетащите или используйте кнопки перемещения" @dragstart="emit('startDrag', $event)" @dragend="emit('endDrag')" @keydown.alt.up.prevent="emit('move', -1)" @keydown.alt.down.prevent="emit('move', 1)"><GripVertical :size="18" /></button>
       <span class="crm-day-widget-label">{{ definition.title }}</span>
       <div class="crm-day-widget-tool-actions">

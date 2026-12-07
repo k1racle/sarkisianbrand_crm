@@ -1,0 +1,67 @@
+.sb-storefront .sh-region-popover {
+  z-index: 100;
+  width: 236px;
+  padding: 8px;
+  border: 1px solid #ffffff2e;
+  border-radius: 14px;
+  background: #161616;
+  box-shadow: 0 16px 36px #0008;
+  backdrop-filter: none;
+}
+
+.sb-storefront .sh-region-popover button {
+  min-height: 46px;
+  color: #f5f5f5;
+  border-radius: 9px;
+}
+
+.sb-storefront .sh-region-popover button[aria-checked="true"] {
+  background: #ffffff14;
+  box-shadow: inset 0 0 0 1px #ffffff1f;
+}
+
+.sb-storefront .sh-region-popover button:hover { background: #ffffff0d; }
+.sb-storefront .sh-region-popover .sh-flag { width: 20px;height: 20px;flex: 0 0 20px; }
+.sb-storefront .sh-region-popover p { margin: 10px 8px 4px;padding-top: 10px;border-top: 1px solid #ffffff17;color: #a8a8a8; }
+
+html[dir="rtl"] .sb-storefront {
+  --sd-display: Tahoma,Arial,sans-serif;
+  --brand-font-body: Tahoma,Arial,sans-serif;
+  --brand-font-heading: Tahoma,Arial,sans-serif;
+  direction: rtl;
+}
+
+html[dir="rtl"] .sb-storefront :is(h1,h2,h3,h4,p,a,button,summary,label,input,textarea,select) {
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .sb-storefront :is(h1,h2,h3) { line-height: 1.15; }
+html[dir="rtl"] .sh-region-popover { right: auto;left: 0; }
+html[dir="rtl"] .sh-region-popover button { text-align: right; }
+html[dir="rtl"] .sd-wordmark > :is(h1,h2) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  font-family: "Sarkisian Intro","Sarkisian Mont",sans-serif;
+}
+
+html[dir="rtl"] .sd-site .sd-logo { margin-right: 0;margin-left: calc(84 * var(--sd-unit)); }
+html[dir="rtl"] .sd-site .sh-region { margin-left: 0;margin-right: calc(20 * var(--sd-unit)); }
+
+@media (min-width: 1101px) {
+  html[dir="rtl"] .sd-site .sh-navigation {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(16px,2vw,32px);
+  }
+
+  html[dir="rtl"] .sd-site .sh-navigation-links {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    justify-content: center;
+    gap: clamp(14px,2vw,32px);
+  }
+
+  html[dir="rtl"] .sd-site .sh-navigation-links :is(a,button) { text-align: right; }
+}

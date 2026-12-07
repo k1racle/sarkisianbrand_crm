@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Menu, X } from '@lucide/vue';
+import { safeSiteContentUrl } from '~/shared/site-content';
 
 defineEmits<{ account: []; cart: [] }>();
 const { t } = useHomeLocale();
@@ -8,10 +9,14 @@ const { blocks, storefrontMediaUrl } = useSiteLayout('header');
 const links = [
   { id: 'referrals', to: '/club/referrals' },
   { id: 'about', to: '/about' },
+  { id: 'booking', to: '/business#booking' },
   { id: 'catalog', to: '/catalog' },
   { id: 'partners', to: '/partnerships' },
   { id: 'courses', to: '/courses' },
 ];
+function bookingLink(text: Record<string, string>) {
+  return safeSiteContentUrl(text.bookingUrl) ? text.bookingUrl : '/booking';
+}
 const menuOpen = ref(false);
 const route = useRoute();
 watch(() => route.fullPath, () => { menuOpen.value = false; });
@@ -30,7 +35,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
         </button>
         <nav id="home-navigation" class="sh-navigation-links sd-menu" data-site-block="menu" :class="{ 'is-open': menuOpen }" :aria-label="siteContent.brand.name">
           <img v-if="block.images.photo" class="sd-menu-photo" :src="storefrontMediaUrl(block.images.photo)" alt="" />
-          <NuxtLink v-for="link in links" :key="link.id" :to="link.to" @click="menuOpen = false">{{ t(block.text[link.id]) }}</NuxtLink>
+          <NuxtLink v-for="link in links" :key="link.id" :to="link.id === 'booking' ? bookingLink(block.text) : link.to" @click="menuOpen = false">{{ t(block.text[link.id]) }}</NuxtLink>
           <button type="button" @click="menuOpen = false; $emit('account')">{{ t(block.text.account) }}</button>
         </nav>
       </template>

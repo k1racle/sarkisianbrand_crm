@@ -13,13 +13,14 @@ function main() {
     const report = JSON.parse(output);
     if (!report.metadata || report.error) throw new Error(`${area}: invalid audit response`);
     fs.writeFileSync(path.join(reports, `release-${area}-audit-current.json`), output);
-    const allowed = area === 'backend' ? new Set(['https://github.com/advisories/GHSA-36xv-jgw5-4q75']) : new Set(['https://github.com/advisories/GHSA-86w9-cpqp-85rv', 'https://github.com/advisories/GHSA-gcqx-w48m-w2h4']);
+    const allowed = area === 'backend' ? new Set(['https://github.com/advisories/GHSA-36xv-jgw5-4q75', 'https://github.com/advisories/GHSA-c6wh-w8c3-cv3g']) : new Set(['https://github.com/advisories/GHSA-86w9-cpqp-85rv', 'https://github.com/advisories/GHSA-gcqx-w48m-w2h4']);
     const unexpected = Object.values(report.vulnerabilities || {}).flatMap(v => v.via.filter(a => typeof a === 'object' && !allowed.has(a.url)).map(a => a.url));
     if (unexpected.length) throw new Error(`${area}: unreviewed advisories: ${[...new Set(unexpected)].join(', ')}`);
     const files = area === 'backend' ? sourceFiles(path.join(root, 'backend/src')) : sourceFiles(path.join(root, 'frontend/server'));
     for (const file of files.filter(f => !f.endsWith('.spec.ts'))) {
       const source = fs.readFileSync(file, 'utf8');
       if (area === 'backend' && /@Sse\s*\(|\bSseStream\b/.test(source)) throw new Error('Nest SSE exception is no longer valid: upgrade Nest before adding SSE');
+      if (area === 'backend' && /(?:from\s*|require\s*\(|import\s*\()\s*['"]glob(?:\/|['"])/.test(source)) throw new Error('Glob advisory exception requires no direct glob imports');
       if (area === 'frontend' && /(?:from\s*|require\s*\(|import\s*\()\s*['"](?:node-forge|listhen)/.test(source)) throw new Error('Development TLS dependency is imported into production server code');
     }
     if (area === 'frontend') {

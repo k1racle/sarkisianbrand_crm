@@ -31,7 +31,7 @@ const stops = [
   { title: 'Европа', lon: 6, lat: 43, places: ['Испания', 'Франция', 'Германия', 'Польша', 'Италия'] },
   { title: 'США', lon: -96, lat: 35, places: ['Нью-Йорк', 'Майами', 'Лос-Анджелес'] },
 ];
-const overview = { lon: -13, lat: 14 };
+const overview = { lon: stops[0]!.lon, lat: stops[0]!.lat };
 const degrees = Math.PI / 180;
 const tourLength = 23_000;
 const steps = 1000;
@@ -61,7 +61,7 @@ let lastTime = 0;
 let shown = false;
 let nearCenter = false;
 let controlled = false;
-let targetProgress = 0;
+let targetProgress = Math.round(.71 / stops.length * steps);
 let clickedPlace = '';
 let camera: Pose = { ...overview };
 let activeLabel = '';
@@ -376,6 +376,7 @@ onBeforeUnmount(() => {
       </div>
       <img v-if="props.image" class="sd-world-image" :src="storefrontMediaUrl(props.image)" alt="" loading="lazy" />
       <div v-else class="sd-world-stage" :data-renderer="rendererMode" aria-hidden="true" @pointerdown="startDrag" @pointermove="rotate" @pointerup="stopDrag" @pointercancel="stopDrag" @lostpointercapture="stopDrag">
+        <span class="sd-world-territory">{{ t(tourStep(slider).stop.title) }}</span>
         <div class="sd-world-orbits">
           <i class="sd-world-orbit" />
         </div>
@@ -510,38 +511,82 @@ onBeforeUnmount(() => {
   }
   .sd-world--interactive .sd-world-stage { aspect-ratio: auto; min-height: max(340px, calc(100svh - 132 * var(--sd-unit))); }
   .sd-world--interactive .sd-world-sphere { width: min(70%, calc(612 * var(--sd-unit)), max(220px, calc(100svh - 180 * var(--sd-unit)))); }
-  .sd-world--interactive .sd-world-copy { padding-top: calc(62 * var(--sd-unit)); }
+  .sd-world--interactive .sd-world-copy {
+    display: grid;
+    align-content: center;
+    gap: 18px;
+    padding: 0;
+  }
   .sd-world.sh-container .sd-world-copy { color: #f7f4ee; }
   .sd-world.sh-container .sd-world-copy h2.sd-display {
-    font-size: calc(76 * var(--sd-unit)) !important;
+    font-size: clamp(30px,5.2vw,76px) !important;
     line-height: .96 !important;
     letter-spacing: .01em;
   }
   .sd-world--interactive .sd-world-copy > p {
-    margin-top: calc(17 * var(--sd-unit)) !important;
-    font-size: calc(16 * var(--sd-unit));
+    margin: 0 !important;
+    font-size: 16px;
   }
-  .sd-world .sd-world-count strong { font-size: calc(69 * var(--sd-unit)); }
+  .sd-world .sd-world-count { gap: 12px; }
+  .sd-world .sd-world-count strong { font-size: clamp(40px,5vw,72px); }
   .sd-world-copy ul {
-    grid-template-columns: minmax(0, 163fr) minmax(0, 140fr) minmax(0, 183fr);
-    gap: calc(8 * var(--sd-unit)) 0;
-    margin-block: calc(19 * var(--sd-unit)) calc(10 * var(--sd-unit));
+    grid-template-columns: repeat(3,auto);
+    justify-content: start;
+    gap: 8px 10px;
+    margin: 0;
   }
-  .sd-world li > :is(button, span) {
-    min-height: calc(38 * var(--sd-unit));
-    padding: calc(7 * var(--sd-unit)) calc(14 * var(--sd-unit));
-    font-size: calc(14 * var(--sd-unit));
+  .sd-world .sd-world-copy li > :is(button, span),
+  .sd-world .sd-world-copy li > button[aria-current="true"] {
+    min-height: 0;
+    padding: 7px 14px;
+    border-color: #fff;
+    color: #202020;
+    background: #fff;
+    font-size: 14px;
     font-weight: 600;
+    line-height: 1.55;
+  }
+  .sd-world .sd-world-copy li > :is(button, span)::before,
+  .sd-world .sd-world-copy li > button[aria-current="true"]::before {
+    width: 7px;
+    height: 7px;
+    background: #ff9234;
+    box-shadow: 0 0 10px #ff9234;
   }
   .sd-world-slider {
-    width: calc(100% - 3 * var(--sd-unit));
-    margin-left: calc(2 * var(--sd-unit));
+    position: absolute;
+    z-index: 7;
+    left: calc(2 * var(--sd-unit));
+    bottom: clamp(64px,14vh,126px);
+    width: min(calc(390.25 * var(--sd-unit)),483px);
     min-height: 56px;
-    padding-inline: 28px 24px;
+    margin: 0;
+    padding: 0 24px 0 28px;
     box-shadow: 0 12px 32px #0006;
     background: #1e1e1ff0;
   }
   .sd-world-slider span { font: 800 11px/1 var(--brand-font-body); letter-spacing: .2em; }
+  .sd-world-territory {
+    position: absolute;
+    z-index: 2;
+    top: 7%;
+    left: 50%;
+    translate: -50% 0;
+    color: #fff;
+    font: 900 clamp(22px,2.4vw,34px)/1 var(--sd-display);
+    letter-spacing: .02em;
+    text-shadow: 0 2px 18px #0000008c;
+    white-space: nowrap;
+  }
+  .sd-world-territory::after {
+    content: '';
+    display: block;
+    width: 46%;
+    height: 3px;
+    margin: 8px auto 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg,#ff7a1a,#ffd08a,#ff5a4f);
+  }
   .sd-world-orbit { inset: 4% 0; }
 }
 

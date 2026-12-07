@@ -20,6 +20,10 @@ const editorialParts = [
   '.sh-product', '.sh-products-outro', '.sh-benefits > h2', '.sh-benefit-grid article',
   '.sh-business > *', '.sh-club > *', '.sh-referral-copy', '.sh-referral h2',
   '.sh-referral-media', '.sh-bloggers-copy', '.sh-orbit', '.sh-footer-marks', '.sh-footer-links',
+  '.sd-editorial-heading > *', '.sd-editorial-cards article', '.sd-editorial-steps li', '.sd-editorial-faq details',
+  '.sd-business-cover > *', '.sd-business-detail > *', '.sd-partners-hero > *', '.sd-format-tabs > button', '.sd-format-detail > *',
+  '.sd-course-intro > *', '.sd-course-works > *', '.sd-course-review', '.sd-course-section-title > *', '.sd-course-tariff', '.sd-course-faq > *',
+  '.sc-banner', '.sc-heading > *', '.sc-product', '.sb-content-hero > *', '.sb-content-block > *', '.sb-site-error > *', '.sb-auth-intro > *', '.sb-auth-card > *',
 ];
 const homeParts = [
   '.sh-about-label', '.sh-about-media', '.sh-about-intro > span',
@@ -38,6 +42,7 @@ function clearReveals() {
   marked.forEach(el => {
     el.classList.remove('sh-reveal', 'is-revealed', 'sh-motion-target', 'sh-motion-pending');
     for (const property of ['--sh-motion-x', '--sh-motion-y', '--sh-motion-scale', '--sh-motion-blur', '--sh-motion-delay']) el.style.removeProperty(property);
+    el.style.removeProperty('transition-delay');
   });
   marked.clear();
 }
@@ -62,7 +67,6 @@ function movePointer(event: PointerEvent) {
     cursor.value?.style.setProperty('--sh-pointer-x', `${pointerX}px`);
     cursor.value?.style.setProperty('--sh-pointer-y', `${pointerY}px`);
     cursor.value?.classList.add('has-pointer');
-    document.body.classList.add('sh-custom-cursor');
     if (route.path === '/' && route.query.layoutPreview !== '1') {
       const root = layer.value?.parentElement;
       root?.style.setProperty('--sh-motion-pointer-x', String(pointerX / innerWidth - .5));
@@ -118,6 +122,7 @@ function setupMotion() {
         element.style.setProperty('--sh-motion-delay', `${innerWidth <= 760 ? 0 : Math.min(step++, 6) * 85}ms`);
         element.classList.remove('sh-motion-pending');
       } else {
+        element.style.transitionDelay = `${Math.min(step++, 6) * 70}ms`;
         element.classList.add('is-revealed');
       }
       observer?.unobserve(element);

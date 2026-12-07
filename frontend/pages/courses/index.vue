@@ -73,7 +73,7 @@ useSeoMeta({ title: 'Курсы — SARKISIAN', description: 'Обучение �
 </script>
 
 <template>
-  <SiteShell editorial bare-header hide-dock>
+  <SiteShell editorial>
     <div class="sd-course-landing">
       <NuxtLink to="/" class="sh-pill sd-course-shop"><ArrowLeft :size="15" />{{ hero?.text.back || 'Вернуться в магазин' }}</NuxtLink>
       <SiteLayoutFlow page="courses" photos>

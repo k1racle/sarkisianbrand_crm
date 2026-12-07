@@ -36,7 +36,7 @@ export default defineNuxtConfig({
       title: 'SARKISIAN — материалы для мастеров',
       // Register cascade order before deferred CSS arrives. This also keeps
       // Chromium's first-render cascade cache consistent during hydration/HMR.
-      style: [{ key: 'workspace-layer-order', tagPriority: 'critical', innerHTML: '@layer crm-workspace, heading-typography, business-theme, crm-theme, crm-elements, crm-shell, workspace-dialog-fields, workspace-banner-layout, workspace-layout, workspace-typography, workspace-shared, workspace-partner-controls;' }],
+      style: [{ key: 'workspace-layer-order', tagPriority: 'critical', innerHTML: '@layer crm-liquid-glass, crm-workspace, heading-typography, business-theme, crm-theme, crm-elements, crm-shell, workspace-dialog-fields, workspace-banner-layout, workspace-layout, workspace-typography, workspace-shared, workspace-partner-controls;' }],
       meta: [
         { name: 'description', content: 'Профессиональные материалы SARKISIAN для мастеров маникюра' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },

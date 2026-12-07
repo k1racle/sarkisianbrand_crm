@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { AlertTriangle, ArrowRight, ArrowUpRight, CalendarDays, CheckCircle2, ClipboardList, ContactRound, Kanban, ListTodo, MessageSquareText, Plus, RefreshCw, SlidersHorizontal } from '@lucide/vue';
 import { calendarDay, type CrmMeeting } from '~/shared/crm-meetings';
 import { DAY_WIDGETS, type DayWidgetId } from '~/shared/crm-day-widgets';
@@ -124,7 +124,7 @@ onBeforeUnmount(() => { mounted = false; clear(); clearInterval(clock); window.r
         <button class="crm-button crm-button--icon" :disabled="loading" aria-label="Обновить рабочий стол" title="Обновить рабочий стол" @click="load"><RefreshCw :size="18" :class="{ 'crm-day-refreshing': loading }" /></button>
         <button v-if="access.ready.value && !widgets.editing.value" class="crm-button crm-day-customize" @click="widgets.begin"><SlidersHorizontal :size="18" />Настроить вид</button>
         <details v-if="can('crm.write')" class="crm-day-create">
-          <summary class="crm-button crm-button--primary">Создать <Plus :size="18" /></summary>
+          <summary class="crm-button crm-button--primary"><CrmLiquidMaterial tone="accent" :displacement="30" :blur="3" :saturation="145" mode="standard" /><span>Создать</span><Plus :size="18" /></summary>
           <nav aria-label="Создание в CRM">
             <NuxtLink v-if="can('crm.write')" to="/crm/tasks?create=1"><ListTodo :size="18" />Задачу</NuxtLink>
             <NuxtLink v-if="can('crm.write')" to="/crm/deals?create=1"><Kanban :size="18" />Сделку</NuxtLink>

@@ -42,8 +42,8 @@ async function submit() {
       <div class="sb-contact-form__head"><div><h2 id="sb-contact-form-title" class="sd-heading-glow">{{ heading ?? 'Есть вопрос? Поможем.' }}</h2><p v-if="description">{{ description }}</p></div></div>
       <form @submit.prevent="submit">
         <div class="sb-contact-form__grid">
-          <label>Ваше имя <input v-model="form.name" type="text" name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Как к вам обращаться" /></label>
           <label>Телефон <input v-model="form.phone" type="tel" name="tel" autocomplete="tel" inputmode="tel" required minlength="7" maxlength="25" placeholder="+7 (999) 000-00-00" /></label>
+          <label>Ваше имя <input v-model="form.name" type="text" name="name" autocomplete="name" required minlength="2" maxlength="100" placeholder="Как к вам обращаться" /></label>
         </div>
         <label>Электронная почта <input v-model="form.email" type="email" name="email" autocomplete="email" required maxlength="254" placeholder="name@example.ru" /></label>
         <label v-if="!applicationMessage">Ваше сообщение <textarea v-model="form.message" name="message" required minlength="10" maxlength="5000" rows="4" placeholder="Расскажите, чем мы можем помочь"></textarea></label>

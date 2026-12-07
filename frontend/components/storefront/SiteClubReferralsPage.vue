@@ -64,7 +64,7 @@ const formats = [{ key: 'buyers', to: '/club' }, { key: 'salons', to: '/business
 <style scoped>
 @media (min-width: 1101px) {
   .sd-referrals {
-    --referral-unit: calc(min(100vw, 1512px) / 1512);
+    --referral-unit: calc(100vw / 1512);
   }
 
   .sd-referrals:has(> [data-site-block="hero"]:first-child) {

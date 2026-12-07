@@ -7,5 +7,5 @@ useStorefrontSeo({ title: () => page.value?.slug === 'business' ? 'CRM сало�
 </script>
 
 <template>
-  <SiteShell :editorial="['about', 'business', 'partnerships', 'contacts', 'club'].includes(page?.slug)" :about="page?.slug === 'about'"><SiteContentPage v-if="page" :page="page" /></SiteShell>
+  <SiteShell editorial :about="page?.slug === 'about'"><SiteContentPage v-if="page" :page="page" /></SiteShell>
 </template>

@@ -2,7 +2,7 @@
  * Layout, forms, dialogs and typography must be edited here or in these owners,
  * never inside Vue components. Dynamic business colors/progress remain bindings.
  */
-@layer crm-workspace, heading-typography, business-theme, crm-theme, crm-elements;
+@layer crm-liquid-glass, crm-workspace, heading-typography, business-theme, crm-theme, crm-elements;
 @import "./crm-workspace.css";
 @import "./crm-controls.css";
 @import "./crm-density.css";

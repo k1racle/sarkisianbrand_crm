@@ -10,14 +10,14 @@ const { t } = useHomeLocale();
     <SiteLayoutFlow page="footer">
       <template #footer-marks="{ text, images }">
         <div class="sh-footer-marks">
-          <NuxtLink to="/" class="sh-signature" :aria-label="siteContent.brand.name"><img v-if="images.logo" :src="storefrontMediaUrl(images.logo)" :alt="siteContent.brand.name" width="534" height="120" loading="lazy" /></NuxtLink>
+          <NuxtLink to="/" class="sh-signature" :aria-label="siteContent.brand.name"><img v-if="images.logo" :src="storefrontMediaUrl(images.logo)" :alt="siteContent.brand.name" width="534" height="120" fetchpriority="high" /></NuxtLink>
           <NuxtLink to="/" class="sh-footer-wordmark">{{ text.title }}</NuxtLink>
         </div>
       </template>
       <template #footer-links="{ text, images }">
         <div class="sh-footer-links">
           <nav :aria-label="t('О бренде')"><NuxtLink to="/club/referrals">{{ t(text.referrals) }}</NuxtLink><NuxtLink to="/about">{{ t(text.about) }}</NuxtLink><NuxtLink to="/partnerships">{{ t(text.partners) }}</NuxtLink></nav>
-          <nav :aria-label="t('Каталог')"><NuxtLink to="/catalog">{{ t(text.catalog) }}</NuxtLink><NuxtLink to="/courses">{{ t(text.courses) }}</NuxtLink><NuxtLink v-if="!reference" to="/account">{{ t(text.account) }}</NuxtLink></nav>
+          <nav :aria-label="t('Каталог')"><NuxtLink to="/booking">{{ t(text.booking) }}</NuxtLink><NuxtLink to="/catalog">{{ t(text.catalog) }}</NuxtLink><NuxtLink to="/courses">{{ t(text.courses) }}</NuxtLink><NuxtLink v-if="!reference" to="/account">{{ t(text.account) }}</NuxtLink></nav>
           <div class="sh-footer-contacts"><NuxtLink to="/contacts">{{ t(text.contact) }}</NuxtLink><a :href="siteContentPhoneHref(siteContent.contacts.phone)">{{ siteContent.contacts.phone }}</a><a :href="'mailto:' + siteContent.contacts.email">{{ siteContent.contacts.email }}</a></div>
           <img v-if="images.photo" class="sd-footer-photo" :src="storefrontMediaUrl(images.photo)" alt="" loading="lazy" />
         </div>

@@ -293,7 +293,7 @@
 
 /* The concrete comes from the parent Figma frame (413:544), not the content
    frame. Ambient light is decorative and never intercepts pointer events. */
-.sb-storefront.sb-home { position:relative; isolation:isolate; }
+.sb-storefront.sb-home { position:relative; isolation:isolate; background:#161616; }
 .sh-ambience { position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:clip; }
 .sh-concrete { position:absolute; inset:0; background-image:linear-gradient(#252525b3,#252525b3),url('/storefront/home/concrete-wall.jpg'); background-position:center top; background-size:auto,clamp(1700px,170vw,2566px) auto; background-repeat:repeat,repeat-y; }
 .sh-lava { position:fixed; inset:0; z-index:1; filter:blur(75px); opacity:.6; }
@@ -314,7 +314,7 @@
 .sh-dock button { width:46px; height:46px; padding:6px; border-radius:50%; transition:background .2s,box-shadow .2s; }
 .sh-dock button:hover { background:#d96a2f2b; box-shadow:0 0 24px #d96a2f36; }
 .sh-dock button:focus-visible { outline:2px solid var(--site-text); outline-offset:2px; }
-.sh-reveal { opacity:0; translate:0 24px; transition:opacity .8s ease,translate .8s cubic-bezier(.2,.7,.2,1),text-shadow .6s; }
+.sh-reveal { opacity:0; translate:0 34px; transition:opacity .9s ease,translate .9s cubic-bezier(.2,.7,.2,1),text-shadow .6s; }
 .sh-reveal.is-revealed { opacity:1; translate:0 0; }
 .sh-product-label { transition:border-color .3s,color .3s,box-shadow .3s; }
 .sh-product-image,.sh-orbit-chip { transition:scale .4s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s; }

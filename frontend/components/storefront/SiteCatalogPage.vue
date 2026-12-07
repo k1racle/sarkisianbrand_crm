@@ -1,10 +1,11 @@
-﻿<script setup lang="ts">
-import { ChevronLeft, ChevronRight, Heart } from '@lucide/vue';
+<script setup lang="ts">
+import { ChevronLeft, ChevronRight, Heart, ImageIcon } from '@lucide/vue';
 const props = defineProps<{ categorySlug?: string }>();
 const route = useRoute();
 const router = useRouter();
 const config = useRuntimeConfig();
 const { t, english } = useHomeLocale();
+const { storefrontMediaUrl } = useStorefrontContent();
 const { favoriteIds } = useStorefront();
 const { openFavorites } = useStorefrontPanels();
 const str = (v: any) => typeof v === 'string' ? v : '';
@@ -26,12 +27,15 @@ function params(value: typeof model.value) {
 const query = computed(() => ({ ...params(model.value), limit: 12 }));
 const apiBase = import.meta.server ? config.seoApiBase : config.public.apiBase;
 const { data, pending, error, refresh } = await useFetch<any>('/products', { key: `catalog-design-products:${props.categorySlug || 'all'}`, baseURL: apiBase, query });
+const { data: popularData, pending: popularPending, error: popularError, refresh: refreshPopular } = await useFetch<any>('/products', { key: 'catalog-design-popular', baseURL: apiBase, query: { limit: 7, sort: 'popular' } });
+const popularProducts = computed(() => (popularData.value?.items || []).filter((item: any) => item.isActive !== false).slice(0, 7));
 const { data: filterData, error: filterError, refresh: refreshFilters } = await useFetch<any>('/products/filters', { key: 'catalog-design-facets', baseURL: apiBase });
 const facets = computed(() => ({ categories: [], purposes: [], features: [], volumes: [], price: { min: 0, max: 0 }, ...filterData.value }));
 const selectedCategory = computed(() => model.value.categories.length === 1 ? facets.value.categories.find((category: any) => category.slug === model.value.categories[0]) : null);
 const { allBlocks } = useSiteLayout('catalog');
 const catalogTitle = computed(() => t(selectedCategory.value?.nameRu || allBlocks.value.find(block => block.id === 'filters')?.text.title || 'Каталог'));
 const collectionWordScale = computed(() => Math.min(1, 4 / Array.from(catalogTitle.value).length));
+const popularSlots = [[48, 519, 663, 779], [861, 519, 438, 522], [1105, 1294, 354, 419], [227, 1485, 530, 626], [48, 2330, 289, 341], [701, 2330, 758, 895], [146, 2922, 354, 419]];
 const categoryDescription = computed(() => typeof selectedCategory.value?.description === 'string' ? selectedCategory.value.description : selectedCategory.value?.description?.ru || '');
 const products = computed(() => data.value?.items || []);
 const pagination = computed(() => data.value?.pagination || { pages: 0, total: 0 });
@@ -52,8 +56,24 @@ useStorefrontSeo({ title: () => `${selectedCategory.value?.nameRu || 'Катал
   <SiteShell editorial catalog>
     <div class="sc-page">
       <SiteLayoutFlow page="catalog" photos>
-      <template #hero="{ text }">
-        <SiteDesktopHero :title="text.title" :body="text.body" :slogan="text.slogan" :level="2" compact heading-glow />
+      <template #hero="{ text, images }">
+        <section class="sc-banner sh-container" aria-label="Баннер каталога">
+          <img v-if="images.banner" :src="storefrontMediaUrl(images.banner)" :alt="text.title" fetchpriority="high" />
+          <div v-else class="sc-banner-empty"><ImageIcon :size="40" aria-hidden="true" /><span>{{ text.title }}</span><p>{{ text.body }}</p></div>
+        </section>
+      </template>
+      <template #popular="{ text }">
+        <section v-if="popularProducts.length || popularPending || popularError" class="sc-popular sh-container" :aria-labelledby="popularProducts.length ? 'catalog-popular-heading' : undefined" :aria-busy="popularPending">
+          <h2 id="catalog-popular-heading" class="sb-visually-hidden">{{ t(text.title) }}</h2>
+          <p v-if="text.body" class="sc-category-description">{{ t(text.body) }}</p>
+          <div v-if="popularPending" class="sc-state" role="status">{{ t('Загружаем товары…') }}</div>
+          <div v-else-if="popularError" class="sc-state" role="alert"><p>{{ t('Не удалось загрузить каталог.') }}</p><button type="button" class="sb-design-button" @click="refreshPopular()">{{ t('Повторить') }}</button></div>
+          <div v-else class="sc-popular-grid">
+            <div v-for="(product, index) in popularProducts" :key="product.id" class="sc-popular-item" :style="{ '--sc-popular-x': popularSlots[index][0], '--sc-popular-y': popularSlots[index][1], '--sc-popular-w': popularSlots[index][2], '--sc-popular-h': popularSlots[index][3], '--sc-popular-ratio': popularSlots[index][2] + ' / ' + popularSlots[index][3] }">
+              <ProductCard :product="product" catalog />
+            </div>
+          </div>
+        </section>
       </template>
       <template #filters="{ text }">
       <section class="sc-catalog sh-container" aria-labelledby="catalog-heading">

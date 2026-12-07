@@ -132,7 +132,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <SiteShell editorial bare-header><div class="sb-order-page sb-cart-page sd-cart sd-cart-receipt">
+  <SiteShell editorial><div class="sb-order-page sb-cart-page sd-cart sd-cart-receipt">
     <nav class="sd-cart-toolbar" aria-label="Навигация заказа">
       <NuxtLink to="/catalog" aria-label="Вернуться в каталог"><ArrowLeft :size="19" /></NuxtLink>
     </nav>
