@@ -103,6 +103,22 @@ export const CRM_LEGACY_ROUTES: Record<string, string> = {
   '/crm-pipeline': '/crm/deals', '/crm-customers': '/crm/customers',
   '/crm-organizations': '/crm/organizations', '/crm-tasks': '/crm/tasks', '/crm-chat': '/crm/chat',
 };
+
+/** Preferred first screen when a role has no access to the default «Мой день» dashboard. */
+export const CRM_ROLE_HOME: Record<string, readonly string[]> = {
+  MARKETPLACE_MANAGER: ['channel-dashboard', 'channel-orders', 'order-fulfillment'],
+  WAREHOUSE: ['order-fulfillment', 'web-orders', 'inventory'],
+  CONTENT_MANAGER: ['content-plan', 'courses'],
+  IT_SUPPORT: ['helpdesk', 'tickets'],
+};
+export function crmHomePath(role: string | null | undefined, allowedIds: readonly string[]): string {
+  const allowed = new Set(allowedIds);
+  for (const id of CRM_ROLE_HOME[role || ''] || []) {
+    const destination = CRM_DESTINATIONS.find(item => item.id === id);
+    if (destination && allowed.has(id)) return destination.path;
+  }
+  return CRM_DESTINATIONS.find(item => item.id !== 'crm-chat' && allowed.has(item.id))?.path || '/crm/';
+}
 export const isCrmPath = (path: string) => path === '/crm' || path.startsWith('/crm/');
 export const crmDestination = (path: string) => CRM_DESTINATIONS.find(item => item.path.replace(/\/$/, '') === path.replace(/\/$/, ''));
 

@@ -1,6 +1,6 @@
 const workspaceRoutes = ['/workspace', '/admin-workspace', '/media-library', '/crm', '/crm-pipeline', '/crm-customers', '/crm-organizations', '/crm-tasks', '/crm-chat', '/crm-marketplaces', '/leadership', '/helpdesk', '/system-settings'];
 
-import { CRM_DESTINATIONS, crmDestination, isCrmPath } from '~/shared/crm-workspace';
+import { crmDestination, crmHomePath, isCrmPath } from '~/shared/crm-workspace';
 import { buildWorkspaceNavigation, flattenWorkspaceNavigation } from '~/composables/useWorkspaceNavigation';
 import { safeInternalRedirect } from '~/shared/internal-redirect';
 
@@ -35,13 +35,13 @@ export default defineNuxtRouteMiddleware(async (to) => {
     // content. A network error is not a confirmed permission denial.
     if (!access.ready.value) return;
     const allowed = flattenWorkspaceNavigation(buildWorkspaceNavigation(session.user.value?.role, access.can));
+    const allowedIds = allowed.map(item => item.id);
     const destination = crmDestination(to.path);
-    if (destination && !allowed.some(item => item.id === destination.id)) {
-      const first = CRM_DESTINATIONS.find(item => allowed.some(leaf => leaf.id === item.id));
-      if (first) return navigateTo(first.path);
-      if (to.path !== '/crm/' && to.path !== '/crm') return navigateTo('/crm/');
+    if (destination && !allowedIds.includes(destination.id)) {
+      const homePath = crmHomePath(session.user.value?.role, allowedIds);
+      if (homePath !== destination.path) return navigateTo(homePath);
     }
-    if (!allowed.length && to.path !== '/crm/' && to.path !== '/crm') return navigateTo('/crm/');
+    if (!allowedIds.length && to.path !== '/crm/' && to.path !== '/crm') return navigateTo('/crm/');
     return;
   }
   const protectedRoute = workspaceRoutes.some(path => to.path === path || to.path.startsWith(`${path}/`));
