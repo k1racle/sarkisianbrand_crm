@@ -9,7 +9,7 @@ import { GiftCardsService } from './gift-cards.service';
 
 @ApiTags('gift-cards') @ApiBearerAuth()
 @Controller('gift-cards/product') @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR')
+@Roles('ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE')
 export class GiftCardProductController {
   constructor(private readonly cards: GiftCardsService) {}
   @Get() @Permissions('gift_card_product.read') get() { return this.cards.getProduct(); }
@@ -18,7 +18,7 @@ export class GiftCardProductController {
 
 @ApiTags('gift-cards') @ApiBearerAuth()
 @Controller('gift-cards') @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'MANAGER_SALES', 'SUPERVISOR')
+@Roles('ADMIN', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE')
 export class GiftCardsController {
   constructor(private readonly cards: GiftCardsService) {}
   @Get() @Permissions('gift_cards.read') list(@Query() query: ListGiftCardsDto) { return this.cards.list(query); }

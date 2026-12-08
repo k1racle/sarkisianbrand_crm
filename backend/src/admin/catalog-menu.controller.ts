@@ -9,7 +9,7 @@ import { UpdateCatalogMenuDto } from './catalog-menu.dto';
 
 @ApiTags('admin') @ApiBearerAuth()
 @Controller('admin/storefront/catalog-menu') @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR')
+@Roles('ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE')
 export class CatalogMenuController {
   constructor(private readonly menu: CatalogMenuService) {}
   @Get() @Permissions('catalog.read') get() { return this.menu.get(); }

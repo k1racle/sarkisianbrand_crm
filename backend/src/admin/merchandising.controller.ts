@@ -7,7 +7,7 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { CategoryEditDto, CategoryLayoutDto, ProductBadgesDto } from './merchandising.dto';
 import { MerchandisingService } from './merchandising.service';
 @ApiTags('admin') @ApiBearerAuth() @Controller('admin/catalog')
-@UseGuards(JwtAuthGuard,RolesGuard) @Roles('ADMIN','CONTENT_MANAGER','MANAGER_SALES','SUPERVISOR','WAREHOUSE')
+@UseGuards(JwtAuthGuard,RolesGuard) @Roles('ADMIN','CONTENT_MANAGER','MANAGER_SALES','SUPERVISOR','WAREHOUSE','EXECUTIVE')
 export class MerchandisingController {
   constructor(private readonly catalog:MerchandisingService){}
   @Get('categories') @Permissions('catalog.read') categories(){return this.catalog.categories();}

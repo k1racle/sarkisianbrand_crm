@@ -15,6 +15,6 @@ export class StudioController {
   @Post('runs/:id/complete') @UseGuards(JwtAuthGuard) complete(@Req() r:any,@Param('id') id:string,@Body() d:CompleteStudioRunDto){return this.studio.complete(r.user.sub,id,d);}
   @Post('rewards/buy') @UseGuards(JwtAuthGuard) buy(@Req() r:any,@Body() d:BuyStudioRewardDto){return this.studio.buy(r.user.sub,d);}
   @Post('shop') @UseGuards(JwtAuthGuard) spend(@Req() r:any,@Body() d:SpendStudioCoinsDto){return this.studio.spend(r.user.sub,d.itemId,d.requestId);}
-  @Get('admin') @UseGuards(JwtAuthGuard,RolesGuard) @Roles('ADMIN','CONTENT_MANAGER','MANAGER_SALES','SUPERVISOR') @Permissions('promotions.read') admin(){return this.studio.admin();}
+  @Get('admin') @UseGuards(JwtAuthGuard,RolesGuard) @Roles('ADMIN','CONTENT_MANAGER','MANAGER_SALES','SUPERVISOR','EXECUTIVE') @Permissions('promotions.read') admin(){return this.studio.admin();}
   @Patch('admin/settings') @UseGuards(JwtAuthGuard,RolesGuard) @Roles('ADMIN','SUPERVISOR') @Permissions('promotions.read','promotions.write') settings(@Body() d:StudioSettingsDto){return this.studio.settings(d);}
 }

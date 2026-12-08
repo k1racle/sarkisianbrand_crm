@@ -11,7 +11,7 @@ import { PromotionsService } from './promotions.service';
 @ApiBearerAuth()
 @Controller('promotions')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR')
+@Roles('ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE')
 export class PromotionsController {
   constructor(private readonly promotions: PromotionsService) {}
 

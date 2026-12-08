@@ -12,7 +12,7 @@ import { GiftCardIdDto, ListGiftCardsDto } from './gift-cards.dto';
 @ApiBearerAuth()
 @Controller('gift-cards')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'MANAGER_SALES', 'SUPERVISOR')
+@Roles('ADMIN', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE')
 export class GiftCardsHistoryController {
   constructor(private readonly prisma: PrismaService) {}
 

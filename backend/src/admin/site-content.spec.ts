@@ -243,7 +243,7 @@ describe('site content revision persistence', () => {
 
 describe('site content access and truthful marketplace development check', () => {
   it('uses expected role whitelist and explicit catalog read/write permissions', () => {
-    expect(Reflect.getMetadata('roles', SiteContentController)).toEqual(['ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR']);
+    expect(Reflect.getMetadata('roles', SiteContentController)).toEqual(['ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE']);
     expect(Reflect.getMetadata('path', SiteContentController)).toBe('admin/storefront/site-content');
     for (const key of ['get', 'revisions']) expect(Reflect.getMetadata('permissions', SiteContentController.prototype[key])).toEqual(['catalog.read']);
     for (const key of ['update', 'restore']) expect(Reflect.getMetadata('permissions', SiteContentController.prototype[key])).toEqual(['catalog.write']);

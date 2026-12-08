@@ -7,7 +7,7 @@ import { PERMISSIONS_KEY } from '../common/decorators/permissions.decorator';
 describe('LMS students permission', () => {
   it('requires the same restricted LMS read permission and roles as course administration', () => {
     expect(Reflect.getMetadata(PERMISSIONS_KEY, LmsAdminController)).toEqual(['lms.read']);
-    expect(Reflect.getMetadata('roles', LmsAdminController)).toEqual(['ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER']);
+    expect(Reflect.getMetadata('roles', LmsAdminController)).toEqual(['ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER', 'EXECUTIVE']);
     expect(Reflect.getMetadata('__guards__', LmsAdminController)).toHaveLength(2);
   });
 });

@@ -3,7 +3,7 @@ import { GiftCardProductController, GiftCardsController } from './gift-cards.con
 
 describe('gift card admin route isolation', () => {
   it('financial routes never grant CONTENT_MANAGER access', () => {
-    expect(Reflect.getMetadata('roles', GiftCardsController)).toEqual(['ADMIN', 'MANAGER_SALES', 'SUPERVISOR']);
+    expect(Reflect.getMetadata('roles', GiftCardsController)).toEqual(['ADMIN', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE']);
     expect(Reflect.getMetadata('roles', GiftCardProductController)).toContain('CONTENT_MANAGER');
     expect(Reflect.getMetadata('__guards__', GiftCardsController)).toHaveLength(2);
     expect(Reflect.getMetadata('__guards__', GiftCardProductController)).toHaveLength(2);

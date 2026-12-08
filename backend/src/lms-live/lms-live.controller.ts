@@ -12,7 +12,7 @@ const uuid = () => new ParseUUIDPipe({ version: '4' });
 
 @Controller('lms/admin/live')
 @UseGuards(JwtAuthGuard, RolesGuard, ThrottlerGuard)
-@Roles('ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER')
+@Roles('ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER', 'EXECUTIVE')
 @Permissions('lms.read', 'lms.write')
 export class LmsLiveAdminController {
   constructor(private readonly live: LmsLiveService) {}

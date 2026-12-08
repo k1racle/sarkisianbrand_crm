@@ -19,7 +19,7 @@ export class PublicContactMessagesController {
 
 @Controller('admin/contact-messages')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'MANAGER_SALES', 'SUPERVISOR')
+@Roles('ADMIN', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE')
 export class AdminContactMessagesController {
   constructor(private readonly messages: ContactMessagesService) {}
 

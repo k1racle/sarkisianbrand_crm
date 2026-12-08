@@ -10,7 +10,7 @@ import { LmsQuizService } from './lms-quiz.service';
 const uuid=()=>new ParseUUIDPipe({version:'4'});
 @Controller('lms/admin/lessons/:lessonId/quiz')
 @UseGuards(JwtAuthGuard,RolesGuard)
-@Roles('ADMIN','SUPERVISOR','CONTENT_MANAGER')
+@Roles('ADMIN','SUPERVISOR','CONTENT_MANAGER','EXECUTIVE')
 @Permissions('lms.read')
 export class LmsQuizAdminController {
   constructor(private readonly quiz:LmsQuizService) {}

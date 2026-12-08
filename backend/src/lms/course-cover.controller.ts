@@ -13,7 +13,7 @@ import { activeSession } from '../auth/active-session';
 // completely separate private storage and entitlement checks.
 @Controller('lms/admin/courses/:courseId/cover')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN','SUPERVISOR','CONTENT_MANAGER')
+@Roles('ADMIN','SUPERVISOR','CONTENT_MANAGER','EXECUTIVE')
 @Permissions('lms.read','lms.write')
 export class CourseCoverController {
   constructor(private readonly db: PrismaService, private readonly media: MediaService, private readonly roles: RolesGuard) {}

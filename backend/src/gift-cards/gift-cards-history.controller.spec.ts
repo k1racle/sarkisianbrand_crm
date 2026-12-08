@@ -44,7 +44,7 @@ describe('GiftCardsHistoryController (mock DB only)', () => {
     expect(Reflect.getMetadata(PATH_METADATA, GiftCardsHistoryController)).toBe('gift-cards');
     expect(Reflect.getMetadata(PATH_METADATA, GiftCardsHistoryController.prototype.history)).toBe(':id/history');
     expect(Reflect.getMetadata(GUARDS_METADATA, GiftCardsHistoryController)).toEqual([JwtAuthGuard, RolesGuard]);
-    expect(Reflect.getMetadata('roles', GiftCardsHistoryController)).toEqual(['ADMIN', 'MANAGER_SALES', 'SUPERVISOR']);
+    expect(Reflect.getMetadata('roles', GiftCardsHistoryController)).toEqual(['ADMIN', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE']);
     expect(Reflect.getMetadata(HEADERS_METADATA, GiftCardsHistoryController.prototype.history))
       .toContainEqual({ name: 'Cache-Control', value: 'private, no-store' });
   });

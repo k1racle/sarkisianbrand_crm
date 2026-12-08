@@ -50,10 +50,20 @@ describe('Executive CRM read access (real endpoint metadata and RolesGuard, no n
     allowed = [];
     await expect(guard.canActivate(context(endpoint))).rejects.toBeInstanceOf(ForbiddenException);
   });
-  it.each(['CUSTOMER_B2C', 'CUSTOMER_B2B', 'CONTENT_MANAGER', 'IT_SUPPORT'])('does not expand the CRM role boundary to %s', async role => {
+  it.each(['CUSTOMER_B2C', 'CUSTOMER_B2B'])('does not expand the CRM role boundary to %s', async role => {
     overrides = [{ effect: 'ALLOW', permission: { key: 'crm.read' } }];
     await expect(guard.canActivate(context(reads.find(endpoint => endpoint.name === 'dashboard')!, role))).rejects.toBeInstanceOf(ForbiddenException);
     expect(db.rolePermission.findMany).not.toHaveBeenCalled();
+  });
+  it.each(['CONTENT_MANAGER', 'IT_SUPPORT', 'WAREHOUSE', 'MARKETPLACE_MANAGER', 'CURATOR'])('opens the day dashboard to internal role %s', async role => {
+    await expect(guard.canActivate(context(reads.find(endpoint => endpoint.name === 'dashboard')!, role))).resolves.toBe(true);
+    await expect(guard.canActivate(context(reads.find(endpoint => endpoint.name === 'tasks')!, role))).resolves.toBe(true);
+    await expect(guard.canActivate(context(reads.find(endpoint => endpoint.name === 'list')!, role))).resolves.toBe(true);
+  });
+  it.each(['CONTENT_MANAGER', 'IT_SUPPORT', 'WAREHOUSE', 'MARKETPLACE_MANAGER', 'CURATOR'])('keeps sales pipelines and leads closed for %s', async role => {
+    for (const name of ['pipeline', 'pipelines', 'leads', 'lead', 'leadFiles']) {
+      await expect(guard.canActivate(context(endpoints.find(endpoint => endpoint.name === name)!, role))).rejects.toBeInstanceOf(ForbiddenException);
+    }
   });
   it('keeps writing dependent on a separate explicit grant', async () => {
     allowed.push('crm.write');

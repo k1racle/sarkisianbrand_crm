@@ -238,9 +238,9 @@ describe('Promotions HTTP contract (no server or database)', () => {
   const converted = <T>(cls: new () => T, values: any) => plainToInstance(cls, values, { enableImplicitConversion: true });
   const errors = (dto: any) => validate(dto, { whitelist: true, forbidNonWhitelisted: true });
 
-  it('protects the entire controller with JWT followed by the four exact admin roles', () => {
+  it('protects the entire controller with JWT followed by the five exact admin roles', () => {
     expect(Reflect.getMetadata(GUARDS_METADATA, PromotionsController)).toEqual([JwtAuthGuard, RolesGuard]);
-    expect(Reflect.getMetadata('roles', PromotionsController)).toEqual(['ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR']);
+    expect(Reflect.getMetadata('roles', PromotionsController)).toEqual(['ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE']);
   });
 
   it('accepts valid create/patch nullable fields and strict confirmation', async () => {

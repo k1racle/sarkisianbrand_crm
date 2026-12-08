@@ -166,7 +166,7 @@ describe('catalog menu nested DTOs with global implicit conversion', () => {
 
 describe('catalog menu controller authorization contract', () => {
   it('requires JWT, appropriate roles and catalog.read/write permissions', () => {
-    expect(Reflect.getMetadata('roles', CatalogMenuController)).toEqual(['ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR']);
+    expect(Reflect.getMetadata('roles', CatalogMenuController)).toEqual(['ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE']);
     expect(Reflect.getMetadata('__guards__', CatalogMenuController)).toHaveLength(2);
     expect(Reflect.getMetadata('permissions', CatalogMenuController.prototype.get)).toEqual(['catalog.read']);
     expect(Reflect.getMetadata('permissions', CatalogMenuController.prototype.update)).toEqual(['catalog.write']);

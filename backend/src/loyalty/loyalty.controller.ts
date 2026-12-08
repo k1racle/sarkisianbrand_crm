@@ -19,13 +19,13 @@ export class LoyaltyController {
 
   @Get('admin/overview')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'MANAGER_SALES', 'SUPERVISOR')
+  @Roles('ADMIN', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE')
   @Permissions('loyalty.read')
   overview(@Query('search') search?: string) { return this.loyalty.overview(search); }
 
   @Get('admin/users/:userId')
   @UseGuards(RolesGuard)
-  @Roles('ADMIN', 'MANAGER_SALES', 'SUPERVISOR')
+  @Roles('ADMIN', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE')
   @Permissions('loyalty.read')
   user(@Param('userId') userId: string) { return this.loyalty.byUser(userId); }
 

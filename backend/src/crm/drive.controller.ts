@@ -5,11 +5,14 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Permissions } from '../common/decorators/permissions.decorator';
+import { internalWorkspaceRoles } from '../auth/workspace-role-catalog';
 import { CrmDriveService } from './drive.service';
 import { DriveFolderDto, DriveListDto, DriveLocationDto, DriveTaskLinkDto, DriveUpdateDto, DRIVE_MAX_BYTES } from './drive.dto';
 
+const crmSalesRoles = ['ADMIN', 'MANAGER_B2B', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE'];
+
 @Controller('crm') @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'MANAGER_B2B', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE')
+@Roles(...internalWorkspaceRoles)
 export class CrmDriveController {
   constructor(private readonly drive: CrmDriveService) {}
   @Get('drive') @Header('Cache-Control', 'private, no-store') @Permissions('crm.read') list(@Query() dto: DriveListDto, @Req() req: any) { return this.drive.list(dto, req.user.sub); }
@@ -37,10 +40,10 @@ export class CrmDriveController {
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: DRIVE_MAX_BYTES, files: 1, fields: 0 } }))
   uploadTask(@Param('id', ParseUUIDPipe) id: string, @UploadedFile() file: any, @Req() req: any) { return this.drive.uploadAttachment('task', id, file, req.user.sub); }
   @Delete('tasks/:id/files/:nodeId') @Permissions('crm.write') unlink(@Param('id', ParseUUIDPipe) id: string, @Param('nodeId', ParseUUIDPipe) nodeId: string, @Req() req:any) { return this.drive.unlinkTask(id, nodeId, req.user.sub); }
-  @Get('leads/:id/files') @Header('Cache-Control','private, no-store') @Permissions('crm.read') leadFiles(@Param('id',ParseUUIDPipe) id:string,@Req() req:any){return this.drive.leadFiles(id,req.user.sub);}
-  @Post('leads/:id/files') @Permissions('crm.write') leadLink(@Param('id',ParseUUIDPipe) id:string,@Body() dto:DriveTaskLinkDto,@Req() req:any){return this.drive.linkLead(id,dto.nodeId,req.user.sub);}
-  @Post('leads/:id/files/upload') @Permissions('crm.write')
+  @Get('leads/:id/files') @Header('Cache-Control','private, no-store') @Roles(...crmSalesRoles) @Permissions('crm.read') leadFiles(@Param('id',ParseUUIDPipe) id:string,@Req() req:any){return this.drive.leadFiles(id,req.user.sub);}
+  @Post('leads/:id/files') @Roles(...crmSalesRoles) @Permissions('crm.write') leadLink(@Param('id',ParseUUIDPipe) id:string,@Body() dto:DriveTaskLinkDto,@Req() req:any){return this.drive.linkLead(id,dto.nodeId,req.user.sub);}
+  @Post('leads/:id/files/upload') @Roles(...crmSalesRoles) @Permissions('crm.write')
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: DRIVE_MAX_BYTES, files: 1, fields: 0 } }))
   uploadLead(@Param('id', ParseUUIDPipe) id: string, @UploadedFile() file: any, @Req() req: any) { return this.drive.uploadAttachment('lead', id, file, req.user.sub); }
-  @Delete('leads/:id/files/:nodeId') @Permissions('crm.write') leadUnlink(@Param('id',ParseUUIDPipe) id:string,@Param('nodeId',ParseUUIDPipe) nodeId:string,@Req() req:any){return this.drive.unlinkLead(id,nodeId,req.user.sub);}
+  @Delete('leads/:id/files/:nodeId') @Roles(...crmSalesRoles) @Permissions('crm.write') leadUnlink(@Param('id',ParseUUIDPipe) id:string,@Param('nodeId',ParseUUIDPipe) nodeId:string,@Req() req:any){return this.drive.unlinkLead(id,nodeId,req.user.sub);}
 }

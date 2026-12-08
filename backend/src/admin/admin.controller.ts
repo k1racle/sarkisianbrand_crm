@@ -16,7 +16,7 @@ import { CreateAdminProductDto, CreateStorefrontBannerDto, CreateStorefrontSocia
 @ApiBearerAuth()
 @Controller('admin')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR', 'WAREHOUSE')
+@Roles('ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR', 'WAREHOUSE', 'EXECUTIVE')
 export class AdminController {
   constructor(private readonly admin: AdminService) {}
   @Get('salon-subscription') @Roles('ADMIN') @Permissions('system.manage')

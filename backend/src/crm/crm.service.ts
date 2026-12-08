@@ -5,7 +5,7 @@ import { recordCrmChange, taskHistoryFields, leadHistoryFields } from './history
 import { taskStatusWhere } from './task-deadline';
 import { CreateInteractionDto, CreateLeadDto, CreatePipelineDto, CreatePipelineStageDto, CreateTaskCommentDto, CreateTaskDto, CreateTaskFromTemplateDto, CreateTaskTemplateDto, ReorderPipelineStagesDto, UpdateLeadDto, UpdatePipelineDto, UpdatePipelineStageDto, UpdateTaskDto, UpdateTaskTemplateDto } from './dto/crm.dto';
 
-const crmRoles: UserRole[] = [UserRole.ADMIN, UserRole.MANAGER_B2B, UserRole.MANAGER_SALES, UserRole.SUPERVISOR, UserRole.EXECUTIVE];
+const crmRoles: UserRole[] = [UserRole.ADMIN, UserRole.CONTENT_MANAGER, UserRole.MANAGER_B2B, UserRole.MANAGER_SALES, UserRole.MARKETPLACE_MANAGER, UserRole.SUPERVISOR, UserRole.EXECUTIVE, UserRole.IT_SUPPORT, UserRole.CURATOR, UserRole.WAREHOUSE];
 const stages = [
   { name: 'Новые', code: 'NEW', color: '#8b8f98', sortOrder: 10, probability: 10 },
   { name: 'Первичный контакт', code: 'CONTACTED', color: '#4f7dcf', sortOrder: 20, probability: 25 },

@@ -9,7 +9,7 @@ import { SiteContentService } from './site-content.service';
 
 @ApiTags('admin') @ApiBearerAuth()
 @Controller('admin/storefront/site-content') @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR')
+@Roles('ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE')
 export class SiteContentController {
   constructor(private readonly content: SiteContentService) {}
   @Get() @Permissions('catalog.read') get() { return this.content.get(); }

@@ -10,7 +10,7 @@ import { CourseAssetAdminController, CourseAssetStudentController } from './cour
 import { PERMISSIONS_KEY } from '../common/decorators/permissions.decorator';
 
 it('requires LMS read and write permissions for uploading, and a student session for asset listing', () => {
-  expect(Reflect.getMetadata('roles', CourseAssetAdminController)).toEqual(['ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER']);
+  expect(Reflect.getMetadata('roles', CourseAssetAdminController)).toEqual(['ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER', 'EXECUTIVE']);
   expect(Reflect.getMetadata(PERMISSIONS_KEY, CourseAssetAdminController)).toEqual(['lms.read']);
   expect(Reflect.getMetadata(PERMISSIONS_KEY, CourseAssetAdminController.prototype.upload)).toEqual(['lms.read', 'lms.write']);
   expect(Reflect.getMetadata(PERMISSIONS_KEY, CourseAssetAdminController.prototype.remove)).toEqual(['lms.read', 'lms.write']);

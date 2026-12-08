@@ -731,3 +731,14 @@ Git-коммит содержит исходники, storefront-медиа, lay
 Задокументированные границы: «Мой день», задачи, файлы и воронка — только роли продаж и руководство (`crm.read`); календарь платежей — ADMIN и EXECUTIVE; выплаты авторам — только ADMIN; CURATOR — действующий legacy-профиль с минимальным набором (график, время, чат, события, медиа), новым сотрудникам не назначать как рабочую роль. Расширение задач на склад/маркетплейсы/поддержку — отдельным решением владельца, автоматически не расширялось.
 
 Проверки: `crm-navigation-contract.cjs` — PASS (20 проверок), `workspace-navigation-check.cjs` — без провалов, frontend production build — PASS.
+
+
+## 37. «Мой день», задачи и файлы для всех ролей; EXECUTIVE — всё, кроме настроек CRM
+
+По решению владельца расширены ролевые границы. Миграция `20261208130000_crm_day_all_roles_executive_visibility` выдаёт `crm.read`/`crm.write` ролям MARKETPLACE_MANAGER, CONTENT_MANAGER, IT_SUPPORT, WAREHOUSE и CURATOR; EXECUTIVE получает `lms.read/write`, `loyalty.read`, `partners.read/write/payouts`, `promotions.read`, `gift_card_product.read`, `gift_cards.read`, `admin.read`, `catalog.read`.
+
+Backend: классовые `@Roles` `CrmController` и `CrmDriveController` переведены на `internalWorkspaceRoles`; сделки, воронки продаж и файлы лидов явно ограничены прежним списком ролей продаж (`crmSalesRoles`), включая lead-history. Списки ответственных и команды (`crm.service`, `crm-read.service`) расширены до всех внутренних ролей, чтобы задачу можно было назначить любому сотруднику. EXECUTIVE добавлен в `@Roles` LMS (курсы, ученики, ассеты, обложки, квизы, трансляции), админки сайта (каталог, меню, мерчандайзинг, контент), контакт-сообщений, подарочных карт и истории, промокодов, наград игры, чтения loyalty и всех партнёрских read-endpoint. Записывающие партнёрские операции (шаблоны, генерация, настройки, settle, подарки) остаются у ADMIN/SUPERVISOR, решения по выплатам и верификация — только у ADMIN; заодно исправлены два латентных дефекта: вызов несуществующего `crm.reorderStages` (есть `reorderPipelineStages`) и отсутствующий `@Req` в партнёрской верификации регистраций.
+
+Frontend: в `useWorkspaceNavigation` разделы «Мой день», «Задачи», «Файлы» переведены на INTERNAL; EXECUTIVE добавлен в CATALOG, SITE, MARKETING, обучение, награды игры, выплаты/подарки авторам и документы партнёров. Настройки CRM (`system.manage`) остаются только у ADMIN. Стартовый экран «Мой день» теперь доступен всем ролям.
+
+Проверки: backend build — PASS; frontend production build — PASS; `crm-navigation-contract.cjs` — PASS; Jest crm/auth/system-settings — 818+ passed после обновления `executive-access.spec.ts` (новая политика: внутренние роли получают день/задачи/файлы, сделки закрыты); Jest partners/lms/loyalty/admin/gift-cards/promotions/studio/contact-messages/lms-live — 534 passed, обновлены ожидания белых списков ролей. Миграция применена к локальной базе через `prisma migrate deploy`.

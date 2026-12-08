@@ -32,7 +32,7 @@ export class CrmReadService {
       // Readers can see the team relevant to their records. Assignment choices
       // are intersected with write scope when a separate write grant exists.
       const writable = policy.allowed('crm.write') ? await this.access.resolve(db, actorId, 'crm.write') : null;
-      return db.user.findMany({ where: { AND: [{ role: { in: ['ADMIN', 'MANAGER_B2B', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE'] } }, policy.assignees(), ...(writable ? [writable.assignees()] : [])] }, select: { ...person, role: true }, orderBy: [{ firstName: 'asc' }, { email: 'asc' }, { id: 'asc' }] });
+      return db.user.findMany({ where: { AND: [{ role: { in: ['ADMIN', 'CONTENT_MANAGER', 'MANAGER_B2B', 'MANAGER_SALES', 'MARKETPLACE_MANAGER', 'SUPERVISOR', 'EXECUTIVE', 'IT_SUPPORT', 'CURATOR', 'WAREHOUSE'] } }, policy.assignees(), ...(writable ? [writable.assignees()] : [])] }, select: { ...person, role: true }, orderBy: [{ firstName: 'asc' }, { email: 'asc' }, { id: 'asc' }] });
     });
   }
   publicationTask(actorId: string, id: string) {

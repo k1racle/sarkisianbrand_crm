@@ -15,7 +15,7 @@ const uuid = () => new ParseUUIDPipe({ version: '4' });
 
 @Controller('lms/admin/lessons/:lessonId/assets')
 @UseGuards(JwtAuthGuard, RolesGuard, ThrottlerGuard)
-@Roles('ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER')
+@Roles('ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER', 'EXECUTIVE')
 @Permissions('lms.read')
 export class CourseAssetAdminController {
   constructor(private readonly assets: CourseAssetService, private readonly db: PrismaService, private readonly roles: RolesGuard) {}

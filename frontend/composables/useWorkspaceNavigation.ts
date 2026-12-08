@@ -28,11 +28,11 @@ export const WORKSPACE_AREAS = [
 
 const INTERNAL = ['ADMIN', 'CONTENT_MANAGER', 'MANAGER_B2B', 'MANAGER_SALES', 'MARKETPLACE_MANAGER', 'SUPERVISOR', 'EXECUTIVE', 'IT_SUPPORT', 'CURATOR', 'WAREHOUSE'];
 const WEB = ['ADMIN', 'MANAGER_SALES', 'SUPERVISOR', 'WAREHOUSE', 'EXECUTIVE'];
-const CATALOG = ['ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR', 'WAREHOUSE'];
+const CATALOG = ['ADMIN', 'CONTENT_MANAGER', 'MANAGER_SALES', 'SUPERVISOR', 'WAREHOUSE', 'EXECUTIVE'];
 const CRM = ['ADMIN', 'MANAGER_B2B', 'MANAGER_SALES', 'SUPERVISOR'];
 const CRM_READ = [...CRM, 'EXECUTIVE'];
-const MARKETING = ['ADMIN', 'MANAGER_SALES', 'SUPERVISOR'];
-const SITE = ['ADMIN', 'CONTENT_MANAGER', 'SUPERVISOR'];
+const MARKETING = ['ADMIN', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE'];
+const SITE = ['ADMIN', 'CONTENT_MANAGER', 'SUPERVISOR', 'EXECUTIVE'];
 const CHANNELS = ['ADMIN', 'MARKETPLACE_MANAGER', 'SUPERVISOR', 'EXECUTIVE', 'WAREHOUSE'];
 const SUPPORT = ['ADMIN', 'IT_SUPPORT', 'SUPERVISOR', 'EXECUTIVE'];
 const REPORTS = ['ADMIN', 'EXECUTIVE', 'SUPERVISOR'];
@@ -45,12 +45,12 @@ const ADMIN = ['ADMIN'];
  */
 export const WORKSPACE_NAVIGATION: readonly WorkspaceGroup[] = [
   { id: 'courses', label: 'Обучение', description: 'Курсы, ученики, настройки и трансляции.', icon: 'BookOpen', items: [
-    { id: 'courses', label: 'Курсы', to: '/crm/courses', permission: 'lms.read', roles: ['ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER'], keywords: 'обучение уроки тарифы программа видео презентации' },
-    { id: 'course-students', label: 'Ученики', to: '/crm/course-students', permission: 'lms.read', roles: ['ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER'], keywords: 'обучение курсы ученики доступ зачисления прогресс' },
-    { id: 'course-settings', label: 'Настройки', to: '/crm/course-settings', permission: 'lms.read', roles: ['ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER'], keywords: 'обучение курсы настройки оплата касса' },
-    { id: 'course-live', label: 'Онлайн-трансляции', to: '/crm/course-live', permission: 'lms.read', requires: ['lms.write'], roles: ['ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER'], keywords: 'обучение курсы эфир трансляция видео ведущий' },
+    { id: 'courses', label: 'Курсы', to: '/crm/courses', permission: 'lms.read', roles: ['ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER', 'EXECUTIVE'], keywords: 'обучение уроки тарифы программа видео презентации' },
+    { id: 'course-students', label: 'Ученики', to: '/crm/course-students', permission: 'lms.read', roles: ['ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER', 'EXECUTIVE'], keywords: 'обучение курсы ученики доступ зачисления прогресс' },
+    { id: 'course-settings', label: 'Настройки', to: '/crm/course-settings', permission: 'lms.read', roles: ['ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER', 'EXECUTIVE'], keywords: 'обучение курсы настройки оплата касса' },
+    { id: 'course-live', label: 'Онлайн-трансляции', to: '/crm/course-live', permission: 'lms.read', requires: ['lms.write'], roles: ['ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER', 'EXECUTIVE'], keywords: 'обучение курсы эфир трансляция видео ведущий' },
   ] },
-  {id:'studio',label:'Игра и награды',description:'Условия обмена монет на скидки.',icon:'Gift',items:[{id:'studio-rewards',label:'Награды игры',to:'/crm/studio-rewards',permission:'promotions.read',roles:['ADMIN','CONTENT_MANAGER','MANAGER_SALES','SUPERVISOR'],keywords:'игра студия скидки монеты промокоды награды'}]},
+  {id:'studio',label:'Игра и награды',description:'Условия обмена монет на скидки.',icon:'Gift',items:[{id:'studio-rewards',label:'Награды игры',to:'/crm/studio-rewards',permission:'promotions.read',roles:['ADMIN','CONTENT_MANAGER','MANAGER_SALES','SUPERVISOR','EXECUTIVE'],keywords:'игра студия скидки монеты промокоды награды'}]},
   { id: 'dashboard', label: 'Рабочий стол', description: 'Быстрые переходы и обзор интернет-магазина.', icon: 'LayoutDashboard', items: [
     { id: 'web-dashboard', label: 'Обзор магазина', to: '/admin-workspace/dashboard', permission: 'admin.read', roles: CATALOG },
   ] },
@@ -66,13 +66,13 @@ export const WORKSPACE_NAVIGATION: readonly WorkspaceGroup[] = [
     { id: 'product-badges', label: 'Бейджи товаров', to: '/admin-workspace/product-badges', permission: 'catalog.read', roles: CATALOG, keywords: 'новинка популярное скидка метки' },
   ] },
   { id: 'crm', label: 'CRM', description: 'Клиенты, организации, воронка и задачи команды.', icon: 'Users', items: [
-    { id: 'crm-dashboard', label: 'Обзор CRM', to: '/crm/', permission: 'crm.read', roles: CRM_READ },
+    { id: 'crm-dashboard', label: 'Обзор CRM', to: '/crm/', permission: 'crm.read', roles: INTERNAL },
     { id: 'pipeline', label: 'Воронка продаж', to: '/crm/deals', permission: 'crm.read', roles: CRM_READ, keywords: 'сделки лиды kanban' },
     { id: 'customers', label: 'Клиенты 360°', to: '/crm/customers', permission: 'customers.read', roles: CRM_READ },
     { id: 'web-customers', label: 'Клиенты интернет-магазина', to: '/admin-workspace/customers', permission: 'crm.read', roles: MARKETING },
     { id: 'organizations', label: 'Организации B2B', to: '/crm/organizations', permission: 'customers.read', roles: CRM_READ, keywords: 'компании партнеры' },
-    { id: 'tasks', label: 'Задачи', to: '/crm/tasks', permission: 'crm.read', roles: CRM_READ, keywords: 'календарь gantt команда' },
-    { id: 'crm-files', label: 'Файлы', to: '/crm/files', permission: 'crm.read', roles: CRM_READ, keywords: 'диск документы папки вложения загрузка' },
+    { id: 'tasks', label: 'Задачи', to: '/crm/tasks', permission: 'crm.read', roles: INTERNAL, keywords: 'календарь gantt команда' },
+    { id: 'crm-files', label: 'Файлы', to: '/crm/files', permission: 'crm.read', roles: INTERNAL, keywords: 'диск документы папки вложения загрузка' },
     { id: 'work-schedule', label: 'Графики работы', to: '/crm/work-schedule', permission: 'work_schedule.read', roles: INTERNAL, keywords: 'смены работа сотрудники календарь выходные отсутствие расписание' },
     { id: 'work-time', label: 'Рабочее время', to: '/crm/work-time', permission: 'work_time.read', roles: INTERNAL, keywords: 'начать завершить день перерыв фактическое время история часов' },
     { id: 'crm-chat', label: 'Чат команды', to: '/crm/chat', roles: INTERNAL, keywords: 'общение сообщения переписка сотрудники' },
@@ -94,12 +94,12 @@ export const WORKSPACE_NAVIGATION: readonly WorkspaceGroup[] = [
     {id:'bloggers-participants',label:'Заявки и партнёры',to:'/admin-workspace/bloggers-participants',roles:MARKETING,permission:'partners.read'},
     {id:'bloggers-registrations',label:'Привлечённые организации',to:'/admin-workspace/bloggers-registrations',roles:MARKETING,permission:'partners.read'},
     {id:'bloggers-rewards',label:'Начисления',to:'/admin-workspace/bloggers-rewards',roles:MARKETING,permission:'partners.read',keywords:'блогеры начисления авторы вознаграждения'},
-    {id:'bloggers-payouts',label:'Выплаты',to:'/admin-workspace/bloggers-payouts',roles:ADMIN,permission:'partners.payouts',keywords:'выплаты блогерам авторам'},
+    {id:'bloggers-payouts',label:'Выплаты',to:'/admin-workspace/bloggers-payouts',roles:['ADMIN','EXECUTIVE'],permission:'partners.payouts',keywords:'выплаты блогерам авторам'},
     {id:'bloggers-settings',label:'Настройки программы',to:'/admin-workspace/bloggers-settings',roles:MARKETING,permission:'partners.read'},
-    {id:'bloggers-gifts',label:'Подарки авторам',to:'/crm/bloggers/gifts',roles:['ADMIN','SUPERVISOR'],permission:'partners.write',keywords:'товары подарок блогеру автору бесплатная отправка сборка склад'},
+    {id:'bloggers-gifts',label:'Подарки авторам',to:'/crm/bloggers/gifts',roles:['ADMIN','SUPERVISOR','EXECUTIVE'],permission:'partners.write',keywords:'товары подарок блогеру автору бесплатная отправка сборка склад'},
   ] },
   { id: 'partner-documents', label: 'Документы партнёров', description: 'Общие документы для блогеров и участников реферальной программы.', icon: 'FileSignature', items: [
-    { id: 'partner-documents-settings', label: 'Шаблоны, генератор и подпись', to: '/crm/partners/documents', roles: ['ADMIN','SUPERVISOR'], permission: 'partners.write', keywords: 'договоры документы шаблоны генератор SMS ПЭП ИП ООО рефералы блогеры' },
+    { id: 'partner-documents-settings', label: 'Шаблоны, генератор и подпись', to: '/crm/partners/documents', roles: ['ADMIN','SUPERVISOR','EXECUTIVE'], permission: 'partners.write', keywords: 'договоры документы шаблоны генератор SMS ПЭП ИП ООО рефералы блогеры' },
   ] },
   { id: 'marketing', label: 'Маркетинг', description: 'Промокоды и подарочные карты.', icon: 'Megaphone', items: [
     { id: 'contact-messages', label: 'Сообщения с сайта', to: '/admin-workspace/contact-messages', permission: 'crm.read', roles: MARKETING, keywords: 'контакты форма обратной связи письма обращения' },
