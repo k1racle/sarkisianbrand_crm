@@ -1,5 +1,6 @@
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), assert = require('node:assert/strict'), { spawnSync } = require('node:child_process');
 const { preflight } = require('./production-preflight.cjs');
+const backupTools = require('./production-backup.cjs');
 const root = path.resolve(__dirname, '..'), parent = path.join(root, '.screenshots'), directory = path.join(parent, `production-tools-${crypto.randomUUID()}`);
 fs.mkdirSync(path.join(directory, 'scripts'), { recursive: true });
 try {
@@ -27,6 +28,11 @@ try {
   assert.throws(() => preflight(envFile), /SMTP_HOST/);
   fs.writeFileSync(envFile, original.replace(/^WB_FBS_AUTOPOLL_ENABLED=false$/m, 'WB_FBS_AUTOPOLL_ENABLED=yes'));
   assert.throws(() => preflight(envFile), /must be true or false/);
+  const keyFile = path.join(directory, 'backup-key.txt'), expectedKey = crypto.randomBytes(32).toString('hex');
+  fs.writeFileSync(keyFile, expectedKey + '\n', { mode: 0o600 });
+  process.env.SARKISIAN_BACKUP_KEY_FILE = keyFile;
+  assert.equal(backupTools.key().toString('hex'), expectedKey, 'Scheduled backups must accept a protected key file');
+  delete process.env.SARKISIAN_BACKUP_KEY_FILE;
   fs.writeFileSync(envFile, original.replace(/^JWT_SECRET=.+$/m, 'JWT_SECRET=weak-private-test-value'));
   const rejected = spawnSync(process.execPath, [path.join(root, 'scripts/production-preflight.cjs'), envFile], { encoding: 'utf8' });
   assert.equal(rejected.status, 1); assert.ok(!rejected.stdout.includes('weak-private-test-value') && !rejected.stderr.includes('weak-private-test-value'));

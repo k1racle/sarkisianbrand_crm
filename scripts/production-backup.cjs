@@ -1,5 +1,6 @@
 /* Encrypted application backup + isolated restore verification. No live restore.
  * SARKISIAN_BACKUP_KEY is an independent 32-byte hex key, never saved in backup.
+ * For scheduled jobs it can be read from SARKISIAN_BACKUP_KEY_FILE (absolute path, mode 600).
  */
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
@@ -31,8 +32,16 @@ function helper(mounts, args, writable = []) {
     ...mounts.flatMap(m => ['--mount', m]), ...writable, 'node:22.23.3-alpine', ...args);
 }
 function key() {
-  if (!/^[a-f0-9]{64}$/i.test(process.env.SARKISIAN_BACKUP_KEY || '')) throw new Error('Set SARKISIAN_BACKUP_KEY to an independent 32-byte hex key; store it separately');
-  return Buffer.from(process.env.SARKISIAN_BACKUP_KEY, 'hex');
+  const file = process.env.SARKISIAN_BACKUP_KEY_FILE || '';
+  const fromFile = file ? fs.readFileSync(file, 'utf8').trim() : '';
+  const value = process.env.SARKISIAN_BACKUP_KEY || fromFile;
+  if (!/^[a-f0-9]{64}$/i.test(value)) throw new Error('Set SARKISIAN_BACKUP_KEY or SARKISIAN_BACKUP_KEY_FILE to an independent 32-byte hex key; store it separately');
+  if (file) {
+    if (!path.isAbsolute(file)) throw new Error('SARKISIAN_BACKUP_KEY_FILE must be an absolute path');
+    const stat = fs.statSync(file);
+    if (!stat.isFile() || (process.platform !== 'win32' && (stat.mode & 0o077) !== 0)) throw new Error('SARKISIAN_BACKUP_KEY_FILE must be a regular file with mode 600 or stricter');
+  }
+  return Buffer.from(value, 'hex');
 }
 async function encrypt(input, output, secret) {
   const iv = crypto.randomBytes(12), cipher = crypto.createCipheriv('aes-256-gcm', secret, iv);
@@ -192,4 +201,4 @@ if (require.main === module) {
   const operation = command === 'backup' ? backup(argument, project) : command === 'verify' ? verify(argument) : command === 'unpack' ? unpack(argument) : Promise.reject(new Error('Usage: node scripts/production-backup.cjs backup [env-file] [project] | verify <backup-directory> | unpack <backup-directory>'));
   operation.catch(error => { console.error(error instanceof Error && !error.status ? error.message : 'Backup operation failed; inspect service health without printing credentials'); process.exitCode = 1; });
 }
-module.exports = { backup, verify, unpack };
+module.exports = { backup, verify, unpack, key };
