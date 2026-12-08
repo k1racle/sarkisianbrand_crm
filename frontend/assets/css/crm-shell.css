@@ -146,6 +146,7 @@
   .crm-primary-button:disabled { opacity:.55; cursor:wait; }
   .crm-app-login { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; min-height:100dvh; background:var(--crm-bg); padding:calc(28px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
   .crm-login-brand { display:flex; align-items:center; gap:12px; font-size:var(--crm-type-body); }
+  .crm-login-brand .crm-theme-toggle { margin-left:auto; }
   .crm-login-card { width:100%; max-width:430px; padding:24px; background:#fff; border:1px solid var(--crm-line); border-radius:24px; }
   .crm-login-card h1 { font-size:var(--crm-type-heading); line-height:1.35; font-weight:600; margin:16px 0; }
   .crm-login-card p { font-size:var(--crm-type-body); line-height:1.5; color:var(--crm-muted); }

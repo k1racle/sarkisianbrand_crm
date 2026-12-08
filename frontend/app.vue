@@ -26,11 +26,27 @@ const b2bSession = useB2BSession();
 const isB2B = computed(() => route.path === '/b2b' || route.path.startsWith('/b2b/'));
 const showB2B = computed(() => isB2B.value && Boolean(b2bSession.token.value));
 const isBusiness = computed(() => isB2B.value || ['/b2b-login', '/b2b-invite'].includes(route.path));
+useServerHead(() => isCrm.value ? {
+  htmlAttrs: { 'data-crm-ui': 'true', 'data-crm-theme': theme.value, 'data-crm-density': density.value },
+} : { htmlAttrs: { 'data-crm-ui': null, 'data-crm-theme': null, 'data-crm-density': null } });
 useHead(() => isCrm.value ? {
-  htmlAttrs: { lang: 'ru', dir: 'ltr', 'data-crm-ui': 'true', 'data-crm-theme': 'dark', 'data-crm-density': density.value, 'data-business-ui': null, 'data-business-theme': null },
+  htmlAttrs: { lang: 'ru', dir: 'ltr', 'data-business-ui': null, 'data-business-theme': null },
   link: [{ rel: 'manifest', href: '/crm/manifest.webmanifest' }, { rel: 'apple-touch-icon', href: '/crm/pwa/icon-180.png?v=brand2' }, { rel: 'icon', type: 'image/svg+xml', href: '/crm/pwa/icon.svg?v=brand2' }],
   meta: [{ name: 'theme-color', content: '#0d0d0d' }, { name: 'apple-mobile-web-app-capable', content: 'yes' }, { name: 'apple-mobile-web-app-title', content: 'SARKISIAN CRM' }, { name: 'robots', content: 'noindex, nofollow' }],
-} : { htmlAttrs: { lang: isBusiness.value ? 'ru' : language.value, dir: isBusiness.value ? 'ltr' : direction.value, 'data-crm-ui': null, 'data-crm-theme': null, 'data-crm-density': null, 'data-business-ui': isBusiness.value ? 'true' : null, 'data-business-theme': isBusiness.value ? theme.value : null } });
+} : { htmlAttrs: { lang: isBusiness.value ? 'ru' : language.value, dir: isBusiness.value ? 'ltr' : direction.value, 'data-business-ui': isBusiness.value ? 'true' : null, 'data-business-theme': isBusiness.value ? theme.value : null } });
+// Client navigation must not leak CRM palette attributes into the storefront or B2B portal.
+if (import.meta.client) {
+  watchEffect(() => {
+    const html = document.documentElement;
+    if (isCrm.value) {
+      html.setAttribute('data-crm-ui', 'true');
+      html.setAttribute('data-crm-theme', theme.value);
+      html.setAttribute('data-crm-density', density.value);
+    } else {
+      for (const attr of ['data-crm-ui', 'data-crm-theme', 'data-crm-density']) html.removeAttribute(attr);
+    }
+  });
+}
 </script>
 
 <template>

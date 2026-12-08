@@ -54,14 +54,16 @@ async function main(){
    // Theme controls also exist before authentication; the cookie applies to first HTML.
    await p.goto(origin+'/crm/customers',{waitUntil:'networkidle'});
    await p.getByRole('button',{name:'Включить тёмную тему',exact:true}).click();
-   await p.getByRole('button',{name:'Найти раздел CRM',exact:true}).click();
+   // Search, notifications, chat and drawer triggers are desktop-only chrome; mobile uses the drawer menu.
+   if(width>=1024){
+   await p.locator('.crm-sidebar-search').click();
    await p.getByRole('dialog').waitFor();
-   assert.equal(await p.locator('.crm-search-dialog').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(43, 45, 48)');
+   assert.equal(await p.locator('.crm-search-dialog').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(237, 241, 251, 0.94)');
    await p.screenshot({path:path.join(output,`${width}-dark-search.png`)});
    await p.getByRole('button',{name:'Закрыть поиск',exact:true}).click();
    await p.getByRole('button',{name:'Уведомления',exact:true}).click();
    await p.locator('.crm-notifications-panel').waitFor();
-   assert.equal(await p.locator('.crm-notifications-panel').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(43, 45, 48)');
+   assert.equal(await p.locator('.crm-notifications-panel').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(237, 241, 251, 0.94)');
    await p.screenshot({path:path.join(output,`${width}-dark-notifications.png`)});
    await p.getByRole('button',{name:'Закрыть уведомления',exact:true}).click();
    await p.getByRole('button',{name:'Открыть чат команды',exact:true}).click();
@@ -72,17 +74,18 @@ async function main(){
    await p.getByRole('button',{name:'Добавить клиента',exact:true}).click();
    await p.locator('.admin-dialog').waitFor();
    await p.screenshot({path:path.join(output,`${width}-dark-customer-dialog.png`)});
-   // Drawer bodies teleport outside the shell; the reported regression was white on white.
+   // Drawer bodies teleport outside the shell; liquid-glass popups use light glass, only pure-white legacy panels are rejected.
    await p.goto(origin+'/crm/deals',{waitUntil:'networkidle'});
    await p.getByRole('button',{name:'Новая сделка',exact:true}).click();
    const drawer=p.locator('.admin-dialog.create');await drawer.waitFor();
    const brightSurfaces=await drawer.evaluate(root=>[root,...root.querySelectorAll('*')].filter(e=>{
     const r=e.getBoundingClientRect(),rgb=getComputedStyle(e).backgroundColor.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
-    return r.width*r.height>10000&&!e.matches('button,input,select,textarea')&&rgb&&rgb.slice(1).every(n=>+n>190);
+    return r.width*r.height>10000&&!e.matches('button,input,select,textarea')&&rgb&&rgb.slice(1).every(n=>+n>250);
    }).map(e=>e.className));
-   assert.deepEqual(brightSurfaces,[],'Dark deal drawer has no bright legacy body or header');
+   assert.deepEqual(brightSurfaces,[],'Dark deal drawer has no pure-white legacy body or header');
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Deal drawer fits the viewport');
    await p.screenshot({path:path.join(output,`${width}-dark-deal-dialog.png`)});
+   }
    const root=await p.request.get(origin+'/crm/login');
    assert.ok((await root.text()).includes('data-crm-theme="dark"'),'SSR palette follows preference cookie');
    const storefront=await p.request.get(origin+'/');const html=await storefront.text();

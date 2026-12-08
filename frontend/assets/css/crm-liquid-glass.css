@@ -2,22 +2,22 @@
   html[data-crm-ui][data-crm-ui] {
     --brand-bg: #e8edf4 !important;
     --brand-soft: #dce4ee !important;
-    --brand-muted: #667386 !important;
+    --brand-muted: #5d6a7d !important;
     --brand-gray-soft: #e2e8f0 !important;
-    --brand-action: #087ff5 !important;
-    --brand-action-hover: #0071e3 !important;
+    --brand-action: #0071e3 !important;
+    --brand-action-hover: #0062c4 !important;
     --crm-bg: #e8edf4 !important;
     --crm-nav: #e8edf4 !important;
     --crm-selected: #dce5ef !important;
     --crm-ink: #15202e !important;
-    --crm-muted: #657286 !important;
+    --crm-muted: #5d6a7d !important;
     --crm-surface: rgb(248 250 253 / .94) !important;
     --crm-tint: rgb(255 255 255 / .48) !important;
     --crm-line: rgb(80 105 135 / .2) !important;
     --crm-line-soft: rgb(80 105 135 / .12) !important;
-    --crm-accent: #087ff5 !important;
-    --crm-accent-hover: #0071e3 !important;
-    --crm-accent-ink: #0069d8 !important;
+    --crm-accent: #0071e3 !important;
+    --crm-accent-hover: #0062c4 !important;
+    --crm-accent-ink: #0062c4 !important;
     --crm-accent-soft: rgb(8 127 245 / .11) !important;
     --crm-on-accent: #fff !important;
     --crm-hover-bg: rgb(255 255 255 / .58) !important;
@@ -86,7 +86,8 @@
     background-image:
       radial-gradient(ellipse at 12% -10%, rgb(75 94 124 / .14), transparent 42%),
       radial-gradient(ellipse at 92% 8%, rgb(113 128 149 / .09), transparent 38%),
-      linear-gradient(#0d0d0d,#0d0d0d) !important;
+      linear-gradient(#0d0d0d,#0d0d0d),
+      url('/crm/backgrounds/dark.png') !important;
   }
 
   html[data-crm-ui] :is(.crm-app,.crm-app-login) {
