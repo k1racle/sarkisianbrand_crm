@@ -13,6 +13,7 @@ import { LmsQuizAdminController, LmsQuizStudentController } from './lms-quiz.con
 import { LmsQuizService } from './lms-quiz.service';
 import { LmsCertificateController } from './lms-certificate.controller';
 import { LmsCertificateService } from './lms-certificate.service';
+import { LmsHomeworkService } from './lms-homework.service';
 
-@Module({ imports: [AuthModule, LmsLiveModule, MediaModule], controllers: [LmsAdminController,LmsPublicController,LmsStudentController,CourseAssetAdminController,CourseAssetStudentController,CourseAssetMediaController,CourseCoverController,LmsQuizAdminController,LmsQuizStudentController,LmsCertificateController], providers: [LmsService,LmsPurchaseService,CourseAssetService,LmsQuizService,LmsCertificateService,RolesGuard] })
+@Module({ imports: [AuthModule, LmsLiveModule, MediaModule], controllers: [LmsAdminController,LmsPublicController,LmsStudentController,CourseAssetAdminController,CourseAssetStudentController,CourseAssetMediaController,CourseCoverController,LmsQuizAdminController,LmsQuizStudentController,LmsCertificateController], providers: [LmsService,LmsPurchaseService,CourseAssetService,LmsQuizService,LmsCertificateService,LmsHomeworkService,RolesGuard] })
 export class LmsModule {}

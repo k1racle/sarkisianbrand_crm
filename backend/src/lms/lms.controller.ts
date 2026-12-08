@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, Headers, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, Headers, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Permissions } from '../common/decorators/permissions.decorator';
@@ -7,6 +7,8 @@ import { CourseListDto, CreateCourseDto, CreateCoursePurchaseDto, CreateLessonDt
 import { LmsService } from './lms.service';
 import { LmsPurchaseService } from './lms-purchase.service';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { LmsHomeworkService } from './lms-homework.service';
+import { HomeworkAssignmentDto, HomeworkReviewDto, HomeworkSubmissionDto } from './lms-homework.dto';
 
 const uuid = () => new ParseUUIDPipe({ version: '4' });
 
@@ -15,7 +17,7 @@ const uuid = () => new ParseUUIDPipe({ version: '4' });
 @Roles('ADMIN', 'SUPERVISOR', 'CONTENT_MANAGER', 'EXECUTIVE')
 @Permissions('lms.read')
 export class LmsAdminController {
-  constructor(private readonly lms: LmsService) {}
+  constructor(private readonly lms: LmsService, private readonly homework: LmsHomeworkService) {}
   @Get('courses') @Header('Cache-Control', 'private, no-store') list(@Query() query: CourseListDto) { return this.lms.adminList(query); }
   @Get('students') @Header('Cache-Control', 'private, no-store') students(@Query() query: CourseListDto) { return this.lms.adminStudents(query); }
   @Get('courses/:id') @Header('Cache-Control', 'private, no-store') detail(@Param('id', uuid()) id: string) { return this.lms.adminDetail(id); }
@@ -27,6 +29,10 @@ export class LmsAdminController {
   @Patch('modules/:id') @Permissions('lms.read','lms.write') updateModule(@Param('id', uuid()) id: string, @Body() dto: UpdateModuleDto) { return this.lms.updateModule(id,dto); }
   @Post('modules/:id/lessons') @Permissions('lms.read','lms.write') createLesson(@Param('id', uuid()) id: string, @Body() dto: CreateLessonDto) { return this.lms.createLesson(id,dto); }
   @Patch('lessons/:id') @Permissions('lms.read','lms.write') updateLesson(@Param('id', uuid()) id: string, @Body() dto: UpdateLessonDto) { return this.lms.updateLesson(id,dto); }
+  @Get('lessons/:lessonId/homework') adminHomework(@Param('lessonId', uuid()) lessonId: string) { return this.homework.adminAssignment(lessonId); }
+  @Put('lessons/:lessonId/homework') @Permissions('lms.read','lms.write') saveHomework(@Param('lessonId', uuid()) lessonId: string, @Body() dto: HomeworkAssignmentDto) { return this.homework.saveAssignment(lessonId, dto); }
+  @Get('lessons/:lessonId/homework/submissions') @Permissions('lms.read') homeworkSubmissions(@Param('lessonId', uuid()) lessonId: string) { return this.homework.submissions(lessonId); }
+  @Patch('homework/submissions/:id') @Permissions('lms.read','lms.write') reviewHomework(@Param('id', uuid()) id: string, @Body() dto: HomeworkReviewDto, @Req() req: any) { return this.homework.review(id, req.user.sub, dto); }
 }
 
 @Controller('lms')
@@ -40,10 +46,12 @@ export class LmsPublicController {
 @Controller('lms/my')
 @UseGuards(JwtAuthGuard)
 export class LmsStudentController {
-  constructor(private readonly lms: LmsService, private readonly purchases: LmsPurchaseService) {}
+  constructor(private readonly lms: LmsService, private readonly purchases: LmsPurchaseService, private readonly homework: LmsHomeworkService) {}
   @Get() @Header('Cache-Control', 'private, no-store') list(@Req() req: any) { return this.lms.myCourses(req.user.sub); }
   @Post('purchases') @UseGuards(ThrottlerGuard) @Throttle({ default: { limit: 12, ttl: 60000 } }) @Header('Cache-Control', 'private, no-store') purchase(@Req() req: any, @Body() dto: CreateCoursePurchaseDto, @Headers('idempotency-key') key?: string) { return this.purchases.create(req.user.sub,dto,key); }
   @Get(':courseId') @Header('Cache-Control', 'private, no-store') course(@Req() req: any, @Param('courseId', uuid()) courseId: string) { return this.lms.myCourse(req.user.sub,courseId); }
   @Get(':courseId/lessons/:lessonId') @Header('Cache-Control', 'private, no-store') lesson(@Req() req: any, @Param('courseId', uuid()) courseId: string, @Param('lessonId', uuid()) lessonId: string) { return this.lms.myLesson(req.user.sub,courseId,lessonId); }
   @Post(':courseId/lessons/:lessonId/complete') complete(@Req() req: any, @Param('courseId', uuid()) courseId: string, @Param('lessonId', uuid()) lessonId: string) { return this.lms.complete(req.user.sub,courseId,lessonId); }
+  @Get(':courseId/lessons/:lessonId/homework') homeworkForLesson(@Req() req: any, @Param('courseId', uuid()) courseId: string, @Param('lessonId', uuid()) lessonId: string) { return this.homework.studentAssignment(req.user.sub, courseId, lessonId); }
+  @Post(':courseId/lessons/:lessonId/homework') @UseGuards(ThrottlerGuard) @Throttle({ default: { limit: 12, ttl: 60000 } }) submitHomework(@Req() req: any, @Param('courseId', uuid()) courseId: string, @Param('lessonId', uuid()) lessonId: string, @Body() dto: HomeworkSubmissionDto) { return this.homework.submit(req.user.sub, courseId, lessonId, dto); }
 }

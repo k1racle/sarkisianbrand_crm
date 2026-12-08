@@ -102,3 +102,7 @@
 .site-courses .site-course-certificate > svg { flex:none; }
 .site-courses .site-course-certificate h2 { margin:0 0 8px; }
 .site-courses .site-course-certificate p { margin:0 0 14px; line-height:1.5; }
+.site-course-homework {display:grid;gap:14px;margin-top:24px;padding-top:20px;border-top:1px solid var(--sb-line,#e2e5e9);}
+.site-course-homework-form {display:grid;gap:12px;}
+.site-course-homework-form label {display:grid;gap:6px;}
+.site-course-homework-form input,.site-course-homework-form textarea {width:100%;box-sizing:border-box;}

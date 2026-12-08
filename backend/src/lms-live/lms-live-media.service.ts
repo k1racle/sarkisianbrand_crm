@@ -91,6 +91,17 @@ export class LmsLiveMediaService implements OnModuleInit, OnModuleDestroy {
     this.adapter.verifyGatewayKey(gatewayKey);
     this.ready();
   }
+  async participants(liveSessionId:string) {
+    const rows = await this.adapter.participants(liveSessionId);
+    if (!rows.length) return [];
+    const grants = await this.db.lmsLiveMediaGrant.findMany({ where: { id: { in: rows.map(item => item.identity) }, liveSessionId } });
+    const users = await this.db.user.findMany({ where: { id: { in: [...new Set(grants.map(item => item.userId))] } }, select: { id: true, firstName: true, lastName: true, email: true } });
+    return rows.map(participant => { const grant = grants.find(item => item.id === participant.identity), user = users.find(item => item.id === grant?.userId); return { identity: participant.identity, role: grant?.role || 'viewer', name: user ? [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email : 'Участник' }; });
+  }
+  async revokeParticipant(liveSessionId:string, identity:string) {
+    await this.db.lmsLiveMediaGrant.updateMany({ where: { id:identity, liveSessionId, revokedAt:null }, data: { revokedAt:new Date() } });
+    await this.adapter.remove(liveSessionId,identity);
+  }
   async closeRemote(liveSessionId:string) {
     try { await this.adapter.close(liveSessionId); return true; }
     catch { this.lastSuccessfulSweep=0; this.logger.error('LMS_MEDIA_DISCONNECT_PENDING'); return false; }

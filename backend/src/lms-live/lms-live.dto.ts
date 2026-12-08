@@ -1,4 +1,4 @@
-import { IsDateString, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { IsDateString, IsString, IsUUID, MaxLength, MinLength, IsBoolean, IsOptional } from 'class-validator';
 
 export class CreateLmsLiveDto {
   @IsUUID() courseId!: string;
@@ -11,4 +11,9 @@ export class CreateLmsLiveDto {
 
 export class LmsLiveMessageDto {
   @IsString() @MinLength(1) @MaxLength(1000) body!: string;
+}
+
+export class LmsLiveModerationDto {
+  @IsBoolean() hidden!: boolean;
+  @IsOptional() @IsString() @MaxLength(300) reason?: string;
 }

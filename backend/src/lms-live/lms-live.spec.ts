@@ -28,7 +28,7 @@ describe('LMS live session API stays fail-closed', () => {
   it('isolates chat by session and rejects blank messages',async()=>{
     jest.spyOn(service as any,'settings').mockReturnValue({});
     await service.chat('student',live.id,'course','lesson');
-    expect(db.lmsLiveMessage.findMany).toHaveBeenCalledWith(expect.objectContaining({where:{sessionId:live.id},take:100}));
+    expect(db.lmsLiveMessage.findMany).toHaveBeenCalledWith(expect.objectContaining({where:{sessionId:live.id,hiddenAt:null},take:100}));
     await expect(service.send('student',live.id,'  ','course','lesson')).rejects.toThrow();
     await service.send('student',live.id,' Привет ','course','lesson');
     expect(db.lmsLiveMessage.create).toHaveBeenCalledWith(expect.objectContaining({data:{sessionId:live.id,authorId:'student',body:'Привет'}}));

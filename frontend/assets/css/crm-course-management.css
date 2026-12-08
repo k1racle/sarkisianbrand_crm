@@ -111,3 +111,8 @@ html[data-crm-ui] .course-editor footer { display:flex; flex-wrap:wrap; justify-
   html[data-crm-ui] .course-live-studio { padding:16px; }
   html[data-crm-ui] .course-live-studio-grid { grid-template-columns:1fr; }
 }
+html[data-crm-ui] .course-homework-admin {display:grid;gap:16px;margin-top:20px;}
+html[data-crm-ui] .course-homework-submissions {display:grid;gap:12px;}
+html[data-crm-ui] .course-homework-submission {display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--crm-line);}
+html[data-crm-ui] .course-live-participants {display:grid;gap:8px;margin-top:16px;}
+html[data-crm-ui] .course-live-participants article {display:flex;align-items:center;justify-content:space-between;gap:12px;}

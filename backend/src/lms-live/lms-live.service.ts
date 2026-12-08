@@ -85,12 +85,32 @@ export class LmsLiveService {
   }
   async chat(userId: string, sessionId: string, courseId?: string, lessonId?: string) {
     await this.authorizeChat(userId, sessionId, courseId, lessonId);
-    const rows = await this.db.lmsLiveMessage.findMany({ where: { sessionId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 100, select: { id: true, authorId: true, body: true, createdAt: true, author: { select: { firstName: true } } } });
-    return rows.reverse().map(row => ({ id: row.id, authorId: row.authorId, authorName: row.author.firstName || 'Участник', body: row.body, createdAt: row.createdAt }));
+    const rows = await this.db.lmsLiveMessage.findMany({ where: { sessionId, ...(courseId ? { hiddenAt: null } : {}) }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 100, select: { id: true, authorId: true, body: true, hiddenAt: true, hiddenReason: true, createdAt: true, author: { select: { firstName: true } } } });
+    return rows.reverse().map(row => ({ id: row.id, authorId: row.authorId, authorName: row.author.firstName || 'Участник', body: row.body, hiddenAt: row.hiddenAt, hiddenReason: row.hiddenReason, createdAt: row.createdAt }));
   }
   async send(userId: string, sessionId: string, body: string, courseId?: string, lessonId?: string) {
     await this.authorizeChat(userId, sessionId, courseId, lessonId);
     const text = body.trim(); if (!text || text.length > 1000) throw new BadRequestException('Введите сообщение длиной до 1000 символов.');
     return this.db.lmsLiveMessage.create({ data: { sessionId, authorId: userId, body: text }, select: { id: true, body: true, createdAt: true } });
+  }
+  async moderateMessage(userId: string, sessionId: string, messageId: string, hidden: boolean, reason?: string) {
+    this.settings(); await this.host(userId, sessionId);
+    const message = await this.db.lmsLiveMessage.findFirst({ where: { id: messageId, sessionId } });
+    if (!message) throw new NotFoundException('Сообщение не найдено');
+    const text = String(reason || '').trim();
+    if (hidden && !text) throw new BadRequestException('Укажите причину скрытия сообщения');
+    await this.db.lmsLiveMessage.update({ where: { id: messageId }, data: { hiddenAt: hidden ? new Date() : null, hiddenBy: hidden ? userId : null, hiddenReason: hidden ? text : null } });
+    await this.db.auditLog.create({ data: { actorId: userId, resource: 'lms.live', resourceId: sessionId, action: hidden ? 'CHAT_MESSAGE_HIDDEN' : 'CHAT_MESSAGE_RESTORED', payload: { messageId, reason: text || null } } });
+    return { id: messageId, hidden };
+  }
+  async participants(userId: string, sessionId: string) {
+    this.settings(); const session = await this.host(userId, sessionId); this.live(session);
+    return this.media.participants(sessionId);
+  }
+  async removeParticipant(userId: string, sessionId: string, identity: string) {
+    this.settings(); const session = await this.host(userId, sessionId); this.live(session);
+    await this.media.revokeParticipant(sessionId, identity);
+    await this.db.auditLog.create({ data: { actorId: userId, resource: 'lms.live', resourceId: sessionId, action: 'PARTICIPANT_REMOVED', payload: { identity } } });
+    return { id: sessionId, identity, removed: true };
   }
 }

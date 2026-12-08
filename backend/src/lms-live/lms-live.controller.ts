@@ -4,7 +4,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Permissions } from '../common/decorators/permissions.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
-import { CreateLmsLiveDto, LmsLiveMessageDto } from './lms-live.dto';
+import { CreateLmsLiveDto, LmsLiveMessageDto, LmsLiveModerationDto } from './lms-live.dto';
 import { LmsLiveService } from './lms-live.service';
 import { LmsLiveMediaService } from './lms-live-media.service';
 
@@ -24,7 +24,10 @@ export class LmsLiveAdminController {
   @Post(':id/cancel') cancel(@Req() req: any, @Param('id', uuid()) id: string) { return this.live.transition(req.user.sub, id, 'cancel'); }
   @Post(':id/join') @Header('Cache-Control', 'private, no-store') @Throttle({ default: { limit: 20, ttl: 60000 } }) join(@Req() req: any, @Param('id', uuid()) id: string) { return this.live.joinHost(req.user, id); }
   @Get(':id/chat') @Header('Cache-Control', 'private, no-store') chat(@Req() req: any, @Param('id', uuid()) id: string) { return this.live.chat(req.user.sub, id); }
+  @Get(':id/participants') @Header('Cache-Control', 'private, no-store') participants(@Req() req: any, @Param('id', uuid()) id: string) { return this.live.participants(req.user.sub, id); }
   @Post(':id/chat') @Throttle({ default: { limit: 20, ttl: 60000 } }) send(@Req() req: any, @Param('id', uuid()) id: string, @Body() dto: LmsLiveMessageDto) { return this.live.send(req.user.sub, id, dto.body); }
+  @Post(':id/messages/:messageId/moderation') moderate(@Req() req: any, @Param('id', uuid()) id: string, @Param('messageId', uuid()) messageId: string, @Body() dto: LmsLiveModerationDto) { return this.live.moderateMessage(req.user.sub, id, messageId, dto.hidden, dto.reason); }
+  @Post(':id/participants/:identity/remove') removeParticipant(@Req() req: any, @Param('id', uuid()) id: string, @Param('identity', uuid()) identity: string) { return this.live.removeParticipant(req.user.sub, id, identity); }
 }
 
 @Controller('lms/my/:courseId/lessons/:lessonId/live')

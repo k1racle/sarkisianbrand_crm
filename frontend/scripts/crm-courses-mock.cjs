@@ -24,6 +24,9 @@ async function main() {
         calls.push({endpoint,method,body});
         if(fail){fail=false;return route.fulfill({status:503,json:{message:'Сервис временно недоступен'}});}
         if(/\/lessons\/lesson-\d+\/quiz$/.test(endpoint) && method==='GET') return route.fulfill({json:{revision:0,enabled:false,passingPercent:70,questions:[],isPublished:false,hasDraftChanges:false}});
+        if(endpoint.endsWith('/homework/submissions')&&method==='GET')return route.fulfill({json:{assignment:null,submissions:[]}});
+        if(endpoint.endsWith('/homework')&&method==='GET')return route.fulfill({json:null});
+        if(endpoint.endsWith('/homework')&&method==='PUT')return route.fulfill({json:{id:'assignment-1',lessonId:'lesson-2',...body,revision:1}});
         if(endpoint.endsWith('/lessons/lesson-2/assets')) {
           if(method==='GET')return route.fulfill({json:clone(assetRows)});
           if(method==='POST') { assert.equal(request.headers()['content-type'],'application/octet-stream'); assert.equal(decodeURIComponent(request.headers()['x-file-name']),'урок.pdf'); assert.equal(request.postDataBuffer().toString(),'%PDF-fixture'); const row={id:'asset-1',lessonId:'lesson-2',filename:'урок.pdf',mimeType:'application/pdf',size:12,isPublished:false,everPublished:false,createdAt:new Date().toISOString()};assetRows.push(row);const lesson=course?.modules[0]?.lessons.find(item=>item.id==='lesson-2');if(lesson){lesson.assets=clone(assetRows);if(lesson.isPublished)lesson.hasDraftChanges=true;}return route.fulfill({json:clone(row)}); }
@@ -39,6 +42,7 @@ async function main() {
           if(endpoint.endsWith('/live-1/end')&&method==='POST'){live.status='ENDED';return route.fulfill({json:{id:live.id,status:live.status,disconnectPending:true}});}
           if(endpoint.endsWith('/live-1/join')&&method==='POST')return route.fulfill({status:503,json:{message:'Эфир пока недоступен'}});
           if(endpoint.endsWith('/live-1/chat')&&method==='GET')return route.fulfill({json:[{id:'message-1',authorId:'student',authorName:'Ученик',body:'Здравствуйте!',createdAt:new Date().toISOString()}]});
+          if(endpoint.endsWith('/live-1/participants')&&method==='GET')return route.fulfill({json:[]});
           return route.fulfill({status:404,json:{message:'Unexpected live fixture endpoint'}});
         }
         if(endpoint.endsWith('/courses')&&method==='GET')return route.fulfill({json:{items:course?[clone(course)]:[],total:course?1:0,page:1,pages:1}});
@@ -169,8 +173,8 @@ async function main() {
         page.removeAllListeners('dialog');page.once('dialog',dialog=>dialog.accept());
         await page.getByRole('button',{name:'Опубликовать изменения'}).click();
         await page.getByRole('status').getByText('Изменения уроков опубликованы').waitFor();
-        assert.equal(await page.getByText('Есть неопубликованные уроки или изменения').count(),0);
-        assert.equal(await page.getByRole('button',{name:'Опубликовать изменения'}).count(),0);
+        await page.getByText('Есть неопубликованные уроки или изменения').waitFor({state:'detached'});
+        await page.getByRole('button',{name:'Опубликовать изменения'}).waitFor({state:'detached'});
         await page.getByRole('button',{name:'Урок',exact:true}).click();
         await page.getByLabel('Название урока *').fill('Новый урок');
         await page.getByLabel('Текст урока').fill('Ещё один материал.');
@@ -184,7 +188,7 @@ async function main() {
         page.once('dialog',dialog=>dialog.accept());
         await page.getByRole('button',{name:'Опубликовать изменения'}).click();
         await page.getByRole('status').getByText('Изменения уроков опубликованы').waitFor();
-        assert.equal(await page.getByText('Новый урок не опубликован',{exact:true}).count(),0);
+        await page.getByText('Новый урок не опубликован',{exact:true}).waitFor({state:'detached'});
         await page.getByRole('button',{name:'Изменить урок Презентация'}).click();
         await page.getByLabel('Выбрать файл').setInputFiles({name:'урок.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-fixture')});
         await page.getByRole('button',{name:'Добавить файл'}).click();

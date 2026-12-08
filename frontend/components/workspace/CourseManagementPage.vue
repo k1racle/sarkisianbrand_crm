@@ -128,6 +128,7 @@ onBeforeUnmount(() => { loadVersion++; detailVersion++; clearTimeout(searchTimer
       <CourseLessonAssets v-if="editor==='lesson' && editorId && existingLesson" :key="editorId" :lesson-id="editorId" :kind="existingLesson.kind" :allow-upload="true" :editable="selected?.status==='DRAFT' || selected?.status==='PUBLISHED'" @busy-change="assetBusy=$event" @changed="loadDetail(selectedId)" />
       <p v-else-if="editor==='lesson'" class="course-hint">Сохраните новый урок, затем добавьте видео, изображения и презентации.</p>
       <CourseQuizEditor v-if="editor==='lesson' && editorId" :key="editorId" :lesson-id="editorId" :editable="selected?.status==='DRAFT' || selected?.status==='PUBLISHED'" @dirty-change="quizDirty=$event" @busy-change="quizBusy=$event" @changed="loadDetail(selectedId)" />
+      <CourseHomeworkAdmin v-if="editor==='lesson' && editorId" :key="`homework-${editorId}`" :lesson-id="editorId" :editable="selected?.status==='DRAFT' || selected?.status==='PUBLISHED'" />
       <p v-if="quizDirty" class="course-hint" role="status">Сначала сохраните изменения теста отдельной кнопкой.</p><p v-if="dirty" class="course-hint" role="status">Есть несохранённые изменения.</p><footer><button class="crm-button" type="button" :disabled="saving || assetBusy || quizBusy" @click="closeEditor">Отмена</button><button class="crm-button crm-button--primary" type="submit" :disabled="saving || assetBusy || quizBusy || quizDirty || lessonConflict"><Save :size="16"/> {{saving?'Сохраняем…':'Сохранить'}}</button></footer>
     </form>
   </section>
