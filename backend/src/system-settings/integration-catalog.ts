@@ -223,7 +223,7 @@ export const integrationDefinitions: IntegrationDefinition[] = [
   },
   {
     key: 'SMS_AERO', provider: 'SMS_AERO', name: 'SMS Aero', category: IntegrationCategory.COMMUNICATION,
-    description: 'Карточка настроек SMS Aero. Реальная отправка SMS и кодов пока не реализована; email использует отдельный SMTP-канал.',
+    description: 'Отправка SMS через SMS Aero и одноразовые коды подписи партнёрских документов. Требуются включённая интеграция и внешние запросы на проверенном стенде.',
     documentationUrl: 'https://smsaero.ru/integration/documentation/api/',
     fields: [
       { key: 'email', label: 'Email кабинета', type: 'text', required: true },

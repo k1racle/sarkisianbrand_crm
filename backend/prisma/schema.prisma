@@ -1805,6 +1805,7 @@ model PartnerParticipant {
   events PartnerEvent[]
   registrations PartnerBusinessRegistration[]
   documents PartnerGeneratedDocument[]
+  signings PartnerDocumentSigning[]
   giftShipments PartnerGiftShipment[]
   @@unique([userId, kind])
   @@index([kind, status, createdAt])
@@ -1872,7 +1873,29 @@ model PartnerGeneratedDocument {
   templateVersion String
   contentHtml String @db.Text
   createdAt DateTime @default(now())
+  signings PartnerDocumentSigning[]
   @@index([participantId, createdAt])
+}
+
+model PartnerDocumentSigning {
+  id String @id @default(uuid())
+  documentId String
+  document PartnerGeneratedDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  participantId String
+  participant PartnerParticipant @relation(fields: [participantId], references: [id], onDelete: Restrict)
+  phone String
+  codeHash String
+  status String @default("PENDING")
+  attempts Int @default(0)
+  sendCount Int @default(1)
+  maxAttempts Int
+  requestedAt DateTime @default(now())
+  lastSentAt DateTime @default(now())
+  expiresAt DateTime
+  verifiedAt DateTime?
+  consumedAt DateTime?
+  requestKey String @unique
+  @@index([documentId, status])
 }
 
 model PartnerDocumentTemplateVersion {

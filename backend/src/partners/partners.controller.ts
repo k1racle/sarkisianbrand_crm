@@ -8,7 +8,7 @@ import { PartnersService } from './partners.service';
 import { PartnerInviteDto, PartnerJoinDto, PartnerParticipantDto, PartnerPayoutDecisionDto, PartnerPayoutRequestDto, PartnerSettingsDto, PartnerTrackDto, PartnerVerificationDto } from './partners.dto';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { PartnerDocumentsService } from './partner-documents.service';
-import { PartnerAdminGenerateDto, PartnerDocumentSettingsDto, PartnerDocumentTemplateDto, PartnerGenerateDocumentsDto, PartnerLegalEntityDto, PartnerLegalProfileDto } from './partner-documents.dto';
+import { PartnerAdminGenerateDto, PartnerDocumentSettingsDto, PartnerDocumentTemplateDto, PartnerGenerateDocumentsDto, PartnerLegalEntityDto, PartnerLegalProfileDto, PartnerDocumentSignRequestDto, PartnerDocumentVerifyDto } from './partner-documents.dto';
 import { PartnerGiftsService } from './partner-gifts.service';
 import { CreatePartnerGiftDto } from './partner-gifts.dto';
 
@@ -29,6 +29,8 @@ export class PartnersController {
  @Get('documents/:kind') documents(@Req() req:any,@Param('kind') kind:string){return this.docs.workspace(req.user.sub,kind);}
  @Patch('legal-profile') legalProfile(@Req() req:any,@Body() dto:PartnerLegalProfileDto){return this.docs.saveProfile(req.user.sub,dto);}
  @Post('documents/:kind/generate') generate(@Req() req:any,@Param('kind') kind:string,@Body() dto:PartnerGenerateDocumentsDto){return this.docs.generate(req.user.sub,kind,dto);}
+ @Post('documents/:id/sign') signDocument(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerDocumentSignRequestDto){return this.docs.requestSigning(req.user.sub,id,dto.requestKey);}
+ @Post('documents/:id/verify') verifyDocument(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerDocumentVerifyDto){return this.docs.verifySigning(req.user.sub,id,dto.code);}
  @Get('documents/download/:id') async download(@Req() req:any,@Param('id') id:string,@Res() res:Response){const doc=await this.docs.download(req.user.sub,id);res.setHeader('Content-Type','application/msword; charset=utf-8');res.setHeader('Content-Disposition',`attachment; filename="${doc.fileName}"`);res.send('﻿'+doc.contentHtml);}
  @Post('join') join(@Req() req:any,@Body() dto:PartnerJoinDto){return this.service.join(req.user.sub,dto);}
  @Post('payouts') payout(@Req() req:any,@Body() dto:PartnerPayoutRequestDto){return this.service.requestPayout(req.user.sub,dto);}

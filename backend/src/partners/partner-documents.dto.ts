@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsBoolean, IsEmail, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsEmail, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class PartnerLegalProfileDto {
   @IsIn(['SELF_EMPLOYED', 'INDIVIDUAL_ENTREPRENEUR']) taxStatus!: string;
@@ -51,4 +51,12 @@ export class PartnerDocumentSettingsDto {
 
 export class PartnerAdminGenerateDto extends PartnerGenerateDocumentsDto {
   @IsString() @Matches(/^[0-9a-f-]{36}$/i) participantId!: string;
+}
+
+export class PartnerDocumentSignRequestDto {
+  @IsUUID('4') requestKey!: string;
+}
+
+export class PartnerDocumentVerifyDto {
+  @IsString() @Matches(/^\d{6}$/) code!: string;
 }

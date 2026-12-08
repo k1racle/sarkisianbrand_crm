@@ -1,5 +1,7 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { randomBytes } from 'crypto';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { createHash, randomBytes, randomInt, timingSafeEqual } from 'crypto';
+import { ConfigService } from '@nestjs/config';
+import { SmsService } from '../notifications/sms.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { PartnerDocumentSettingsDto, PartnerDocumentTemplateDto, PartnerGenerateDocumentsDto, PartnerLegalEntityDto, PartnerLegalProfileDto } from './partner-documents.dto';
 
@@ -10,7 +12,7 @@ const date = (value = new Date()) => value.toLocaleDateString('ru-RU');
 
 @Injectable()
 export class PartnerDocumentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly config: ConfigService = new ConfigService(), private readonly sms: SmsService = null as any) {}
 
   private async ensureDefaultTemplates() {
     const defaults = [
@@ -35,12 +37,16 @@ export class PartnerDocumentsService {
 
   async workspace(userId: string, kind: string) {
     const participant = await this.participant(userId, kind);
-    const [legalProfile, entities, documents] = await Promise.all([
+    const [legalProfile, entities, documents, settings, sms] = await Promise.all([
       this.prisma.partnerLegalProfile.findUnique({ where: { userId }, select: { id: true, taxStatus: true, fullName: true, inn: true, ogrnip: true, address: true, updatedAt: true } }),
       this.prisma.partnerLegalEntity.findMany({ where: { isActive: true }, select: { id: true, entityType: true, legalName: true, inn: true, kpp: true, ogrn: true, ogrnip: true, address: true, signerName: true, signerTitle: true, signerBasis: true, email: true }, orderBy: [{ entityType: 'asc' }, { legalName: 'asc' }] }),
       this.prisma.partnerGeneratedDocument.findMany({ where: { participantId: participant.id }, select: { id: true, documentType: true, title: true, fileName: true, status: true, templateVersion: true, createdAt: true, entity: { select: { legalName: true, entityType: true } } }, orderBy: { createdAt: 'desc' }, take: 50 }),
+      this.prisma.partnerDocumentSettings.findUnique({ where: { id: 'default' } }),
+      this.prisma.ecosystemIntegration.findUnique({ where: { key: 'SMS_AERO' }, select: { isEnabled: true, configuredSecretKeys: true, config: true } }),
     ]);
-    return { legalProfile, entities, documents, signingEnabled: false, templateStatus: 'DRAFT_LEGAL_REVIEW' };
+    const smsConfig = sms?.config as Record<string, unknown> | null;
+    const smsConfigured = Boolean(sms?.configuredSecretKeys.includes('apiKey') && smsConfig?.email && smsConfig?.signature);
+    return { legalProfile, entities, documents, signingEnabled: Boolean(settings?.pepEnabled && sms?.isEnabled && smsConfigured), templateStatus: 'DRAFT_LEGAL_REVIEW' };
   }
 
   async saveProfile(userId: string, dto: PartnerLegalProfileDto) {
@@ -64,7 +70,7 @@ export class PartnerDocumentsService {
       this.prisma.ecosystemIntegration.findUnique({ where: { key: 'SMS_AERO' }, select: { isEnabled: true, status: true, configuredSecretKeys: true, config: true, lastTestAt: true, lastTestMessage: true } }),
     ]);
     const smsConfig = sms?.config as Record<string, unknown> | null;
-    return { entities, templates, settings, smsIntegration: sms ? { isEnabled: sms.isEnabled, status: sms.status, configured: sms.configuredSecretKeys.includes('apiKey') && Boolean(smsConfig?.email) && Boolean(smsConfig?.signature), senderConfigured: Boolean(smsConfig?.signature), lastTestAt: sms.lastTestAt, lastTestMessage: sms.lastTestMessage } : null, signingWorkflowAvailable: false };
+    return { entities, templates, settings, smsIntegration: sms ? { isEnabled: sms.isEnabled, status: sms.status, configured: sms.configuredSecretKeys.includes('apiKey') && Boolean(smsConfig?.email) && Boolean(smsConfig?.signature), senderConfigured: Boolean(smsConfig?.signature), lastTestAt: sms.lastTestAt, lastTestMessage: sms.lastTestMessage } : null, signingWorkflowAvailable: Boolean(sms?.isEnabled && sms?.configuredSecretKeys.includes('apiKey') && smsConfig?.email && smsConfig?.signature) };
   }
 
   async adminParticipants(search = '') {
@@ -101,10 +107,14 @@ export class PartnerDocumentsService {
   }
 
   async saveDocumentSettings(dto: PartnerDocumentSettingsDto) {
-    if (dto.pepEnabled) throw new BadRequestException('SMS-ПЭП нельзя включить, пока не реализован и не проверен полный процесс подписания');
+    if (dto.pepEnabled) {
+      const integration = await this.prisma.ecosystemIntegration.findUnique({ where: { key: 'SMS_AERO' } });
+      const config = integration?.config as Record<string, unknown> | null;
+      if (!integration?.isEnabled || !integration.configuredSecretKeys.includes('apiKey') || !config?.email || !config?.signature) throw new BadRequestException('Сначала заполните и включите SMS Aero: email, API-ключ и подпись отправителя');
+    }
     const knownTypes = ['SERVICE_AGREEMENT', 'REWARD_SCHEDULE', 'SERVICE_ACT', 'PAYOUT_REQUEST'];
     if (dto.eligibleDocumentTypes?.some((type) => !knownTypes.includes(type))) throw new BadRequestException('В список можно добавить только договор, приложение, акт и заявление на выплату');
-    return this.prisma.partnerDocumentSettings.upsert({ where: { id: 'default' }, create: { id: 'default', ...dto, pepEnabled: false }, update: { ...dto, pepEnabled: false } });
+    return this.prisma.partnerDocumentSettings.upsert({ where: { id: 'default' }, create: { id: 'default', ...dto, pepEnabled: dto.pepEnabled ?? false }, update: { ...dto, ...(dto.pepEnabled === undefined ? {} : { pepEnabled: dto.pepEnabled }) } });
   }
 
   async adminGenerate(dto: PartnerGenerateDocumentsDto & { participantId: string }) {
@@ -185,6 +195,67 @@ export class PartnerDocumentsService {
       created.push(await this.prisma.partnerGeneratedDocument.create({ data: { participantId: participant.id, entityId: entity.id, documentType, title: generatedTitle, fileName: `${kind.toLowerCase()}-${date().replace(/\./g, '-')}-${filename}`, status: 'DRAFT_LEGAL_REVIEW', templateVersion: template ? `${template.templateKey}-v${template.version}` : TEMPLATE_VERSION, contentHtml: generatedContent } }));
     }
     return created.map(({ id, documentType, title, fileName, status, templateVersion, createdAt }) => ({ id, documentType, title, fileName, status, templateVersion, createdAt }));
+  }
+
+  private signingCodeHash(id: string, code: string) {
+    const secret = this.config.get<string>('INTEGRATION_ENCRYPTION_KEY') || '';
+    if (!secret) throw new ServiceUnavailableException('Сервер подписания не настроен');
+    return createHash('sha256').update(`${id}:${code}:${secret}`).digest('hex');
+  }
+
+  async requestSigning(userId: string, documentId: string, requestKey: string) {
+    const document = await this.prisma.partnerGeneratedDocument.findFirst({ where: { id: documentId }, include: { participant: { include: { user: true } } } });
+    if (!document || document.participant.userId !== userId) throw new NotFoundException('Документ не найден');
+    if (document.status === 'SIGNED') return { documentId, status: 'SIGNED', repeated: true };
+    const [settings, integration] = await Promise.all([
+      this.prisma.partnerDocumentSettings.findUnique({ where: { id: 'default' } }),
+      this.prisma.ecosystemIntegration.findUnique({ where: { key: 'SMS_AERO' } }),
+    ]);
+    if (!settings?.pepEnabled) throw new BadRequestException('SMS-подписание отключено администратором');
+    if (!settings.eligibleDocumentTypes.includes(document.documentType)) throw new BadRequestException('Этот тип документа нельзя подписать через SMS');
+    const config = integration?.config as Record<string, unknown> | null;
+    if (!integration?.isEnabled || !integration.configuredSecretKeys.includes('apiKey') || !config?.email || !config?.signature) throw new BadRequestException('SMS Aero не настроен');
+    const phone = String(document.participant.user.phone || '').trim();
+    if (!phone) throw new BadRequestException('В профиле участника должен быть подтверждённый телефон для подписания');
+    const now = new Date();
+    const latest = await this.prisma.partnerDocumentSigning.findFirst({ where: { documentId }, orderBy: { requestedAt: 'desc' } });
+    if (latest && latest.requestKey === requestKey && ['PENDING', 'SENT'].includes(latest.status)) return { id: latest.id, status: latest.status, expiresAt: latest.expiresAt, repeated: true };
+    if (latest && ['PENDING', 'SENT'].includes(latest.status) && latest.expiresAt > now && latest.lastSentAt.getTime() + settings.resendCooldownSeconds * 1000 > now.getTime()) throw new ConflictException('Код уже отправлен. Повторная отправка будет доступна после паузы');
+    const code = randomInt(0, 1000000).toString().padStart(6, '0');
+    const record = await this.prisma.partnerDocumentSigning.create({ data: { documentId, participantId: document.participantId, phone, codeHash: this.signingCodeHash(documentId, code), maxAttempts: settings.maxAttempts, expiresAt: new Date(now.getTime() + settings.codeTtlSeconds * 1000), requestKey } });
+    try {
+      await this.sms.send(phone, `SARKISIAN: код подписи документа ${code}. Действует ${Math.round(settings.codeTtlSeconds / 60)} мин. Никому не сообщайте код.`);
+    } catch (error) {
+      await this.prisma.partnerDocumentSigning.update({ where: { id: record.id }, data: { status: 'FAILED' } });
+      throw error;
+    }
+    await this.prisma.partnerDocumentSigning.update({ where: { id: record.id }, data: { status: 'SENT', lastSentAt: new Date() } });
+    await this.prisma.auditLog.create({ data: { actorId: userId, resource: 'partner-document', resourceId: documentId, action: 'SMS_SIGNING_REQUESTED', payload: { signingId: record.id, phoneSuffix: phone.slice(-4), sendCount: 1 } } });
+    return { id: record.id, status: 'SENT', expiresAt: record.expiresAt, repeated: false };
+  }
+
+  async verifySigning(userId: string, documentId: string, code: string) {
+    const document = await this.prisma.partnerGeneratedDocument.findFirst({ where: { id: documentId }, include: { participant: true } });
+    if (!document || document.participant.userId !== userId) throw new NotFoundException('Документ не найден');
+    if (document.status === 'SIGNED') return { documentId, status: 'SIGNED', repeated: true };
+    const signing = await this.prisma.partnerDocumentSigning.findFirst({ where: { documentId, status: 'SENT' }, orderBy: { requestedAt: 'desc' } });
+    if (!signing || signing.expiresAt.getTime() <= Date.now()) throw new BadRequestException('Срок кода истёк. Запросите новый код');
+    if (signing.attempts >= signing.maxAttempts) throw new ConflictException('Превышено количество попыток. Запросите новый код');
+    const expected = Buffer.from(signing.codeHash);
+    const actual = Buffer.from(this.signingCodeHash(documentId, code));
+    if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+      const attempts = signing.attempts + 1;
+      await this.prisma.partnerDocumentSigning.update({ where: { id: signing.id }, data: { attempts, ...(attempts >= signing.maxAttempts ? { status: 'BLOCKED' } : {}) } });
+      throw new BadRequestException(attempts >= signing.maxAttempts ? 'Превышено количество попыток. Запросите новый код' : 'Неверный код подписи');
+    }
+    const verifiedAt = new Date();
+    return this.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "PartnerGeneratedDocument" WHERE id = ${documentId} FOR UPDATE`;
+      await tx.partnerDocumentSigning.update({ where: { id: signing.id }, data: { status: 'VERIFIED', verifiedAt, consumedAt: verifiedAt } });
+      await tx.partnerGeneratedDocument.update({ where: { id: documentId }, data: { status: 'SIGNED' } });
+      await tx.auditLog.create({ data: { actorId: userId, resource: 'partner-document', resourceId: documentId, action: 'SMS_SIGNING_VERIFIED', payload: { signingId: signing.id, phoneSuffix: signing.phone.slice(-4), verifiedAt } } });
+      return { documentId, status: 'SIGNED', verifiedAt, repeated: false };
+    });
   }
 
   async download(userId: string, id: string) {
