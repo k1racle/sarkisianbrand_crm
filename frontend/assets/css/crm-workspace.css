@@ -109,6 +109,7 @@
   html[data-crm-ui] .crm-sidebar-footer {background:var(--crm-nav)!important;border-color:var(--crm-line)!important;padding:12px 8px !important;gap:0 !important;}
   html[data-crm-ui] .crm-sidebar-footer .crm-sidebar-profile {padding:8px !important;gap:10px !important;}
   html[data-crm-ui] .crm-profile-avatar {display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 32px !important;width:32px !important;height:32px !important;border-radius:50% !important;background:var(--crm-selected) !important;color:var(--crm-accent-ink) !important;font-size:11px!important;font-weight:600!important;}
+  html[data-crm-ui][data-crm-theme="dark"] .crm-app-sidebar .crm-profile-avatar {background:#dce6f4 !important;color:#10233f !important;}
   html[data-crm-ui] .crm-sidebar-profile > span:last-child {font-size:12px!important;line-height:1.5!important;color:var(--crm-ink) !important;}
   html[data-crm-ui] .crm-sidebar-profile small {display:block !important;font-size:10px!important;line-height:1.5!important;color:var(--crm-muted) !important;}
   html[data-crm-ui] .crm-sidebar-footer .crm-sidebar-signout {flex-basis:36px !important;width:36px !important;padding:8px !important;}
