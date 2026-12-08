@@ -12020,6 +12020,7 @@ button[data-v-ui-6d8134092fd8]:disabled {
   height: 32px;
   border-radius: 50%;
   background: var(--brand-bg);
+  color: var(--crm-accent-ink, var(--brand-action));
   display: grid;
   place-items: center;
   font-style: normal;

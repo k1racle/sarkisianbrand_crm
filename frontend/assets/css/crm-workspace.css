@@ -4,7 +4,7 @@
 @layer crm-workspace {
   html[data-crm-ui] .crm-skip-link {position:fixed!important;top:8px!important;left:8px!important;z-index:2000!important;transform:translateY(-200%)!important;padding:12px!important;background:var(--crm-surface)!important;color:var(--crm-ink)!important;}
   html[data-crm-ui] .crm-skip-link:focus {transform:none!important;}
-  html[data-crm-ui] .crm-sidebar-tools {display:none!important;}
+  @media(min-width:1024px) {html[data-crm-ui] .crm-sidebar-tools {display:block!important;padding:8px 12px!important;}html[data-crm-ui] .crm-sidebar-tools .crm-install-button {width:100%!important;justify-content:flex-start!important;}html[data-crm-ui] .crm-app--compact .crm-sidebar-tools .crm-install-button {justify-content:center!important;}html[data-crm-ui] .crm-app--compact .crm-sidebar-tools .crm-install-button > span {display:none!important;}}
   @media(max-width:1023px) {html[data-crm-ui] .crm-sidebar-tools {display:block!important;padding:8px 12px!important;}html[data-crm-ui] .crm-sidebar-tools .crm-install-button {width:100%!important;justify-content:flex-start!important;}}
   html[data-crm-ui] {
     color-scheme:light !important;
@@ -107,7 +107,7 @@
   html[data-crm-ui] .crm-nav-children {margin-left:19px !important;border-color:var(--crm-line) !important;}
   html[data-crm-ui] .crm-sidebar-footer {background:var(--crm-nav)!important;border-color:var(--crm-line)!important;padding:12px 8px !important;gap:0 !important;}
   html[data-crm-ui] .crm-sidebar-footer .crm-sidebar-profile {padding:8px !important;gap:10px !important;}
-  html[data-crm-ui] .crm-profile-avatar {display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 32px !important;width:32px !important;height:32px !important;border-radius:50% !important;background:var(--crm-selected) !important;color:var(--crm-ink) !important;font-size:11px!important;font-weight:600!important;}
+  html[data-crm-ui] .crm-profile-avatar {display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 32px !important;width:32px !important;height:32px !important;border-radius:50% !important;background:var(--crm-selected) !important;color:var(--crm-accent-ink) !important;font-size:11px!important;font-weight:600!important;}
   html[data-crm-ui] .crm-sidebar-profile > span:last-child {font-size:12px!important;line-height:1.5!important;color:var(--crm-ink) !important;}
   html[data-crm-ui] .crm-sidebar-profile small {display:block !important;font-size:10px!important;line-height:1.5!important;color:var(--crm-muted) !important;}
   html[data-crm-ui] .crm-sidebar-footer .crm-sidebar-signout {flex-basis:36px !important;width:36px !important;padding:8px !important;}

@@ -94,6 +94,9 @@
  html[data-crm-ui] .crm-management-dialog :is(label,.crm-field) {min-width:0;}
  html[data-crm-ui] .crm-management-dialog :is(.fields,.control-grid,.two) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
  html[data-crm-ui] .crm-management-dialog .fields > .wide {grid-column:1/-1;}
+ html[data-crm-ui] .crm-management-dialog .admin-dialog-body.fields > fieldset.crm-stack {display:grid!important;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;align-content:start;margin:0!important;}
+ html[data-crm-ui] .crm-management-dialog .admin-dialog-body.fields > fieldset.crm-stack > label {margin:0!important;}
+ html[data-crm-ui] .crm-management-dialog .admin-dialog-body.fields > fieldset.crm-stack > .employee-avatar-preview {grid-column:1/-1;}
  html[data-crm-ui] .crm-management-dialog .reply {display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:12px!important;}
  html[data-crm-ui] .crm-management-dialog .reply > textarea {grid-column:1/-1;}
  /* Explicit text roles replace legacy per-screen 8–11px labels and hero sizes. */
@@ -250,5 +253,6 @@
   html[data-crm-ui] .crm-management-dialog > :is(.admin-dialog-body,.drawer-body,.drawer-scroll) {padding:20px!important;}
   html[data-crm-ui] .crm-management-dialog > footer {padding:14px 20px!important;flex-wrap:wrap;}
   html[data-crm-ui] .crm-management-dialog :is(.fields,.control-grid,.two) {grid-template-columns:minmax(0,1fr);}
+  html[data-crm-ui] .crm-management-dialog .admin-dialog-body.fields > fieldset.crm-stack {grid-template-columns:minmax(0,1fr)!important;}
  }
 }
