@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, ServiceUnavailableException, Unauthori
 import { BotAudience, BotEventStatus, IntegrationStatus, Prisma } from '@prisma/client';
 import { createHash, timingSafeEqual } from 'crypto';
 import { BackgroundJobsService } from '../background-jobs/background-jobs.service';
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { IntegrationSecretsService } from '../system-settings/integration-secrets.service';
 
@@ -25,6 +26,7 @@ export class BotsService {
     private readonly prisma: PrismaService,
     private readonly jobs: BackgroundJobsService,
     private readonly secrets: IntegrationSecretsService,
+    private readonly config: ConfigService,
   ) {
     this.jobs.register(this.jobName, (payload, progress) => this.processEvent(payload.eventId, progress));
   }
@@ -159,16 +161,22 @@ export class BotsService {
       const command = await this.prisma.botCommand.findFirst({
         where: { command: commandName, isEnabled: true, audiences: { has: event.audience }, channels: { has: event.provider } },
       });
-      if (!command) return this.finish(eventId, BotEventStatus.IGNORED, 'Команда не найдена или недоступна для этой аудитории');
-
       const identity = event.externalUserId ? await this.prisma.botIdentity.findUnique({
         where: { provider_audience_externalUserId: { provider: event.provider, audience: event.audience, externalUserId: event.externalUserId } },
       }) : null;
+      if (!command) {
+        await this.deliver(event, identity, 'Эта команда пока недоступна. Используйте /help для списка команд.');
+        return this.finish(eventId, BotEventStatus.IGNORED, 'Команда не найдена или недоступна для этой аудитории');
+      }
+
       await progress(60);
       if (command.requiresAuth && !identity?.isVerified) {
-        return this.finish(eventId, BotEventStatus.REQUIRES_AUTH, 'Сначала привяжите мессенджер к профилю экосистемы.', command.id);
+        const response = 'Сначала привяжите мессенджер к профилю экосистемы. После подтверждения повторите команду.';
+        await this.deliver(event, identity, response);
+        return this.finish(eventId, BotEventStatus.REQUIRES_AUTH, response, command.id);
       }
-      const response = await this.renderResponse(command.handlerKey, command.responseTemplate, event.provider, event.audience);
+      const response = await this.renderResponse(command.handlerKey, command.responseTemplate, event.provider, event.audience, event.commandText || '', identity);
+      await this.deliver(event, identity, response);
       await progress(90);
       return this.finish(eventId, BotEventStatus.COMPLETED, response, command.id);
     } catch (error: any) {
@@ -179,7 +187,7 @@ export class BotsService {
     }
   }
 
-  private async renderResponse(handlerKey: string, template: string | null, provider: string, audience: BotAudience) {
+  private async renderResponse(handlerKey: string, template: string | null, provider: string, audience: BotAudience, text: string, identity: any) {
     if (template) return template;
     if (handlerKey === 'WELCOME') return 'Добро пожаловать в экосистему SARKISIAN. Используйте /help, чтобы увидеть доступные команды.';
     if (handlerKey === 'HELP') {
@@ -188,8 +196,61 @@ export class BotsService {
       });
       return commands.map((item) => `${item.command} — ${item.title}`).join('\n');
     }
-    if (handlerKey === 'CATALOG') return 'Каталог SARKISIAN готов к подключению: команда будет открывать актуальные товары и персональные цены.';
+    if (handlerKey === 'CATALOG') {
+      const search = text.replace(/^\/\S+\s*/,'').trim();
+      const products = await this.prisma.product.findMany({ where: { isActive: true, ...(search ? { nameRu: { contains: search, mode: 'insensitive' } } : {}) }, select: { nameRu: true, basePrice: true }, orderBy: { updatedAt: 'desc' }, take: 5 });
+      const site = (this.config.get<string>('PUBLIC_APP_URL') || 'http://localhost:3001').replace(/\/$/, '');
+      if (!products.length) return search ? `По запросу «${search}» ничего не найдено. Каталог: ${site}/catalog` : `Каталог SARKISIAN: ${site}/catalog`;
+      return `${search ? `Товары по запросу «${search}»` : 'Актуальные товары'}:\n${products.map((item: any) => `• ${item.nameRu} — ${Number(item.basePrice).toLocaleString('ru-RU')} ₽`).join('\n')}\nКаталог: ${site}/catalog`;
+    }
+    if (handlerKey === 'CUSTOMER_ORDERS') {
+      const where = { OR: [identity?.userId ? { userId: identity.userId } : null, identity?.customerId ? { customerId: identity.customerId } : null, identity?.organizationId ? { organizationId: identity.organizationId } : null].filter(Boolean) } as any;
+      if (!where.OR.length) return 'Профиль не связан с клиентом или организацией. Обратитесь в поддержку.';
+      const orders = await this.prisma.order.findMany({ where, select: { orderNumber: true, status: true, finalAmount: true, currency: true, createdAt: true }, orderBy: { createdAt: 'desc' }, take: 5 });
+      if (!orders.length) return 'У вас пока нет заказов.';
+      return `Последние заказы:\n${orders.map((item: any) => `• ${item.orderNumber} — ${item.status}, ${Number(item.finalAmount).toLocaleString('ru-RU')} ${item.currency}, ${item.createdAt.toLocaleDateString('ru-RU')}`).join('\n')}`;
+    }
+    if (handlerKey === 'EMPLOYEE_TASKS') {
+      if (!identity?.userId) return 'Привяжите мессенджер к учётной записи сотрудника.';
+      const tasks = await this.prisma.task.findMany({ where: { assignedToId: identity.userId, status: { notIn: ['DONE', 'CANCELLED'] } }, select: { title: true, dueDate: true, status: true }, orderBy: [{ dueDate: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }], take: 5 });
+      if (!tasks.length) return 'Активных задач нет.';
+      return `Ваши задачи:\n${tasks.map((item: any) => `• ${item.title} — ${item.dueDate ? item.dueDate.toLocaleString('ru-RU') : 'без срока'}`).join('\n')}`;
+    }
+    if (handlerKey === 'HELPDESK') {
+      const content = text.replace(/^\/\S+\s*/, '').trim();
+      if (content) {
+        const ticket = await this.prisma.helpdeskTicket.create({ data: { number: `HD-BOT-${Date.now()}`, subject: content.slice(0, 120), description: content, priority: 'MEDIUM', source: audience === 'EMPLOYEE' ? 'EMPLOYEE' : audience === 'B2B' ? 'B2B' : 'B2C', requesterUserId: identity?.userId || null, customerId: identity?.customerId || null, organizationId: identity?.organizationId || null, queue: 'Мессенджеры', affectedService: 'Бот', firstResponseDueAt: new Date(Date.now() + 8 * 3600000), resolutionDueAt: new Date(Date.now() + 32 * 3600000) } });
+        return `Обращение ${ticket.number} создано. Команда поддержки ответит в CRM.`;
+      }
+      const where = { OR: [identity?.userId ? { requesterUserId: identity.userId } : null, identity?.customerId ? { customerId: identity.customerId } : null, identity?.organizationId ? { organizationId: identity.organizationId } : null].filter(Boolean) } as any;
+      if (!where.OR.length) return 'Профиль не связан с клиентом или организацией. Для обращения напишите /support и опишите проблему.';
+      const tickets = await this.prisma.helpdeskTicket.findMany({ where, select: { number: true, subject: true, status: true, createdAt: true }, orderBy: { createdAt: 'desc' }, take: 5 });
+      return tickets.length ? `Последние обращения:\n${tickets.map((item: any) => `• ${item.number} — ${item.subject}: ${item.status}`).join('\n')}\nДля нового обращения напишите /support и опишите проблему.` : 'Обращений пока нет. Напишите /support и опишите проблему.';
+    }
     return 'Команда принята. Результат появится после подключения рабочего адаптера этого сценария.';
+  }
+
+  private async deliver(event: any, identity: any, text: string) {
+    const recipient = event.externalChatId || identity?.externalChatId || event.externalUserId;
+    if (!recipient) return;
+    const secrets = this.secrets.decrypt(event.integration.encryptedSecrets);
+    let response: Response;
+    if (event.provider === 'TELEGRAM') {
+      const token = String(secrets.botToken || '');
+      if (!/^[A-Za-z0-9:_-]+$/.test(token)) throw new ServiceUnavailableException('В настройках Telegram не задан токен');
+      response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: recipient, text }), signal: AbortSignal.timeout(10000), redirect: 'error' });
+    } else if (event.provider === 'VK') {
+      const token = String(secrets.accessToken || '');
+      if (!token) throw new ServiceUnavailableException('В настройках VK не задан ключ доступа');
+      response = await fetch('https://api.vk.com/method/messages.send', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ access_token: token, v: String(secrets.apiVersion || '5.199'), peer_id: String(recipient), random_id: String(Date.now()), message: text }), signal: AbortSignal.timeout(10000), redirect: 'error' });
+    } else {
+      const token = String(secrets.accessToken || '');
+      if (!token) throw new ServiceUnavailableException('В настройках MAX не задан токен');
+      const query = event.externalChatId ? `chat_id=${encodeURIComponent(recipient)}` : `user_id=${encodeURIComponent(recipient)}`;
+      response = await fetch(`https://platform-api2.max.ru/messages?${query}`, { method: 'POST', headers: { authorization: token, 'content-type': 'application/json' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(10000), redirect: 'error' });
+    }
+    const result = await response.json().catch(() => null) as any;
+    if (!response.ok || result?.success === false || result?.error) throw new ServiceUnavailableException('Не удалось отправить ответ бота');
   }
 
   private async finish(eventId: string, status: BotEventStatus, responseText: string, commandId?: string) {

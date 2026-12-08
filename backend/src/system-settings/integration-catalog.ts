@@ -40,7 +40,7 @@ function botDefinitions(
     name: `${name} ${botAudienceLabels[audience]}`,
     category: IntegrationCategory.BOT,
     audience,
-    description: `Приём webhook и журнал команд ${botAudienceLabels[audience]}. Исходящие ответы и рабочие сценарии бота пока не реализованы.`,
+    description: `Приём webhook, журнал команд и исходящие ответы ${botAudienceLabels[audience]}. Поддерживаются сценарии помощи, каталога, заказов, задач и поддержки с учётом привязки профиля.`,
     documentationUrl,
     fields,
   }));
