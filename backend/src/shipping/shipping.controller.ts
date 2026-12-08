@@ -50,4 +50,16 @@ export class ShippingController {
   @Permissions('web_orders.read', 'web_orders.write')
   @ApiOperation({ summary: 'Создать отправление' })
   createShipment(@Param('orderNumber') orderNumber: string, @Body() dto: ShippingAddressDto) { return this.shipping.createShipment(orderNumber, dto); }
+
+  @Post('orders/:orderNumber/shipment/label')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'WAREHOUSE', 'SUPERVISOR', 'EXECUTIVE')
+  @Permissions('web_orders.read')
+  shipmentLabel(@Param('orderNumber') orderNumber: string) { return this.shipping.shipmentLabel(orderNumber); }
+
+  @Post('orders/:orderNumber/shipment/refresh')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'WAREHOUSE', 'SUPERVISOR', 'EXECUTIVE')
+  @Permissions('web_orders.read', 'web_orders.write')
+  refreshShipment(@Param('orderNumber') orderNumber: string) { return this.shipping.refreshShipment(orderNumber); }
 }

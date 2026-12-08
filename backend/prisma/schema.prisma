@@ -1709,6 +1709,8 @@ model Order {
 
   shippingAddress  Json
   shippingProvider String?
+  shippingExternalId String?
+  shippingStatus String?
   shippingCost     Decimal @default(0.00) @db.Decimal(15, 2)
   trackingNumber   String?
 

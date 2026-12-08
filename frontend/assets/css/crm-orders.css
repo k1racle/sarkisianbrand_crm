@@ -296,3 +296,5 @@
   html[data-crm-ui] .crm-approved-orders-register .studio-mobile-order-meta {font-size:12px!important;color:var(--crm-muted)!important;}
  }
 }
+html[data-crm-ui] .crm-order-shipment {display:grid;gap:12px;padding:18px 0 0;border-top:1px solid var(--crm-line);}
+html[data-crm-ui] .crm-order-shipment>p {margin:0;}

@@ -30,10 +30,17 @@ describe('Доставка: только локальные проверки', (
     expect(network).not.toHaveBeenCalled();
     expect(prisma.shippingQuote.create).not.toHaveBeenCalled();
   });
-  it('отправление не создаётся и не меняет заказ, резерв или склад', async () => {
-    await expect(service.createShipment('TEST', { city: 'Москва', address: 'Тестовая' })).rejects.toThrow('Создание отправлений пока недоступно');
+  it('не создаёт отправление без заказа и не меняет заказ, резерв или склад', async () => {
+    await expect(service.createShipment('TEST', { city: 'Москва', address: 'Тестовая' })).rejects.toThrow('Заказ не найден');
     expect(network).not.toHaveBeenCalled();
     expect(prisma.order.update).not.toHaveBeenCalled();
+  });
+  it('передаёт в адаптер фактический вес заказа, а не нулевую заглушку', async () => {
+    prisma.order.findUnique.mockResolvedValue({ items: [{ quantity: 2, variant: { options: { weightGrams: 100 } } }] });
+    const create = jest.spyOn(cdek, 'createShipment').mockResolvedValue({ provider: 'CDEK', trackingNumber: 'CDEK-1', status: 'CREATED' });
+    await expect(service.createShipment('TEST', { city: 'Москва', address: 'Тестовая' })).resolves.toMatchObject({ trackingNumber: 'CDEK-1' });
+    expect(create).toHaveBeenCalledWith('TEST', { city: 'Москва', address: 'Тестовая' }, 200);
+    expect(network).not.toHaveBeenCalled();
   });
   it('Ozon не подменяется тарифом СДЭК', async () => {
     expect(await service.estimate('mock-session-123456', { ...dto, provider: 'OZON_DELIVERY' })).toMatchObject({ provider: 'OZON_DELIVERY', available: false, amount: null, canPay: false });

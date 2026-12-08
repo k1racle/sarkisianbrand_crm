@@ -1,4 +1,4 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -21,12 +21,13 @@ export class CdekProvider extends ShippingProvider {
     const values = { ...(integration.config as Record<string, string> || {}), ...this.secrets.decrypt(integration.encryptedSecrets) };
     const senderCityCode = Number(values.senderCityCode);
     if (!values.clientId || !values.clientSecret || !Number.isInteger(senderCityCode) || senderCityCode < 1) return null;
-    return { clientId: values.clientId, clientSecret: values.clientSecret, senderCityCode, baseUrl: integration.environment === 'PRODUCTION' ? 'https://api.cdek.ru/v2' : 'https://api.edu.cdek.ru/v2' };
+    return { clientId: values.clientId, clientSecret: values.clientSecret, senderCityCode, baseUrl: integration.environment === 'PRODUCTION' ? 'https://api.cdek.ru/v2' : 'https://api.edu.cdek.ru/v2',
+      senderName: String(values.senderName || '').trim(), senderPhone: String(values.senderPhone || '').trim(), senderCompany: String(values.senderCompany || '').trim() };
   }
   async capabilities() {
     const configured = Boolean(await this.settings());
     const enabled = externalShippingCallsEnabled(this.config);
-    return { provider: 'CDEK', configured, available: configured && enabled, requiresConfiguration: !configured, canEstimate: configured && enabled, canListPickupPoints: configured && enabled, canCreateShipment: false, message: !enabled ? 'Внешние запросы отключены. Доставка подтверждается до оплаты' : configured ? 'Для расчёта нужны веса товаров и код города' : 'Заполните реквизиты СДЭК и код города отправителя в настройках экосистемы' };
+    return { provider: 'CDEK', configured, available: configured && enabled, requiresConfiguration: !configured, canEstimate: configured && enabled, canListPickupPoints: configured && enabled, canCreateShipment: configured && enabled, message: !enabled ? 'Внешние запросы отключены. Доставка подтверждается до оплаты' : configured ? 'Для расчёта нужны веса товаров и код города' : 'Заполните реквизиты СДЭК и код города отправителя в настройках экосистемы' };
   }
   async testConnection() {
     try {
@@ -109,7 +110,69 @@ export class CdekProvider extends ShippingProvider {
       return { available: true, points, message: points.length ? 'Пункты выдачи СДЭК' : 'В этом городе пункты выдачи не найдены' };
     } catch { return { available: false, points: [], message: 'Не удалось получить пункты выдачи. Выбор будет согласован до оплаты' }; }
   }
-  async createShipment(_orderNumber: string, _address: ShippingAddress, _weightGrams: number): Promise<Shipment> {
-    throw new ServiceUnavailableException('Создание отправлений пока недоступно. Отправление оформляется сотрудником после подтверждения доставки');
+  async createShipment(orderNumber: string, address: ShippingAddress, weightGrams: number): Promise<Shipment> {
+    const settings = await this.settings();
+    if (!settings) throw new ServiceUnavailableException('Заполните и включите интеграцию СДЭК');
+    if (!settings.senderName || !settings.senderPhone) throw new BadRequestException('Для отправления заполните имя и телефон отправителя в настройках СДЭК');
+    const order = await this.prisma.order.findUnique({ where: { orderNumber }, include: { items: { include: { variant: true } }, user: true } });
+    if (!order) throw new NotFoundException('Заказ не найден');
+    if (order.shippingExternalId) throw new ConflictException('Отправление уже создано. Обновите его статус, не создавайте дубликат');
+    if (!Number.isInteger(weightGrams) || weightGrams <= 0) throw new BadRequestException('Для отправления необходимо указать вес товаров');
+    const saved = order.shippingAddress && typeof order.shippingAddress === 'object' && !Array.isArray(order.shippingAddress) ? order.shippingAddress as Record<string, any> : {};
+    const cityCode = Number(address.cityCode || saved.cityCode);
+    if (!Number.isInteger(cityCode) || cityCode <= 0) throw new BadRequestException('Для отправления необходим подтверждённый код города СДЭК');
+    const recipientName = String(order.buyerName || [order.user?.firstName, order.user?.lastName].filter(Boolean).join(' ')).trim();
+    const recipientPhone = String(order.buyerPhone || order.user?.phone || '').trim();
+    if (!recipientName || !recipientPhone) throw new BadRequestException('В заказе должны быть имя и телефон получателя');
+    const deliveryMethod = address.deliveryMethod || saved.deliveryMethod || 'COURIER';
+    if (!['COURIER', 'PICKUP_POINT'].includes(deliveryMethod)) throw new BadRequestException('Неизвестный способ доставки');
+    const pickupPointCode = String(address.pickupPointCode || saved.pickupPointCode || '').trim();
+    if (deliveryMethod === 'PICKUP_POINT' && !pickupPointCode) throw new BadRequestException('Для доставки в пункт выдачи укажите его код');
+    const items = order.items.map(item => {
+      const weight = Number((item.variant?.options as any)?.weightGrams);
+      if (!Number.isInteger(weight) || weight <= 0) throw new BadRequestException(`Не указан вес товара: ${item.productName}`);
+      return { name: item.productName, ware_key: item.externalSku || item.variant?.sku || item.id, payment: { value: 0 }, cost: Number(item.price), weight, amount: item.quantity };
+    });
+    const result = await this.request('/orders', settings, {
+      type: 1, number: order.orderNumber, tariff_code: deliveryMethod === 'PICKUP_POINT' ? 136 : 137,
+      sender: { name: settings.senderName, ...(settings.senderCompany ? { company: settings.senderCompany } : {}), phones: [{ number: settings.senderPhone }] },
+      recipient: { name: recipientName, phones: [{ number: recipientPhone }] },
+      from_location: { code: settings.senderCityCode }, to_location: { code: cityCode },
+      ...(deliveryMethod === 'PICKUP_POINT' ? { delivery_point: pickupPointCode } : {}),
+      packages: [{ number: order.orderNumber, weight: weightGrams, items }],
+    }) as any;
+    if (result?.errors?.length || result?.requests?.some((item: any) => item.errors?.length)) throw new ServiceUnavailableException('СДЭК отклонил создание отправления');
+    const externalId = result?.entity?.uuid;
+    if (typeof externalId !== 'string' || !/^[a-f0-9-]{36}$/i.test(externalId)) throw new ServiceUnavailableException('СДЭК не вернул идентификатор отправления');
+    const trackingNumber = String(result.entity.cdek_number || externalId);
+    await this.prisma.order.update({ where: { id: order.id }, data: { shippingProvider: 'CDEK', shippingExternalId: externalId, trackingNumber, shippingStatus: 'CREATED',
+      history: { create: { fromStatus: order.status, toStatus: order.status, comment: `Создано отправление СДЭК ${trackingNumber}. Заказ не отмечен как отгруженный автоматически.` } } } });
+    await this.prisma.auditLog.create({ data: { resource: 'shipping', resourceId: order.id, action: 'CDEK_SHIPMENT_CREATED', payload: { orderNumber, externalId, trackingNumber } } });
+    return { provider: 'CDEK', trackingNumber, status: 'CREATED', externalId };
+  }
+  async label(orderNumber: string) {
+    const order = await this.prisma.order.findUnique({ where: { orderNumber } });
+    if (!order) throw new NotFoundException('Заказ не найден');
+    if (!order.shippingExternalId) throw new ConflictException('Сначала создайте отправление СДЭК');
+    const settings = await this.settings();
+    if (!settings) throw new ServiceUnavailableException('Заполните и включите интеграцию СДЭК');
+    const result = await this.request('/print/orders', settings, { orders: [{ order_uuid: order.shippingExternalId }] }) as any;
+    const url = result?.entity?.url || result?.url;
+    if (typeof url !== 'string' || !/^https:\/\//i.test(url)) throw new ServiceUnavailableException('СДЭК не вернул ссылку на этикетку');
+    return { url, trackingNumber: order.trackingNumber };
+  }
+  async refreshStatus(orderNumber: string) {
+    const order = await this.prisma.order.findUnique({ where: { orderNumber } });
+    if (!order) throw new NotFoundException('Заказ не найден');
+    if (!order.shippingExternalId) throw new ConflictException('Отправление СДЭК ещё не создано');
+    const settings = await this.settings();
+    if (!settings) throw new ServiceUnavailableException('Заполните и включите интеграцию СДЭК');
+    const result = await this.request(`/orders/${order.shippingExternalId}`, settings) as any;
+    const statuses = Array.isArray(result?.entity?.statuses) ? result.entity.statuses : [];
+    const latest = statuses[statuses.length - 1];
+    const status = typeof latest?.code === 'string' ? latest.code : order.shippingStatus || 'CREATED';
+    if (status !== order.shippingStatus) await this.prisma.order.update({ where: { id: order.id }, data: { shippingStatus: status,
+      history: { create: { fromStatus: order.status, toStatus: order.status, comment: `СДЭК: статус отправления ${status}. Складской статус заказа не изменён автоматически.` } } } });
+    return { provider: 'CDEK', trackingNumber: order.trackingNumber, status, externalId: order.shippingExternalId };
   }
 }

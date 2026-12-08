@@ -22,6 +22,7 @@ export interface Shipment {
   provider: string;
   trackingNumber: string;
   status: string;
+  externalId?: string;
 }
 
 export abstract class ShippingProvider {

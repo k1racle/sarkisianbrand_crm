@@ -76,7 +76,13 @@ export class ShippingService {
   }
 
   async createShipment(orderNumber: string, dto: ShippingAddressDto) {
-    // No order writes, stock changes or 1C calls until a real shipment adapter is implemented.
-    return this.provider.createShipment(orderNumber, dto, 0);
+    const order = await this.prisma.order.findUnique({ where: { orderNumber }, include: { items: { include: { variant: true } } } });
+    if (!order) throw new NotFoundException('Заказ не найден');
+    const weight = this.weight(order.items);
+    if (weight === null) throw new BadRequestException('У всех товаров должен быть указан вес для создания отправления');
+    return this.cdek.createShipment(orderNumber, dto, weight);
   }
+
+  shipmentLabel(orderNumber: string) { return this.cdek.label(orderNumber); }
+  refreshShipment(orderNumber: string) { return this.cdek.refreshStatus(orderNumber); }
 }
