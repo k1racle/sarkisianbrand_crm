@@ -3,7 +3,7 @@ import { Currency } from '@prisma/client';
 import { ArrayMaxSize, ArrayUnique, IsArray, IsBoolean, IsEnum, IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateIf, ValidateNested } from 'class-validator';
 export class OneCDocumentDto {
  @IsString() @Matches(/\S/) @MaxLength(150) id!: string;
- @IsIn(['INVOICE','PAYMENT','REFUND','CORRECTION','SHIPMENT']) kind!: string;
+ @IsIn(['INVOICE','PAYMENT','REFUND','CORRECTION','SHIPMENT','COMMISSION','RECALCULATION']) kind!: string;
  @IsString() @Matches(/\S/) @MaxLength(150) number!: string;
  @IsISO8601() date!: string;
  @IsIn(['POSTED','CANCELLED']) status!: string;

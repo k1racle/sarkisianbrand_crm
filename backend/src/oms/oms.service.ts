@@ -5,7 +5,7 @@ import { OrderExecutionDto } from './dto/execution.dto';
 import { OrderAdjustmentDto } from './dto/order-adjustment.dto';
 import { OmsAdjustmentService } from './oms-adjustment.service';
 import { OmsFinanceService } from './oms-finance.service';
-import { OrderFinanceDto, ReceivablesQueryDto } from './dto/order-finance.dto';
+import { OrderFinanceDto, ReceivablesQueryDto, ReviewRefundDto } from './dto/order-finance.dto';
 import { CreateOneCRequestDto } from '../1c-sync/dto/finance.dto';
 import { MarketplaceChannel, MarketplaceOrderStatus, OrderSource, OrderStatus, Prisma } from '@prisma/client';
 import { createHash } from 'crypto';
@@ -52,6 +52,7 @@ export class OmsService {
   receivables(actor: string, dto: ReceivablesQueryDto) { return new OmsFinanceService(this.prisma, this.access).list(actor, dto); }
   postFinance(_actor: string, _id: string, _dto: OrderFinanceDto) { throw new GoneException('Финансовый учёт ведётся в 1С. В CRM доступны только данные 1С и запросы на обработку.'); }
   requestOneC(actor: string, id: string, dto: CreateOneCRequestDto) { return new OmsFinanceService(this.prisma, this.access, this.oneC).request(actor, id, dto); }
+  reviewRefund(actor: string, id: string, dto: ReviewRefundDto) { return new OmsFinanceService(this.prisma, this.access).reviewRefund(actor, id, dto); }
   resolveMarketplaceImport(actor: string, id: string, dto: ResolveMarketplaceImportDto) {
     return withOperationalAccess(this.prisma, this.access, actor, 'oms', true, async ctx => {
       const tx = ctx.db;

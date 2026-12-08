@@ -1,4 +1,5 @@
 import { IsIn, IsInt, IsISO8601, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
+import { OrderSource } from '@prisma/client';
 export class OrderFinanceDto {
  @IsIn(['RECEIPT','REFUND','CREDIT','REVERSAL','TERMS']) kind!: string;
  @IsUUID('4') requestKey!: string;
@@ -15,4 +16,12 @@ export class OrderFinanceDto {
 export class ReceivablesQueryDto {
  @IsOptional() @IsInt() @Min(1) @Max(100000) page?: number;
  @IsOptional() @IsString() @MaxLength(150) search?: string;
+ @IsOptional() @IsIn(['true']) reviewOnly?: string;
+ @IsOptional() @IsIn(['ALL', ...Object.values(OrderSource)]) channel?: string;
+}
+export class ReviewRefundDto {
+ @IsUUID('4') paymentId!: string;
+ @IsUUID('4') requestKey!: string;
+ @IsISO8601() expectedUpdatedAt!: string;
+ @IsString() @Matches(/\S/) @MaxLength(1000) note!: string;
 }

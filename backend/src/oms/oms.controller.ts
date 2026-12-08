@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Header, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { OrderExecutionDto } from './dto/execution.dto';
 import { OrderAdjustmentDto } from './dto/order-adjustment.dto';
-import { OrderFinanceDto, ReceivablesQueryDto } from './dto/order-finance.dto';
+import { OrderFinanceDto, ReceivablesQueryDto, ReviewRefundDto } from './dto/order-finance.dto';
 import { CreateOneCRequestDto } from '../1c-sync/dto/finance.dto';
 import { OrderSource, OrderStatus } from '@prisma/client';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
@@ -24,6 +24,7 @@ export class OmsController {
   @Get('inventory') @Header('Cache-Control', 'private, no-store') @Permissions('inventory.read', 'oms.read') inventory(@Req() req: any, @Query() query: InventoryQueryDto) { return this.oms.inventory(req.user.sub, query); }
   @Get('inventory/:id') @Header('Cache-Control', 'private, no-store') @Permissions('inventory.read', 'oms.read') inventoryPosition(@Req() req: any, @Param('id') id: string, @Query() query: InventoryPageDto) { return this.oms.inventoryPosition(req.user.sub, id, query); }
   @Post('orders/:id/1c-requests') @Permissions('oms.read', 'oms.write', 'order_finance.read', 'order_finance.write') requestOneC(@Req() req: any, @Param('id') id: string, @Body() dto: CreateOneCRequestDto) { return this.oms.requestOneC(req.user.sub, id, dto); }
+  @Post('orders/:id/refund-reviews') @Permissions('oms.read', 'oms.write', 'order_finance.read', 'order_finance.write') reviewRefund(@Req() req: any, @Param('id') id: string, @Body() dto: ReviewRefundDto) { return this.oms.reviewRefund(req.user.sub, id, dto); }
   @Get('receivables') @Header('Cache-Control', 'private, no-store') @Permissions('oms.read', 'order_finance.read') receivables(@Req() req: any, @Query() dto: ReceivablesQueryDto) { return this.oms.receivables(req.user.sub, dto); }
   @Get('orders/:id/finance') @Header('Cache-Control', 'private, no-store') @Permissions('oms.read', 'order_finance.read') finance(@Req() req: any, @Param('id') id: string) { return this.oms.finance(req.user.sub, id); }
   @Post('orders/:id/finance') @Permissions('oms.read', 'oms.write', 'order_finance.read', 'order_finance.write') postFinance(@Req() req: any, @Param('id') id: string, @Body() dto: OrderFinanceDto) { return this.oms.postFinance(req.user.sub, id, dto); }
