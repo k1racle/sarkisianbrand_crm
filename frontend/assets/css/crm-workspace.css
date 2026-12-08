@@ -5,7 +5,7 @@
   html[data-crm-ui] .crm-skip-link {position:fixed!important;top:8px!important;left:8px!important;z-index:2000!important;transform:translateY(-200%)!important;padding:12px!important;background:var(--crm-surface)!important;color:var(--crm-ink)!important;}
   html[data-crm-ui] .crm-skip-link:focus {transform:none!important;}
   @media(min-width:1024px) {html[data-crm-ui] .crm-sidebar-tools {display:block!important;padding:8px 12px!important;}html[data-crm-ui] .crm-sidebar-tools .crm-install-button {width:100%!important;justify-content:flex-start!important;}html[data-crm-ui] .crm-app--compact .crm-sidebar-tools .crm-install-button {justify-content:center!important;}html[data-crm-ui] .crm-app--compact .crm-sidebar-tools .crm-install-button > span {display:none!important;}}
-  html[data-crm-ui][data-crm-theme="dark"] .crm-app-sidebar .crm-sidebar-tools .crm-install-button {background:rgb(255 255 255 / .6)!important;color:#121923!important;border-color:rgb(16 35 63 / .18)!important;}
+  html[data-crm-ui][data-crm-theme="dark"] :is(.crm-app-sidebar,.crm-topbar) .crm-install-button {background:rgb(255 255 255 / .6)!important;color:#121923!important;border-color:rgb(16 35 63 / .18)!important;}
   @media(max-width:1023px) {html[data-crm-ui] .crm-sidebar-tools {display:block!important;padding:8px 12px!important;}html[data-crm-ui] .crm-sidebar-tools .crm-install-button {width:100%!important;justify-content:flex-start!important;}}
   html[data-crm-ui] {
     color-scheme:light !important;
