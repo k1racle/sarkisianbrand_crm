@@ -119,7 +119,7 @@ export const integrationDefinitions: IntegrationDefinition[] = [
   },
   {
     key: 'CDEK', provider: 'CDEK', name: 'СДЭК', category: IntegrationCategory.DELIVERY,
-    description: 'Проверка API, расчёт тарифа, города и ПВЗ. Создание отправлений, этикетки и статусы пока не реализованы.',
+    description: 'Проверка API, расчёт тарифа, города и ПВЗ; создание отправления, ссылка на этикетку и обновление статуса. Для отправления обязательны имя и телефон отправителя.',
     documentationUrl: 'https://apidoc.cdek.ru/',
     fields: [
       { key: 'clientId', label: 'Account / Client ID', type: 'text', required: true },
