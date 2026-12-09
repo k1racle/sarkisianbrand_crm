@@ -163,6 +163,7 @@
  html[data-crm-ui] .crm-icon-heading {display:flex!important;align-items:center!important;gap:8px!important;margin:0!important;min-width:0!important;}
  html[data-crm-ui] .crm-icon-heading > svg {display:block!important;flex:none!important;width:18px!important;height:18px!important;}
  html[data-crm-ui] .crm-icon-heading > span {font-size:inherit!important;font-weight:inherit!important;color:inherit!important;line-height:inherit!important;}
+ html[data-crm-ui] :is(.crm-page-header,.crm-panel-header,.section-title) > svg {width:20px!important;height:20px!important;flex:none!important;}
  html[data-crm-ui] .crm-detail-subtask {display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--crm-line);}
  html[data-crm-ui] .crm-detail-subtask > div {display:grid;gap:6px;flex:1;min-width:0;overflow-wrap:anywhere;}
  html[data-crm-ui] .crm-detail-subtask progress {width:100%;height:4px;accent-color:var(--crm-accent);}

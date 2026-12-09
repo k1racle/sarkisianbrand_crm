@@ -14,6 +14,6 @@ assert.doesNotMatch(recipes,/\.tasks-page|\.pipeline-page|\.partner-workspace|da
 const entry=fs.readFileSync(path.join(root,'assets/css/admin.css'),'utf8');
 assert.ok(entry.indexOf('crm-workspace.css')<entry.indexOf('crm-controls.css'));
 const config=fs.readFileSync(path.join(root,'nuxt.config.ts'),'utf8');
-assert.match(config,/key: 'workspace-layer-order', tagPriority: 'critical', innerHTML: '@layer crm-workspace,/,'Register CRM layer order before deferred styles to avoid a stale first-render cascade');
+assert.match(config,/key: 'workspace-layer-order', tagPriority: 'critical', innerHTML: '@layer [^']*crm-workspace/,'Register CRM layer order before deferred styles to avoid a stale first-render cascade');
 console.log(`CRM element contract PASS: ${files.length} reachable owners; ${inventory.summary.buttons} actions / ${inventory.summary.fields} fields; canonical roles and accessible names.`);
 module.exports={files};

@@ -56,11 +56,11 @@ function backToPassword() { twoFactorRequired.value = false; challengeToken.valu
         <label for="crm-two-factor">{{ recoveryMode ? 'Резервный код' : 'Код из приложения' }}</label>
         <input ref="codeInput" class="crm-input crm-two-factor-input" id="crm-two-factor" v-model.trim="verificationCode" :type="recoveryMode ? 'text' : 'text'" :inputmode="recoveryMode ? 'text' : 'numeric'" :autocomplete="recoveryMode ? 'off' : 'one-time-code'" :maxlength="recoveryMode ? 10 : 6" :pattern="recoveryMode ? '[A-Za-z2-7]{10}' : '[0-9]{6}'" :placeholder="recoveryMode ? '10 букв или цифр' : '000000'" required :disabled="loading" />
         <small>{{ recoveryMode ? 'После использования резервный код больше не будет действовать.' : 'Откройте authenticator-приложение и введите текущий шестизначный код.' }}</small>
-        <button type="button" class="crm-login-code-mode" :disabled="loading" @click="changeCodeMode">{{ recoveryMode ? 'Ввести код из приложения' : 'Использовать резервный код' }}</button>
+        <button type="button" class="crm-login-code-mode crm-button crm-button--text" :disabled="loading" @click="changeCodeMode">{{ recoveryMode ? 'Ввести код из приложения' : 'Использовать резервный код' }}</button>
       </template>
       <p v-if="error" class="crm-login-error" role="alert">{{ error }}</p><p v-if="!online" class="crm-login-error" role="status">Для входа подключитесь к интернету.</p>
       <button type="submit" class="crm-primary-button crm-button crm-button--primary" :disabled="loading || !online">{{ loading ? 'Проверяем…' : twoFactorRequired ? 'Подтвердить вход' : 'Войти в CRM' }}<ArrowRight :size="18" /></button>
-      <button v-if="twoFactorRequired" type="button" class="crm-login-code-mode" :disabled="loading" @click="backToPassword">Вернуться ко входу с паролем</button>
+      <button v-if="twoFactorRequired" type="button" class="crm-login-code-mode crm-button crm-button--text" :disabled="loading" @click="backToPassword">Вернуться ко входу с паролем</button>
       <small v-if="!twoFactorRequired">Используйте учётную запись сотрудника SARKISIAN.</small>
     </form>
     <div class="crm-login-install"><CrmInstallButton /><NuxtLink to="/">На сайт SARKISIAN <ArrowRight :size="16" /></NuxtLink></div>

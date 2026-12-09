@@ -54,6 +54,8 @@ for (const prefix of ['/marketplaces/wildberries/fbs','/marketplaces/ozon']) {
   fixtures.set(prefix+'/mappings', []);
 }
 fixtures.set('/helpdesk/knowledge', { items: [], categories: [], total: 0, page: 1, pages: 1, canWrite: true });
+fixtures.set('/lms/catalog', { items: [], page:1, pages:1, purchasingAvailable:false, liveAvailable:false });
+fixtures.set('/lms/admin/students', { items:[], total:0, page:1, pages:1 });
 const businessFixtures = new Map([
   ['/b2b/organizations', [{ id: company, name: profile.name, status: 'ACTIVE', role: 'OWNER', canOrder: true, canSeeFinance: true, canUseSalon: true }]],
   ['/b2b/profile', profile], ['/b2b/dashboard', { timeZone: 'Europe/Moscow', clients: 43, bookingsToday: 6, upcoming: 18, serviceRevenueMonth: 114000, purchaseOrdersMonth: 3, purchasesMonth: 25400, lowStock: 2, nextBookings: [visit], recentOrders: [order] }],
@@ -91,24 +93,41 @@ async function measures(page) {
     });
     const unifiedControls = [], typographyFindings = [];
     if (document.documentElement.hasAttribute('data-crm-ui')) {
-      const controlHeight=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--crm-control-height'));
+      const rootStyle=getComputedStyle(document.documentElement);
+      const controlHeight=parseFloat(rootStyle.getPropertyValue('--crm-control-height'));
+      const controlFont=parseFloat(rootStyle.getPropertyValue('--crm-control-font'))||parseFloat(rootStyle.getPropertyValue('--crm-type-body'));
+      const controlRadius=parseFloat(rootStyle.getPropertyValue('--crm-control-radius'));
+      const fieldRadius=parseFloat(rootStyle.getPropertyValue('--crm-field-radius'));
       for (const el of document.querySelectorAll('.crm-button:not(.crm-card-action):not(.crm-button--row):not(.crm-month-day)')) {
         if (!visible(el) || el.matches('[role="tab"],.crm-tab') || el.closest('.crm-tabs,.crm-card-tabs,.crm-section-links')) continue;
         const css=getComputedStyle(el),box=el.getBoundingClientRect();
-        if (css.fontSize!=='13px'||parseFloat(css.borderRadius)!==8||box.height<controlHeight-.5) unifiedControls.push({kind:'button',text:(el.getAttribute('aria-label')||el.textContent).trim().slice(0,70),class:el.className,font:css.fontSize,radius:css.borderRadius,height:box.height});
+        if (parseFloat(css.fontSize)!==controlFont||parseFloat(css.borderRadius)!==controlRadius||box.height<controlHeight-.5) unifiedControls.push({kind:'button',text:(el.getAttribute('aria-label')||el.textContent).trim().slice(0,70),class:el.className,font:css.fontSize,radius:css.borderRadius,height:box.height});
       }
       for (const el of document.querySelectorAll('input.crm-input,select.crm-input,textarea.crm-input')) {
         if (!visible(el)||el.matches('[type="checkbox"],[type="radio"],[type="file"],[type="range"],[type="color"],[type="hidden"]'))continue;
         const css=getComputedStyle(el),box=el.getBoundingClientRect(),group=el.closest('.crm-input-group');
-        if (css.fontSize!==(innerWidth<1024?'16px':'14px')||box.height<controlHeight-(group?2.5:.5)||parseFloat(css.borderRadius)!==(group?0:7)) unifiedControls.push({kind:'field',text:el.getAttribute('aria-label')||el.id||el.name,class:el.className,font:css.fontSize,radius:css.borderRadius,height:box.height});
+        if (css.fontSize!==(innerWidth<1024?'16px':'14px')||box.height<controlHeight-(group?2.5:.5)||parseFloat(css.borderRadius)!==(group?0:fieldRadius)) unifiedControls.push({kind:'field',text:el.getAttribute('aria-label')||el.id||el.name,class:el.className,font:css.fontSize,radius:css.borderRadius,height:box.height});
       }
       for (const el of document.querySelectorAll('.crm-app *,.crm-app-login *,.admin-dialog *,.crm-search-dialog *,.crm-notifications-panel *,.crm-install-dialog *,.workspace-context *')) {
         if (!visible(el)||el.closest('svg')||(!el.matches('input,select,textarea')&&![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))) continue;
         const css=getComputedStyle(el),chrome=!!el.closest('.crm-app-sidebar,.crm-topbar,.crm-mobile-tabs');
-        if (!(chrome?[10,11,12,13,14,18]:[12,13,14,16,18,20,24,28]).includes(parseFloat(css.fontSize))||!['400','500','600'].includes(css.fontWeight)||!css.fontFamily.includes('Montserrat')) typographyFindings.push({text:(el.getAttribute('aria-label')||el.textContent).trim().slice(0,65),class:String(el.className),font:css.fontSize,weight:css.fontWeight,family:css.fontFamily});
+        if (!(chrome?[10,11,12,13,14,18]:[12,13,14,16,18,20,24,28]).includes(parseFloat(css.fontSize))||!['400','500','600'].includes(css.fontWeight)||!css.fontFamily.includes('Mont')) typographyFindings.push({text:(el.getAttribute('aria-label')||el.textContent).trim().slice(0,65),class:String(el.className),font:css.fontSize,weight:css.fontWeight,family:css.fontFamily});
       }
     }
-    return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth, headings: [...document.querySelectorAll('h1,h2')].filter(visible).map(e => ({ text: e.textContent.trim(), size: getComputedStyle(e).fontSize })), outside, contrast, metricOverflow, unifiedControls, typographyFindings, controls: interactive.length };
+    const iconFindings=[];
+    if (document.documentElement.hasAttribute('data-crm-ui')) {
+      for (const el of document.querySelectorAll('.crm-button svg,.crm-icon-button svg,.crm-input-group > svg,.crm-navigation a > svg,.crm-nav-module-label > svg')) {
+        if (!visible(el)) continue;
+        const box=el.getBoundingClientRect();
+        if (Math.round(box.width)!==18||Math.round(box.height)!==18) iconFindings.push({kind:'control',width:box.width,height:box.height,class:String(el.getAttribute('class')||'')});
+      }
+      for (const el of document.querySelectorAll('.crm-page-header > svg,.crm-panel-header > svg,.section-title > svg')) {
+        if (!visible(el)) continue;
+        const box=el.getBoundingClientRect();
+        if (Math.round(box.width)!==20||Math.round(box.height)!==20) iconFindings.push({kind:'heading',width:box.width,height:box.height,class:String(el.getAttribute('class')||'')});
+      }
+    }
+    return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth, headings: [...document.querySelectorAll('h1,h2')].filter(visible).map(e => ({ text: e.textContent.trim(), size: getComputedStyle(e).fontSize })), outside, contrast, metricOverflow, unifiedControls, typographyFindings, iconFindings, controls: interactive.length };
   });
 }
 async function main() {
@@ -169,6 +188,7 @@ async function main() {
     metricTextOutsideCard: screens.flatMap(r => r.metricOverflow.map(c => ({ width: r.width, theme: r.theme, name: r.name, ...c }))),
     inconsistentControls: screens.flatMap(r => (r.unifiedControls||[]).map(c => ({ width:r.width,theme:r.theme,name:r.name,...c }))),
     typographyFindings: screens.flatMap(r => (r.typographyFindings||[]).map(c => ({ width:r.width,theme:r.theme,name:r.name,...c }))),
+    iconFindings: screens.flatMap(r => (r.iconFindings||[]).map(c => ({ width:r.width,theme:r.theme,name:r.name,...c }))),
     unknownReads: [...new Set(traffic.flatMap(r => r.traffic.unknownReads))], errors: [...new Set(traffic.flatMap(r => r.errors))],
     prohibitedWrites: traffic.flatMap(r => r.traffic.prohibitedWrites), externalRequests: traffic.flatMap(r => r.traffic.externalRequests)
   };

@@ -422,12 +422,12 @@
     isolation: isolate;
     overflow: hidden;
     border: 0 !important;
-    border-radius: 14px !important;
+    border-radius: var(--crm-control-radius,12px) !important;
     background: transparent !important;
     box-shadow: none !important;
   }
 
-  html[data-crm-ui] .crm-day-create>summary .crm-liquid-material {clip-path: inset(0 round 14px);}
+  html[data-crm-ui] .crm-day-create>summary .crm-liquid-material {clip-path: inset(0 round 12px);}
   html[data-crm-ui] .crm-liquid-material--accent .crm-liquid-material__optics {
     background: linear-gradient(135deg,rgb(255 255 255 / .12),transparent 45%),var(--crm-accent);
   }

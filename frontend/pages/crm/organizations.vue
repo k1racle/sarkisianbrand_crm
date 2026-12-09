@@ -126,7 +126,7 @@ onMounted(load);
     <WorkspaceLoading v-if="loading && !pageLoaded" label="Загружаем организации" />
     <div v-else-if="pageLoaded" class="crm-page-content crm-directory-content">
       <section class="crm-surface crm-org-register" :class="{ 'is-filters-open': filtersExpanded }" aria-label="Список организаций" :aria-busy="loading">
-        <nav class="crm-org-statuses" aria-label="Представления организаций">
+        <nav class="crm-org-statuses crm-tabs" aria-label="Представления организаций">
           <button class="crm-button crm-button--quiet" :aria-pressed="!assignment" @click="assignment=''">Все организации</button><button class="crm-button crm-button--quiet" :aria-pressed="assignment==='mine'" @click="assignment='mine'">Мои организации</button><button class="crm-button crm-button--quiet" :aria-pressed="assignment==='unassigned'" @click="assignment='unassigned'">Без ответственного</button>
         </nav>
         <div class="crm-org-tools">
