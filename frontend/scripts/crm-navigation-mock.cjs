@@ -8,8 +8,8 @@ const base = new URL(process.env.ADMIN_DESIGN_URL || 'http://127.0.0.1:3001').or
 const output = path.resolve(__dirname, '../.screenshots/crm-navigation');
 const fixtures = new Map([...rich, ['/platform-chat/channels', []]]);
 fixtures.set('/auth/access', { ...fixtures.get('/auth/access'), permissions: [...fixtures.get('/auth/access').permissions, 'lms.read', 'lms.write'] });
-const expectedGroups = ['Клиенты и продажи','Заказы и исполнение','Финансы','Команда','Маркетинг и партнёры','Поддержка','Аналитика','Настройки CRM'];
-const expectedPrimary = ['Мой день','Клиенты','Сделки','Заказы','Задачи','Календарь'];
+const expectedGroups = ['Клиенты и продажи','Заказы и исполнение','Финансы','Команда','Обучение','Маркетинг и партнёры','Поддержка','Аналитика','Настройки CRM'];
+const expectedPrimary = ['Мой день','Клиенты','Сделки','Заказы','Задачи','Календарь','Обучение'];
 async function menu(page, width) {
   if (width < 1024 && await page.locator('.crm-app-sidebar.is-open').count() === 0) await page.getByRole('button', { name:'Открыть разделы CRM', exact:true }).click();
 }
@@ -39,33 +39,28 @@ async function main() {
         await menu(page, width);
         await page.locator('.crm-primary-navigation > a').first().waitFor();
         assert.deepEqual(await page.locator('.crm-primary-navigation > a').allTextContents(), expectedPrimary);
-        const learning = page.locator('.crm-primary-navigation [data-module="learning"]');
-        const learningSummary = learning.locator('summary');
-        await learningSummary.focus(); await learningSummary.press('Enter');
-        await page.locator('.crm-primary-navigation [data-module="learning"][open]').waitFor();
-        assert.deepEqual(await learning.locator('a').allTextContents(), ['Курсы','Ученики','Настройки','Онлайн-трансляции']);
-        assert.deepEqual(await learning.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href'))), ['/crm/courses','/crm/course-students','/crm/course-settings','/crm/course-live']);
-        await learningSummary.press('Enter');
+        const learning = page.locator('.crm-workspace-navigation section[aria-label="Обучение"]');
+        assert.deepEqual(await learning.locator('a').allTextContents(), ['Ученики','Настройки','Онлайн-трансляции']);
+        assert.deepEqual(await learning.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href'))), ['/crm/course-students','/crm/course-settings','/crm/course-live']);
+        assert.deepEqual(await page.locator('.crm-workspace-navigation > section > h2').allTextContents(), expectedGroups);
+        assert.equal(await page.locator('.crm-navigation a[href="/crm/buyers"]').count(), 0);
+        assert.equal(await page.locator('.crm-navigation details, .crm-all-sections').count(), 0, 'No collapsible navigation remains');
+        assert.ok(await page.locator('.crm-nav-children a').evaluateAll(links => links.every(link => {
+          const style = getComputedStyle(link), bounds = link.getBoundingClientRect();
+          return style.display !== 'none' && style.visibility !== 'hidden' && bounds.width > 0 && bounds.height > 0;
+        })), 'Every permitted child link is rendered and visible without disclosure');
+        const moduleLabel = page.locator('[data-module="bloggers"] > .crm-nav-module-label');
+        const minimumLabelHeight = await page.evaluate(() => document.documentElement.dataset.crmDensity === 'compact' && innerWidth >= 1024 ? 36 : 44);
+        assert.ok((await moduleLabel.boundingBox()).height >= minimumLabelHeight, 'Group header respects the selected density');
         if (width >= 1024) {
           await page.getByRole('button', { name:'Свернуть меню CRM' }).click();
           assert.equal(await page.locator('.crm-app--compact').count(), 1);
-          await learningSummary.click();
-          await page.waitForFunction(() => !document.querySelector('.crm-app--compact') && document.querySelector('[data-module="learning"]')?.open);
-          await learningSummary.click();
+          assert.equal(await page.locator('.crm-nav-children').first().isVisible(), true, 'Compact mode keeps child navigation visible');
+          assert.equal(await page.locator('.crm-navigation h2:visible').count(), 0, 'Compact mode hides only group captions');
+          assert.ok(await page.locator('[data-module="bloggers"] a[href="/crm/bloggers/settings"]').isVisible());
+          await page.screenshot({ path:path.join(output, `menu-compact-${width}.png`) });
+          await page.getByRole('button', { name:'Развернуть меню CRM' }).click();
         }
-        const allSections = page.getByRole('button', { name:'Все разделы', exact:true });
-        assert.equal(await allSections.getAttribute('aria-expanded'), 'false');
-        await allSections.click();
-        assert.equal(await allSections.getAttribute('aria-expanded'), 'true');
-        await page.locator('#crm-all-sections-list > section > h2').first().waitFor();
-        assert.deepEqual(await page.locator('#crm-all-sections-list > section > h2').allTextContents(), expectedGroups);
-        assert.equal(await page.locator('#crm-all-sections-list section[aria-label="Обучение"]').count(), 0, 'Learning stays only in the primary menu');
-        assert.equal(await page.locator('.crm-navigation a[href="/crm/buyers"]').count(), 0);
-        assert.equal(await page.locator('.crm-nav-module[open]').count(), 0);
-        const summary = page.locator('[data-module="bloggers"] > summary');
-        await summary.focus(); await summary.press('Enter');
-        await page.locator('[data-module="bloggers"][open]').waitFor();
-        assert.ok((await summary.boundingBox()).height >= 44, 'Touch-sized group header');
         await page.locator('[data-module="bloggers"] a[href="/crm/bloggers/settings"]').click();
         await page.waitForURL('**/crm/bloggers/settings');
         await page.locator('.crm-frame h1').filter({ hasText:'Настройки авторов' }).waitFor();
@@ -83,7 +78,7 @@ async function main() {
         await assertWidth(page); await assertTypography(page);
         await page.screenshot({ path:path.join(output, `program-${width}.png`) });
         await menu(page, width);
-        await page.locator('[data-module="bloggers"][open]').waitFor();
+        await page.locator('[data-module="bloggers"][data-active]').waitFor();
         assert.equal(await page.locator('.crm-navigation a[aria-current="page"]').getAttribute('href'), '/crm/bloggers/settings');
         await page.screenshot({ path:path.join(output, `menu-${width}.png`) });
         if (width < 1024) {
@@ -107,7 +102,7 @@ async function main() {
         }
         await page.locator('.crm-section-links a[href="/crm/bloggers/overview"]').click();
         await page.waitForURL('**/crm/bloggers/overview');
-        if (width >= 1024) assert.equal(await page.locator('.crm-navigation > section:not([aria-label]) a').first().getAttribute('href'), '/crm/bloggers/rewards');
+        if (width >= 1024) assert.equal(await page.locator('.crm-shortcuts a').first().getAttribute('href'), '/crm/bloggers/rewards');
         await page.goto(base + '/admin-workspace/referral-settings?keep=1#rules', { waitUntil:'networkidle' });
         assert.equal(new URL(page.url()).pathname, '/crm/referrals/settings');
         assert.equal(new URL(page.url()).searchParams.get('keep'), '1');
@@ -133,9 +128,10 @@ async function main() {
         if (variant === 'chat-only') {
           await page.goto(base + '/crm/chat', { waitUntil:'networkidle' });
           await page.locator('.platform-chat').waitFor();
-          assert.equal(new URL(page.url()).pathname, '/crm/chat', 'Chat-only role stays on its accessible chat route');
+          assert.equal(new URL(page.url()).pathname, '/crm/', 'Chat shortcut returns to the stable workspace route');
           await page.waitForTimeout(500);
-          assert.equal(new URL(page.url()).pathname, '/crm/chat', 'Chat-only route remains stable');
+          assert.equal(new URL(page.url()).pathname, '/crm/', 'Chat-only workspace remains stable');
+          assert.equal(await page.locator('.platform-chat').isVisible(), true, 'Chat-only role can use the team chat');
         } else {
           await page.goto(base + (variant === 'content-role' ? '/crm/content-plan' : '/crm/'), { waitUntil:'networkidle' });
           if (variant === 'schedule-deny') {
@@ -163,7 +159,7 @@ async function main() {
             assert.notEqual(new URL(page.url()).pathname, '/crm/bloggers/payouts');
             assert.ok(!f.traffic.mockedReads.includes('/partners/admin/BLOGGER/payouts'));
           } else if (variant === 'content-role') {
-            assert.deepEqual(await page.locator('#crm-all-sections-list > section > h2').allTextContents(), ['Команда','Маркетинг и партнёры']);
+            assert.deepEqual(await page.locator('.crm-workspace-navigation > section > h2').allTextContents(), ['Команда','Маркетинг и партнёры']);
             assert.equal(await page.locator('.crm-navigation a[href="/crm/orders"]').count(), 0);
             await search(page, 'заказы');
             assert.equal(await page.locator('.crm-search-dialog nav a').count(), 0);

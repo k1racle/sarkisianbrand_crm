@@ -11,7 +11,7 @@ const seen=new Set(),owners=[],missing=[],unlabelled=[];
 const plain=(n,key)=>n.props.find(p=>p.type===6&&p.name===key)?.value?.content||'';
 const hasProp=(n,key)=>n.props.some(p=>p.type===6&&p.name===key||p.type===7&&p.name==='bind'&&p.arg?.content===key);
 const meaningful=n=>n.type===2&&n.content.trim()||n.type===5||(n.children||[]).some(meaningful);
-const chrome=new Set(['crm-navigation-action','crm-icon-button','crm-install-button','crm-theme-toggle','crm-sidebar-search','crm-sidebar-profile','crm-sidebar-signout','crm-all-sections','crm-notification-trigger']);
+const chrome=new Set(['crm-navigation-action','crm-icon-button','crm-install-button','crm-theme-toggle','crm-sidebar-search','crm-sidebar-profile','crm-sidebar-signout','crm-notification-trigger']);
 while(queue.length){const full=queue.shift(),file=relative(full);if(seen.has(file)||!fs.existsSync(full))continue;seen.add(file);
  const source=fs.readFileSync(full,'utf8'),sfc=parse(source,{filename:full}).descriptor;if(!sfc.template)continue;
  let ast;try{ast=parseTemplate(sfc.template.content);}catch(error){throw new Error(file+': '+error.message);}const counts={buttons:0,inputs:0,selects:0,textareas:0};

@@ -19,7 +19,7 @@
   html[data-crm-ui][data-crm-density="compact"] .crm-app .crm-topbar {height:56px!important;min-height:56px!important;padding:0 24px!important;}
   html[data-crm-ui][data-crm-density="compact"] .crm-brand {padding:14px 12px 12px 20px!important;}
   html[data-crm-ui][data-crm-density="compact"] .crm-sidebar-search {margin:0 12px 12px!important;height:36px!important;min-height:36px!important;}
-  html[data-crm-ui][data-crm-density="compact"] .crm-navigation :is(a,summary,.crm-all-sections) {min-height:36px!important;padding:7px 12px!important;}
+  html[data-crm-ui][data-crm-density="compact"] .crm-navigation :is(a,.crm-nav-module-label) {min-height:36px!important;padding:7px 12px!important;}
   html[data-crm-ui][data-crm-density="compact"] .crm-navigation .crm-shortcuts a {min-height:36px!important;}
   html[data-crm-ui][data-crm-density="compact"] .crm-navigation :is(section,.crm-shortcuts) {margin-bottom:14px!important;}
   html[data-crm-ui][data-crm-density="compact"] .crm-navigation h2 {padding-top:4px!important;padding-bottom:4px!important;margin-bottom:2px!important;}

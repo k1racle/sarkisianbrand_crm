@@ -105,9 +105,12 @@ for (const file of ['components/crm/CrmShell.vue','components/crm/CrmAccessBound
   const template = compileTemplate({ source:sfc.descriptor.template.content, filename:file, id:'crm-nav-contract', compilerOptions:{ bindingMetadata:script.bindings } });
   assert.deepEqual(template.errors, []);
 });
-check('shared-recipes-and-native-summary-keyboard', () => {
+check('shared-dialog-recipes-and-shell-without-disclosures', () => {
   postcss.parse(read('assets/css/crm-shell.css'));
   assert.ok(read('composables/useCatalogDialog.ts').includes('a[href],summary,'));
+  const shell = read('components/crm/CrmShell.vue');
+  assert.ok(!shell.includes('<details') && !shell.includes('crm-all-sections'), 'All permitted navigation is visible without disclosure');
+  assert.ok(shell.includes('class="crm-workspace-navigation"') && shell.includes(':title="item.label"'));
   assert.ok(!parse(read('components/crm/CrmSectionNavigation.vue')).descriptor.styles.length);
 });
 console.log(`CRM navigation contract PASS: ${checks.length} checks, 10 groups, ${all.length} destinations, roles/DENY, legacy fallback, program search, SFC/CSS compile.`);
