@@ -10,7 +10,7 @@ describe('Настройки уведомлений: независимое ча
     } };
     let queue = Promise.resolve();
     const db: any = { user: tx.user, $transaction: jest.fn((callback: any) => { const result = queue.then(() => callback(tx)); queue = result.then(() => undefined, () => undefined); return result; }) };
-    return { state, tx, db, service: new AuthService(db, {} as any, {} as any) };
+    return { state, tx, db, service: new AuthService(db, {} as any, {} as any, {} as any) };
   }
   it('меняет только email, сохраняет прочие каналы и не трогает город', async () => {
     const { service, state, tx } = fixture();

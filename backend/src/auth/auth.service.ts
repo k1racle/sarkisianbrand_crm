@@ -7,9 +7,10 @@ import { createHash, randomUUID } from 'crypto';
 import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
 import { extname, resolve } from 'path';
 import { PrismaService } from '../prisma/prisma.service';
-import { ChangePasswordDto, CompletePasswordResetDto, LoginDto, RefreshTokenDto, RegisterDto, RequestProfileChangeDto, UpdateOwnProfileDto } from './dto/auth.dto';
+import { ChangePasswordDto, CompletePasswordResetDto, LoginDto, RefreshTokenDto, RegisterDto, RequestProfileChangeDto, TwoFactorLoginDto, UpdateOwnProfileDto } from './dto/auth.dto';
 import { effectivePermissions } from './effective-permissions';
 import { employeeAccess } from './employee-access';
+import { TwoFactorService } from './two-factor.service';
 
 type SessionContext = { userAgent?: string; ipAddress?: string };
 type SocialProfile = { provider: string; externalId: string; email?: string | null; firstName?: string | null; lastName?: string | null; phone?: string | null; avatarUrl?: string | null; metadata?: Record<string, unknown> };
@@ -20,6 +21,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
+    private readonly twoFactor: TwoFactorService,
   ) {}
 
   async access(userId: string) {
@@ -71,6 +73,12 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email.trim().toLowerCase() } });
     if (!user || !(await bcrypt.compare(dto.password, user.password))) throw new UnauthorizedException('Неверный email или пароль');
     if (!user.isActive) throw new UnauthorizedException('Учётная запись заблокирована');
+    if (user.twoFactorEnabled) return { requiresTwoFactor: true, challengeToken: await this.twoFactor.challenge(user.id) };
+    return { user: this.publicUser(user), ...(await this.issueTokens(user.id, user.role, context)) };
+  }
+
+  async completeTwoFactor(dto: TwoFactorLoginDto, context: SessionContext = {}) {
+    const user = await this.twoFactor.completeLogin(dto.challengeToken, dto.code, dto.recoveryCode);
     return { user: this.publicUser(user), ...(await this.issueTokens(user.id, user.role, context)) };
   }
 
@@ -308,6 +316,7 @@ export class AuthService {
       notificationPreferences: user.notificationPreferences || { email: true, push: true, chat: true },
       forcePasswordChange: user.forcePasswordChange,
       passwordChangedAt: user.passwordChangedAt,
+      twoFactorEnabled: user.twoFactorEnabled === true,
       avatarUrl: user.avatarStorageKey ? this.avatarUrl(user.id, user.avatarStorageKey) : null,
     };
   }

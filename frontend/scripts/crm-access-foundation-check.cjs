@@ -67,6 +67,22 @@ async function main() {
     resolve({ accessToken: 'old-refreshed', refreshToken: 'old-refresh' }); await request;
     assert.equal(f.api.token.value, 'new-login'); assert.equal(f.api.user.value.id, 'new-user');
   });
+  await check('two-factor challenge does not create or persist a workspace session', async () => {
+    const f = sessionHarness(() => ({ requiresTwoFactor:true, challengeToken:'synthetic-challenge' }));
+    f.api.logout();
+    const result = await f.api.login('employee@example.test', 'synthetic-password');
+    assert.equal(result.requiresTwoFactor, true); assert.equal(result.challengeToken, 'synthetic-challenge');
+    assert.equal(f.api.token.value, ''); assert.equal(f.api.refreshToken.value, ''); assert.equal(f.api.user.value, null);
+    assert.equal(f.storage.get('sarkisian-workspace-token'), undefined);
+    assert.equal(f.calls.length, 1); assert.equal(f.calls[0].url, '/auth/login');
+  });
+  await check('two-factor completion sends only challenge and selected code type', async () => {
+    const f = sessionHarness(() => ({ accessToken:'verified-access', refreshToken:'verified-refresh', user:{ id:'mock-user', role:'ADMIN' } }));
+    await f.api.completeTwoFactor('synthetic-challenge', 'ABC234', true);
+    assert.equal(f.calls[0].url, '/auth/login/two-factor');
+    assert.deepEqual(JSON.parse(JSON.stringify(f.calls[0].options.body)), { challengeToken:'synthetic-challenge', recoveryCode:'ABC234' });
+    assert.equal(f.api.token.value, 'verified-access'); assert.equal(f.api.user.value.role, 'ADMIN');
+  });
   for (const file of ['components/crm/CrmEmployeeAccessReview.vue', 'components/crm/CrmShell.vue', 'components/workspace/SystemWorkspacePage.vue', 'pages/crm/settings/departments.vue', 'pages/crm/login.vue']) {
     await check(`${file}: script/template compile`, () => {
       const { descriptor, errors } = parse(fs.readFileSync(path.join(root, file), 'utf8'), { filename: file });

@@ -509,6 +509,17 @@
     font-size: var(--crm-type-caption) !important;
   }
 
+  html[data-crm-ui] .profile-drawer .two-factor-enabled {display:flex;align-items:center;gap:8px;color:var(--crm-success);}
+  html[data-crm-ui] .profile-drawer :is(.two-factor-setup,.two-factor-recovery) {display:grid;gap:14px;margin-top:16px;}
+  html[data-crm-ui] .profile-drawer .two-factor-secret {display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--crm-line);border-radius:12px;background:var(--crm-tint);}
+  html[data-crm-ui] .profile-drawer .two-factor-secret code {flex:1;min-width:0;overflow-wrap:anywhere;color:var(--crm-ink);}
+  html[data-crm-ui] .profile-drawer .two-factor-actions {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;}
+  html[data-crm-ui] .profile-drawer .two-factor-actions > * {min-width:0;}
+  html[data-crm-ui] .profile-drawer .two-factor-recovery {padding:16px;border:1px solid var(--crm-line);border-radius:12px;background:var(--crm-tint);}
+  html[data-crm-ui] .profile-drawer .two-factor-recovery > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  html[data-crm-ui] .profile-drawer .two-factor-recovery code {padding:8px;text-align:center;border-radius:8px;background:var(--crm-surface);color:var(--crm-ink);}
+  html[data-crm-ui] .profile-drawer .two-factor-recovery p {margin:0;color:var(--crm-muted);}
+
   html[data-crm-ui] :is(.crm-brand,.crm-login-brand) .crm-brand-mark {
     display: block !important;
     flex: 0 0 38px;

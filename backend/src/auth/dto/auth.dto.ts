@@ -17,6 +17,22 @@ export class RefreshTokenDto {
   @IsString() refreshToken!: string;
 }
 
+export class TwoFactorCodeDto {
+  @IsString() @Matches(/^\d{6}$/) code!: string;
+}
+
+export class TwoFactorLoginDto {
+  @IsString() @MinLength(20) challengeToken!: string;
+  @IsOptional() @IsString() @Matches(/^\d{6}$/) code?: string;
+  @IsOptional() @IsString() @Matches(/^[A-Z2-7]{10}$/i) recoveryCode?: string;
+}
+
+export class DisableTwoFactorDto {
+  @IsString() password!: string;
+  @IsOptional() @IsString() @Matches(/^\d{6}$/) code?: string;
+  @IsOptional() @IsString() @Matches(/^[A-Z2-7]{10}$/i) recoveryCode?: string;
+}
+
 export class UpdateOwnProfileDto {
   @IsOptional() @IsString() @Length(2, 2) country?: string;
   @IsOptional() @IsString() @Length(1, 100) city?: string;

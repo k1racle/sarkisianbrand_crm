@@ -2,7 +2,7 @@ import { AuthService } from './auth.service';
 
 describe('Workspace effective access', () => {
   const prisma: any = { user: { findUnique: jest.fn() }, rolePermission: { findMany: jest.fn() }, userPermission: { findMany: jest.fn() } };
-  const service = new AuthService(prisma, {} as any, {} as any);
+  const service = new AuthService(prisma, {} as any, {} as any, {} as any);
   beforeEach(() => jest.resetAllMocks());
   it('uses the current database role and removes personal DENY after ALLOW', async () => {
     prisma.user.findUnique.mockResolvedValue({ role: 'CONTENT_MANAGER', isActive: true });

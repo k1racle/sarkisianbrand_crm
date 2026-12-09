@@ -3,14 +3,19 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { AuthService } from './auth.service';
-import { ChangePasswordDto, CompletePasswordResetDto, LoginDto, RefreshTokenDto, RegisterDto, RequestProfileChangeDto, UpdateOwnProfileDto } from './dto/auth.dto';
+import { ChangePasswordDto, CompletePasswordResetDto, DisableTwoFactorDto, LoginDto, RefreshTokenDto, RegisterDto, RequestProfileChangeDto, TwoFactorCodeDto, TwoFactorLoginDto, UpdateOwnProfileDto } from './dto/auth.dto';
+import { TwoFactorService } from './two-factor.service';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
+import { internalWorkspaceRoles } from './workspace-role-catalog';
+import { Permissions } from '../common/decorators/permissions.decorator';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(private readonly auth: AuthService, private readonly twoFactor: TwoFactorService) {}
   @Post('logout')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
@@ -27,6 +32,31 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Вход' })
   login(@Body() dto: LoginDto, @Req() request: any) { return this.auth.login(dto, this.context(request)); }
+
+  @Post('login/two-factor')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  loginTwoFactor(@Body() dto: TwoFactorLoginDto, @Req() request: any) { return this.auth.completeTwoFactor(dto, this.context(request)); }
+
+  @Post('profile/two-factor/setup')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(...internalWorkspaceRoles)
+  @Permissions('crm.read')
+  setupTwoFactor(@Req() request: any) { return this.twoFactor.setup(request.user.sub); }
+
+  @Post('profile/two-factor/enable')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(...internalWorkspaceRoles)
+  @Permissions('crm.read')
+  enableTwoFactor(@Req() request: any, @Body() dto: TwoFactorCodeDto) { return this.twoFactor.enable(request.user.sub, dto.code); }
+
+  @Post('profile/two-factor/disable')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(...internalWorkspaceRoles)
+  @Permissions('crm.read')
+  @HttpCode(HttpStatus.OK)
+  disableTwoFactor(@Req() request: any, @Body() dto: DisableTwoFactorDto) { return this.twoFactor.disable(request.user.sub, dto.password, dto.code, dto.recoveryCode); }
 
   @Get('me')
   @ApiBearerAuth()

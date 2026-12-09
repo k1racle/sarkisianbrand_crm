@@ -36,7 +36,7 @@ function fixture() {
     $transaction: jest.fn().mockImplementation(callback => callback(tx)),
   };
   const jwt = { signAsync: jest.fn() };
-  const service = new AuthService(db as any, jwt as any, { get: jest.fn() } as any);
+  const service = new AuthService(db as any, jwt as any, { get: jest.fn() } as any, {} as any);
   return { service, db, tx, token, jwt };
 }
 

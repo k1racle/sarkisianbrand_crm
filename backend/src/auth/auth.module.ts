@@ -8,6 +8,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { PasswordResetRequestController } from './password-reset-request.controller';
 import { CrmReadAccess } from '../crm/read-access';
 import { CompanyScopeGuard } from '../common/guards/company-scope.guard';
+import { TwoFactorService } from './two-factor.service';
 
-@Module({ imports: [JwtModule.register({}), NotificationsModule], controllers: [AuthController, PasswordResetRequestController], providers: [AuthService, JwtAuthGuard, OptionalJwtAuthGuard, CrmReadAccess, CompanyScopeGuard], exports: [AuthService, JwtModule, JwtAuthGuard, OptionalJwtAuthGuard, CrmReadAccess, CompanyScopeGuard] })
+@Module({ imports: [JwtModule.register({}), NotificationsModule], controllers: [AuthController, PasswordResetRequestController], providers: [AuthService, TwoFactorService, JwtAuthGuard, OptionalJwtAuthGuard, CrmReadAccess, CompanyScopeGuard], exports: [AuthService, JwtModule, JwtAuthGuard, OptionalJwtAuthGuard, CrmReadAccess, CompanyScopeGuard] })
 export class AuthModule {}

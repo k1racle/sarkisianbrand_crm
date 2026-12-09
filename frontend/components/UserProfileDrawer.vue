@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, Camera, Check, Laptop, LoaderCircle, LockKeyhole, MapPin, ShieldCheck, Trash2, UserRound, X } from '@lucide/vue';
+import { Bell, Camera, Check, Copy, Laptop, LoaderCircle, LockKeyhole, MapPin, ShieldCheck, Trash2, UserRound, X } from '@lucide/vue';
 import { normalizeMediaImageUrl } from '~/shared/product-images';
 
 const props = defineProps<{ mode: 'workspace' | 'b2b' }>();
@@ -7,6 +7,7 @@ const config = useRuntimeConfig();
 const workspace = useWorkspaceSession();
 const b2b = useB2BSession();
 const { isOpen, closeProfile } = useUserProfilePanel();
+const { copyText } = useContextMenu();
 const tab = ref('profile');
 const profileTabs = [['profile', 'Профиль'], ['security', 'Безопасность'], ['notifications', 'Уведомления']] as const;
 const profile = ref<any>(null);
@@ -19,9 +20,13 @@ const photoFailed = ref(false);
 const basic = reactive({ city: '', country: 'RU', timezone: 'Europe/Moscow' });
 const requested = reactive({ firstName: '', lastName: '', phone: '' });
 const passwords = reactive({ currentPassword: '', newPassword: '', repeatPassword: '' });
+const twoFactorSetup = ref<any>(null);
+const twoFactorCode = ref('');
+const recoveryCodes = ref<string[]>([]);
+const twoFactorDisable = reactive({ password: '', code: '', recoveryMode: false });
 const notifications = reactive({ email: true, push: true, chat: true });
 const baseline = reactive({ basic: '', requested: '', notifications: '' });
-const dirty = computed(() => Boolean(profile.value) && (JSON.stringify(basic) !== baseline.basic || JSON.stringify(requested) !== baseline.requested || JSON.stringify(notifications) !== baseline.notifications || Object.values(passwords).some(Boolean)));
+const dirty = computed(() => Boolean(profile.value) && (JSON.stringify(basic) !== baseline.basic || JSON.stringify(requested) !== baseline.requested || JSON.stringify(notifications) !== baseline.notifications || Object.values(passwords).some(Boolean) || Boolean(twoFactorCode.value || twoFactorDisable.password || twoFactorDisable.code)));
 const currentUserId = computed(() => props.mode === 'workspace' ? workspace.user.value?.id : b2b.user.value?.id);
 let loadGeneration = 0;
 const { panel, keyboard } = useCatalogDialog(computed(() => isOpen.value), tryClose);
@@ -103,6 +108,29 @@ async function changePassword() {
     await navigateTo(props.mode === 'workspace' ? '/workspace-login' : '/b2b-login');
   });
 }
+
+async function startTwoFactor() {
+  await act(async () => {
+    twoFactorSetup.value = await request('/auth/profile/two-factor/setup', { method:'POST' });
+    recoveryCodes.value = []; twoFactorCode.value = '';
+  });
+}
+async function enableTwoFactor() {
+  await act(async () => {
+    const result = await request('/auth/profile/two-factor/enable', { method:'POST', body:{ code:twoFactorCode.value } });
+    recoveryCodes.value = result.recoveryCodes || [];
+    twoFactorSetup.value = null; twoFactorCode.value = '';
+    await load(false); showNotice('Двухфакторная защита включена');
+  });
+}
+async function disableTwoFactor() {
+  await act(async () => {
+    await request('/auth/profile/two-factor/disable', { method:'POST', body:{ password:twoFactorDisable.password, ...(twoFactorDisable.recoveryMode ? { recoveryCode:twoFactorDisable.code.toUpperCase() } : { code:twoFactorDisable.code }) } });
+    workspace.logout(); closeProfile();
+    await navigateTo('/crm/login');
+  });
+}
+function copyRecoveryCodes() { copyText(recoveryCodes.value.join('\n'), 'Резервные коды скопированы'); }
 
 async function uploadAvatar(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0];
@@ -209,6 +237,26 @@ watch([loading, error], async () => {
                 </section>
               </template>
               <template v-else-if="tab === 'security'">
+                <section v-if="mode === 'workspace'" class="profile-section two-factor-settings">
+                  <div class="section-title"><div><h3>Двухфакторная защита</h3><p>После пароля потребуется код из authenticator-приложения.</p></div><ShieldCheck :size="18" /></div>
+                  <template v-if="profile.twoFactorEnabled">
+                    <p class="two-factor-enabled"><Check :size="16" /> Защита включена. Отключение завершит все активные сессии.</p>
+                    <div class="field-grid single">
+                      <label><span>Текущий пароль</span><input v-model="twoFactorDisable.password" class="crm-input" type="password" autocomplete="current-password" /></label>
+                      <label><span>{{ twoFactorDisable.recoveryMode ? 'Резервный код' : 'Текущий код из приложения' }}</span><input v-model.trim="twoFactorDisable.code" class="crm-input" :inputmode="twoFactorDisable.recoveryMode ? 'text' : 'numeric'" :maxlength="twoFactorDisable.recoveryMode ? 10 : 6" autocomplete="off" /></label>
+                    </div>
+                    <div class="two-factor-actions"><button type="button" class="crm-button" :disabled="saving" @click="twoFactorDisable.recoveryMode = !twoFactorDisable.recoveryMode; twoFactorDisable.code = ''">{{ twoFactorDisable.recoveryMode ? 'Использовать код приложения' : 'Использовать резервный код' }}</button><button type="button" class="crm-button danger" :disabled="saving || !twoFactorDisable.password || !twoFactorDisable.code" @click="disableTwoFactor">Отключить защиту</button></div>
+                  </template>
+                  <button v-else-if="!twoFactorSetup" type="button" class="crm-button crm-button--primary" :disabled="saving" @click="startTwoFactor">Настроить двухфакторную защиту</button>
+                  <div v-else class="two-factor-setup">
+                    <p>Добавьте учётную запись в приложение по ссылке или введите ключ вручную. Ключ показывается только на этом шаге.</p>
+                    <a class="crm-button" :href="twoFactorSetup.otpauthUrl">Открыть authenticator-приложение</a>
+                    <div class="two-factor-secret"><code>{{ twoFactorSetup.secret }}</code><button type="button" class="crm-button crm-button--icon" aria-label="Копировать ключ настройки" @click="copyText(twoFactorSetup.secret, 'Ключ настройки скопирован')"><Copy :size="16" /></button></div>
+                    <label><span>Код из приложения</span><input v-model.trim="twoFactorCode" class="crm-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" /></label>
+                    <div class="two-factor-actions"><button type="button" class="crm-button" :disabled="saving" @click="twoFactorSetup = null; twoFactorCode = ''">Отменить</button><button type="button" class="crm-button crm-button--primary" :disabled="saving || !/^\d{6}$/.test(twoFactorCode)" @click="enableTwoFactor">Включить защиту</button></div>
+                  </div>
+                  <div v-if="recoveryCodes.length" class="two-factor-recovery"><strong>Сохраните резервные коды</strong><p>Каждый код можно использовать один раз. После закрытия профиля показать их снова нельзя.</p><div><code v-for="code in recoveryCodes" :key="code">{{ code }}</code></div><button type="button" class="crm-button" @click="copyRecoveryCodes"><Copy :size="16" /> Скопировать коды</button></div>
+                </section>
                 <section data-v-ui-6d8134092fd8 class="profile-section">
                   <div data-v-ui-6d8134092fd8 class="section-title"><div data-v-ui-6d8134092fd8><h3 data-v-ui-6d8134092fd8>Смена пароля</h3><p data-v-ui-6d8134092fd8>После смены пароля вход будет завершён на всех устройствах.</p></div></div>
                   <div data-v-ui-6d8134092fd8 class="field-grid single"><label data-v-ui-6d8134092fd8><span data-v-ui-6d8134092fd8>Текущий пароль</span><input class="crm-input" data-v-ui-6d8134092fd8 v-model="passwords.currentPassword" type="password" autocomplete="current-password" /></label><label data-v-ui-6d8134092fd8><span data-v-ui-6d8134092fd8>Новый пароль</span><input class="crm-input" data-v-ui-6d8134092fd8 v-model="passwords.newPassword" type="password" autocomplete="new-password" placeholder="Не менее 10 символов, буквы и цифры" /></label><label data-v-ui-6d8134092fd8><span data-v-ui-6d8134092fd8>Повторите новый пароль</span><input class="crm-input" data-v-ui-6d8134092fd8 v-model="passwords.repeatPassword" type="password" autocomplete="new-password" /></label></div>

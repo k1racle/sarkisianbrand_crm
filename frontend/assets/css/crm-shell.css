@@ -153,6 +153,8 @@
   .crm-login-card .crm-primary-button { margin-top:24px; }
   .crm-login-card small { display:block; margin-top:18px; text-align:center; font-size:var(--crm-type-caption); line-height:1.5; color:var(--crm-muted); }
   .crm-login-card .crm-login-error { color:var(--crm-danger); }
+  .crm-login-code-mode { min-height:44px; padding:8px; border:0; background:transparent; color:var(--crm-accent-ink); cursor:pointer; }
+  .crm-login-code-mode:hover { text-decoration:underline; }
   .crm-login-install { display:flex; flex-direction:column; align-items:center; gap:12px; font-size:var(--crm-type-body); color:var(--crm-muted); }
   .crm-login-install a { display:flex; gap:8px; align-items:center; min-height:44px; }
   /* Work actions, not installation, carry the primary accent. Danger remains red. */

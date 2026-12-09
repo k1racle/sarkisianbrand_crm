@@ -7,6 +7,7 @@ import { SmtpMailService } from '../notifications/smtp-mail.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { CompanyScopeGuard } from '../common/guards/company-scope.guard';
+import { IntegrationOperationsService } from './integration-operations.service';
 
 describe('SMTP acceptance: loopback HTTP contract', () => {
   let app: INestApplication, base: string;
@@ -14,7 +15,7 @@ describe('SMTP acceptance: loopback HTTP contract', () => {
   beforeAll(async () => {
     const module = await Test.createTestingModule({
       controllers: [SystemSettingsController],
-      providers: [{ provide: SystemSettingsService, useValue: {} }, { provide: DepartmentsService, useValue: {} }, { provide: SmtpMailService, useValue: smtp }],
+      providers: [{ provide: SystemSettingsService, useValue: {} }, { provide: DepartmentsService, useValue: {} }, { provide: SmtpMailService, useValue: smtp }, { provide: IntegrationOperationsService, useValue: {} }],
     }).overrideGuard(JwtAuthGuard).useValue({ canActivate: () => true })
       .overrideGuard(RolesGuard).useValue({ canActivate: () => true })
       .overrideGuard(CompanyScopeGuard).useValue({ canActivate: () => true }).compile();

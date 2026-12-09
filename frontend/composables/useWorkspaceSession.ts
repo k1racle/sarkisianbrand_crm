@@ -12,7 +12,10 @@ export type WorkspaceUser = {
   city?: string | null;
   country?: string | null;
   forcePasswordChange?: boolean;
+  twoFactorEnabled?: boolean;
 };
+type WorkspaceLoginResult = { accessToken: string; refreshToken: string; user: WorkspaceUser };
+export type WorkspaceLoginChallenge = { requiresTwoFactor: true; challengeToken: string };
 
 const storageKeys = {
   token: 'sarkisian-workspace-token',
@@ -57,14 +60,7 @@ export function useWorkspaceSession() {
 
   function persist(force = false, expectedRefresh?: string) { return import.meta.client ? browser.persist(force, expectedRefresh) : true; }
 
-  async function login(email: string, password: string) {
-    hydrate(); syncStoredSession();
-    const actor = generation.value;
-    const result = await $fetch<{ accessToken: string; refreshToken: string; user: WorkspaceUser }>('/auth/login', {
-      baseURL: config.public.apiBase,
-      method: 'POST',
-      body: { email, password },
-    });
+  function acceptLogin(result: WorkspaceLoginResult, actor: number) {
     syncStoredSession();
     if (generation.value !== actor) throw new Error('Сессия изменилась. Повторите вход.');
     if (!internalRoles.has(result.user.role)) throw new Error('Для этой учётной записи предназначен клиентский кабинет');
@@ -77,6 +73,32 @@ export function useWorkspaceSession() {
     sessionError.value = '';
     hydrated.value = true; persist(true);
     return result.user;
+  }
+
+  async function login(email: string, password: string): Promise<WorkspaceUser | WorkspaceLoginChallenge> {
+    hydrate(); syncStoredSession();
+    const actor = generation.value;
+    const result = await $fetch<WorkspaceLoginResult | WorkspaceLoginChallenge>('/auth/login', {
+      baseURL: config.public.apiBase,
+      method: 'POST',
+      body: { email, password },
+    });
+    if ('requiresTwoFactor' in result) {
+      if (generation.value !== actor) throw new Error('Сессия изменилась. Повторите вход.');
+      return result;
+    }
+    return acceptLogin(result, actor);
+  }
+
+  async function completeTwoFactor(challengeToken: string, code: string, recovery = false) {
+    hydrate(); syncStoredSession();
+    const actor = generation.value;
+    const result = await $fetch<WorkspaceLoginResult>('/auth/login/two-factor', {
+      baseURL: config.public.apiBase,
+      method: 'POST',
+      body: { challengeToken, ...(recovery ? { recoveryCode: code.toUpperCase() } : { code }) },
+    });
+    return acceptLogin(result, actor);
   }
 
   async function refresh() {
@@ -187,5 +209,5 @@ export function useWorkspaceSession() {
     return { revoked };
   }
 
-  return { token, refreshToken, user, hydrated, generation, logoutWarning, sessionError, syncStoredSession, storageKey: browser.storageKey, hydrate, persist, login, refresh, request, restoreUser, logout, endSession };
+  return { token, refreshToken, user, hydrated, generation, logoutWarning, sessionError, syncStoredSession, storageKey: browser.storageKey, hydrate, persist, login, completeTwoFactor, refresh, request, restoreUser, logout, endSession };
 }
