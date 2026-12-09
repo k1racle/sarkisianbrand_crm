@@ -74,6 +74,7 @@ const brands: Record<string, Brand> = {
     src: '/storefront/icons/yandex-id.svg',
     label: 'Яндекс ID',
   },
+  QNAP: { src: '', label: 'QN' },
 };
 
 const brand = computed(() => brands[props.provider]);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, CheckCircle2, ChevronRight, CircleAlert, Copy, ExternalLink, KeyRound, RefreshCw, Save, Search, X } from '@lucide/vue';
+import { Check, CheckCircle2, ChevronRight, CircleAlert, Copy, ExternalLink, HardDrive, KeyRound, RefreshCw, Save, Search, X } from '@lucide/vue';
 
 const props = withDefaults(defineProps<{ coursePaymentsOnly?: boolean }>(), { coursePaymentsOnly: false });
 const config = useRuntimeConfig();
@@ -49,6 +49,7 @@ const categories = [
   { id: 'FISCAL', label: 'Онлайн-касса' },
   { id: 'COMMUNICATION', label: 'Сообщения' },
   { id: 'BOT', label: 'Боты' },
+  { id: 'STORAGE', label: 'Хранилище' },
 ];
 const audienceLabels: Record<string, string> = { EMPLOYEE: 'Сотрудники', B2C: 'B2C', B2B: 'B2B' };
 const statusLabels: Record<string, string> = {
@@ -196,6 +197,7 @@ async function testCurrent() {
       CDEK: '/shipping/cdek/test',
       OZON_SELLER: '/marketplaces/ozon/test-connection',
       WILDBERRIES: '/marketplaces/wildberries/fbs/test-connection',
+      NAS_WEBDAV: '/crm/drive/nas/test',
     };
     const endpoint = connectionEndpoints[updated.key];
     if (endpoint) {
@@ -253,6 +255,16 @@ async function retryOperation() {
   } catch (reason: any) {
     error.value = reason?.data?.message || 'Повтор не подтверждён. Откройте технический журнал для сверки';
   } finally { retryingOperation.value = ''; }
+}
+async function migrateNas() {
+  if (!selected.value || selected.value.key !== 'NAS_WEBDAV' || selected.value.status !== 'CONNECTED' || saving.value || dirty.value) return;
+  if (!window.confirm('Скопировать существующие локальные файлы CRM на NAS? Оригиналы останутся на сервере для отката. Операция обрабатывает до 100 файлов за запуск.')) return;
+  saving.value = true; error.value = '';
+  try {
+    const result = await $fetch<any>('/crm/drive/nas/migrate', { baseURL:config.public.apiBase, method:'POST', headers:headers.value, body:{ confirm:true } });
+    flash(`Скопировано файлов: ${result.processed}. Осталось: ${result.remaining}`);
+  } catch (reason: any) { error.value = reason?.data?.message || 'Копирование на NAS не завершено'; }
+  finally { saving.value = false; }
 }
 async function quickToggle(item: any) {
   const updated = await $fetch<any>(`/system-settings/integrations/${item.key}`, {
@@ -320,6 +332,7 @@ onMounted(async () => {
         <header data-v-ui-1e872dee0e70><IntegrationBrandLogo :provider="selected.provider" :size="42" /><div data-v-ui-1e872dee0e70><p data-v-ui-1e872dee0e70 class="kicker">{{ categoryLabels[selected.category] }}</p><h2 data-v-ui-1e872dee0e70>{{ selected.name }}</h2><small data-v-ui-1e872dee0e70 v-if="selected.audience">Аудитория: {{ audienceLabels[selected.audience] }}</small></div><button data-v-ui-1e872dee0e70 type="button" class="close crm-button crm-button--icon" aria-label="Закрыть интеграцию" @click="close"><X data-v-ui-1e872dee0e70 :size="18" /></button></header>
         <div data-v-ui-1e872dee0e70 class="drawer-scroll admin-dialog-body">
           <p data-v-ui-1e872dee0e70 class="drawer-description">{{ selected.description }}</p>
+          <p v-if="selected.key === 'NAS_WEBDAV'" class="drawer-description">Используйте отдельную папку и служебную учётную запись только с доступом к ней. Подключение требует HTTPS и разрешённых внешних вызовов. После успешной проверки можно скопировать старые файлы; серверные оригиналы сохраняются.</p>
           <p v-if="selected.key === 'ROBOKASSA'" class="drawer-description">Укажите рабочие и тестовые пароли № 1 и № 2 одного магазина из личного кабинета Робокассы. Тестовые пароли должны отличаться от рабочих. В каждом режиме используется своя пара; для рабочего режима нужны обе пары.</p>
           <p v-if="paymentResultUrl" class="drawer-description">Адрес уведомлений об оплате: <strong>{{ paymentResultUrl }}</strong> <button class="crm-button" type="button" @click="copyText(paymentResultUrl, 'Адрес уведомлений скопирован')">Копировать</button>. Проверка заполнения не подтверждает, что платёж и чек работают.</p>
           <p v-if="['ROBOKASSA','TBANK'].includes(selected.key)" class="drawer-description">Для продажи курсов укажите данные ИП и параметры чека, согласованные с бухгалтером. Проверьте, что этот терминал и касса оформлены на указанного ИП. Пока данные не заполнены и не сверены, оплата курсов через этот способ недоступна.</p>
@@ -347,7 +360,7 @@ onMounted(async () => {
           <div data-v-ui-1e872dee0e70 v-if="selected.lastTestMessage" class="last-check" :data-status="selected.status"><CircleAlert v-if="selected.status==='ERROR'" :size="17"/><CheckCircle2 v-else data-v-ui-1e872dee0e70 :size="17" /><span data-v-ui-1e872dee0e70><b data-v-ui-1e872dee0e70>Последняя проверка</b><small data-v-ui-1e872dee0e70>{{ selected.lastTestMessage }}<template v-if="selected.lastTestAt"> · {{ new Date(selected.lastTestAt).toLocaleString('ru-RU') }}</template></small></span></div>
           <p data-v-ui-1e872dee0e70 v-if="error" class="form-error"><CircleAlert data-v-ui-1e872dee0e70 :size="15" /> {{ error }}</p>
         </div>
-        <footer data-v-ui-1e872dee0e70><button v-if="retryableOperation" type="button" class="crm-button" :disabled="saving || dirty || !!retryingOperation" :title="dirty ? 'Сначала сохраните или закройте изменения настроек' : 'Повторить безопасную операцию'" @click="retryOperation"><RefreshCw :size="15" /> {{ retryingOperation ? 'Ставим в очередь…' : 'Повторить операцию' }}</button><button class="crm-button crm-button--refresh" data-v-ui-1e872dee0e70 v-if="selected.key === 'ONE_C'" type="button" :disabled="saving" @click="runOneCExchange"><RefreshCw data-v-ui-1e872dee0e70 :size="15" /> Запустить обмен</button><button class="crm-button" data-v-ui-1e872dee0e70 type="button" :disabled="saving" @click="testCurrent"><Check data-v-ui-1e872dee0e70 :size="15" /> {{ ['ONE_C', 'CDEK', 'OZON_SELLER', 'WILDBERRIES'].includes(selected.key) ? 'Проверить подключение' : 'Проверить заполнение' }}</button><button data-v-ui-1e872dee0e70 class="primary crm-button crm-button--primary" type="submit" :disabled="saving"><Save data-v-ui-1e872dee0e70 :size="15" /> {{ saving ? 'Сохраняем…' : 'Сохранить' }}</button></footer>
+        <footer data-v-ui-1e872dee0e70><button v-if="selected.key === 'NAS_WEBDAV' && selected.status === 'CONNECTED'" type="button" class="crm-button" :disabled="saving || dirty" title="Скопировать до 100 локальных файлов на NAS" @click="migrateNas"><HardDrive :size="15" /> Перенести существующие</button><button v-if="retryableOperation" type="button" class="crm-button" :disabled="saving || dirty || !!retryingOperation" :title="dirty ? 'Сначала сохраните или закройте изменения настроек' : 'Повторить безопасную операцию'" @click="retryOperation"><RefreshCw :size="15" /> {{ retryingOperation ? 'Ставим в очередь…' : 'Повторить операцию' }}</button><button class="crm-button crm-button--refresh" data-v-ui-1e872dee0e70 v-if="selected.key === 'ONE_C'" type="button" :disabled="saving" @click="runOneCExchange"><RefreshCw data-v-ui-1e872dee0e70 :size="15" /> Запустить обмен</button><button class="crm-button" data-v-ui-1e872dee0e70 type="button" :disabled="saving" @click="testCurrent"><Check data-v-ui-1e872dee0e70 :size="15" /> {{ ['ONE_C', 'CDEK', 'OZON_SELLER', 'WILDBERRIES', 'NAS_WEBDAV'].includes(selected.key) ? 'Проверить подключение' : 'Проверить заполнение' }}</button><button data-v-ui-1e872dee0e70 class="primary crm-button crm-button--primary" type="submit" :disabled="saving"><Save data-v-ui-1e872dee0e70 :size="15" /> {{ saving ? 'Сохраняем…' : 'Сохранить' }}</button></footer>
       </form>
     </aside></Teleport>
     <div data-v-ui-1e872dee0e70 v-if="notice" class="integration-toast">{{ notice }}</div>

@@ -15,6 +15,8 @@ const crmSalesRoles = ['ADMIN', 'MANAGER_B2B', 'MANAGER_SALES', 'SUPERVISOR', 'E
 @Roles(...internalWorkspaceRoles)
 export class CrmDriveController {
   constructor(private readonly drive: CrmDriveService) {}
+  @Post('drive/nas/test') @Roles('ADMIN') @Permissions('system.manage') testNas() { return this.drive.testNas(); }
+  @Post('drive/nas/migrate') @Roles('ADMIN') @Permissions('system.manage') migrateNas(@Body() body: { confirm?: boolean }) { return this.drive.copyLocalToNas(body?.confirm === true); }
   @Get('drive') @Header('Cache-Control', 'private, no-store') @Permissions('crm.read') list(@Query() dto: DriveListDto, @Req() req: any) { return this.drive.list(dto, req.user.sub); }
   @Post('drive/folders') @Permissions('crm.write') folder(@Body() dto: DriveFolderDto, @Req() req: any) { return this.drive.createFolder(dto, req.user.sub); }
   @Post('drive/upload') @Permissions('crm.write')

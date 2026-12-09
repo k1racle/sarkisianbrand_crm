@@ -222,6 +222,17 @@ export const integrationDefinitions: IntegrationDefinition[] = [
     ],
   },
   {
+    key: 'NAS_WEBDAV', provider: 'QNAP', name: 'Файлы CRM на QNAP NAS', category: IntegrationCategory.STORAGE,
+    description: 'Новые файлы CRM сохраняются в выделенную папку QNAP через WebDAV по HTTPS. Скачивание остаётся внутри проверки прав CRM. Существующие файлы копируются только отдельной подтверждённой операцией.',
+    documentationUrl: 'https://www.qnap.com/en-us/knowledgebase',
+    fields: [
+      { key: 'baseUrl', label: 'Адрес WebDAV QNAP', type: 'url', required: true, placeholder: 'https://files.example.ru/webdav' },
+      { key: 'remotePath', label: 'Выделенная папка на NAS', type: 'text', required: true, placeholder: '/CRM-Files' },
+      { key: 'username', label: 'Служебный пользователь NAS', type: 'text', required: true },
+      { key: 'password', label: 'Пароль служебного пользователя', type: 'secret', required: true },
+    ],
+  },
+  {
     key: 'SMS_AERO', provider: 'SMS_AERO', name: 'SMS Aero', category: IntegrationCategory.COMMUNICATION,
     description: 'Отправка SMS через SMS Aero и одноразовые коды подписи партнёрских документов. Требуются включённая интеграция и внешние запросы на проверенном стенде.',
     documentationUrl: 'https://smsaero.ru/integration/documentation/api/',

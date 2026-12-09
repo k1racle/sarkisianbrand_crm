@@ -9,8 +9,9 @@ import { CrmReadAccess } from './read-access';
 import { driveReadPermission, driveWhere, DriveReadPermission, DriveWritePermission } from './drive-access';
 import { recordCrmChange } from './history';
 import { DriveFolderDto, DriveListDto, DriveLocationDto, DriveUpdateDto, DRIVE_MAX_BYTES } from './drive.dto';
+import { NasWebdavService } from './nas-webdav.service';
 
-export const driveSelect = { id: true, name: true, kind: true, scope: true, ownerId: true, parentId: true, mime: true, size: true, restricted: true, deletedAt: true, createdAt: true, updatedAt: true } as const;
+export const driveSelect = { id: true, name: true, kind: true, scope: true, ownerId: true, parentId: true, mime: true, size: true, storageBackend: true, restricted: true, deletedAt: true, createdAt: true, updatedAt: true } as const;
 export function driveName(value: string) {
   const name = String(value || '').normalize('NFC').trim();
   if (!name || name.length > 180 || /[\x00-\x1f\x7f/\\<>:"|?*]/.test(name) || /^\.+$/.test(name)) throw new BadRequestException('Название: от 1 до 180 символов, без слешей и специальных символов');
@@ -36,7 +37,7 @@ export function driveMime(name: string, buffer: Buffer) {
 
 @Injectable()
 export class CrmDriveService {
-  constructor(private readonly prisma: PrismaService, private readonly config: ConfigService, private readonly policies: CrmReadAccess) {}
+  constructor(private readonly prisma: PrismaService, private readonly config: ConfigService, private readonly policies: CrmReadAccess, private readonly nas?: NasWebdavService) {}
   private storageScope(actor: string, scope: string) { return scope === 'TEAM' ? { scope: 'TEAM' } : { scope: 'PERSONAL', ownerId: actor }; }
   private read<T>(operation: (db: Prisma.TransactionClient) => Promise<T>) {
     return this.prisma.$transaction(operation, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, timeout: 15000 });
@@ -105,19 +106,24 @@ export class CrmDriveService {
       return db.crmDriveNode.create({ data: { name: driveName(dto.name), kind: 'FOLDER', scope: dto.scope, ownerId: actor, parentId: dto.parentId || null }, select: driveSelect });
     });
   }
-  private async storeUpload<T>(file: any, save: (data: { name: string; mime: string; storageKey: string; size: number }) => Promise<T>) {
+  private async storeUpload<T>(file: any, save: (data: { name: string; mime: string; storageKey: string; size: number; storageBackend: string }) => Promise<T>) {
     if (!Buffer.isBuffer(file?.buffer) || !file.buffer.length || file.buffer.length > DRIVE_MAX_BYTES) throw new BadRequestException('Выберите непустой файл до 30 МиБ');
     // Browsers send UTF-8 multipart filenames; Multer exposes them as latin1.
     const raw = String(file.originalname || 'Файл');
     const decoded = Buffer.from(raw, 'latin1').toString('utf8');
     const name = driveName(decoded.includes('\ufffd') || /[^\u0000-\u00ff]/.test(raw) ? raw : decoded);
     const mime = driveMime(name, file.buffer), storageKey = randomUUID();
-    await mkdir(this.root(), { recursive: true });
+    const storageBackend = this.nas ? await this.nas.activeBackend() : 'LOCAL';
     const path = resolve(this.root(), storageKey);
-    await writeFile(path, file.buffer, { flag: 'wx', mode: 0o600 });
+    if (storageBackend === 'NAS_WEBDAV') await this.nas!.put(storageKey, file.buffer);
+    else { await mkdir(this.root(), { recursive: true }); await writeFile(path, file.buffer, { flag: 'wx', mode: 0o600 }); }
     try {
-      return await save({ name, mime, storageKey, size: file.buffer.length });
-    } catch (error) { await unlink(path).catch(() => undefined); throw error; }
+      return await save({ name, mime, storageKey, size: file.buffer.length, storageBackend });
+    } catch (error) {
+      if (storageBackend === 'NAS_WEBDAV') await this.nas!.remove(storageKey);
+      else await unlink(path).catch(() => undefined);
+      throw error;
+    }
   }
   private async assertQuota(db: Prisma.TransactionClient, actor: string, scope: string, size: number) {
     // Enforce the real quota, but never return usage of invisible records.
@@ -200,15 +206,34 @@ export class CrmDriveService {
       return { ok: true };
     });
   }
+  testNas() {
+    if (!this.nas) throw new BadRequestException('Подключение NAS недоступно');
+    return this.nas.test();
+  }
+  async copyLocalToNas(confirm: boolean) {
+    if (confirm !== true) throw new BadRequestException('Подтвердите копирование существующих файлов на NAS');
+    if (!this.nas || await this.nas.activeBackend() !== 'NAS_WEBDAV') throw new BadRequestException('Сначала включите и проверьте подключение NAS');
+    const rows = await this.prisma.crmDriveNode.findMany({ where: { kind:'FILE', storageBackend:'LOCAL', storageKey:{ not:null } }, select:{ id:true, storageKey:true }, orderBy:{ createdAt:'asc' }, take:100 });
+    let processed = 0;
+    for (const row of rows) {
+      if (!/^[a-f0-9-]{36}$/.test(row.storageKey || '')) throw new NotFoundException('Обнаружен некорректный storageKey; перенос остановлен');
+      const buffer = await readFile(resolve(this.root(), row.storageKey!)).catch(() => { throw new NotFoundException('Локальный файл недоступен; перенос остановлен'); });
+      await this.nas.put(row.storageKey!, buffer);
+      const updated = await this.prisma.crmDriveNode.updateMany({ where:{ id:row.id, storageBackend:'LOCAL' }, data:{ storageBackend:'NAS_WEBDAV' } });
+      processed += updated.count;
+    }
+    const remaining = await this.prisma.crmDriveNode.count({ where:{ kind:'FILE', storageBackend:'LOCAL' } });
+    return { processed, remaining, originalsRetained:true };
+  }
   async content(id: string, actor: string, permission: DriveReadPermission = 'crm.read') {
     const visible = () => this.read(async db => this.node(db, id, await this.access(db, actor, permission)));
     const node = await visible();
     if (node.kind !== 'FILE' || !/^[a-f0-9-]{36}$/.test(node.storageKey || '')) throw new NotFoundException('Файл не найден');
     let buffer: Buffer;
-    try { buffer = await readFile(resolve(this.root(), node.storageKey)); }
+    try { buffer = node.storageBackend === 'NAS_WEBDAV' ? await this.nas!.read(node.storageKey!) : await readFile(resolve(this.root(), node.storageKey)); }
     catch { throw new NotFoundException('Содержимое файла недоступно. Обратитесь к администратору.'); }
     const fresh = await visible(); // Access may have changed during disk I/O.
-    if (fresh.storageKey !== node.storageKey) throw new NotFoundException('Содержимое файла изменилось. Повторите запрос.');
+    if (fresh.storageKey !== node.storageKey || fresh.storageBackend !== node.storageBackend) throw new NotFoundException('Содержимое файла изменилось. Повторите запрос.');
     return { name: fresh.name, mime: fresh.mime, buffer };
   }
   // A file ID or a generic crm.write grant never authorizes access to its parent.

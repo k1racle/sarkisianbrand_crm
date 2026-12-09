@@ -99,7 +99,7 @@ check('search-by-program-operation-old-label-and-yo', () => {
   }
   assert.ok(!h.searchCrmNavigation(itemsFor('CONTENT_MANAGER'), 'заказы').length);
 });
-for (const file of ['components/crm/CrmShell.vue','components/crm/CrmAccessBoundary.vue','components/crm/CrmSectionNavigation.vue','components/workspace/PartnerWorkspacePage.vue','components/workspace/ChannelsWorkspacePage.vue','components/workspace/SystemWorkspacePage.vue','components/workspace/StoreWorkspacePage.vue','components/workspace/ReportsWorkspacePage.vue','pages/crm/tasks.vue']) check('compile:' + file, () => {
+for (const file of ['components/crm/CrmShell.vue','components/crm/CrmSavedViews.vue','components/crm/CrmAccessBoundary.vue','components/crm/CrmSectionNavigation.vue','components/workspace/PartnerWorkspacePage.vue','components/workspace/ChannelsWorkspacePage.vue','components/workspace/SystemWorkspacePage.vue','components/workspace/StoreWorkspacePage.vue','components/workspace/ReportsWorkspacePage.vue','pages/crm/tasks.vue']) check('compile:' + file, () => {
   const sfc = parse(read(file), { filename:file }); assert.deepEqual(sfc.errors, []);
   const script = compileScript(sfc.descriptor, { id:'crm-nav-contract' });
   const template = compileTemplate({ source:sfc.descriptor.template.content, filename:file, id:'crm-nav-contract', compilerOptions:{ bindingMetadata:script.bindings } });

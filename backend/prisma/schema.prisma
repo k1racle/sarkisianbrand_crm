@@ -216,6 +216,7 @@ enum IntegrationCategory {
   FISCAL
   COMMUNICATION
   BOT
+  STORAGE
 }
 
 enum IntegrationStatus {
@@ -2728,6 +2729,7 @@ model CrmDriveNode {
   parent      CrmDriveNode?  @relation("DriveTree", fields: [parentId], references: [id], onDelete: Restrict)
   children    CrmDriveNode[] @relation("DriveTree")
   storageKey  String?  @unique
+  storageBackend String @default("LOCAL")
   mime        String?
   size        Int     @default(0)
   deletedAt   DateTime?

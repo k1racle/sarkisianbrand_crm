@@ -1,0 +1,4 @@
+ALTER TYPE "IntegrationCategory" ADD VALUE 'STORAGE';
+
+ALTER TABLE "CrmDriveNode"
+ADD COLUMN "storageBackend" TEXT NOT NULL DEFAULT 'LOCAL';
