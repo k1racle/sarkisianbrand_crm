@@ -49,6 +49,9 @@ async function main() {
           const style = getComputedStyle(link), bounds = link.getBoundingClientRect();
           return style.display !== 'none' && style.visibility !== 'hidden' && bounds.width > 0 && bounds.height > 0;
         })), 'Every permitted child link is rendered and visible without disclosure');
+        const fontSizes = await page.locator('.crm-navigation a').evaluateAll(links => [...new Set(links.map(link => getComputedStyle(link).fontSize))]);
+        assert.equal(fontSizes.length, 1, `All navigation links share one font size: ${fontSizes.join(', ')}`);
+        assert.ok(await page.locator('.crm-workspace-navigation > section + section').evaluateAll(sections => sections.every(section => parseFloat(getComputedStyle(section).borderTopWidth) >= 1 && parseFloat(getComputedStyle(section).paddingTop) >= 12)), 'Semantic groups have visible separators and breathing room');
         const moduleLabel = page.locator('[data-module="bloggers"] > .crm-nav-module-label');
         const minimumLabelHeight = await page.evaluate(() => document.documentElement.dataset.crmDensity === 'compact' && innerWidth >= 1024 ? 36 : 44);
         assert.ok((await moduleLabel.boundingBox()).height >= minimumLabelHeight, 'Group header respects the selected density');
