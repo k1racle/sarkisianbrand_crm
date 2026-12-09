@@ -887,3 +887,12 @@ Frontend: в `useWorkspaceNavigation` разделы «Мой день», «За
 `GET /system-settings/readiness` вычисляет мастер из реальных данных: первый администратор, сотрудники/отделы, ошибки интеграций, Redis/worker и включённые правила, QNAP, 2FA администраторов. `CrmSetupReadiness` на «Обзоре системы» показывает шесть последовательных шагов, пояснения, статус и ссылки в рабочие разделы; статус нельзя отметить вручную. USER_GUIDE дополнен сценариями.
 
 Проверки: backend build — PASS; полный Jest — 165 наборов, 2994 passed; `crm-automation-readiness-mock` — чек-лист и включение правила на 390/1440px в обеих темах, admin-only режим PASS; production builds — PASS. Release-smoke сначала выявил отсутствие AuthModule у нового контроллера; зависимость исправлена, добавлена санитизированная диагностика запуска. Повторный release-smoke — PASS: 123 миграции, реальный первый вход, health/proxy, изолированное восстановление 175 таблиц и graceful shutdown. Миграция применена локально через Docker.
+
+
+## 53. Исправление ошибки numeric string при загрузке CRM
+
+После добавления необязательного `limit` стандартный Nest `ParseIntPipe({optional:true})` в сочетании с глобальным `enableImplicitConversion` получал отсутствующее значение как `NaN` и возвращал `400 Validation failed (numeric string is expected)` для списков без limit. Это затрагивало задачи и связанные с ними экраны, а также потенциально клиентов, организации и сделки.
+
+Добавлен `OptionalIntPipe`: отсутствующие `undefined`, `null`, пустая строка и нечисловой результат неявного преобразования считаются пропущенным параметром; валидные целые преобразуются, некорректные значения отклоняются. Новые limit-параметры CRM/Customer360 переведены на него. Добавлена unit-регрессия для omitted/NaN/Infinity, валидных и невалидных входов.
+
+Проверки: backend build — PASS; pipe + workspace permission tests — 419 passed. Реальный локальный вход под тестовым ADMIN: `GET /crm/tasks`, `/crm/leads`, `/customer-360/customers`, `/customer-360/organizations` без limit и `/crm/tasks?search=test&limit=5` — все HTTP 200; «Мой день» открывается без alert об ошибке. Локальный backend пересобран и запущен.

@@ -1,5 +1,6 @@
 import { CompanyScope, CompanyScopeGuard } from '../common/guards/company-scope.guard';
-import { Body, Controller, Delete, Get, Header, Param, ParseEnumPipe, ParseIntPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Param, ParseEnumPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { OptionalIntPipe } from '../common/pipes/optional-int.pipe';
 import { ApiTags } from '@nestjs/swagger';
 import { TaskStatus } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -43,13 +44,13 @@ export class CrmController {
   @Patch('pipeline-stages/:id') @Roles(...crmSalesRoles) @Permissions('crm.write') @CompanyScope('crm.read', 'crm.write') updateStage(@Param('id') id: string, @Body() dto: UpdatePipelineStageDto) { return this.crm.updatePipelineStage(id, dto); }
   @Delete('pipeline-stages/:id') @Roles(...crmSalesRoles) @Permissions('crm.write') @CompanyScope('crm.read', 'crm.write') deleteStage(@Param('id') id: string) { return this.crm.deletePipelineStage(id); }
   @Post('pipelines/:id/stages/reorder') @Roles(...crmSalesRoles) @Permissions('crm.write') @CompanyScope('crm.read', 'crm.write') reorderStages(@Param('id') id: string, @Body() dto: ReorderPipelineStagesDto) { return this.crm.reorderPipelineStages(id, dto); }
-  @Get('leads') @Header('Cache-Control', 'private, no-store') @Roles(...crmSalesRoles) @Permissions('crm.read') leads(@Req() req: any, @Query('search') search?: string, @Query('limit', new ParseIntPipe({ optional: true })) limit?: number) { return this.reads.leads(req.user.sub, search, limit); }
+  @Get('leads') @Header('Cache-Control', 'private, no-store') @Roles(...crmSalesRoles) @Permissions('crm.read') leads(@Req() req: any, @Query('search') search?: string, @Query('limit', new OptionalIntPipe()) limit?: number) { return this.reads.leads(req.user.sub, search, limit); }
   @Get('leads/:id') @Header('Cache-Control', 'private, no-store') @Roles(...crmSalesRoles) @Permissions('crm.read') lead(@Param('id') id: string, @Req() req: any) { return this.reads.lead(req.user.sub, id); }
   @Post('leads') @Roles(...crmSalesRoles) @Permissions('crm.write') createLead(@Body() dto: CreateLeadDto, @Req() request: any) { return this.leadsWrite.create(request.user.sub, dto); }
   @Patch('leads/:id') @Roles(...crmSalesRoles) @Permissions('crm.write') updateLead(@Param('id') id: string, @Body() dto: UpdateLeadDto, @Req() request: any) { return this.leadsWrite.update(request.user.sub, id, dto); }
   @Post('leads/:id/interactions') @Roles(...crmSalesRoles) @Permissions('crm.write') interaction(@Param('id') id: string, @Body() dto: CreateInteractionDto, @Req() request: any) { return this.leadsWrite.interaction(request.user.sub, id, dto); }
 
-  @Get('tasks') @Header('Cache-Control', 'private, no-store') @Permissions('crm.read') tasks(@Req() req: any, @Query('status', new ParseEnumPipe(TaskStatus, { optional: true })) status?: TaskStatus, @Query('assignedToId') assignedToId?: string, @Query('pipelineId') pipelineId?: string, @Query('search') search?: string, @Query('limit', new ParseIntPipe({ optional: true })) limit?: number) { return this.reads.tasks(req.user.sub, status, assignedToId, pipelineId, search, limit); }
+  @Get('tasks') @Header('Cache-Control', 'private, no-store') @Permissions('crm.read') tasks(@Req() req: any, @Query('status', new ParseEnumPipe(TaskStatus, { optional: true })) status?: TaskStatus, @Query('assignedToId') assignedToId?: string, @Query('pipelineId') pipelineId?: string, @Query('search') search?: string, @Query('limit', new OptionalIntPipe()) limit?: number) { return this.reads.tasks(req.user.sub, status, assignedToId, pipelineId, search, limit); }
   @Get('tasks/:id') @Header('Cache-Control', 'private, no-store') @Permissions('crm.read') task(@Param('id') id: string, @Req() req: any) { return this.reads.task(req.user.sub, id); }
   @Post('tasks') @Header('Cache-Control', 'private, no-store') @Permissions('crm.write') createTask(@Body() dto: CreateTaskDto, @Req() request: any) { return this.tasksWrite.create(request.user.sub, dto); }
   @Patch('tasks/:id') @Header('Cache-Control', 'private, no-store') @Permissions('crm.write') updateTask(@Param('id') id: string, @Body() dto: UpdateTaskDto, @Req() request:any) { return this.tasksWrite.update(request.user.sub, id, dto); }
