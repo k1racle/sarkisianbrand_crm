@@ -7,6 +7,10 @@ const route = useRoute();
 const { token } = useWorkspaceSession();
 const { openContextMenu, copyText } = useContextMenu();
 const integrations = ref<any[]>([]);
+const operations = ref<Record<string, any>>({});
+const operationsError = ref('');
+const queue = ref<any>(null);
+const retryingOperation = ref('');
 const loading = ref(true);
 const loaded = ref(false);
 const saving = ref(false);
@@ -37,6 +41,7 @@ const paymentResultUrl = computed(() => {
 
 const categories = [
   { id: 'ALL', label: 'Все' },
+  { id: 'ATTENTION', label: 'Требуют внимания' },
   { id: 'MARKETPLACE', label: 'Маркетплейсы' },
   { id: 'DELIVERY', label: 'Доставка' },
   { id: 'ERP', label: '1С и учёт' },
@@ -76,8 +81,12 @@ const courseFiscalOptions: Record<string, { value: string; label: string }[]> = 
 };
 const categoryLabels = Object.fromEntries(categories.map((item) => [item.id, item.label]));
 const headers = computed(() => ({ Authorization: `Bearer ${token.value}` }));
+function needsAttention(item: any) {
+  const operation = operations.value[item.key];
+  return item.isEnabled && (['NOT_CONFIGURED', 'ERROR'].includes(item.status) || ['ERROR', 'FAILED', 'WARNING'].includes(operation?.latestStatus));
+}
 const filtered = computed(() => integrations.value.filter((item) => {
-  if (category.value !== 'ALL' && item.category !== category.value) return false;
+  if (category.value === 'ATTENTION' ? !needsAttention(item) : category.value !== 'ALL' && item.category !== category.value) return false;
   if (audience.value !== 'ALL' && item.audience !== audience.value) return false;
   const query = search.value.trim().toLowerCase();
   return !query || `${item.name} ${item.provider} ${item.description}`.toLowerCase().includes(query);
@@ -86,15 +95,36 @@ const counts = computed(() => ({
   total: integrations.value.length,
   enabled: integrations.value.filter((item) => item.isEnabled).length,
   configured: integrations.value.filter((item) => ['CONFIGURED', 'CONNECTED'].includes(item.status)).length,
-  attention: integrations.value.filter((item) => item.isEnabled && ['NOT_CONFIGURED', 'ERROR'].includes(item.status)).length,
+  attention: integrations.value.filter(needsAttention).length,
 }));
+function operationDate(value?: string | null) { return value ? new Date(value).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' }) : ''; }
+function operationSummary(item: any) {
+  const operation = operations.value[item.key];
+  if (operation?.active) return `Выполняется операций: ${operation.active}`;
+  if (operation?.pending) return `В очереди: ${operation.pending}`;
+  if (['ERROR', 'FAILED'].includes(operation?.latestStatus)) return `Ошибка операции · ${operationDate(operation.lastOperationAt)}`;
+  if (operation?.latestStatus === 'WARNING') return 'Последняя операция требует сверки';
+  if (operation?.lastSuccessAt) return `Синхронизация: ${operationDate(operation.lastSuccessAt)}`;
+  if (item.lastTestAt) return `Проверка: ${operationDate(item.lastTestAt)}`;
+  return 'Операций ещё не было';
+}
+const selectedOperation = computed(() => selected.value ? operations.value[selected.value.key] || null : null);
+const retryableOperation = computed(() => selectedOperation.value?.jobs?.find((job: any) => job.status === 'FAILED' && job.canRetry) || null);
 
 async function load() {
   loading.value = true;
   error.value = '';
+  operationsError.value = '';
   try {
-    const result = await $fetch<any[]>('/system-settings/integrations', { baseURL: config.public.apiBase, headers: headers.value });
+    const [registry, activity] = await Promise.allSettled([
+      $fetch<any[]>('/system-settings/integrations', { baseURL: config.public.apiBase, headers: headers.value }),
+      props.coursePaymentsOnly ? Promise.resolve(null) : $fetch<any>('/system-settings/integration-operations', { baseURL: config.public.apiBase, headers: headers.value }),
+    ]);
+    if (registry.status === 'rejected') throw registry.reason;
+    const result = registry.value;
     integrations.value = props.coursePaymentsOnly ? result.filter(item => ['ROBOKASSA', 'TBANK'].includes(item.key)) : result;
+    if (activity.status === 'fulfilled' && activity.value) { operations.value = activity.value.items || {}; queue.value = activity.value.queue || null; }
+    else if (activity.status === 'rejected') operationsError.value = activity.reason?.data?.message || 'Состояние операций временно недоступно';
     loaded.value = true;
     if (selected.value) selected.value = integrations.value.find((item) => item.key === selected.value.key) || null;
   } catch (reason: any) {
@@ -211,6 +241,19 @@ async function runOneCExchange() {
     error.value = reason?.data?.message || 'Не удалось запустить обмен с 1С';
   } finally { saving.value = false; }
 }
+async function retryOperation() {
+  const job = retryableOperation.value;
+  if (!job || dirty.value || retryingOperation.value) return;
+  retryingOperation.value = job.id;
+  error.value = '';
+  try {
+    const result = await $fetch<any>(`/system-settings/jobs/${job.id}/retry`, { baseURL: config.public.apiBase, method: 'POST', headers: headers.value });
+    await load();
+    flash(result.reused ? 'Повтор уже существует — новый запуск не добавлен' : 'Операция поставлена на безопасный повтор');
+  } catch (reason: any) {
+    error.value = reason?.data?.message || 'Повтор не подтверждён. Откройте технический журнал для сверки';
+  } finally { retryingOperation.value = ''; }
+}
 async function quickToggle(item: any) {
   const updated = await $fetch<any>(`/system-settings/integrations/${item.key}`, {
     baseURL: config.public.apiBase, method: 'PUT', headers: headers.value, body: { isEnabled: !item.isEnabled },
@@ -241,8 +284,9 @@ onMounted(async () => {
       <article class="crm-surface" data-v-ui-1e872dee0e70><span data-v-ui-1e872dee0e70>Подключений в реестре</span><strong data-v-ui-1e872dee0e70>{{ counts.total }}</strong><small data-v-ui-1e872dee0e70>все каналы экосистемы</small></article>
       <article class="crm-surface" data-v-ui-1e872dee0e70><span data-v-ui-1e872dee0e70>Включено</span><strong data-v-ui-1e872dee0e70>{{ counts.enabled }}</strong><small data-v-ui-1e872dee0e70>участвуют в процессах</small></article>
       <article class="crm-surface" data-v-ui-1e872dee0e70><span data-v-ui-1e872dee0e70>Настроено</span><strong data-v-ui-1e872dee0e70>{{ counts.configured }}</strong><small data-v-ui-1e872dee0e70>обязательные поля заполнены</small></article>
-      <article class="crm-surface" data-v-ui-1e872dee0e70 :class="{ warn: counts.attention }"><span data-v-ui-1e872dee0e70>Требуют внимания</span><strong data-v-ui-1e872dee0e70>{{ counts.attention }}</strong><small data-v-ui-1e872dee0e70>включены без полной настройки</small></article>
+      <article class="crm-surface" data-v-ui-1e872dee0e70 :class="{ warn: counts.attention }"><span data-v-ui-1e872dee0e70>Требуют внимания</span><strong data-v-ui-1e872dee0e70>{{ counts.attention }}</strong><small data-v-ui-1e872dee0e70>настройки или последние операции</small></article>
     </div>
+    <div v-if="loaded && (operationsError || queue?.connected === false || queue?.workerEnabled === false)" class="integration-queue-notice" role="status"><CircleAlert :size="18" /><span><strong>{{ operationsError || (queue?.connected === false ? 'Очередь фоновых операций недоступна' : 'Автоматическое выполнение операций выключено') }}</strong><small v-if="!operationsError">Проверку подключения можно запустить вручную; новые фоновые задачи могут не выполняться.</small></span><NuxtLink to="/crm/settings/logs">Открыть журнал</NuxtLink></div>
 
     <article data-v-ui-1e872dee0e70 v-if="loaded" class="registry panel crm-surface">
       <header data-v-ui-1e872dee0e70 class="registry-head">
@@ -255,7 +299,7 @@ onMounted(async () => {
       <div data-v-ui-1e872dee0e70 v-else class="integration-grid">
         <button data-v-ui-1e872dee0e70 v-for="item in filtered" :key="item.key" class="integration-card crm-button crm-card-action crm-surface crm-item-card" @click="edit(item)" @contextmenu.prevent="integrationMenu($event, item)">
           <IntegrationBrandLogo :provider="item.provider" />
-          <span data-v-ui-1e872dee0e70 class="integration-copy"><span data-v-ui-1e872dee0e70 class="card-title"><strong data-v-ui-1e872dee0e70>{{ item.name }}</strong><em data-v-ui-1e872dee0e70 v-if="item.audience">{{ audienceLabels[item.audience] }}</em></span><small data-v-ui-1e872dee0e70>{{ item.description }}</small><span data-v-ui-1e872dee0e70 class="field-state"><i data-v-ui-1e872dee0e70 :class="`state-${item.status.toLowerCase()}`"></i>{{ statusLabels[item.status] }} · {{ item.environment === 'PRODUCTION' ? 'рабочий режим' : 'тестовый режим' }}</span></span>
+          <span data-v-ui-1e872dee0e70 class="integration-copy"><span data-v-ui-1e872dee0e70 class="card-title"><strong data-v-ui-1e872dee0e70>{{ item.name }}</strong><em data-v-ui-1e872dee0e70 v-if="item.audience">{{ audienceLabels[item.audience] }}</em></span><small data-v-ui-1e872dee0e70>{{ item.description }}</small><span data-v-ui-1e872dee0e70 class="field-state"><i data-v-ui-1e872dee0e70 :class="`state-${item.status.toLowerCase()}`"></i>{{ statusLabels[item.status] }} · {{ item.environment === 'PRODUCTION' ? 'рабочий режим' : 'тестовый режим' }}</span><small v-if="!coursePaymentsOnly" class="integration-operation" :class="{ 'is-error': needsAttention(item) && operations[item.key] }">{{ operationSummary(item) }}</small></span>
           <ChevronRight data-v-ui-1e872dee0e70 :size="18" />
         </button>
         <p data-v-ui-1e872dee0e70 v-if="!filtered.length" class="empty">Подключения по выбранному фильтру не найдены.</p>
@@ -282,6 +326,12 @@ onMounted(async () => {
           <p v-if="['ROBOKASSA','TBANK'].includes(selected.key)" class="drawer-description">Сейчас поддерживается только полный расчёт. Не выбирайте его, пока бухгалтер не подтвердит, что он подходит для продажи курса: второй чек для предоплаты ещё не подключён.</p>
           <div data-v-ui-1e872dee0e70 class="mode-row"><label data-v-ui-1e872dee0e70><span data-v-ui-1e872dee0e70>Режим</span><select class="crm-input" data-v-ui-1e872dee0e70 v-model="draft.environment"><option data-v-ui-1e872dee0e70 value="TEST">Тестовый</option><option data-v-ui-1e872dee0e70 value="PRODUCTION">Рабочий</option></select></label><label data-v-ui-1e872dee0e70 class="switch-line crm-toggle-row"><span data-v-ui-1e872dee0e70><b data-v-ui-1e872dee0e70>Подключение включено</b><small data-v-ui-1e872dee0e70>Разрешить фоновые процессы</small></span><input class="crm-check" data-v-ui-1e872dee0e70 v-model="draft.isEnabled" type="checkbox" /></label></div>
           <div data-v-ui-1e872dee0e70 class="security-note"><KeyRound data-v-ui-1e872dee0e70 :size="17" /><span data-v-ui-1e872dee0e70><b data-v-ui-1e872dee0e70>Безопасное хранение</b><small data-v-ui-1e872dee0e70>Секреты шифруются AES-256-GCM. После сохранения их нельзя прочитать через интерфейс.</small></span></div>
+          <section v-if="selectedOperation" class="integration-operation-details" aria-labelledby="integration-operation-title">
+            <div class="integration-operation-heading"><h3 id="integration-operation-title">Состояние операций</h3><NuxtLink to="/crm/settings/logs">Весь журнал</NuxtLink></div>
+            <div class="integration-operation-facts"><span>Последняя операция <b>{{ operationDate(selectedOperation.lastOperationAt) || 'ещё не было' }}</b></span><span>Последний успех <b>{{ operationDate(selectedOperation.lastSuccessAt) || 'ещё не было' }}</b></span><span>Сейчас <b>{{ selectedOperation.active ? `выполняется: ${selectedOperation.active}` : selectedOperation.pending ? `в очереди: ${selectedOperation.pending}` : 'нет активных задач' }}</b></span></div>
+            <p v-if="selectedOperation.message" class="integration-operation-message">{{ selectedOperation.message }}</p>
+            <p v-if="retryableOperation" class="drawer-description">Можно повторить последнюю доступную операцию. Система повторно проверит права и не создаст дубликат уже созданного повтора.</p>
+          </section>
           <section data-v-ui-1e872dee0e70 class="fields"><h3 data-v-ui-1e872dee0e70>Параметры подключения</h3>
             <label data-v-ui-1e872dee0e70 v-for="field in selected.fields" :key="field.key"><span data-v-ui-1e872dee0e70>{{ field.label }} <b data-v-ui-1e872dee0e70 v-if="field.required">обязательно</b></span>
               <span data-v-ui-1e872dee0e70 v-if="field.type !== 'secret' && field.key === 'webhookUrl'" class="webhook-input"><input class="crm-input" data-v-ui-1e872dee0e70 v-model="draft.config[field.key]" type="url" :placeholder="field.placeholder || ''" /><button class="crm-button" data-v-ui-1e872dee0e70 type="button" title="Копировать адрес" @click="copyText(draft.config[field.key], 'Адрес webhook скопирован')"><Copy data-v-ui-1e872dee0e70 :size="14" /></button></span>
@@ -297,7 +347,7 @@ onMounted(async () => {
           <div data-v-ui-1e872dee0e70 v-if="selected.lastTestMessage" class="last-check" :data-status="selected.status"><CircleAlert v-if="selected.status==='ERROR'" :size="17"/><CheckCircle2 v-else data-v-ui-1e872dee0e70 :size="17" /><span data-v-ui-1e872dee0e70><b data-v-ui-1e872dee0e70>Последняя проверка</b><small data-v-ui-1e872dee0e70>{{ selected.lastTestMessage }}<template v-if="selected.lastTestAt"> · {{ new Date(selected.lastTestAt).toLocaleString('ru-RU') }}</template></small></span></div>
           <p data-v-ui-1e872dee0e70 v-if="error" class="form-error"><CircleAlert data-v-ui-1e872dee0e70 :size="15" /> {{ error }}</p>
         </div>
-        <footer data-v-ui-1e872dee0e70><button class="crm-button crm-button--refresh" data-v-ui-1e872dee0e70 v-if="selected.key === 'ONE_C'" type="button" :disabled="saving" @click="runOneCExchange"><RefreshCw data-v-ui-1e872dee0e70 :size="15" /> Запустить обмен</button><button class="crm-button" data-v-ui-1e872dee0e70 type="button" :disabled="saving" @click="testCurrent"><Check data-v-ui-1e872dee0e70 :size="15" /> {{ ['ONE_C', 'CDEK', 'OZON_SELLER', 'WILDBERRIES'].includes(selected.key) ? 'Проверить подключение' : 'Проверить заполнение' }}</button><button data-v-ui-1e872dee0e70 class="primary crm-button crm-button--primary" type="submit" :disabled="saving"><Save data-v-ui-1e872dee0e70 :size="15" /> {{ saving ? 'Сохраняем…' : 'Сохранить' }}</button></footer>
+        <footer data-v-ui-1e872dee0e70><button v-if="retryableOperation" type="button" class="crm-button" :disabled="saving || dirty || !!retryingOperation" :title="dirty ? 'Сначала сохраните или закройте изменения настроек' : 'Повторить безопасную операцию'" @click="retryOperation"><RefreshCw :size="15" /> {{ retryingOperation ? 'Ставим в очередь…' : 'Повторить операцию' }}</button><button class="crm-button crm-button--refresh" data-v-ui-1e872dee0e70 v-if="selected.key === 'ONE_C'" type="button" :disabled="saving" @click="runOneCExchange"><RefreshCw data-v-ui-1e872dee0e70 :size="15" /> Запустить обмен</button><button class="crm-button" data-v-ui-1e872dee0e70 type="button" :disabled="saving" @click="testCurrent"><Check data-v-ui-1e872dee0e70 :size="15" /> {{ ['ONE_C', 'CDEK', 'OZON_SELLER', 'WILDBERRIES'].includes(selected.key) ? 'Проверить подключение' : 'Проверить заполнение' }}</button><button data-v-ui-1e872dee0e70 class="primary crm-button crm-button--primary" type="submit" :disabled="saving"><Save data-v-ui-1e872dee0e70 :size="15" /> {{ saving ? 'Сохраняем…' : 'Сохранить' }}</button></footer>
       </form>
     </aside></Teleport>
     <div data-v-ui-1e872dee0e70 v-if="notice" class="integration-toast">{{ notice }}</div>

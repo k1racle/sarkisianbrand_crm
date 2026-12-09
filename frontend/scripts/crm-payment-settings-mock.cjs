@@ -26,7 +26,7 @@ async function main() {
   const browser=await chromium.launch();
   try {
     for (const [width,dark] of [[1440,false],[390,true]]) {
-      const f=await isolatedContext(browser,width,false,false,{allowFixtureForms:true,fixtures:new Map([['/system-settings/integrations',[integration]]])});
+      const f=await isolatedContext(browser,width,false,false,{allowFixtureForms:true,fixtures:new Map([['/system-settings/integrations',[integration]],['/system-settings/integration-operations',{items:{},queue:{connected:true,workerEnabled:true,counts:{}}}]])});
       let saved=null;
       await f.context.route('**/api/v1/system-settings/integrations/ROBOKASSA',async route=>{if(route.request().method()!=='PUT')return route.fulfill({status:405});saved=route.request().postDataJSON();return route.fulfill({json:integration});});
       try {

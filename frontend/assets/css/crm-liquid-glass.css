@@ -506,6 +506,7 @@
     background: var(--crm-glass-solid) !important;
     border: 1px solid var(--crm-glass-border) !important;
     box-shadow: var(--crm-glass-shadow) !important;
+    font-size: var(--crm-type-caption) !important;
   }
 
   html[data-crm-ui] :is(.crm-brand,.crm-login-brand) .crm-brand-mark {

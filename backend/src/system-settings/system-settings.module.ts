@@ -8,6 +8,7 @@ import { DepartmentsService } from './departments.service';
 import { AccessProfilesController } from './access-profiles.controller';
 import { AccessProfilesService } from './access-profiles.service';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { IntegrationOperationsService } from './integration-operations.service';
 
-@Module({ imports: [AuthModule, NotificationsModule], controllers: [SystemSettingsController, AccessProfilesController], providers: [SystemSettingsService, DepartmentsService, AccessProfilesService, IntegrationSecretsService, RolesGuard], exports: [IntegrationSecretsService] })
+@Module({ imports: [AuthModule, NotificationsModule], controllers: [SystemSettingsController, AccessProfilesController], providers: [SystemSettingsService, DepartmentsService, AccessProfilesService, IntegrationSecretsService, IntegrationOperationsService, RolesGuard], exports: [IntegrationSecretsService] })
 export class SystemSettingsModule {}

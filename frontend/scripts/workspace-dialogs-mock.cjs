@@ -13,6 +13,7 @@ const fixtures=new Map([
   ['/system-settings/staff',[]],['/system-settings/access',{roles:['ADMIN'],permissions:[]}],
   ['/system-settings/bot-commands',[]],['/system-settings/bot-events',{items:[],identities:0,unlinked:0,statuses:{}}],
   ['/system-settings/integrations',[{key:'qa-delivery',name:'Служба доставки',provider:'CDEK',description:'Настройки службы доставки',category:'DELIVERY',audience:'EMPLOYEE',isEnabled:false,environment:'TEST',status:'NOT_CONFIGURED',fields:[{key:'account',label:'Аккаунт',type:'text',value:''}]}]],
+  ['/system-settings/integration-operations',{items:{},queue:{connected:true,workerEnabled:true,counts:{}}}],
   ['/helpdesk/tickets',[]],['/helpdesk/agents',[]],
   ['/platform-chat/channels',[channel,{...channel,id:'qa-chat-2',name:'Заказы и доставка',unread:0}]],['/platform-chat/team',[]],
   ['/platform-chat/channels/qa-chat/messages',[

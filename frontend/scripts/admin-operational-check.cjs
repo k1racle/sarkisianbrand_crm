@@ -255,7 +255,7 @@ test('channel pages fetch only their own source', async () => {
 });
 test('system staff screen cannot depend on dashboard logs or audit', async () => {
   const h=harness(files[6],{}, {pageSection:'staff'}); h.state.handler=endpoint=>endpoint.endsWith('/access')?{roles:[],permissions:[]}:[];
-  await h.api.load(); assert.deepEqual(h.calls.map(x=>x.endpoint),['/system-settings/staff','/system-settings/access']); assert.equal(h.api.pageLoaded.value,true);
+  await h.api.load(); assert.deepEqual(h.calls.map(x=>x.endpoint),['/system-settings/staff','/system-settings/access','/system-settings/departments']); assert.equal(h.api.pageLoaded.value,true);
 });
 test('system load rejection is visible and finishes loading', async () => {
   const h=harness(files[6],{}, {pageSection:'staff'}); h.state.handler=rejected; await h.api.load();
@@ -293,8 +293,33 @@ test('CDEK acceptance uses the read-only provider endpoint after saving settings
     ['/system-settings/integrations/CDEK', 'PUT'],
     ['/shipping/cdek/test', 'POST'],
     ['/system-settings/integrations', 'GET'],
+    ['/system-settings/integration-operations', 'GET'],
   ]);
   assert.match(h.api.notice.value, /read-only/);
+});
+test('integration operations drive attention filter without replacing connection state', async () => {
+  const h = harness(files[4]), fixture = { ...integrationFixture(), isEnabled: true, status: 'CONNECTED' };
+  h.state.handler = endpoint => endpoint === '/system-settings/integrations' ? [fixture] : { items: { QA_OZON: { latestStatus: 'ERROR', lastOperationAt: '2026-12-09T10:00:00Z', lastSuccessAt: null, pending: 0, active: 0, failed: 1, jobs: [] } }, queue: { connected: true, workerEnabled: true } };
+  await h.api.load();
+  assert.equal(h.api.counts.value.attention, 1); assert.match(h.api.operationSummary(fixture), /Ошибка операции/);
+  h.api.category.value = 'ATTENTION'; assert.deepEqual(h.api.filtered.value.map(item => item.key), ['QA_OZON']);
+});
+test('integration registry remains usable when operational status is unavailable', async () => {
+  const h = harness(files[4]);
+  h.state.handler = endpoint => endpoint === '/system-settings/integrations' ? [integrationFixture()] : rejected();
+  await h.api.load();
+  assert.equal(h.api.loaded.value, true); assert.equal(h.api.integrations.value.length, 1); assert.ok(h.api.operationsError.value); assert.equal(h.api.error.value, '');
+});
+test('safe integration retry uses job endpoint and never saves an edited form implicitly', async () => {
+  const h = harness(files[4]), fixture = integrationFixture();
+  const job = { id: 'job-qa', status: 'FAILED', canRetry: true, retryReason: null };
+  const activity = { items: { QA_OZON: { latestStatus: 'FAILED', jobs: [job] } }, queue: { connected: true, workerEnabled: true } };
+  h.api.operations.value = activity.items;
+  h.api.edit(fixture);
+  h.state.handler = endpoint => endpoint === '/system-settings/jobs/job-qa/retry' ? { reused: false } : endpoint === '/system-settings/integrations' ? [fixture] : activity;
+  await h.api.retryOperation();
+  assert.deepEqual(h.calls.map(call => [call.endpoint, call.method]), [['/system-settings/jobs/job-qa/retry', 'POST'], ['/system-settings/integrations', 'GET'], ['/system-settings/integration-operations', 'GET']]);
+  h.api.draft.config.shopName = 'Unsaved'; await h.api.retryOperation(); assert.equal(h.calls.length, 3, 'Dirty form is not saved by retry');
 });
 test('bot command close respects dirty state and event arguments', () => {
   const h=harness(files[5]); h.api.edit(); h.api.draft.title='Unsaved'; h.state.confirm=false;

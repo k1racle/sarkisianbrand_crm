@@ -11,6 +11,7 @@ import { SystemSettingsService } from './system-settings.service';
 import { DepartmentsService } from './departments.service';
 import { DepartmentDto, UpdateDepartmentDto, DepartmentVersionDto, DepartmentListDto } from './dto/department.dto';
 import { SmtpMailService } from '../notifications/smtp-mail.service';
+import { IntegrationOperationsService } from './integration-operations.service';
 
 @ApiTags('system-settings')
 @ApiBearerAuth()
@@ -20,7 +21,7 @@ import { SmtpMailService } from '../notifications/smtp-mail.service';
 @Roles('ADMIN')
 @Permissions('system.manage')
 export class SystemSettingsController {
-  constructor(private readonly settings: SystemSettingsService, private readonly departments: DepartmentsService, private readonly smtp: SmtpMailService) {}
+  constructor(private readonly settings: SystemSettingsService, private readonly departments: DepartmentsService, private readonly smtp: SmtpMailService, private readonly operations: IntegrationOperationsService) {}
   @Get('departments') @Header('Cache-Control', 'private, no-store') listDepartments(@Query() query: DepartmentListDto) { return this.departments.list(query.status === 'archived'); }
   @Post('departments') createDepartment(@Body() dto: DepartmentDto, @Req() request: any) { return this.departments.save(dto, request.user.sub); }
   @Patch('departments/:id') updateDepartment(@Param('id') id: string, @Body() dto: UpdateDepartmentDto, @Req() request: any) { return this.departments.save(dto, request.user.sub, id); }
@@ -48,6 +49,7 @@ export class SystemSettingsController {
   @Get('logs') @Header('Cache-Control', 'private, no-store') logs(@Req() request: any) { return this.settings.technicalLogs(request.user.sub); }
   @Post('jobs/:id/retry') retryJob(@Param('id') id: string, @Req() request: any) { return this.settings.retryJob(id, request.user.sub); }
   @Get('integrations') @Header('Cache-Control', 'private, no-store') integrations() { return this.settings.integrations(); }
+  @Get('integration-operations') @Header('Cache-Control', 'private, no-store') integrationOperations(@Req() request: any) { return this.operations.list(request.user.sub); }
   @Put('integrations/:key') updateIntegration(@Param('key') key: string, @Body() dto: UpdateIntegrationDto) { return this.settings.updateIntegration(key, dto); }
   @Post('integrations/smtp/test') async testSmtp(@Body() dto: TestSmtpDto) {
     try {

@@ -169,6 +169,21 @@
  html[data-crm-ui] .crm-management-dialog .last-check b {color:var(--crm-ink)!important;}
  html[data-crm-ui] .crm-management-dialog .last-check small {color:var(--crm-muted)!important;}
  html[data-crm-ui] .crm-management-dialog .last-check[data-status='ERROR'] > svg {color:var(--crm-danger)!important;}
+ html[data-crm-ui] .crm-management-workspace .integration-queue-notice {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 16px;border:1px solid var(--crm-line);border-radius:var(--crm-radius-card);background:var(--crm-warning-bg);color:var(--crm-warning);}
+ html[data-crm-ui] .crm-management-workspace .integration-queue-notice > span {display:grid;flex:1;min-width:220px;gap:4px;}
+ html[data-crm-ui] .crm-management-workspace .integration-queue-notice small {color:var(--crm-muted);}
+ html[data-crm-ui] .crm-management-workspace .integration-queue-notice a {color:var(--crm-accent-ink);font-weight:600;}
+ html[data-crm-ui] .crm-management-workspace .integration-operation {color:var(--crm-muted)!important;}
+ html[data-crm-ui] .crm-management-workspace .integration-operation.is-error {color:var(--crm-danger)!important;}
+ html[data-crm-ui] .crm-management-dialog .integration-operation-details {margin:16px 0;padding:16px;border:1px solid var(--crm-line);border-radius:var(--crm-radius-card);background:var(--crm-tint)!important;color:var(--crm-ink)!important;}
+ html[data-crm-ui] .crm-management-dialog .integration-operation-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+ html[data-crm-ui] .crm-management-dialog .integration-operation-heading h3 {margin:0;color:var(--crm-ink)!important;}
+ html[data-crm-ui] .crm-management-dialog .integration-operation-heading a {color:var(--crm-accent-ink)!important;}
+ html[data-crm-ui] .crm-management-dialog .integration-operation-facts {display:grid;gap:10px;}
+ html[data-crm-ui] .crm-management-dialog .integration-operation-facts > span {display:grid;grid-template-columns:minmax(130px,.8fr) minmax(0,1fr);gap:12px;color:var(--crm-muted)!important;}
+ html[data-crm-ui] .crm-management-dialog .integration-operation-facts b {color:var(--crm-ink)!important;overflow-wrap:anywhere;}
+ html[data-crm-ui] .crm-management-dialog .integration-operation-message {margin:12px 0 0;color:var(--crm-danger)!important;}
+ html[data-crm-ui][data-crm-theme="dark"] .crm-management-dialog .integration-operation-message {color:#ac324e!important;}
  html[data-crm-ui] .crm-management-dialog .loyalty-drawer-balance {background:var(--crm-accent-soft)!important;color:var(--crm-ink)!important;border:1px solid var(--crm-line)!important;border-radius:8px!important;padding:16px!important;margin:0 0 16px!important;}
  html[data-crm-ui] .crm-management-dialog .loyalty-drawer-balance :is(small,span) {color:var(--crm-muted)!important;}
  html[data-crm-ui] .crm-management-dialog .loyalty-drawer-balance strong {color:var(--crm-ink)!important;font-size:28px!important;letter-spacing:0!important;}

@@ -80,6 +80,12 @@
  html[data-crm-ui] :is(.crm-detail-footer,.admin-dialog>footer,.admin-dialog form>footer) {display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:10px!important;min-width:0!important;padding:16px 24px!important;border-top:1px solid var(--crm-line)!important;background:var(--crm-surface)!important;}
  html[data-crm-ui] :is(.crm-button,.crm-input,.crm-tab,.crm-check,.crm-icon-button):focus-visible {outline:3px solid var(--crm-accent)!important;outline-offset:3px!important;}
  @media(max-width:1023px) {html[data-crm-ui] {--crm-type-input:16px!important;}}
- @media(max-width:767px) {html[data-crm-ui] :is(.crm-detail-footer,.admin-dialog>footer,.admin-dialog form>footer) {padding:14px 16px!important;}html[data-crm-ui] .crm-input {font-size:16px!important;}}
+ @media(max-width:767px) {
+  html[data-crm-ui] :is(.crm-detail-footer,.admin-dialog>footer,.admin-dialog form>footer) {padding:14px 16px!important;}
+  html[data-crm-ui] .crm-input {font-size:16px!important;}
+  html[data-crm-ui] .crm-management-dialog.integration-drawer > footer {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;}
+  html[data-crm-ui] .crm-management-dialog.integration-drawer > footer > button {width:100%!important;min-width:0!important;height:auto!important;min-height:44px!important;white-space:normal!important;padding:10px 12px!important;}
+  html[data-crm-ui] .crm-management-dialog.integration-drawer > footer > button.primary:last-child {grid-column:1/-1;}
+ }
  @media(prefers-reduced-motion:reduce) {html[data-crm-ui] :is(.crm-button,.crm-input) {transition:none!important;}}
 }

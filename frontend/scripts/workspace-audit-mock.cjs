@@ -22,7 +22,7 @@ const fixtures = new Map([
   ['/system-settings/dashboard', { staff:1, activeStaff:1, sessions:1, permissions:permissions.length, auditToday:0, integrations:0 }],
   ['/system-settings/staff', []], ['/system-settings/access', { roles:['ADMIN'], permissions:[] }], ['/audit', []],
   ['/system-settings/logs', { sync:[], integrations:[], recentAudit:[], jobs:[], queue:{ connected:false, counts:{} } }],
-  ['/system-settings/integrations', []], ['/system-settings/bot-commands', []], ['/system-settings/bot-events', { items:[], identities:0, unlinked:0, statuses:{} }],
+  ['/system-settings/integrations', []], ['/system-settings/integration-operations', { items:{}, queue:{ connected:true, workerEnabled:true, counts:{} } }], ['/system-settings/bot-commands', []], ['/system-settings/bot-events', { items:[], identities:0, unlinked:0, statuses:{} }],
   ['/system-settings/accounts', { items:[], total:0, pages:1, totals:{ all:0, staff:0, b2c:0, b2b:0 } }], ['/system-settings/profile-change-requests', []],
   ['/data-lifecycle/trash', { items:[] }],
   ['/crm/dashboard', { forecast:0, wonMonth:{amount:0,count:0}, openLeads:0, customers:0, overdueTasks:0, dueToday:0, funnel:[], recentInteractions:[] }],
