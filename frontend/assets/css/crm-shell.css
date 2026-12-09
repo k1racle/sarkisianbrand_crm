@@ -136,6 +136,10 @@
   .crm-search-dialog nav svg { flex-shrink:0; color:var(--crm-accent-ink); }
   .crm-search-dialog nav a:hover { background:var(--crm-tint); }
   .crm-search-dialog nav small { display:block; margin-top:4px; font-size:var(--crm-type-caption); color:var(--crm-muted); }
+  .crm-search-record-group + .crm-search-record-group { margin-top:8px; padding-top:8px; border-top:1px solid var(--crm-line-soft); }
+  .crm-search-dialog nav .crm-search-record-group h3 { display:flex; align-items:center; gap:8px; margin:8px 12px 0; color:var(--crm-muted); font-size:var(--crm-type-caption)!important; font-weight:500!important; }
+  .crm-search-record-group h3 svg { color:var(--crm-muted); }
+  .crm-search-records > p { padding:12px; color:var(--crm-muted); }
   .crm-primary-button { display:flex; align-items:center; justify-content:center; gap:12px; min-height:48px; width:100%; padding:12px 16px; border:0; border-radius:12px; background:var(--crm-accent); color:var(--crm-on-accent); font:inherit; font-size:var(--crm-type-body); font-weight:600; }
   .crm-primary-button:hover { background:var(--crm-accent-hover); color:var(--crm-on-accent); }
   .crm-primary-button:disabled { opacity:.55; cursor:wait; }

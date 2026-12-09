@@ -71,9 +71,10 @@ export class CrmReadService {
       return output;
     });
   }
-  tasks(actorId: string, status?: TaskStatus, assignedToId?: string, pipelineId?: string) {
+  tasks(actorId: string, status?: TaskStatus, assignedToId?: string, pipelineId?: string, search?: string, limit?: number) {
     return this.read(actorId, async (db, policy, now) => {
-      const rows = await db.task.findMany({ where: { AND: [policy.tasks(), taskStatusWhere(status, now), ...(assignedToId ? [{ assignedToId }] : []), ...(pipelineId ? [{ pipelineId }] : [])] }, include: this.taskInclude(policy), orderBy: [{ position: 'asc' }, { dueDate: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }], take: 500 });
+      const query = search?.trim().slice(0, 160);
+      const rows = await db.task.findMany({ where: { AND: [policy.tasks(), taskStatusWhere(status, now), ...(assignedToId ? [{ assignedToId }] : []), ...(pipelineId ? [{ pipelineId }] : []), ...(query ? [{ OR: [{ title: { contains: query, mode: 'insensitive' as const } }, { description: { contains: query, mode: 'insensitive' as const } }] }] : [])] }, include: this.taskInclude(policy), orderBy: [{ position: 'asc' }, { dueDate: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }], take: limit ? Math.min(100, Math.max(1, limit)) : 500 });
       return this.taskReferences(db, policy, rows, now);
     });
   }
@@ -103,8 +104,9 @@ export class CrmReadService {
       tasks: row.tasks.map((task: any) => withDeadline(task, now)),
     }));
   }
-  leads(actorId: string) {
-    return this.read(actorId, async (db, policy, now) => this.leadReferences(db, policy, await db.lead.findMany({ where: policy.leads(), include: this.leadInclude(policy), orderBy: [{ expectedCloseAt: 'asc' }, { updatedAt: 'desc' }, { id: 'asc' }] }), now));
+  leads(actorId: string, search?: string, limit?: number) {
+    const query = search?.trim().slice(0, 160);
+    return this.read(actorId, async (db, policy, now) => this.leadReferences(db, policy, await db.lead.findMany({ where: { AND: [policy.leads(), ...(query ? [{ OR: [{ title: { contains: query, mode: 'insensitive' as const } }, { contactName: { contains: query, mode: 'insensitive' as const } }, { contactEmail: { contains: query, mode: 'insensitive' as const } }, { contactPhone: { contains: query } }] }] : [])] }, include: this.leadInclude(policy), orderBy: [{ expectedCloseAt: 'asc' }, { updatedAt: 'desc' }, { id: 'asc' }], ...(limit ? { take: Math.min(100, Math.max(1, limit)) } : {}) }), now));
   }
   lead(actorId: string, id: string) {
     return this.read(actorId, async (db, policy, now) => {

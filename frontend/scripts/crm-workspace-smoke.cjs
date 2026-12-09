@@ -75,7 +75,7 @@ async function main() {
         if(width<1024){await p.getByRole('button',{name:'Открыть разделы CRM',exact:true}).click();await p.getByRole('dialog',{name:'Разделы CRM'}).waitFor();}
         await assertMenuSurface(p,theme);
         if(width<1024)await p.keyboard.press('Escape');
-        await p.keyboard.press('Control+k');await p.getByLabel('Название раздела CRM').fill('клиенты 360');
+        await p.keyboard.press('Control+k');await p.getByLabel('Поиск по CRM').fill('клиенты 360');
         await p.locator('.crm-search-dialog a[href="/crm/customers"]').click();await p.waitForURL('**/crm/customers');
         await p.locator('.crm-frame h1').waitFor();await assertWidth(p);await assertTypography(p);
         for(const destination of ['/crm/tasks','/crm/deals']){

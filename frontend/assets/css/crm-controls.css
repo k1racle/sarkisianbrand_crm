@@ -79,6 +79,12 @@
  html[data-crm-ui] .crm-action-bar {display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;min-width:0!important;}
  html[data-crm-ui] :is(.crm-detail-footer,.admin-dialog>footer,.admin-dialog form>footer) {display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:10px!important;min-width:0!important;padding:16px 24px!important;border-top:1px solid var(--crm-line)!important;background:var(--crm-surface)!important;}
  html[data-crm-ui] :is(.crm-button,.crm-input,.crm-tab,.crm-check,.crm-icon-button):focus-visible {outline:3px solid var(--crm-accent)!important;outline-offset:3px!important;}
+ html[data-crm-ui] .crm-saved-views {display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;}
+ html[data-crm-ui] .crm-saved-view-select {display:flex;align-items:center;gap:6px;min-width:190px;color:var(--crm-muted);}
+ html[data-crm-ui] .crm-saved-view-select select {appearance:none;min-width:0;width:100%;padding-right:24px!important;}
+ html[data-crm-ui] .crm-saved-view-select > svg:last-child {margin-left:-26px;pointer-events:none;}
+ html[data-crm-ui] .crm-saved-view-editor {display:flex;align-items:end;flex-wrap:wrap;gap:8px;flex:1 1 100%;padding:12px;border:1px solid var(--crm-line);border-radius:12px;background:var(--crm-tint);}
+ html[data-crm-ui] .crm-saved-view-editor label {display:grid;gap:6px;flex:1;min-width:200px;}
  @media(max-width:1023px) {html[data-crm-ui] {--crm-type-input:16px!important;}}
  @media(max-width:767px) {
   html[data-crm-ui] :is(.crm-detail-footer,.admin-dialog>footer,.admin-dialog form>footer) {padding:14px 16px!important;}

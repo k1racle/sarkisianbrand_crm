@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, Param, ParseEnumPipe, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, Param, ParseEnumPipe, ParseIntPipe, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { CustomerStatus, OrganizationStatus } from '@prisma/client';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -19,7 +19,7 @@ export class Customer360Controller {
   @Get('dashboard') @Header('Cache-Control', 'private, no-store') @Permissions('customers.read') dashboard(@Req() req: any) { return this.customers.dashboard(req.user.sub); }
   @Get('team') @Header('Cache-Control', 'private, no-store') @Permissions('customers.read') team(@Req() req: any) { return this.customers.team(req.user.sub); }
   @Permissions('customers.read')
-  @Get('customers') @Header('Cache-Control', 'private, no-store') listCustomers(@Req() req: any, @Query('search') search?: string, @Query('status', new ParseEnumPipe(CustomerStatus, { optional: true })) status?: CustomerStatus, @Query('segment') segment?: string) { return this.customers.customers(req.user.sub, search, status, segment); }
+  @Get('customers') @Header('Cache-Control', 'private, no-store') listCustomers(@Req() req: any, @Query('search') search?: string, @Query('status', new ParseEnumPipe(CustomerStatus, { optional: true })) status?: CustomerStatus, @Query('segment') segment?: string, @Query('limit', new ParseIntPipe({ optional: true })) limit?: number) { return this.customers.customers(req.user.sub, search, status, segment, limit); }
   @Permissions('customers.write')
   @Post('customers') createCustomer(@Body() dto: CreateCustomerDto, @Req() req: any) { return this.customers.createCustomer(req.user.sub, dto); }
   @Permissions('customers.read')
@@ -27,7 +27,7 @@ export class Customer360Controller {
   @Permissions('customers.write')
   @Patch('customers/:id') updateCustomer(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateCustomerDto, @Req() req: any) { return this.customers.updateCustomer(req.user.sub, id, dto); }
   @Permissions('customers.read')
-  @Get('organizations') @Header('Cache-Control', 'private, no-store') listOrganizations(@Req() req: any, @Query('search') search?: string, @Query('status', new ParseEnumPipe(OrganizationStatus, { optional: true })) status?: OrganizationStatus) { return this.customers.organizations(req.user.sub, search, status); }
+  @Get('organizations') @Header('Cache-Control', 'private, no-store') listOrganizations(@Req() req: any, @Query('search') search?: string, @Query('status', new ParseEnumPipe(OrganizationStatus, { optional: true })) status?: OrganizationStatus, @Query('limit', new ParseIntPipe({ optional: true })) limit?: number) { return this.customers.organizations(req.user.sub, search, status, limit); }
   @Permissions('customers.write')
   @Post('organizations') createOrganization(@Body() dto: CreateOrganizationDto, @Req() req: any) { return this.customers.createOrganization(req.user.sub, dto); }
   @Permissions('customers.read')

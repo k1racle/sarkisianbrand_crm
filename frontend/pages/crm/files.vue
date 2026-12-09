@@ -3,8 +3,10 @@ import { Upload, FolderPlus, Folder, FileText, Search, LayoutGrid, List, Trash2,
 useHead({ title: 'Файлы — SARKISIAN CRM' });
 const { request, upload, download, message, size } = useCrmDrive();
 const { can } = useWorkspaceAccess();
+const route = useRoute();
 const writable = computed(() => can('crm.write'));
-const scope = ref('PERSONAL'), view = ref('files'), layout = ref('grid'), search = ref(''), sort = ref('name');
+const initialScope = route.query.scope === 'TEAM' ? 'TEAM' : 'PERSONAL';
+const scope = ref(initialScope), view = ref('files'), layout = ref('grid'), search = ref(typeof route.query.search === 'string' ? route.query.search : ''), sort = ref('name');
 const parentId = ref<string | null>(null), data = ref<any>({ items: [], crumbs: [], total: 0, used: 0, quota: 1024 ** 3 });
 const loading = ref(false), busy = ref(false), error = ref(''), notice = ref(''), selected = ref<string[]>([]), preview = ref<any>(null), picker = ref(false);
 const editing = ref<'folder' | 'rename' | null>(null), name = ref(''), fileInput = ref<HTMLInputElement | null>(null), hover = ref('');

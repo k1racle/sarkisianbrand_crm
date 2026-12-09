@@ -16,6 +16,11 @@ watch(registerTab, value => { if (value === 'finance') financeVisited.value = tr
 watch(registerTabs, tabs => { if (!tabs.some(([key]) => key === registerTab.value)) registerTab.value = 'orders'; });
 const quickStatuses = [['', 'Все заказы'], ['NEW', 'Новые'], ['CONFIRMED', 'Подтверждённые'], ['ASSEMBLING', 'В сборке'], ['SHIPPED', 'Отправленные']];
 const hasFilters = computed(() => Boolean(search.value || status.value || needsReview.value || (props.fulfillment && source.value)));
+const currentSavedView = computed(() => ({ search:search.value, status:status.value, needsReview:needsReview.value, source:source.value }));
+function applySavedView(filters: Record<string, any>) {
+  search.value = String(filters.search || ''); status.value = String(filters.status || ''); needsReview.value = filters.needsReview === true;
+  source.value = String(filters.source ?? (props.fulfillment ? '' : 'B2B')); page.value = 1;
+}
 function resetFilters() { search.value = ''; status.value = ''; needsReview.value = false; source.value = props.fulfillment ? '' : 'B2B'; }
 const draft = reactive({ internalNotes: '', comment: '' });
 const baseline = ref(''), dirty = computed(() => !!selected.value && JSON.stringify(draft) !== baseline.value);
@@ -218,6 +223,7 @@ onBeforeRouteLeave(leave);
           <select v-model="status" class="crm-input" aria-label="Статус заказа"><option value="">Все статусы</option><option v-for="(label, key) in names" :key="key" :value="key">{{ label }}</option></select>
           <button v-if="hasFilters" class="crm-button crm-button--text" @click="resetFilters"><X :size="16" /> Сбросить</button>
         </div>
+        <CrmSavedViews :storage-key="`orders:${props.fulfillment ? 'fulfillment' : 'b2b'}:${session.user.value?.id || 'unknown'}`" :current="currentSavedView" @apply="applySavedView" />
         <label v-if="props.fulfillment" class="crm-orders-review-filter"><input class="crm-check" v-model="needsReview" type="checkbox" /> Только расхождения с площадкой</label>
         <p v-if="error" class="crm-orders-error" role="alert">{{ error }}</p>
         <div v-if="rows.length" class="crm-directory-columns crm-orders-columns" aria-hidden="true"><span>Заказ</span><span>Компания и менеджер</span><span>Статус и передача в 1С</span><span>Сумма заказа</span><span /></div>

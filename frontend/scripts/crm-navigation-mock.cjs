@@ -20,7 +20,7 @@ async function search(page, value) {
     if (!(await page.locator('.crm-sidebar-search').isVisible())) await page.getByRole('button', { name:'Открыть разделы CRM', exact:true }).click();
     await page.locator('.crm-sidebar-search').click();
   }
-  await page.getByRole('searchbox', { name:'Название раздела CRM' }).fill(value);
+  await page.getByRole('searchbox', { name:'Поиск по CRM' }).fill(value);
 }
 async function clean(f) {
   for (const key of ['unknownReads','prohibitedWrites','externalRequests','credentialLeaks']) assert.deepEqual(f.traffic[key], [], key);

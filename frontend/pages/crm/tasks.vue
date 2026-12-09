@@ -134,6 +134,11 @@ function matchesTaskView(task:any, view=taskSavedView.value) {
   return true;
 }
 const taskSavedViews = computed(()=>[{id:'all',label:'Все задачи',count:tasks.value.length},{id:'mine',label:'Мои задачи',count:tasks.value.filter(t=>matchesTaskView(t,'mine')).length},{id:'overdue',label:'Просроченные',count:tasks.value.filter(t=>matchesTaskView(t,'overdue')).length}]);
+const currentSavedView = computed(() => ({ search:search.value, taskView:taskSavedView.value, layout:view.value }));
+function applySavedView(filters: Record<string, any>) {
+  search.value = String(filters.search || ''); taskSavedView.value = ['mine','overdue'].includes(filters.taskView) ? filters.taskView : 'all';
+  if (['kanban','list','gantt'].includes(filters.layout)) view.value = filters.layout;
+}
 function resetTaskSearch(){search.value='';taskSavedView.value='all';}
 const filtered = computed(() =>
   tasks.value.filter(task => matchesTaskView(task)).filter(
@@ -532,6 +537,7 @@ onMounted(async () => {
         </div>
       </header>
       <nav class="crm-ops-views" aria-label="Представления задач"><button v-for="item in taskSavedViews" :key="item.id" class="crm-button crm-button--quiet" :aria-pressed="taskSavedView===item.id" @click="taskSavedView=item.id">{{ item.label }}<span>{{ item.count }}</span></button></nav>
+      <CrmSavedViews :storage-key="`tasks:${user?.id || 'unknown'}`" :current="currentSavedView" @apply="applySavedView" />
       <div class="crm-task-controls">
       <section class="crm-toolbar crm-task-pipeline-toolbar" aria-label="Воронки задач">
         <label class="crm-field"><span class="wn-sr-only">Воронка задач</span><select aria-label="Воронка задач" class="crm-input" :value="pipelineId" :disabled="saving" @change="changePipeline"><option v-for="pipeline in pipelines" :key="pipeline.id" :value="pipeline.id">{{ pipeline.name }}{{ pipeline.department ? ` · ${pipeline.department.name}` : '' }}</option></select></label>

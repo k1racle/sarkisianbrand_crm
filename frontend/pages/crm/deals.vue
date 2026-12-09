@@ -13,6 +13,7 @@ import {
   X,
 } from "@lucide/vue";
 const config = useRuntimeConfig();
+const route = useRoute();
 const { token, user } = useWorkspaceSession();
 const { openContextMenu, copyText } = useContextMenu();
 const { can } = useWorkspaceAccess();
@@ -281,9 +282,11 @@ function leadMenu(e: MouseEvent, lead: any) {
   );
 }
 onMounted(async () => {
-  activePipelineId.value = String(useRoute().query.pipeline || "");
+  activePipelineId.value = String(route.query.pipeline || "");
   await load();
-  if (useRoute().query.create) openCreate();
+  if (route.query.create) openCreate();
+  const linkedLead = typeof route.query.lead === 'string' ? route.query.lead : '';
+  if (linkedLead) await openLead({ id: linkedLead });
 });
 </script>
 <template>

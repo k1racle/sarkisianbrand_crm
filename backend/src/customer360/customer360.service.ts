@@ -84,7 +84,7 @@ export class Customer360Service {
     return { customers, active, b2bCustomers, b2cCustomers: Math.max(customers - b2bCustomers, 0), newCustomers, organizations, revenue: revenue ? Number(revenue._sum.finalAmount || 0) : null, relatedAccess: this.relatedAccess(ctx) };
   }); }
 
-  customers(actor: string, search?: string, status?: CustomerStatus, segment?: string) { return this.run(actor, false, async ctx => {
+  customers(actor: string, search?: string, status?: CustomerStatus, segment?: string, limit?: number) { return this.run(actor, false, async ctx => {
     const query = search?.trim(), links = this.links(ctx);
     const nameParts = query?.split(/\s+/).slice(0, 6) || [];
     const digits = query && /^[+\d\s().-]+$/.test(query) ? this.phone(query) : null;
@@ -95,7 +95,7 @@ export class Customer360Service {
       ...phoneQueries.map(value => ({ normalizedPhone: { contains: value } })),
       ...(nameParts.length > 1 ? [{ AND: nameParts.map(part => ({ OR: [{ firstName: { contains: part, mode: 'insensitive' as const } }, { lastName: { contains: part, mode: 'insensitive' as const } }] })) }] : []),
       { organizationMemberships: { some: { AND: [links.memberships, { organization: { name: { contains: query, mode: 'insensitive' } } }] } } },
-    ] } : {}) }] }, select: this.customerFields(ctx), orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }] });
+    ] } : {}) }] }, select: this.customerFields(ctx), orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }], ...(limit ? { take: Math.min(100, Math.max(1, limit)) } : {}) });
     const editable = await this.editable(ctx, 'customer', rows.map(row => row.id));
     return rows.map(row => ({ ...row, canWrite: editable.has(row.id) }));
   }); }
@@ -140,9 +140,9 @@ export class Customer360Service {
     return result;
   }); }
 
-  organizations(actor: string, search?: string, status?: OrganizationStatus) { return this.run(actor, false, async ctx => {
+  organizations(actor: string, search?: string, status?: OrganizationStatus, limit?: number) { return this.run(actor, false, async ctx => {
     const query = search?.trim();
-    const rows = await ctx.db.organization.findMany({ where: { AND: [ctx.visible.organizations, { ...(status ? { status } : {}), ...(query ? { OR: [{ name: { contains: query, mode: 'insensitive' } }, { legalName: { contains: query, mode: 'insensitive' } }, { inn: { contains: query } }] } : {}) }] }, select: this.organizationFields(ctx), orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }] });
+    const rows = await ctx.db.organization.findMany({ where: { AND: [ctx.visible.organizations, { ...(status ? { status } : {}), ...(query ? { OR: [{ name: { contains: query, mode: 'insensitive' } }, { legalName: { contains: query, mode: 'insensitive' } }, { inn: { contains: query } }] } : {}) }] }, select: this.organizationFields(ctx), orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }], ...(limit ? { take: Math.min(100, Math.max(1, limit)) } : {}) });
     const editable = await this.editable(ctx, 'organization', rows.map(row => row.id));
     return rows.map(row => ({ ...row, canWrite: editable.has(row.id) }));
   }); }

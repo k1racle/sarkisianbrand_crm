@@ -2,6 +2,7 @@
 useHead({ title: 'Организации — SARKISIAN CRM' });
 import { Building2, ChevronLeft, ChevronRight, Plus, RefreshCw, Search, ShoppingBag, SlidersHorizontal, UserPlus, UserRound, Users, X } from '@lucide/vue';
 const config = useRuntimeConfig();
+const route = useRoute();
 const { token, user } = useWorkspaceSession();
 const { openContextMenu, copyText } = useContextMenu();
 const organizations = ref<any[]>([]);
@@ -12,7 +13,7 @@ const { selected, draftDirty, setEntity, closeEditor, markSaved, entityPanel, en
 const access = useWorkspaceAccess();
 const canEdit = computed(() => access.can('customers.write'));
 const pageLoaded = ref(false);
-const search = ref('');
+const search = ref(typeof route.query.search === 'string' ? route.query.search : '');
 const status = ref('');
 const notice = ref('');
 const managers = ref<any[]>([]);
