@@ -6,6 +6,7 @@ import { Job, Queue, Worker } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
 import { ecosystemAutomationEnabled } from '../common/ecosystem-automation';
 import { JobPolicy, jobSummary, jobSummarySelect, retryBlock } from './job-policy';
+import { AutomationService } from '../automation/automation.service';
 
 export type JobProgress = (progress: number) => Promise<void>;
 export type JobContext = { initiatedById: string | null };
@@ -27,7 +28,7 @@ export class BackgroundJobsService implements OnApplicationBootstrap, OnModuleDe
   private dispatchTimer?: NodeJS.Timeout;
   private dispatching = false;
 
-  constructor(private readonly prisma: PrismaService, private readonly config: ConfigService, private readonly policy: JobPolicy) {}
+  constructor(private readonly prisma: PrismaService, private readonly config: ConfigService, private readonly policy: JobPolicy, private readonly automation?: AutomationService) {}
 
   register(jobName: string, handler: JobHandler) {
     if (this.handlers.has(jobName)) throw new Error('Обработчик ' + jobName + ' уже зарегистрирован');
@@ -200,6 +201,7 @@ export class BackgroundJobsService implements OnApplicationBootstrap, OnModuleDe
     } catch {
       await this.prisma.jobRun.update({ where: { id: run.id }, data: { status: 'FAILED', error: 'Выполнение прервано. Перед повтором нужна сверка результата',
         finishedAt: new Date(), nextRetryAt: null } });
+      if (this.automation) await this.automation.integrationFailed(run.id, run.jobName);
       throw new Error('Выполнение прервано. Перед повтором нужна сверка результата');
     }
   }

@@ -108,6 +108,16 @@ async function main() {
     checks.push('API SIGTERM finishes without forced SIGKILL or OOM after backup/restart');
     fs.writeFileSync(path.join(reportDir, 'release-packaging.json'), JSON.stringify({ checkedAt: new Date().toISOString(), project, migrationCount, checks, passed: true, externalBusinessCalls: false, existingSourceDataTouched: false }, null, 2));
     for (const check of checks) console.log(`PASS ${check}`);
+  } catch (error) {
+    if (phase === 'start application services') {
+      try {
+        const logs = compose(['logs', '--no-color', '--tail', '80', 'backend', 'frontend']);
+        const safe = logs.split(/\r?\n/).filter(line => /Nest can't resolve|Unhandled|Prisma|Error|Exception|Failed|failed|error/i.test(line))
+          .map(line => line.replace(/(password|secret|token|key)=([^\s]+)/gi, '$1=<redacted>').replace(/:\/\/[^\s/@]+@/g, '://<redacted>@')).slice(-25);
+        if (safe.length) console.error('Sanitized startup diagnostics:\n' + safe.join('\n'));
+      } catch { /* Cleanup still runs without exposing raw logs. */ }
+    }
+    throw error;
   } finally {
     // Only the unique project created above is eligible for volume cleanup.
     if (!/^sb-release-check-\d+-[a-f0-9]{6}$/.test(project)) throw new Error('Unsafe cleanup project');

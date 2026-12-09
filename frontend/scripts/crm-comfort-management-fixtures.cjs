@@ -52,6 +52,8 @@ function managementFixtures(mode='filled'){
  map.set('/system-settings/access-profiles/catalog',{assignmentReady:false,mode:'DRAFT_ONLY',message:'Назначение профилей не включено.',permissions,scopedPermissions:['crm.read','crm.write'],scopes:[{id:'OWN',label:'Свои записи'},{id:'COMPANY',label:'Вся компания'},{id:'SELECTED_DEPARTMENTS',label:'Выбранные отделы'}],departments:[{id:'qa-department',name:'Продажи и работа с салонами'}],templates:[{id:'sales',name:'Менеджер продаж',permissionKeys:['crm.read','web_orders.read']}]});
  const accessProfile={id:'qa-profile',name:'Менеджер по работе с салонами и партнёрами',description:'Заказы, обращения и задачи в собственном отделе.',version:1,archivedAt:null,grants:[{permissionKey:'crm.read',scope:'OWN',departmentIds:[]}],_count:{grants:1}};
  map.set('/system-settings/access-profiles',{assignmentReady:false,mode:'DRAFT_ONLY',items:[accessProfile],total:1,page:1,limit:30});map.set('/system-settings/access-profiles/qa-profile',{...accessProfile,grants:accessProfile.grants.map(g=>({...g,permission:permissions.find(p=>p.key===g.permissionKey),departments:g.departmentIds.map(departmentId=>({departmentId}))}))});
+ map.set('/system-settings/readiness',{canStart:true,attention:0,checkedAt:date,items:[]});
+ map.set('/crm/automation-rules',[]);
  map.set('/system-settings/integrations',[
   {key:'ONE_C',name:'1С:Управление торговлей',category:'ERP',provider:'ONE_C'},
   {key:'qa-delivery',name:'Служба доставки CDEK',category:'DELIVERY',provider:'CDEK'},

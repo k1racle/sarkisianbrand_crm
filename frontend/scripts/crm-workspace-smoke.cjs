@@ -11,6 +11,8 @@ const output = path.resolve(__dirname, '../.screenshots/crm-workspace');
 const permissions = ['admin.read','crm.read','crm.write','content_plan.read','content_plan.write','content_plan.approve','customers.read','customers.write','web_orders.read','loyalty.read','partners.read','partners.write','partners.payouts','helpdesk.read','leadership.read','media.read','system.manage','oms.read','oms.write','marketplace.read','marketplace.configure'];
 const fixtures = new Map([
   ['/auth/access', { permissions }],
+  ['/system-settings/readiness', { canStart:true, attention:0, checkedAt:'2026-12-09T10:00:00Z', items:[{ id:'admin', title:'1. Администратор и первый вход', status:'READY', description:'Администратор активен.', to:'/crm/settings/staff' }] }],
+  ['/crm/automation-rules', []],
   ['/crm/dashboard', { forecast:125000, wonMonth:{amount:74000,count:6}, openLeads:12, customers:43, overdueTasks:0, dueToday:2, funnel:[], recentInteractions:[] }],
   ['/crm/tasks', []], ['/crm/team', []], ['/crm/leads', []], ['/crm/pipelines', [{id:'default',name:'Продажи'}]], ['/crm/pipeline', {id:'default',name:'Продажи',stages:[]}],
   ['/crm/content-plan', {items:[],total:0}], ['/crm/content-plan/team', []],

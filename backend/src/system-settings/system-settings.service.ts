@@ -39,6 +39,30 @@ export class SystemSettingsService {
     return { staff, activeStaff, sessions, permissions, auditToday, integrations, activeJobs, failedJobs };
   }
 
+  async readiness() {
+    await this.ensureIntegrationCatalog();
+    const [admins, protectedAdmins, activeStaff, departments, enabledIntegrations, integrationErrors, nas, enabledAutomations, queue] = await Promise.all([
+      this.prisma.user.count({ where:{ role:UserRole.ADMIN, isActive:true } }),
+      this.prisma.user.count({ where:{ role:UserRole.ADMIN, isActive:true, twoFactorEnabled:true } }),
+      this.prisma.user.count({ where:{ role:{ in:internalRoles }, isActive:true } }),
+      this.prisma.crmDepartment.count({ where:{ archivedAt:null } }),
+      this.prisma.ecosystemIntegration.count({ where:{ isEnabled:true } }),
+      this.prisma.ecosystemIntegration.count({ where:{ isEnabled:true, status:IntegrationStatus.ERROR } }),
+      this.prisma.ecosystemIntegration.findUnique({ where:{ key:'NAS_WEBDAV' }, select:{ isEnabled:true, status:true } }),
+      this.prisma.crmAutomationRule.count({ where:{ isEnabled:true } }),
+      this.jobs.health(),
+    ]);
+    const items = [
+      { id:'admin', title:'1. Администратор и первый вход', status:admins ? 'READY' : 'ATTENTION', description:admins ? 'Учётная запись администратора активна.' : 'Создайте первого администратора перед работой.', to:'/crm/settings/staff' },
+      { id:'team', title:'2. Команда и отделы', status:activeStaff > 1 && departments ? 'READY' : 'ATTENTION', description:`Активных сотрудников: ${activeStaff}; активных отделов: ${departments}. Добавьте команду и распределите ответственность.`, to:departments ? '/crm/settings/staff' : '/crm/settings/departments' },
+      { id:'integrations', title:'3. Рабочие интеграции', status:integrationErrors ? 'ATTENTION' : enabledIntegrations ? 'READY' : 'OPTIONAL', description:integrationErrors ? `С ошибками: ${integrationErrors}. Откройте центр состояния и проверьте последнюю операцию.` : enabledIntegrations ? `Включено подключений: ${enabledIntegrations}. Проверки без ошибок.` : 'Подключите только те внешние сервисы, которые нужны для пилота.', to:'/crm/settings/integrations' },
+      { id:'automation', title:'4. Очередь и автоматизация', status:!queue.connected ? 'ATTENTION' : enabledAutomations && !queue.workerEnabled ? 'ATTENTION' : enabledAutomations ? 'READY' : 'OPTIONAL', description:!queue.connected ? 'Нет связи с очередью Redis. Фоновые операции недоступны.' : enabledAutomations && !queue.workerEnabled ? `Включено правил: ${enabledAutomations}, но выполнение очереди остановлено.` : enabledAutomations ? `Включено правил: ${enabledAutomations}; очередь работает.` : 'Правила выключены. Напоминания и фоновые процессы можно включить после настройки.', to:'/crm/settings/logs' },
+      { id:'storage', title:'5. Файловое хранилище', status:nas?.isEnabled ? nas.status === IntegrationStatus.CONNECTED ? 'READY' : 'ATTENTION' : 'OPTIONAL', description:nas?.isEnabled ? nas.status === IntegrationStatus.CONNECTED ? 'QNAP WebDAV проверен. Новые файлы идут на NAS.' : 'NAS включён, но подключение ещё не подтверждено.' : 'Локальный защищённый диск готов. QNAP можно подключить позже.', to:'/crm/settings/integrations' },
+      { id:'security', title:'6. Двухфакторная защита', status:admins > 0 && protectedAdmins === admins ? 'READY' : 'ATTENTION', description:admins ? `2FA включено у ${protectedAdmins} из ${admins} активных администраторов. Настройка: «Мой профиль» → «Безопасность».` : 'Сначала создайте администратора.', to:'/crm/' },
+    ];
+    return { items, canStart:admins > 0, attention:items.filter(item => item.status === 'ATTENTION').length, checkedAt:new Date() };
+  }
+
   async staff() {
     const trashed = await this.prisma.dataTrashEntry.findMany({ where: { entityType: 'USER', status: 'TRASHED' }, select: { entityId: true } });
     const items = await this.prisma.user.findMany({

@@ -28,6 +28,7 @@ export class SystemSettingsController {
   @Post('departments/:id/archive') archiveDepartment(@Param('id') id: string, @Body() dto: DepartmentVersionDto, @Req() request: any) { return this.departments.archive(id, dto.version, request.user.sub); }
   @Post('departments/:id/restore') restoreDepartment(@Param('id') id: string, @Body() dto: DepartmentVersionDto, @Req() request: any) { return this.departments.restore(id, dto.version, request.user.sub); }
   @Get('dashboard') @Header('Cache-Control', 'private, no-store') dashboard() { return this.settings.dashboard(); }
+  @Get('readiness') @Header('Cache-Control', 'private, no-store') readiness() { return this.settings.readiness(); }
   @Get('staff') @Header('Cache-Control', 'private, no-store') staff() { return this.settings.staff(); }
   @Post('staff') createEmployee(@Body() dto: CreateEmployeeDto) { return this.settings.createEmployee(dto); }
   @Patch('staff/:id') updateEmployee(@Param('id') id: string, @Body() dto: UpdateEmployeeDto, @Req() request: any) { return this.settings.updateEmployee(id, dto, request.user.sub); }

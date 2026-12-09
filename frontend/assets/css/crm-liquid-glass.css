@@ -509,6 +509,28 @@
     font-size: var(--crm-type-caption) !important;
   }
 
+  html[data-crm-ui] .crm-setup-readiness {margin-bottom:var(--crm-space-section,24px);padding:var(--crm-space-card,24px);border:1px solid var(--crm-line);border-radius:var(--crm-radius-card);background:var(--crm-surface);}
+  html[data-crm-ui] .crm-setup-readiness > header {display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+  html[data-crm-ui] .crm-setup-readiness > header h2 {margin:0 0 6px;}
+  html[data-crm-ui] .crm-setup-readiness .crm-icon-button {color:var(--crm-ink)!important;background:var(--crm-tint)!important;border:1px solid var(--crm-line)!important;}
+  html[data-crm-ui] .crm-setup-readiness > header p {margin:0;color:var(--crm-muted);}
+  html[data-crm-ui] .crm-setup-readiness ol {display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none;}
+  html[data-crm-ui] .crm-setup-readiness li a {display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--crm-line-soft);border-radius:12px;background:var(--crm-tint);}
+  html[data-crm-ui] .crm-setup-readiness li a > span {display:grid;flex:1;min-width:0;gap:4px;}
+  html[data-crm-ui] .crm-setup-readiness li small {color:var(--crm-muted);}
+  html[data-crm-ui] .crm-setup-readiness li em {flex:0 0 auto;color:var(--crm-muted);font-size:var(--crm-type-caption);}
+  html[data-crm-ui] .crm-setup-readiness li[data-status="READY"] > a > svg {color:var(--crm-success);}
+  html[data-crm-ui] .crm-setup-readiness li[data-status="ATTENTION"] > a > svg {color:var(--crm-warning);}
+  html[data-crm-ui] .crm-setup-readiness > footer {display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;color:var(--crm-muted);}
+  html[data-crm-ui] .crm-setup-readiness > footer .has-attention {color:var(--crm-warning);}
+  @media(max-width:639px) {html[data-crm-ui] .crm-setup-readiness li a {align-items:flex-start;flex-wrap:wrap;}html[data-crm-ui] .crm-setup-readiness li em {margin-left:30px;}}
+
+  html[data-crm-ui] .admin-dialog .automation-rules {display:grid;gap:12px;}
+  html[data-crm-ui] .admin-dialog .automation-rule {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border:1px solid var(--crm-line);border-radius:12px;background:var(--crm-tint);}
+  html[data-crm-ui] .admin-dialog .automation-rule > div {display:grid;gap:6px;min-width:0;}
+  html[data-crm-ui] .admin-dialog .automation-rule small {color:var(--crm-muted);}
+  html[data-crm-ui] .admin-dialog .automation-rule > button {flex:0 0 auto;}
+
   html[data-crm-ui] .profile-drawer .two-factor-enabled {display:flex;align-items:center;gap:8px;color:var(--crm-success);}
   html[data-crm-ui] .profile-drawer :is(.two-factor-setup,.two-factor-recovery) {display:grid;gap:14px;margin-top:16px;}
   html[data-crm-ui] .profile-drawer .two-factor-secret {display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--crm-line);border-radius:12px;background:var(--crm-tint);}

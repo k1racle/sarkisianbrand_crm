@@ -42,6 +42,7 @@ import { PartnersModule } from './partners/partners.module';
 import { ContactMessagesModule } from './contact-messages/contact-messages.module';
 import { MeetingsModule } from './meetings/meetings.module';
 import { LmsModule } from './lms/lms.module';
+import { AutomationModule } from './automation/automation.module';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { LmsModule } from './lms/lms.module';
     PrismaModule,
     MediaModule,
     BackgroundJobsModule,
+    AutomationModule,
     AuthModule,
     CartModule,
     OrdersModule,

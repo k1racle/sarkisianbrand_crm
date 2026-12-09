@@ -96,6 +96,13 @@ describe('Background jobs: identity, access, conservative replay (no DB/Redis/pr
     await expect(f.service.retry('source', 'operator')).rejects.toMatchObject({ status: 409 });
     expect(await f.process()).toEqual({ skipped: true }); expect(f.handler).toHaveBeenCalledTimes(1);
   });
+  it('reports a failed integration run to the automation boundary without exposing the handler error', async () => {
+    const f = jobFixture(); f.source.status = 'WAITING';
+    const automation = { integrationFailed:jest.fn().mockResolvedValue(null) };
+    Object.assign(f.service as any, { automation }); f.handler.mockRejectedValue(new Error('private-provider-token'));
+    await expect(f.process()).rejects.toThrow('сверка результата');
+    expect(automation.integrationFailed).toHaveBeenCalledWith('source', 'MARKETPLACE_ORDERS_IMPORT');
+  });
   it('legacy RETRYING after partial effects is fenced off instead of silently rerun', async () => {
     const f = jobFixture(); f.source.status = 'RETRYING'; f.source.attempts = 2;
     await expect(f.process()).rejects.toThrow('заблокировано');

@@ -32,6 +32,7 @@ fixtures.set('/marketplaces/orders',[{canWrite:true,id:'qa-market-order',externa
 fixtures.set('/system-settings/dashboard',{staff:1,activeStaff:1,sessions:1,permissions:2,auditToday:0,integrations:0,activeJobs:0,failedJobs:0});
 fixtures.set('/system-settings/staff',[{...person,role:'ADMIN',isActive:true,_count:{sessions:1},permissionOverrides:[]}]);
 fixtures.set('/system-settings/departments',[{id:'qa-department',name:'Продажи',parentId:null,leaderId:person.id,version:1,members:[person],leader:person}]);
+fixtures.set('/crm/task-pipelines',{pipelines:[{id:'00000000-0000-4000-8000-000000000001',name:'Продажи',labels:{}}],departments:[{id:'qa-department',name:'Продажи'}],canManage:false});
 
 const account={...person,phone:'+79990000000',role:'ADMIN',accountType:'STAFF',isActive:true,_count:{sessions:2},organizationMemberships:[],createdAt:task.createdAt};
 fixtures.set('/system-settings/accounts',{items:[account,{...account,id:'qa-long-name',firstName:'Екатерина',lastName:'Александрова',email:'long.company.address@example.invalid',role:'CUSTOMER_B2B',accountType:'B2B',b2bProfile:{companyName:'Студия профессионального маникюра'},organizationMemberships:[]}],total:2,page:1,pages:1,totals:{all:2,staff:1,b2c:0,b2b:1,pendingChanges:0}});

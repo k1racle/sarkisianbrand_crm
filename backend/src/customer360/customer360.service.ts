@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CrmReadAccess, CrmReadPolicy } from '../crm/read-access';
 import { partnerBusinessActivated } from '../partners/partner-lifecycle';
 import { customerVisibility } from './customer-access';
+import { AutomationService } from '../automation/automation.service';
 import { AddOrganizationMemberDto, CreateCustomerDto, CreateOrganizationDto, UpdateCustomerDto, UpdateOrganizationDto } from './dto/customer360.dto';
 
 const person = { id: true, firstName: true, lastName: true, email: true } as const;
@@ -18,7 +19,7 @@ const externalRoles = [UserRole.CUSTOMER_B2C, UserRole.CUSTOMER_B2B];
 
 @Injectable()
 export class Customer360Service {
-  constructor(private readonly prisma: PrismaService, private readonly access: CrmReadAccess) {}
+  constructor(private readonly prisma: PrismaService, private readonly access: CrmReadAccess, private readonly automation?: AutomationService) {}
 
   private async run<T>(actor: string, mutation: boolean, fn: (ctx: Context) => Promise<T>) {
     try {
@@ -137,6 +138,7 @@ export class Customer360Service {
     const row = await ctx.db.customer.create({ data: { firstName, lastName: dto.lastName?.trim() || null, email, phone, normalizedEmail: email, normalizedPhone, segment: dto.segment || 'B2C', source: 'MANUAL', status: 'ACTIVE', accountManagerId, createdById: actor }, select: { id: true } });
     const result = await this.customerCard(ctx, row.id);
     await this.audit(ctx, 'customer', row.id, 'Создан клиент', null, accountManagerId);
+    if (this.automation) await this.automation.customerCreated(ctx.db, actor, { id:row.id, firstName, lastName:dto.lastName, email, accountManagerId });
     return result;
   }); }
 

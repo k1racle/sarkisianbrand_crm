@@ -445,7 +445,7 @@ watch(section, () => {
     <div data-v-ui-c4cc81726fbf v-else-if="loadError" class="system-body crm-page-content"><p data-v-ui-c4cc81726fbf class="operation-error" role="alert">{{ loadError }}</p><button class="crm-button" data-v-ui-c4cc81726fbf type="button" @click="load">Повторить загрузку</button></div>
     <div data-v-ui-c4cc81726fbf v-else-if="pageLoaded" class="system-body crm-page-content">
       <template v-if="section === 'overview'"
-        ><section data-v-ui-c4cc81726fbf class="kpis">
+        ><CrmSetupReadiness /><section data-v-ui-c4cc81726fbf class="kpis">
           <article class="crm-surface" data-v-ui-c4cc81726fbf>
             <span data-v-ui-c4cc81726fbf>Сотрудники</span
             ><strong data-v-ui-c4cc81726fbf

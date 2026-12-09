@@ -3530,3 +3530,20 @@ model MarketplaceVariantMapping {
   @@id([channel, externalVariantId])
   @@index([variantId])
 }
+
+
+model CrmAutomationRule {
+  key         String   @id
+  isEnabled   Boolean  @default(false)
+  updatedById String?
+  updatedAt   DateTime @default(now()) @updatedAt
+}
+
+model CrmAutomationExecution {
+  key       String   @id
+  ruleKey   String
+  sourceId  String
+  createdAt DateTime @default(now())
+
+  @@index([ruleKey, createdAt])
+}
