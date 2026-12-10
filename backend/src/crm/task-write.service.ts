@@ -76,27 +76,32 @@ export class CrmTaskWriteService {
   }
   private async createIn(ctx: Context, dto: CreateTaskDto, actorId: string) {
     await this.assignee(ctx, dto.assignedToId || actorId); await this.references(ctx, dto); await this.parents(ctx, dto.parentId);
+    let pipelineId = dto.pipelineId;
     if (dto.parentId) {
       const parent = await this.task(ctx, dto.parentId);
       if (dto.pipelineId && dto.pipelineId !== parent.pipelineId) throw new BadRequestException('Подзадача должна находиться в воронке родительской задачи');
       dto = { ...dto, pipelineId: parent.pipelineId };
+      pipelineId = parent.pipelineId;
     }
-    if (dto.pipelineId) await this.pipeline(ctx, dto.pipelineId);
+    await this.pipeline(ctx, pipelineId || DEFAULT_TASK_PIPELINE, dto.status);
     const task = await ctx.core.createTask(dto, actorId, true);
     if (dto.participantIds?.length) await addTaskParticipants(ctx.db, this.access, task.id, actorId, dto.participantIds);
     await this.task(ctx, task.id); // Verify effective ownership after defaults, not a client-provided owner.
     return ctx.reader.task(actorId, task.id);
   }
   create(actorId: string, dto: CreateTaskDto) { return this.run(actorId, ctx => this.createIn(ctx, dto, actorId)); }
-  private async pipeline(ctx: Context, id: string) {
-    if (!await ctx.db.crmTaskPipeline.findFirst({ where: { AND: [{ id }, taskPipelineScope(ctx.read), taskPipelineScope(ctx.write)] } })) throw new NotFoundException('Воронка не найдена или недоступна');
+  private async pipeline(ctx: Context, id: string, status?: TaskStatus) {
+    const pipeline = await ctx.db.crmTaskPipeline.findFirst({ where: { AND: [{ id }, taskPipelineScope(ctx.read), taskPipelineScope(ctx.write)] }, select: { labels: true } });
+    if (!pipeline) throw new NotFoundException('Воронка не найдена или недоступна');
+    const labels = pipeline.labels;
+    if (status && status !== 'CANCELLED' && labels && typeof labels === 'object' && !Array.isArray(labels) && Object.keys(labels).length && !Object.prototype.hasOwnProperty.call(labels, status)) throw new BadRequestException('Выбранный статус отсутствует в воронке. Добавьте его в настройках или выберите другой.');
   }
   update(actorId: string, id: string, dto: UpdateTaskDto, beforeId?: string | null) {
     return this.run(actorId, async ctx => {
       const current = await this.task(ctx, id);
       const pipelineId = dto.pipelineId || current.pipelineId || DEFAULT_TASK_PIPELINE;
+      if (dto.status || dto.pipelineId) await this.pipeline(ctx, pipelineId, dto.status || current.status);
       if (dto.pipelineId && dto.pipelineId !== current.pipelineId) {
-        await this.pipeline(ctx, dto.pipelineId);
         if (await ctx.db.task.count({ where: { parentId: id } })) throw new BadRequestException('Задачу с подзадачами нельзя перенести в другую воронку');
       }
       const parentId = dto.parentId === undefined ? current.parentId : dto.parentId;

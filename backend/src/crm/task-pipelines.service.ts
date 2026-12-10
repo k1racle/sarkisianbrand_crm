@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, TaskStatus } from '@prisma/client';
 import { IsInt, IsObject, IsOptional, IsString, IsUUID, MaxLength, Min } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
 import { CrmReadAccess, CrmReadPolicy } from './read-access';
@@ -18,13 +18,15 @@ export function normalizeTaskPipeline(dto: CreateTaskPipelineDto) {
  const name = dto.name.trim();
  if (!name) throw new BadRequestException('Введите название воронки');
  const labels: Record<string, string> = {};
- if (!dto.labels || Object.keys(dto.labels).length !== Object.keys(taskColumnLabels).length) throw new BadRequestException('Укажите названия всех шести статусов');
- for (const key of Object.keys(taskColumnLabels)) {
+ const keys = dto.labels && typeof dto.labels === 'object' && !Array.isArray(dto.labels) ? Object.keys(dto.labels) : [];
+ if (!keys.length || keys.length > Object.keys(taskColumnLabels).length) throw new BadRequestException('Добавьте от одного до шести этапов');
+ for (const key of keys) {
+  if (!Object.prototype.hasOwnProperty.call(taskColumnLabels, key)) throw new BadRequestException('Выбран неизвестный тип этапа');
   const value = dto.labels[key];
   if (typeof value !== 'string' || !value.trim() || value.trim().length > 60) throw new BadRequestException('Название статуса должно содержать от 1 до 60 символов');
   labels[key] = value.trim();
  }
- if (new Set(Object.values(labels).map(value => value.toLocaleLowerCase('ru'))).size !== 6) throw new BadRequestException('Названия статусов должны различаться');
+ if (new Set(Object.values(labels).map(value => value.toLocaleLowerCase('ru'))).size !== keys.length) throw new BadRequestException('Названия статусов должны различаться');
  return { name, labels, departmentId: dto.departmentId || null };
 }
 // A department organizes boards; it never grants access to the tasks in them.
@@ -58,6 +60,7 @@ export class CrmTaskPipelinesService {
    const before = id ? await db.crmTaskPipeline.findUnique({ where: { id } }) : null;
    if (id && !before) throw new NotFoundException('Воронка не найдена');
    if (before && before.version !== (dto as UpdateTaskPipelineDto).expectedVersion) throw new ConflictException('Настройки уже изменены. Закройте окно, обновите страницу и повторите изменение.');
+   if (before && await db.task.findFirst({ where: { pipelineId: id, status: { notIn: [...Object.keys(data.labels), 'CANCELLED'] as TaskStatus[] } }, select: { id: true } })) throw new BadRequestException('Этап нельзя удалить: в нём есть задачи. Сначала переместите их в другие этапы.');
    const saved = id ? await db.crmTaskPipeline.update({ where: { id }, data: { ...data, version: { increment: 1 } } }) : await db.crmTaskPipeline.create({ data });
    await db.auditLog.create({ data: { actorId, resource: 'crm.task-pipeline', resourceId: saved.id, action: id ? 'Изменена воронка задач' : 'Создана воронка задач', payload: { before: before ? { name: before.name, departmentId: before.departmentId, labels: before.labels, version: before.version } : null, after: { ...data, version: saved.version } } } });
    return saved;

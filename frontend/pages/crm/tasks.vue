@@ -112,8 +112,14 @@ const baseColumns = [
   { id: "OVERDUE", label: "Просрочено", color: "#bb5145" },
   { id: "DONE", label: "Готово", color: "#2d9568" },
 ];
-const columns = computed(() => baseColumns.map(column => ({ ...column, label: activePipeline.value?.labels?.[column.id] || column.label })));
-const selectedColumns = computed(() => baseColumns.map(column => ({ ...column, label: pipelines.value.find(item => item.id === selected.value?.pipelineId)?.labels?.[column.id] || column.label })));
+function pipelineColumns(pipeline: any, currentStatus?: string) {
+ const labels = pipeline?.labels && Object.keys(pipeline.labels).length ? pipeline.labels : Object.fromEntries(baseColumns.map(column => [column.id, column.label]));
+ const result = Object.keys(labels).flatMap(id => baseColumns.filter(column => column.id === id).map(column => ({ ...column, label: labels[id] || column.label })));
+ if (currentStatus && !result.some(column => column.id === currentStatus)) result.push(...baseColumns.filter(column => column.id === currentStatus));
+ return result;
+}
+const columns = computed(() => pipelineColumns(activePipeline.value));
+const selectedColumns = computed(() => pipelineColumns(pipelines.value.find(item => item.id === selected.value?.pipelineId), selected.value?.status));
 function editPipeline(create = false) { editingPipeline.value = create ? null : activePipeline.value; pipelineEditor.value = true; }
 async function pipelineSaved(id: string) { pipelineEditor.value = false; pipelineId.value = id; await load(); flash('Воронка сохранена'); }
 async function changePipeline(event: Event) {
@@ -243,7 +249,7 @@ function openCreate(seed: any = {}) {
     participants: [],
     assignedToId: team.value[0]?.id || "",
     leadId: "",
-    status: "TODO",
+    status: columns.value[0]?.id || "TODO",
     priority: "MEDIUM",
     progress: 0,
     startDate: "",

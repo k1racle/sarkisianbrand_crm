@@ -27,6 +27,12 @@ describe('Task mutation boundary', () => {
     expect(new CrmReadPolicy(actor.id, decisions, 'crm.read').tasks()).toEqual({});
     expect(new CrmReadPolicy(actor.id, decisions, 'crm.write').tasks()).toEqual({ OR: [{ assignedToId: actor.id }] });
   });
+  it('rejects a status which is not configured in the task pipeline', async () => {
+    const service = new CrmTaskWriteService({} as any, new CrmReadAccess());
+    const ctx = { db: { crmTaskPipeline: { findFirst: jest.fn().mockResolvedValue({ labels: { TODO: 'К выполнению' } }) } }, read: { tasks: () => ({}), company: () => true }, write: { tasks: () => ({}), company: () => true } };
+    await expect((service as any).pipeline(ctx, 'pipeline', 'DONE')).rejects.toThrow('отсутствует в воронке');
+    await expect((service as any).pipeline(ctx, 'pipeline', 'TODO')).resolves.toBeUndefined();
+  });
   it('returns a conflict for a serialization failure instead of claiming success', async () => {
     const db = { $transaction: jest.fn().mockRejectedValue({ code: 'P2034' }) } as any;
     await expect(new CrmTaskWriteService(db, new CrmReadAccess()).update(actor.id, 'task', { title: 'Change' })).rejects.toThrow('Данные изменились');
