@@ -84,7 +84,8 @@ async function main() {
         const heading = await p.getByRole('heading', { name: 'Не удалось проверить доступ', exact: true }).boundingBox();
         const retry = await p.getByRole('button', { name: 'Повторить проверку', exact: true }).boundingBox();
         assert.ok(alert && heading && heading.x - alert.x >= 16, 'The error panel uses shared card padding');
-        assert.ok(retry && retry.height >= 44 && retry.height <= 60, 'The retry control keeps the standard CRM height');
+        const controlHeight = await p.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--crm-control-height')));
+        assert.ok(retry && Math.abs(retry.height - controlHeight) <= 1, 'The retry control follows the active CRM density');
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'The error state does not overflow');
         assert.ok(p.url().endsWith('/crm/tasks?check=retry'), 'A temporary outage preserves the requested URL');
         assert.ok(!r.traffic.mockedReads.includes('/crm/tasks'), 'An unchecked protected page never fetches its data');

@@ -186,8 +186,14 @@ export function useWorkspaceNavigation() {
   const route = useRoute();
   const { user } = useWorkspaceSession();
   const access = useWorkspaceAccess();
+  const confirmedGroups = ref<WorkspaceGroup[]>([]);
+  const navigationOwner = computed(() => `${user.value?.id || ''}:${user.value?.role || ''}`);
+  watch(navigationOwner, () => { confirmedGroups.value = []; }, { flush: 'sync' });
+  watch(access.ready, ready => {
+    if (ready) confirmedGroups.value = buildWorkspaceNavigation(user.value?.role, access.can);
+  }, { immediate: true, flush: 'sync' });
   const groups = computed(() => {
-    const allowed = buildWorkspaceNavigation(user.value?.role, access.can);
+    const allowed = access.ready.value ? buildWorkspaceNavigation(user.value?.role, access.can) : confirmedGroups.value;
     const siteEditor = route.path.startsWith('/admin-workspace') || route.path === '/media-library';
     return siteEditor ? allowed.filter(group => ['dashboard', 'catalog', 'site', 'media'].includes(group.id)) : allowed;
   });

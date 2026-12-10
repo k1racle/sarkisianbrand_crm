@@ -17,8 +17,19 @@ const orderDestination = computed(() => items.value.find(item => item.id === 'b2
 const primaryNavigation = computed(() => ['crm-dashboard', 'customers', 'pipeline', orderDestination.value?.id, 'tasks', 'crm-meetings', 'courses']
   .flatMap(id => items.value.filter(item => item.id === id)));
 const primaryName: Record<string, string> = { 'crm-dashboard': 'Мой день', customers: 'Клиенты', pipeline: 'Сделки', 'b2b-orders': 'Заказы', 'web-orders': 'Заказы', tasks: 'Задачи', 'crm-meetings': 'Календарь', courses: 'Обучение' };
-const shortcutItems = computed(() => favorites.value.length ? favorites.value : ['order-fulfillment', 'partner-documents-settings', 'leadership'].flatMap(id => items.value.filter(item => item.id === id)));
-const remainingGroups = computed(() => groups.value.map(group => ({ ...group, entries: group.entries.filter(entry => !entry.item || !primaryNavigation.value.some(item => item.id === entry.item!.id)) })).filter(group => group.entries.length));
+const favoriteShortcuts = computed(() => favorites.value.filter(favorite => !primaryNavigation.value.some(item => item.id === favorite.id)));
+const shortcutItems = computed(() => favoriteShortcuts.value.length ? favoriteShortcuts.value : favorites.value.length ? [] : ['order-fulfillment', 'partner-documents-settings', 'leadership'].flatMap(id => items.value.filter(item => item.id === id)));
+const remainingGroups = computed(() => {
+  const pinned = new Set([...primaryNavigation.value, ...shortcutItems.value].map(item => item.id));
+  return groups.value.map(group => ({
+    ...group,
+    entries: group.entries.flatMap(entry => {
+      if (entry.item) return pinned.has(entry.item.id) ? [] : [entry];
+      const children = (entry.children || []).filter(item => !pinned.has(item.id));
+      return children.length ? [{ ...entry, children }] : [];
+    }),
+  })).filter(group => group.entries.length);
+});
 const initials = computed(() => [user.value?.firstName?.[0], user.value?.lastName?.[0]].filter(Boolean).join('').toLocaleUpperCase('ru-RU') || user.value?.email?.[0]?.toLocaleUpperCase('ru-RU') || 'Я');
 const { panel: menuPanel, keyboard: menuKeys } = useCatalogDialog(computed(() => menuOpen.value), () => { menuOpen.value = false; });
 const { panel: searchPanel, keyboard: searchKeys } = useCatalogDialog(computed(() => searchOpen.value), () => { searchOpen.value = false; });
@@ -116,6 +127,7 @@ onBeforeUnmount(() => { recordsVersion++; if (recordsTimer) clearTimeout(records
         <section class="crm-primary-navigation" aria-label="Основные разделы">
           <NuxtLink v-for="item in primaryNavigation" :key="item.id" :to="item.to" :title="primaryName[item.id] || item.label" :aria-current="active?.id === item.id ? 'page' : undefined" @click="menuOpen = false"><WorkspaceSectionIcon :name="item.icon" :size="18" /><span>{{ primaryName[item.id] || item.label }}</span></NuxtLink>
         </section>
+        <section v-if="shortcutItems.length" class="crm-shortcuts"><h2><Star v-if="favorites.length" :size="14" />{{ favorites.length ? 'Избранное' : 'Быстрый доступ' }}</h2><NuxtLink v-for="item in shortcutItems" :key="item.id" :to="item.to" :title="item.label" :aria-current="active?.id === item.id ? 'page' : undefined" @click="menuOpen = false"><WorkspaceSectionIcon :name="item.icon" :size="18" /><span>{{ item.label }}</span></NuxtLink></section>
         <div class="crm-workspace-navigation">
           <section v-for="group in remainingGroups" :key="group.label" :aria-label="group.label">
             <h2>{{ group.label }}</h2>
@@ -128,7 +140,6 @@ onBeforeUnmount(() => { recordsVersion++; if (recordsTimer) clearTimeout(records
             </template>
           </section>
         </div>
-        <section v-if="shortcutItems.length" class="crm-shortcuts"><h2><Star v-if="favorites.length" :size="14" />{{ favorites.length ? 'Избранное' : 'Быстрый доступ' }}</h2><NuxtLink v-for="item in shortcutItems" :key="item.id" :to="item.to" :title="item.label" :aria-current="active?.id === item.id ? 'page' : undefined" @click="menuOpen = false"><WorkspaceSectionIcon :name="item.icon" :size="18" /><span>{{ item.label }}</span></NuxtLink></section>
         <p v-if="!items.length" class="crm-menu-empty">Для вашей роли пока нет доступных разделов CRM.</p>
       </nav>
       <div class="crm-sidebar-tools"><CrmInstallButton /></div>

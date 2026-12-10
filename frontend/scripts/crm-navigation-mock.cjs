@@ -71,9 +71,9 @@ async function main() {
         assert.equal(await page.locator('.crm-breadcrumbs [aria-current="page"]').textContent(), 'Настройки авторов');
         assert.match(await page.locator('.crm-breadcrumbs').textContent(), /Маркетинг и партнёры[\s\S]*Авторы и блогеры[\s\S]*Настройки авторов/);
         assert.equal(await page.locator('.crm-section-links [aria-current="page"]').textContent(), 'Настройки авторов');
-        const currentStyle = await page.locator('.crm-section-links [aria-current="page"]').evaluate(el => { const s = getComputedStyle(el); return { color: s.color, border: s.borderBottomColor, width: parseFloat(s.borderBottomWidth) }; });
-        const otherStyle = await page.locator('.crm-section-links a:not([aria-current="page"])').first().evaluate(el => { const s = getComputedStyle(el); return { color: s.color, border: s.borderBottomColor }; });
-        assert.ok(currentStyle.width >= 2 && currentStyle.color !== otherStyle.color && currentStyle.border !== otherStyle.border, 'Active subsection has distinct text and underline');
+        const currentStyle = await page.locator('.crm-section-links [aria-current="page"]').evaluate(el => { const s = getComputedStyle(el); return { color: s.color, background: s.backgroundColor, radius: parseFloat(s.borderRadius) }; });
+        const otherStyle = await page.locator('.crm-section-links a:not([aria-current="page"])').first().evaluate(el => { const s = getComputedStyle(el); return { color: s.color, background: s.backgroundColor }; });
+        assert.ok(currentStyle.radius >= 7 && currentStyle.color !== otherStyle.color && currentStyle.background !== otherStyle.background, 'Active subsection has the shared pill highlight');
         assert.ok(await page.locator('.crm-section-links').evaluate(bar => {
           const bounds = bar.getBoundingClientRect(), item = bar.querySelector('[aria-current="page"]').getBoundingClientRect();
           return item.left >= bounds.left - 1 && item.right <= bounds.right + 1;
@@ -102,10 +102,18 @@ async function main() {
         if (width >= 1024) {
           await page.getByRole('button', { name:'Добавить в избранное', exact:true }).click();
           assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('sarkisian-workspace-navigation:v1:mock-admin')).favorites.includes('bloggers-rewards')), 'Stable favorite id');
+          assert.equal(await page.locator('.crm-primary-navigation + .crm-shortcuts a[href="/crm/bloggers/rewards"]').count(), 1, 'Favorite rises directly below primary navigation');
+          assert.equal(await page.locator('[data-module="bloggers"] a[href="/crm/bloggers/rewards"]').count(), 0, 'Favorite moves out of its former module');
+          assert.equal(await page.locator('.crm-navigation a[href="/crm/bloggers/rewards"]').count(), 1, 'Favorite is not duplicated');
         }
+        const menuScroll = width >= 1024 ? await page.locator('.crm-navigation').evaluate(nav => { nav.scrollTop = nav.scrollHeight; return nav.scrollTop; }) : 0;
         await page.locator('.crm-section-links a[href="/crm/bloggers/overview"]').click();
         await page.waitForURL('**/crm/bloggers/overview');
-        if (width >= 1024) assert.equal(await page.locator('.crm-shortcuts a').first().getAttribute('href'), '/crm/bloggers/rewards');
+        if (width >= 1024) {
+          assert.equal(await page.locator('.crm-shortcuts a').first().getAttribute('href'), '/crm/bloggers/rewards');
+          await page.waitForTimeout(400);
+          assert.equal(await page.locator('.crm-navigation').evaluate(nav => nav.scrollTop), menuScroll, 'Navigation keeps its scroll position during access recheck');
+        }
         await page.goto(base + '/admin-workspace/referral-settings?keep=1#rules', { waitUntil:'networkidle' });
         assert.equal(new URL(page.url()).pathname, '/crm/referrals/settings');
         assert.equal(new URL(page.url()).searchParams.get('keep'), '1');
