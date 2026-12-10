@@ -40,7 +40,7 @@ html[data-crm-ui] .crm-day-notice>svg{flex-shrink:0;color:var(--crm-warning)}
 html[data-crm-ui] .crm-day-notice>p{flex:1;min-width:120px;font-size:var(--crm-type-body);line-height:1.6}
 html[data-crm-ui] .crm-day-placeholder{padding:28px 0;font-size:var(--crm-type-body);line-height:1.7;color:var(--crm-muted)}
 html[data-crm-ui] .crm-day-empty{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:40px 24px;border-top:1px solid var(--crm-line);min-height:220px}
-html[data-crm-ui] .crm-day-empty>svg{color:var(--crm-success)}
+html[data-crm-ui] .crm-day-empty>svg{color:var(--crm-accent-ink)}
 html[data-crm-ui] .crm-day-empty h3{font-size:var(--crm-type-heading);font-weight:600}
 html[data-crm-ui] .crm-day-empty p{font-size:var(--crm-type-body);color:var(--crm-muted);line-height:1.7;max-width:45ch}
 html[data-crm-ui] .crm-day-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0 28px}

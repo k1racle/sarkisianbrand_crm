@@ -108,6 +108,11 @@ async function measures(page) {
         const css=getComputedStyle(el),box=el.getBoundingClientRect(),group=el.closest('.crm-input-group');
         if (css.fontSize!==(innerWidth<1024?'16px':'14px')||box.height<controlHeight-(group?2.5:.5)||parseFloat(css.borderRadius)!==(group?0:fieldRadius)) unifiedControls.push({kind:'field',text:el.getAttribute('aria-label')||el.id||el.name,class:el.className,font:css.fontSize,radius:css.borderRadius,height:box.height});
       }
+      for (const el of document.querySelectorAll('.crm-input-group')) {
+        if (!visible(el)) continue;
+        const box=el.getBoundingClientRect();
+        if (box.height>controlHeight+2) unifiedControls.push({kind:'input-group-height',class:el.className,height:box.height,expected:controlHeight});
+      }
       for (const el of document.querySelectorAll('.crm-app *,.crm-app-login *,.admin-dialog *,.crm-search-dialog *,.crm-notifications-panel *,.crm-install-dialog *,.workspace-context *')) {
         if (!visible(el)||el.closest('svg')||(!el.matches('input,select,textarea')&&![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))) continue;
         const css=getComputedStyle(el),chrome=!!el.closest('.crm-app-sidebar,.crm-topbar,.crm-mobile-tabs');
@@ -116,7 +121,7 @@ async function measures(page) {
     }
     const iconFindings=[],iconColorFindings=[],fieldPaddingFindings=[],tabStyleFindings=[];
     if (document.documentElement.hasAttribute('data-crm-ui')) {
-      const semanticIcon=el=>!!el.closest('.crm-button--primary,.crm-button--danger,.primary,.danger,.save,.send,.success,.error,.negative,.warning,.crm-directory-unassigned,.crm-day-empty,[role="alert"],[data-tone],[data-status]');
+      const semanticIcon=el=>!!el.closest('.crm-button--primary,.crm-button--danger,.primary,.danger,.save,.send,.success,.error,.negative,.warning,.crm-directory-unassigned,[role="alert"],[data-tone],[data-status]');
       const checkIconColor=(el,kind)=>{
         if(semanticIcon(el))return;
         const css=getComputedStyle(el),actual=rgba(css.color),expected=rgba(css.getPropertyValue('--crm-accent-ink').trim());

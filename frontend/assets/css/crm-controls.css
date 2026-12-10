@@ -81,7 +81,7 @@
  html[data-crm-ui] :is(.crm-app,.crm-app-login,.admin-dialog,.crm-search-dialog,.crm-notifications-panel,.profile-drawer,.platform-chat) :is(.crm-button--primary,.crm-button--danger,.primary,.danger,.save,.send,.success) svg {color:inherit!important;}
  html[data-crm-ui] .crm-app .crm-navigation :is(a,.crm-nav-module-label) > svg,html[data-crm-ui] .crm-app .crm-sidebar-footer :is(a,button) > svg,html[data-crm-ui] .crm-app .crm-sidebar-search > svg {color:var(--crm-accent-ink)!important;}
  html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-page-header,.crm-panel-header,.crm-icon-heading,.section-title) > svg {color:var(--crm-accent-ink)!important;}
- html[data-crm-ui] :is(.crm-app,.admin-dialog) [class*="empty"]:not(.crm-day-empty) > svg {color:var(--crm-accent-ink)!important;}
+ html[data-crm-ui] :is(.crm-app,.admin-dialog) [class*="empty"] > svg {color:var(--crm-accent-ink)!important;}
  html[data-crm-ui] :is(.crm-app,.admin-dialog) :is([role="alert"],.error,.success,.negative,.warning) > svg {color:inherit!important;}
  html[data-crm-ui] :is(.crm-app,.crm-app-login,.admin-dialog,.crm-search-dialog) :is(input.crm-input,select.crm-input,textarea.crm-input) {padding:var(--crm-control-y) 14px!important;}
  html[data-crm-ui] :is(.crm-app,.crm-app-login,.admin-dialog,.crm-search-dialog) :is(.crm-input-group,.crm-search-field,.crm-customer-search) {padding:0 14px!important;}
