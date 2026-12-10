@@ -98,12 +98,13 @@ async function isolatedContext(browser, width, anonymous, catalogOnly = false, o
     // Only explicitly requested employee display preferences survive a fixture reload.
     // Sessions, tokens and business data still follow the normal isolated reset.
     const dayWidgets = preserveDayWidgets ? Object.keys(localStorage).filter(key => key.startsWith('sarkisian-crm-day-widgets:v1:')).map(key => [key, localStorage.getItem(key)]) : [];
+    const taskFilters = Object.keys(localStorage).filter(key => key.startsWith('sarkisian-crm-task-filters:v1:')).map(key => [key, localStorage.getItem(key)]);
     const savedGuest = preserveGuestSession ? sessionStorage.getItem('sarkisian-meeting-guest') : null;
     localStorage.clear(); sessionStorage.clear();
     // Only this isolated browser's synthetic guest capability; never a CRM session.
     if (savedGuest) sessionStorage.setItem('sarkisian-meeting-guest', savedGuest);
     if (savedLayout === 'true' || savedLayout === 'false') localStorage.setItem('sarkisian-workspace-rail-collapsed', savedLayout);
-    for (const [key, value] of dayWidgets) if (value !== null) localStorage.setItem(key, value);
+    for (const [key, value] of [...dayWidgets, ...taskFilters]) if (value !== null) localStorage.setItem(key, value);
     if (!anonymous) {
       localStorage.setItem('sarkisian-workspace-token', token);
       localStorage.setItem('sarkisian-workspace-user', JSON.stringify(user));

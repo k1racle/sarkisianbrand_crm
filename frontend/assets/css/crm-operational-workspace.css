@@ -106,6 +106,10 @@
  html[data-crm-ui] .crm-org-dialog .crm-directory-status,
  html[data-crm-ui] .crm-ops-inventory .crm-inventory-sync-hint {font-size:12px!important;line-height:1.5!important;}
  html[data-crm-ui] .crm-ops-tasks .gantt-row>span>strong {font-size:14px!important;line-height:1.5!important;overflow-wrap:anywhere!important;}
+ html[data-crm-ui] .crm-ops-meetings .crm-filter-form>.crm-field {gap:8px!important;font-size:13px!important;line-height:1.5!important;}
+ html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions {justify-content:flex-start!important;gap:12px!important;min-height:var(--crm-control-height,44px)!important;}
+ html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions>.crm-toggle-row {margin-left:auto!important;}
+ @media(min-width:1000px) {html[data-crm-ui] .crm-ops-meetings .crm-filter-form {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) auto!important;align-items:end!important;gap:12px!important;}}
  html[data-crm-ui] .crm-ops-tasks .calendar-grid>article>.crm-button {display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;text-align:left!important;white-space:normal!important;font-size:12px!important;line-height:1.5!important;}
  html[data-crm-ui] .automation>.crm-standard,
  html[data-crm-ui] .automation :is(.template-list,main>form,.reminders) {background:var(--crm-surface)!important;color:var(--crm-ink)!important;}
@@ -159,6 +163,7 @@
   html[data-crm-ui] .crm-ops-tasks .list .list-row>:nth-child(5)::before {content:'Срок';font-size:12px;color:var(--crm-muted);}
   html[data-crm-ui] .crm-ops-tasks .list .list-row>:nth-child(6)::before {content:'Выполнено';font-size:12px;color:var(--crm-muted);}
   html[data-crm-ui] .crm-ops-organizations .crm-org-statuses {justify-content:flex-start!important;}
+  html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions>.crm-toggle-row {margin-left:0!important;}
   html[data-crm-ui] .crm-ops-result {flex-wrap:wrap!important;}
   html[data-crm-ui] .crm-ops-empty {min-height:220px!important;padding:28px 16px!important;}
   html[data-crm-ui] .crm-ops-empty .crm-button {max-width:100%!important;}

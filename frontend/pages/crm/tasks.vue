@@ -26,12 +26,29 @@ const config = useRuntimeConfig(),
 const router = useRouter();
 const { token, user } = useWorkspaceSession();
 const { openContextMenu } = useContextMenu();
+const taskFilterKey = (owner: string) => `sarkisian-crm-task-filters:v1:${encodeURIComponent(owner)}`;
+function readTaskFilters() {
+ const fallback = { search: '', view: 'kanban', taskView: 'all', pipelineId: '', month: new Date() };
+ if (!import.meta.client || !user.value?.id) return fallback;
+ try {
+  const stored = JSON.parse(localStorage.getItem(taskFilterKey(user.value.id)) || 'null');
+  const storedMonth = new Date(stored?.month);
+  return {
+   search: typeof stored?.search === 'string' ? stored.search : '',
+   view: ['kanban', 'gantt', 'calendar', 'list'].includes(stored?.view) ? stored.view : 'kanban',
+   taskView: ['all', 'mine', 'overdue'].includes(stored?.taskView) ? stored.taskView : 'all',
+   pipelineId: typeof stored?.pipelineId === 'string' ? stored.pipelineId : '',
+   month: Number.isFinite(+storedMonth) ? storedMonth : new Date(),
+  };
+ } catch { return fallback; }
+}
+const initialTaskFilters = readTaskFilters();
 const tasks = ref<any[]>([]),
   team = ref<any[]>([]),
   leads = ref<any[]>([]),
   loading = ref(true),
-  view = ref("kanban"),
-  search = ref(""),
+  view = ref(initialTaskFilters.view),
+  search = ref(initialTaskFilters.search),
   selected = ref<any>(null),
   dialog = ref(false),
   automationOpen = ref(false),
@@ -39,7 +56,7 @@ const tasks = ref<any[]>([]),
   notice = ref(""),
   comment = ref(""),
   dragged = ref(""),
-  month = ref(new Date());
+  month = ref(initialTaskFilters.month);
 const error = ref("");
 const selectedBaseline = ref("");
 const cardTab = ref('general');
@@ -100,7 +117,7 @@ const draft = reactive<any>({
   reminderBeforeMinutes: 60,
 });
 const headers = computed(() => ({ Authorization: `Bearer ${token.value}` }));
-const pipelineId = ref('00000000-0000-4000-8000-000000000001');
+const pipelineId = ref(initialTaskFilters.pipelineId || '00000000-0000-4000-8000-000000000001');
 const pipelines = ref<any[]>([]), departments = ref<any[]>([]), canManagePipelines = ref(false);
 const pipelineEditor = ref(false), editingPipeline = ref<any>(null);
 const activePipeline = computed(() => pipelines.value.find(item => item.id === pipelineId.value));
@@ -133,7 +150,7 @@ const priorityLabels: any = {
   HIGH: "Высокий",
   CRITICAL: "Критичный",
 };
-const taskSavedView = ref('all');
+const taskSavedView = ref(initialTaskFilters.taskView);
 function matchesTaskView(task:any, view=taskSavedView.value) {
   if(view==='mine')return Boolean(user.value?.id) && (task.assignedToId===user.value?.id || (task.participants || []).some((p:any)=>(p.userId || p.user?.id)===user.value?.id));
   if(view==='overdue')return !['DONE','CANCELLED'].includes(task.status) && Boolean(task.dueDate) && new Date(task.dueDate).getTime()<Date.now();
@@ -143,8 +160,18 @@ const taskSavedViews = computed(()=>[{id:'all',label:'Все задачи',count
 const currentSavedView = computed(() => ({ search:search.value, taskView:taskSavedView.value, layout:view.value }));
 function applySavedView(filters: Record<string, any>) {
   search.value = String(filters.search || ''); taskSavedView.value = ['mine','overdue'].includes(filters.taskView) ? filters.taskView : 'all';
-  if (['kanban','list','gantt'].includes(filters.layout)) view.value = filters.layout;
+  if (['kanban','list','gantt','calendar'].includes(filters.layout)) view.value = filters.layout;
 }
+watch([search, view, taskSavedView, pipelineId, month], () => {
+ if (!import.meta.client || !user.value?.id) return;
+ try { localStorage.setItem(taskFilterKey(user.value.id), JSON.stringify({ search:search.value, view:view.value, taskView:taskSavedView.value, pipelineId:pipelineId.value, month:month.value.toISOString() })); } catch { /* Filtering still works when storage is unavailable. */ }
+});
+function restoreTaskFilters() {
+ const next = readTaskFilters();
+ search.value = next.search; view.value = next.view; taskSavedView.value = next.taskView; month.value = next.month;
+ pipelineId.value = next.pipelineId || '00000000-0000-4000-8000-000000000001';
+}
+watch(() => user.value?.id, (id, previous) => { if (id && id !== previous) restoreTaskFilters(); });
 function resetTaskSearch(){search.value='';taskSavedView.value='all';}
 const filtered = computed(() =>
   tasks.value.filter(task => matchesTaskView(task)).filter(
@@ -344,6 +371,14 @@ async function reorderTask(id: string, status: string, beforeId?: string) {
     await refreshRelated(); flash('Задача перемещена');
   } catch (e) { failure(e); } finally { saving.value = false; cardDrag.finish(); }
 }
+async function reorderSubtask(task: any, beforeId: string | null) {
+ if (!task?.id || saving.value || !writable.value || task.id === beforeId) return;
+ saving.value = true; error.value = '';
+ try {
+  await $fetch(`/crm/tasks/${task.id}/move`, { baseURL: config.public.apiBase, headers: headers.value, method: 'POST', body: { status: task.status, beforeId } });
+  await refreshRelated(); flash('Порядок подзадач изменён');
+ } catch (e) { failure(e); } finally { saving.value = false; }
+}
 async function addSubtask() {
   if (!writable.value || !selected.value || saving.value || !subtaskTitle.value.trim()) return;
   saving.value = true; error.value = '';
@@ -506,6 +541,7 @@ watch(() => [route.query.task, route.query.tab, route.query.notification], async
 });
 onBeforeUnmount(() => { ++notificationTaskVersion; });
 onMounted(async () => {
+  restoreTaskFilters();
   let linkedTask: any = null;
   if (route.query.task) {
     try { const task = await $fetch<any>(`/crm/tasks/${encodeURIComponent(String(route.query.task))}`, { baseURL: config.public.apiBase, headers: headers.value }); linkedTask = task; pipelineId.value = task.pipelineId; }
@@ -767,7 +803,7 @@ onMounted(async () => {
               max="100" /></label
           >
           </section>
-          <section v-show="cardTab==='subtasks'" id="task-subtasks-panel" role="tabpanel" aria-labelledby="task-subtasks-tab"><CrmSubtasks v-model:title="subtaskTitle" v-model:assignee="subtaskAssignee" :rows="taskChildren" :team="team" :busy="saving" :writable="writable" description="Общий прогресс рассчитывается по подзадачам. Завершите их перед закрытием задачи." @create="addSubtask" @toggle="toggleSubtask" @open="openTask" /></section>
+          <section v-show="cardTab==='subtasks'" id="task-subtasks-panel" role="tabpanel" aria-labelledby="task-subtasks-tab"><CrmSubtasks v-model:title="subtaskTitle" v-model:assignee="subtaskAssignee" :rows="taskChildren" :team="team" :busy="saving" :writable="writable" description="Общий прогресс рассчитывается по подзадачам. Завершите их перед закрытием задачи." @create="addSubtask" @toggle="toggleSubtask" @open="openTask" @reorder="reorderSubtask" /></section>
           <section v-show="cardTab==='files'" id="task-files-panel" role="tabpanel" aria-labelledby="task-files-tab"><CrmTaskFiles :key="selected.id" :task-id="selected.id" @busy="attachmentBusy = $event" /></section>
           <section v-show="cardTab==='comments'" id="task-comments-panel" role="tabpanel" aria-labelledby="task-comments-tab">
             <CrmCardComments :key="selected.id" v-model="comment" :task-id="selected.id" :entries="selected.comments || []" :total="selected._count?.comments || 0" :busy="saving || attachmentBusy" :writable="writable" @send="addComment">
@@ -825,9 +861,9 @@ onMounted(async () => {
             <label class="crm-field" data-v-ui-acc13851dfa0
               >Начало<input class="crm-input" data-v-ui-acc13851dfa0
                 v-model="draft.startDate"
-                type="datetime-local" /></label
+                type="date" /></label
             ><label class="crm-field" data-v-ui-acc13851dfa0
-              >Срок<input class="crm-input" data-v-ui-acc13851dfa0 v-model="draft.dueDate" type="datetime-local"
+              >Срок<input class="crm-input" data-v-ui-acc13851dfa0 v-model="draft.dueDate" type="date"
             /></label>
           </div>
           <label class="crm-field" data-v-ui-acc13851dfa0

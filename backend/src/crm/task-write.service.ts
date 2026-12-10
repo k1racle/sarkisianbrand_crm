@@ -114,7 +114,7 @@ export class CrmTaskWriteService {
       await this.parents(ctx, current.parentId); if (dto.parentId !== current.parentId) await this.parents(ctx, dto.parentId);
       if (beforeId === id) throw new BadRequestException('Нельзя переместить карточку перед самой собой');
       if (beforeId) await this.task(ctx, beforeId);
-      await ctx.core.updateTask(id, dto, beforeId, actorId, { AND: [this.scope(ctx), { pipelineId }] }, true);
+      await ctx.core.updateTask(id, dto, beforeId, actorId, { AND: [this.scope(ctx), current.parentId ? { parentId: current.parentId } : { pipelineId }] }, true);
       await this.task(ctx, id); // A mutation cannot transfer a record outside the allowed resulting scope.
       return ctx.reader.task(actorId, id);
     });

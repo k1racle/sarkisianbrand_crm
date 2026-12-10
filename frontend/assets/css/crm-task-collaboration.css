@@ -33,3 +33,12 @@
     html[data-crm-ui] .crm-task-pipeline-stage > .crm-button { grid-column:2;grid-row:1 / span 2;align-self:center; }
   }
 }
+
+@layer crm-elements {
+  html[data-crm-ui] .crm-subtask-drag { display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--crm-accent-ink);cursor:grab;touch-action:manipulation; }
+  html[data-crm-ui] .crm-subtask-drag:active { cursor:grabbing; }
+  html[data-crm-ui] .crm-subtask-drag:focus-visible { outline:2px solid var(--crm-accent);outline-offset:2px; }
+  html[data-crm-ui] .crm-detail-subtask.is-dragging { opacity:.45; }
+  html[data-crm-ui] .crm-subtask-drop-end { display:grid;place-items:center;min-height:52px;padding:12px;border:1px dashed var(--crm-accent);border-radius:10px;background:var(--crm-accent-soft);color:var(--crm-accent-ink);font-size:var(--crm-type-caption);text-align:center; }
+  @media(max-width:600px) { html[data-crm-ui] .crm-detail-subtask:has(.crm-subtask-drag) { gap:8px; } }
+}
