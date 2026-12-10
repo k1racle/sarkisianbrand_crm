@@ -42,3 +42,13 @@
   html[data-crm-ui] .crm-subtask-drop-end { display:grid;place-items:center;min-height:52px;padding:12px;border:1px dashed var(--crm-accent);border-radius:10px;background:var(--crm-accent-soft);color:var(--crm-accent-ink);font-size:var(--crm-type-caption);text-align:center; }
   @media(max-width:600px) { html[data-crm-ui] .crm-detail-subtask:has(.crm-subtask-drag) { gap:8px; } }
 }
+
+@layer crm-elements {
+  html[data-crm-ui] .crm-create-files { display:grid;gap:10px;min-width:0; }
+  html[data-crm-ui] .crm-create-files > label.crm-button { justify-self:start; }
+  html[data-crm-ui] .crm-create-file { display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;padding:8px 8px 8px 12px;border:1px solid var(--crm-line);border-radius:10px;background:var(--crm-surface); }
+  html[data-crm-ui] .crm-create-file > span { display:grid;gap:4px;min-width:0;overflow-wrap:anywhere; }
+  html[data-crm-ui] .crm-create-file small { color:var(--crm-muted); }
+  html[data-crm-ui] .crm-create-file progress { grid-column:1/-1;width:100%;height:4px;accent-color:var(--crm-accent); }
+  html[data-crm-ui] .crm-task-view-select { width:min(260px,100%)!important;flex:0 0 auto!important; }
+}

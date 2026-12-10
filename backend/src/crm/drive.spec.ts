@@ -1,8 +1,8 @@
 import { CrmDriveService, driveMime, driveName } from './drive.service';
 import { CrmDriveController } from './drive.controller';
 import { CrmReadAccess } from './read-access';
-import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
-jest.mock('fs/promises', () => ({ mkdir: jest.fn(), readFile: jest.fn(), unlink: jest.fn().mockResolvedValue(undefined), writeFile: jest.fn() }));
+import { copyFile, mkdir, open, readFile, stat, unlink, writeFile } from 'fs/promises';
+jest.mock('fs/promises', () => ({ chmod: jest.fn(), copyFile: jest.fn(), mkdir: jest.fn(), open: jest.fn(), readFile: jest.fn(), stat: jest.fn(), unlink: jest.fn().mockResolvedValue(undefined), writeFile: jest.fn() }));
 
 describe('Private CRM drive', () => {
   let db: any, service: CrmDriveService;
@@ -25,6 +25,14 @@ describe('Private CRM drive', () => {
     for (const name of ['a.html','a.svg','a.exe','design.psd','layout.ai','source']) expect(driveMime(name, Buffer.from('bytes'))).toBe('application/octet-stream');
     expect(driveMime('safe.txt', Buffer.from('<script>'))).toBe('text/plain');
     expect(driveMime('report.docx', Buffer.from('bytes'))).toBe('application/octet-stream');
+  });
+  it('streams files above the former size limit and removes the temporary upload', async () => {
+    (stat as jest.Mock).mockResolvedValue({ size: 2 * 1024 ** 3 });
+    (open as jest.Mock).mockResolvedValue({ read: jest.fn(), close: jest.fn() });
+    await service.upload({ originalname:'large.psd', path:'/tmp/mock-upload' }, { scope:'TEAM' }, 'alice');
+    expect(copyFile).toHaveBeenCalledWith('/tmp/mock-upload', expect.stringMatching(/[a-f0-9-]{36}$/), 1);
+    expect(unlink).toHaveBeenCalledWith('/tmp/mock-upload');
+    expect(db.crmDriveNode.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ size: 2 * 1024 ** 3 }) }));
   });
   it('filters personal listing by the authenticated actor, with bounded pagination', async () => {
     await service.list({ scope: 'PERSONAL' }, 'alice');
@@ -70,9 +78,9 @@ describe('Private CRM drive', () => {
     await service.link('task','file','alice');
     expect(db.crmTaskFile.upsert.mock.calls[0][0].where).toEqual({ taskId_nodeId: { taskId: 'task', nodeId: 'file' } });
   });
-  it('removes unattached bytes when quota/metadata transaction fails', async () => {
-    db.crmDriveNode.aggregate.mockResolvedValue({ _sum: { size: 1024 ** 3 } });
-    await expect(service.upload({ originalname:'test.txt', buffer:Buffer.from('test') }, { scope:'TEAM' }, 'alice')).rejects.toThrow('Лимит');
+  it('removes unattached bytes when the metadata transaction fails without a size quota', async () => {
+    db.crmDriveNode.create.mockRejectedValue(new Error('metadata failed'));
+    await expect(service.upload({ originalname:'test.txt', buffer:Buffer.from('test') }, { scope:'TEAM' }, 'alice')).rejects.toThrow('metadata failed');
     expect(writeFile).toHaveBeenCalled(); expect(unlink).toHaveBeenCalledWith(expect.stringMatching(/[a-f0-9-]{36}$/));
   });
   it('gives an explicit collision instead of overwriting a file', async () => {
@@ -80,11 +88,13 @@ describe('Private CRM drive', () => {
     await expect(service.createFolder({ name:'existing', scope:'TEAM' }, 'alice')).rejects.toThrow('уже есть');
   });
   it('content response is authenticated, uncacheable, nosniff and attachment-only', async () => {
-    const controller = new CrmDriveController({ content: jest.fn().mockResolvedValue({ name:'Документ.pdf', mime:'application/pdf', buffer:Buffer.from('abc') }) } as any);
+    const stream = { pipe: jest.fn() }, controller = new CrmDriveController({ contentStream: jest.fn().mockResolvedValue({ name:'Документ.pdf', mime:'application/pdf', stream, size:3 }) } as any);
     const response = { setHeader: jest.fn(), send: jest.fn() };
     await controller.content('id',{ user:{ sub:'alice' } },response as any);
     expect(response.setHeader).toHaveBeenCalledWith('Cache-Control','private, no-store');
     expect(response.setHeader).toHaveBeenCalledWith('X-Content-Type-Options','nosniff');
+    expect(response.setHeader).toHaveBeenCalledWith('Content-Length',3);
+    expect(stream.pipe).toHaveBeenCalledWith(response);
     expect(Reflect.getMetadata('__guards__', CrmDriveController)).toHaveLength(2);
   });
 });

@@ -34,7 +34,7 @@ async function main() {
         assert.equal(await stages.count(), 0, 'A new pipeline starts without predefined stages');
         assert.equal(await dialog.getByRole('button', { name: 'Сохранить воронку', exact: true }).isDisabled(), true);
         await p.screenshot({ path: path.join(output, `${width}-empty.png`) });
-        const add = dialog.getByRole('button', { name: 'Добавить', exact: true });
+        const add = dialog.getByRole('button', { name: 'Добавить этап', exact: true });
         await add.click(); await add.click();
         assert.equal(await stages.count(), 2);
         assert.equal(await dialog.getByLabel('Тип этапа 1', { exact: true }).inputValue(), 'BACKLOG');
@@ -47,13 +47,14 @@ async function main() {
         await dialog.getByRole('button', { name: 'Сохранить воронку', exact: true }).click();
         await dialog.waitFor({ state: 'hidden' });
         assert.deepEqual(writes[0].labels, { TODO: 'Сделать' });
+        await p.locator('.crm-board-column').first().waitFor({ state: 'attached' });
         assert.equal(await p.locator('.crm-board-column').count(), 1);
         assert.match(await p.locator('.crm-board-column').textContent(), /Сделать/);
         await p.getByRole('button', { name: 'Настроить статусы', exact: true }).click();
         const editor = p.getByRole('dialog', { name: 'Настройки воронки', exact: true });
-        for (let index = 1; index < 6; index++) await editor.getByRole('button', { name: 'Добавить', exact: true }).click();
+        for (let index = 1; index < 6; index++) await editor.getByRole('button', { name: 'Добавить этап', exact: true }).click();
         assert.equal(await editor.locator('.crm-task-pipeline-stage').count(), 6);
-        assert.equal(await editor.getByRole('button', { name: 'Добавить', exact: true }).isDisabled(), true);
+        assert.equal(await editor.getByRole('button', { name: 'Добавить этап', exact: true }).isDisabled(), true);
         await p.screenshot({ path: path.join(output, `${width}-six.png`) });
         assert.ok(await editor.evaluate(root => {
           const box = root.getBoundingClientRect();

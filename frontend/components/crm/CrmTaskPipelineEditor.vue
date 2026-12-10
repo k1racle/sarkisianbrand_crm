@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus, Trash2, X } from '@lucide/vue';
+import { Minus, Plus, X } from '@lucide/vue';
 const props = defineProps<{ pipeline?: any; departments: any[] }>();
 const emit = defineEmits<{ close: []; saved: [id: string] }>();
 const statusOptions = [
@@ -58,12 +58,12 @@ async function save() {
     <label class="crm-field">Название воронки<input v-model="draft.name" class="crm-input" required maxlength="100" /></label>
     <label class="crm-field">Отдел<select aria-label="Отдел" v-model="draft.departmentId" class="crm-input" :disabled="pipeline?.id === '00000000-0000-4000-8000-000000000001'"><option value="">Все отделы</option><option v-for="department in departments" :key="department.id" :value="department.id">{{ department.name }}</option></select></label>
     <p class="crm-inline-note">Отдел помогает организовать работу. Доступ к задачам определяется правами сотрудников.</p>
-    <div class="crm-task-pipeline-stages-heading"><h3>Этапы <small>{{ draft.stages.length }} / {{ statusOptions.length }}</small></h3><button type="button" class="crm-button" :disabled="busy || draft.stages.length >= statusOptions.length" @click="addStage"><Plus :size="18" />Добавить</button></div>
+    <div class="crm-task-pipeline-stages-heading"><h3>Этапы <small>{{ draft.stages.length }} / {{ statusOptions.length }}</small></h3><button type="button" class="crm-button crm-button--icon" aria-label="Добавить этап" title="Добавить этап" :disabled="busy || draft.stages.length >= statusOptions.length" @click="addStage"><Plus :size="18" /></button></div>
     <p v-if="!draft.stages.length" class="crm-inline-note">Добавьте первый этап через «+». Сохранить воронку без этапов нельзя.</p>
     <div v-for="(stage, index) in draft.stages" :key="stage.status" class="crm-task-pipeline-stage">
      <label class="crm-field">Тип этапа<select v-model="stage.status" class="crm-input" :aria-label="`Тип этапа ${index + 1}`"><option v-for="option in availableStages(stage.status)" :key="option.id" :value="option.id">{{ option.label }}</option></select></label>
      <label class="crm-field">Название<input v-model="stage.label" class="crm-input" required maxlength="60" :aria-label="`Название этапа ${index + 1}`" /></label>
-     <button type="button" class="crm-button crm-button--icon crm-button--danger" :aria-label="`Удалить этап ${stage.label || index + 1}`" :disabled="busy" @click="draft.stages.splice(index, 1)"><Trash2 :size="18" /></button>
+     <button type="button" class="crm-button crm-button--icon crm-button--danger" :aria-label="`Удалить этап ${stage.label || index + 1}`" :disabled="busy" @click="draft.stages.splice(index, 1)"><Minus :size="18" /></button>
     </div>
     <p class="crm-inline-note">Можно добавить до шести этапов и задать свои названия. Этап с задачами удалить нельзя: сначала переместите их в другие этапы.</p>
    </fieldset>

@@ -31,7 +31,7 @@ export function useCrmDrive(apiRoot = '/crm') {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', `${config.public.apiBase}${apiRoot}/${path}`);
       xhr.setRequestHeader('Authorization', `Bearer ${token.value}`);
-      xhr.timeout = 180000;
+      xhr.timeout = 0;
       xhr.upload.onprogress = event => { if (event.lengthComputable) progress(Math.round(event.loaded / event.total * 100)); };
       xhr.onload = () => { let data: any; try { data = JSON.parse(xhr.responseText); } catch { data = {}; }
         xhr.status >= 200 && xhr.status < 300 ? resolve(data) : reject({ data }); };

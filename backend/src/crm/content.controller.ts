@@ -10,7 +10,8 @@ import { ContentCreateDto, ContentListDto, ContentUpdateDto, ContentVersionDto }
 import { CrmDriveService } from './drive.service';
 import { CrmTaskWriteService } from './task-write.service';
 import { CrmReadService } from './crm-read.service';
-import { DriveListDto, DriveLocationDto, DriveTaskLinkDto, DRIVE_MAX_BYTES } from './drive.dto';
+import { DriveListDto, DriveLocationDto, DriveTaskLinkDto } from './drive.dto';
+import { driveUploadOptions } from './drive-upload';
 import { CreateTaskCommentDto } from './dto/crm.dto';
 @Controller('crm/content-plan') @UseGuards(JwtAuthGuard,RolesGuard) @Roles(...contentRoles)
 export class CrmContentController {
@@ -19,10 +20,10 @@ export class CrmContentController {
  @Get('team') @Header('Cache-Control','private, no-store') @Permissions('content_plan.read') team(@Req() req:any){return this.content.team(req.user.sub);}
  // Content staff can only browse TEAM materials, never somebody's personal drive.
  @Get('drive') @Header('Cache-Control','private, no-store') @Permissions('content_plan.read') disk(@Query() dto:DriveListDto,@Req() req:any){return this.drive.list({...dto,scope:'TEAM',view:'files'},req.user.sub,'content_plan.read');}
- @Post('drive/upload') @Permissions('content_plan.write') @UseInterceptors(FileInterceptor('file',{limits:{fileSize:DRIVE_MAX_BYTES,files:1,fields:0}}))
+ @Post('drive/upload') @Permissions('content_plan.write') @UseInterceptors(FileInterceptor('file',driveUploadOptions))
  upload(@UploadedFile() file:any,@Query() dto:DriveLocationDto,@Req() req:any){return this.drive.upload(file,{...dto,scope:'TEAM'},req.user.sub,'content_plan.write');}
  @Get('drive/:nodeId/content') @Permissions('content_plan.read')
- async bytes(@Param('nodeId',ParseUUIDPipe) id:string,@Req() req:any,@Res() res:Response){const file=await this.drive.content(id,req.user.sub,'content_plan.read');res.set({'Content-Type':file.mime||'application/octet-stream','Content-Length':String(file.buffer.length),'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"sandbox; default-src 'none'",'Content-Disposition':`attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`});res.send(file.buffer);}
+ async bytes(@Param('nodeId',ParseUUIDPipe) id:string,@Req() req:any,@Res() res:Response){const file=await this.drive.contentStream(id,req.user.sub,'content_plan.read');res.set({'Content-Type':file.mime||'application/octet-stream','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"sandbox; default-src 'none'",'Content-Disposition':`attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`});if(file.size!==null)res.setHeader('Content-Length',file.size);return file.stream.pipe(res);}
  @Post() @Permissions('content_plan.write') create(@Body() dto:ContentCreateDto,@Req() req:any){return this.content.create(dto,req.user.sub);}
  @Get(':id') @Header('Cache-Control','private, no-store') @Permissions('content_plan.read') get(@Param('id',ParseUUIDPipe) id:string,@Req() req:any){return this.content.get(id,req.user.sub);}
  @Patch(':id') @Permissions('content_plan.write') update(@Param('id',ParseUUIDPipe) id:string,@Body() dto:ContentUpdateDto,@Req() req:any){return this.content.update(id,dto,req.user.sub);}
@@ -34,7 +35,7 @@ export class CrmContentController {
  @Get(':id/files') @Header('Cache-Control','private, no-store') @Permissions('content_plan.read') async files(@Param('id',ParseUUIDPipe) id:string,@Req() req:any){return this.drive.taskFiles(await this.reads.publicationTask(req.user.sub,id),req.user.sub,'content_plan.read');}
  @Post(':id/files') @Permissions('content_plan.write') async link(@Param('id',ParseUUIDPipe) id:string,@Body() dto:DriveTaskLinkDto,@Req() req:any){return this.drive.link(await this.reads.publicationTask(req.user.sub,id),dto.nodeId,req.user.sub,'content_plan.write');}
  @Post(':id/files/upload') @Permissions('content_plan.write')
- @UseInterceptors(FileInterceptor('file',{limits:{fileSize:DRIVE_MAX_BYTES,files:1,fields:0}}))
+ @UseInterceptors(FileInterceptor('file',driveUploadOptions))
  async uploadFile(@Param('id',ParseUUIDPipe) id:string,@UploadedFile() file:any,@Req() req:any){return this.drive.uploadAttachment('task',await this.reads.publicationTask(req.user.sub,id),file,req.user.sub,'content_plan.write');}
  @Delete(':id/files/:nodeId') @Permissions('content_plan.write') async unlink(@Param('id',ParseUUIDPipe) id:string,@Param('nodeId',ParseUUIDPipe) nodeId:string,@Req() req:any){return this.drive.unlinkTask(await this.reads.publicationTask(req.user.sub,id),nodeId,req.user.sub,'content_plan.write');}
 }

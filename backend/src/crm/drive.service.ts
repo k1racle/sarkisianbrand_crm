@@ -1,14 +1,17 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
-import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
+import { chmod, copyFile, mkdir, open, readFile, stat, unlink, writeFile } from 'fs/promises';
+import { createReadStream } from 'node:fs';
+import { Readable } from 'node:stream';
+import { COPYFILE_EXCL } from 'node:constants';
 import { resolve } from 'path';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CrmReadAccess } from './read-access';
 import { driveReadPermission, driveWhere, DriveReadPermission, DriveWritePermission } from './drive-access';
 import { recordCrmChange } from './history';
-import { DriveFolderDto, DriveListDto, DriveLocationDto, DriveUpdateDto, DRIVE_MAX_BYTES } from './drive.dto';
+import { DriveFolderDto, DriveListDto, DriveLocationDto, DriveUpdateDto } from './drive.dto';
 import { NasWebdavService } from './nas-webdav.service';
 
 export const driveSelect = { id: true, name: true, kind: true, scope: true, ownerId: true, parentId: true, mime: true, size: true, storageBackend: true, restricted: true, deletedAt: true, createdAt: true, updatedAt: true } as const;
@@ -72,7 +75,7 @@ export class CrmDriveService {
     }
   }
   private root() { return resolve(this.config.get<string>('CRM_DRIVE_STORAGE_DIR') || 'private-crm-files'); }
-  private quota() { return 1024 * 1024 * 1024; }
+  private quota() { return null; }
 
   list(dto: DriveListDto, actor: string, permission: DriveReadPermission = 'crm.read') {
     return this.read(async db => {
@@ -95,7 +98,7 @@ export class CrmDriveService {
       db.crmDriveNode.count({ where }),
       db.crmDriveNode.aggregate({ where: access, _sum: { size: true } }),
     ]);
-    return { items, total, crumbs, used: used._sum.size || 0, usageScope: 'visible', quota: this.quota(), maxFileSize: DRIVE_MAX_BYTES };
+    return { items, total, crumbs, used: used._sum.size || 0, usageScope: 'visible', quota: this.quota(), maxFileSize: null };
     });
   }
   createFolder(dto: DriveFolderDto, actor: string) {
@@ -106,35 +109,44 @@ export class CrmDriveService {
     });
   }
   private async storeUpload<T>(file: any, save: (data: { name: string; mime: string; storageKey: string; size: number; storageBackend: string }) => Promise<T>) {
-    if (!Buffer.isBuffer(file?.buffer) || !file.buffer.length || file.buffer.length > DRIVE_MAX_BYTES) throw new BadRequestException('Выберите непустой файл до 30 МиБ');
+    const buffered = Buffer.isBuffer(file?.buffer), streamed = typeof file?.path === 'string';
+    if (!buffered && !streamed) throw new BadRequestException('Выберите файл');
+    const size = buffered ? file.buffer.length : (await stat(file.path)).size;
+    if (!size) throw new BadRequestException('Выберите непустой файл');
     // Browsers send UTF-8 multipart filenames; Multer exposes them as latin1.
     const raw = String(file.originalname || 'Файл');
     const decoded = Buffer.from(raw, 'latin1').toString('utf8');
     const name = driveName(decoded.includes('\ufffd') || /[^\u0000-\u00ff]/.test(raw) ? raw : decoded);
-    const mime = driveMime(name, file.buffer), storageKey = randomUUID();
+    let prefix = file.buffer;
+    if (streamed) {
+      const handle = await open(file.path, 'r');
+      try { prefix = Buffer.alloc(12); await handle.read(prefix, 0, 12, 0); }
+      finally { await handle.close(); }
+    }
+    const mime = driveMime(name, prefix), storageKey = randomUUID();
     const storageBackend = this.nas ? await this.nas.activeBackend() : 'LOCAL';
     const path = resolve(this.root(), storageKey);
-    if (storageBackend === 'NAS_WEBDAV') await this.nas!.put(storageKey, file.buffer);
-    else { await mkdir(this.root(), { recursive: true }); await writeFile(path, file.buffer, { flag: 'wx', mode: 0o600 }); }
     try {
-      return await save({ name, mime, storageKey, size: file.buffer.length, storageBackend });
+      if (storageBackend === 'NAS_WEBDAV') await this.nas!.put(storageKey, buffered ? file.buffer : createReadStream(file.path));
+      else {
+        await mkdir(this.root(), { recursive: true });
+        if (buffered) await writeFile(path, file.buffer, { flag: 'wx', mode: 0o600 });
+        else { await copyFile(file.path, path, COPYFILE_EXCL); await chmod(path, 0o600); }
+      }
+      return await save({ name, mime, storageKey, size, storageBackend });
     } catch (error) {
       if (storageBackend === 'NAS_WEBDAV') await this.nas!.remove(storageKey);
       else await unlink(path).catch(() => undefined);
       throw error;
+    } finally {
+      if (streamed) await unlink(file.path).catch(() => undefined);
     }
-  }
-  private async assertQuota(db: Prisma.TransactionClient, actor: string, scope: string, size: number) {
-    // Enforce the real quota, but never return usage of invisible records.
-    const used = await db.crmDriveNode.aggregate({ where: this.storageScope(actor, scope), _sum: { size: true } });
-    if ((used._sum.size || 0) + size > this.quota()) throw new BadRequestException('Лимит диска — 1 ГиБ, включая корзину. Обратитесь к администратору.');
   }
   async upload(file: any, dto: DriveLocationDto, actor: string, permission: DriveWritePermission = 'crm.write') {
     const scope = permission === 'content_plan.write' ? 'TEAM' : dto.scope || 'PERSONAL';
     await this.read(async db => this.folder(db, dto.parentId, await this.access(db, actor, permission, scope), scope));
     return this.storeUpload(file, data => this.write(async db => {
       await this.folder(db, dto.parentId, await this.access(db, actor, permission, scope), scope);
-      await this.assertQuota(db, actor, scope, data.size);
       return db.crmDriveNode.create({ data: { ...data, kind: 'FILE', scope, ownerId: actor, parentId: dto.parentId || null }, select: driveSelect });
     }));
   }
@@ -143,7 +155,6 @@ export class CrmDriveService {
     await this.read(db => this.attachmentParent(db, kind, id, actor, permission));
     return this.storeUpload(file, data => this.write(async db => {
       await this.attachmentParent(db, kind, id, actor, permission);
-      await this.assertQuota(db, actor, 'TEAM', data.size);
       const node = await db.crmDriveNode.create({ data: { ...data, kind: 'FILE', scope: 'TEAM', restricted: true, ownerId: actor }, select: driveSelect });
       const result = kind === 'task'
         ? await db.crmTaskFile.create({ data: { taskId: id, nodeId: node.id }, include: { node: { select: driveSelect } } })
@@ -234,6 +245,19 @@ export class CrmDriveService {
     const fresh = await visible(); // Access may have changed during disk I/O.
     if (fresh.storageKey !== node.storageKey || fresh.storageBackend !== node.storageBackend) throw new NotFoundException('Содержимое файла изменилось. Повторите запрос.');
     return { name: fresh.name, mime: fresh.mime, buffer };
+  }
+  async contentStream(id: string, actor: string, permission: DriveReadPermission = 'crm.read') {
+    const visible = () => this.read(async db => this.node(db, id, await this.access(db, actor, permission)));
+    const node = await visible();
+    if (node.kind !== 'FILE' || !/^[a-f0-9-]{36}$/.test(node.storageKey || '')) throw new NotFoundException('Файл не найден');
+    let stream: Readable, size: number | null = null;
+    try {
+      if (node.storageBackend === 'NAS_WEBDAV') ({ stream, size } = await this.nas!.stream(node.storageKey!));
+      else { size = (await stat(resolve(this.root(), node.storageKey))).size; stream = createReadStream(resolve(this.root(), node.storageKey)); }
+    } catch { throw new NotFoundException('Содержимое файла недоступно. Обратитесь к администратору.'); }
+    const fresh = await visible();
+    if (fresh.storageKey !== node.storageKey || fresh.storageBackend !== node.storageBackend) { stream.destroy(); throw new NotFoundException('Содержимое файла изменилось. Повторите запрос.'); }
+    return { name: fresh.name, mime: fresh.mime, stream, size };
   }
   // A file ID or a generic crm.write grant never authorizes access to its parent.
   // Attachment access and the durable file policy must both authorize the actor.

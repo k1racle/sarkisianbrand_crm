@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { IntegrationStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { IntegrationSecretsService } from '../system-settings/integration-secrets.service';
-import { DRIVE_MAX_BYTES } from './drive.dto';
+import { Readable } from 'node:stream';
 
 type NasConfig = { id: string; baseUrl: string; rootUrl: string; segments: string[]; authorization: string };
 
@@ -32,11 +32,11 @@ export class NasWebdavService {
   private externalAllowed() {
     if (this.config.get<string>('STOREFRONT_EXTERNAL_CALLS_ENABLED') !== 'true') throw new ServiceUnavailableException('Внешние вызовы отключены. Разрешите их только на проверенном стенде');
   }
-  private async request(config: NasConfig, url: string, method: 'GET' | 'PUT' | 'DELETE' | 'MKCOL' | 'PROPFIND', body?: Buffer) {
+  private async request(config: NasConfig, url: string, method: 'GET' | 'PUT' | 'DELETE' | 'MKCOL' | 'PROPFIND', body?: Buffer | Readable) {
     this.externalAllowed();
     let response: Response;
     try {
-      response = await fetch(url, { method, redirect:'error', signal:AbortSignal.timeout(15000), headers:{ Authorization:config.authorization, ...(method === 'PROPFIND' ? { Depth:'0' } : {}), ...(body ? { 'Content-Type':'application/octet-stream' } : {}) }, body:body ? Uint8Array.from(body).buffer : undefined });
+      response = await fetch(url, { method, redirect:'error', signal:AbortSignal.timeout(15000), headers:{ Authorization:config.authorization, ...(method === 'PROPFIND' ? { Depth:'0' } : {}), ...(body ? { 'Content-Type':'application/octet-stream' } : {}) }, body:body as any, duplex:'half' } as RequestInit & { duplex: 'half' });
     } catch { throw new ServiceUnavailableException('Нет связи с QNAP WebDAV. Проверьте сеть, HTTPS и доступность NAS'); }
     const success = response.ok || (method === 'MKCOL' && response.status === 405) || (method === 'DELETE' && response.status === 404);
     if (!success) { await response.body?.cancel().catch(() => undefined); throw new ServiceUnavailableException(`QNAP WebDAV ответил HTTP ${response.status}`); }
@@ -55,27 +55,20 @@ export class NasWebdavService {
   async activeBackend() {
     try { await this.configuration(); this.externalAllowed(); return 'NAS_WEBDAV'; } catch { return 'LOCAL'; }
   }
-  async put(storageKey: string, buffer: Buffer) {
+  async put(storageKey: string, data: Buffer | Readable) {
     const config = await this.configuration();
     await this.ensureDirectory(config);
-    await this.request(config, new URL(encodeURIComponent(storageKey), config.rootUrl).toString(), 'PUT', buffer);
+    await this.request(config, new URL(encodeURIComponent(storageKey), config.rootUrl).toString(), 'PUT', data);
   }
-  async read(storageKey: string) {
+  async stream(storageKey: string) {
     const config = await this.configuration(false);
     const response = await this.request(config, new URL(encodeURIComponent(storageKey), config.rootUrl).toString(), 'GET');
-    const declared = Number(response.headers.get('content-length') || 0);
-    if (declared > DRIVE_MAX_BYTES) { await response.body?.cancel().catch(() => undefined); throw new BadRequestException('Файл на NAS превышает разрешённый размер'); }
-    if (!response.body) return Buffer.alloc(0);
-    const reader = response.body.getReader(), chunks: Buffer[] = [];
-    let size = 0;
-    while (true) {
-      const part = await reader.read();
-      if (part.done) break;
-      size += part.value.byteLength;
-      if (size > DRIVE_MAX_BYTES) { await reader.cancel(); throw new BadRequestException('Файл на NAS превышает разрешённый размер'); }
-      chunks.push(Buffer.from(part.value));
-    }
-    return Buffer.concat(chunks, size);
+    return { stream: response.body ? Readable.fromWeb(response.body as any) : Readable.from([]), size: Number(response.headers.get('content-length') || 0) || null };
+  }
+  async read(storageKey: string) {
+    const { stream } = await this.stream(storageKey), chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+    return Buffer.concat(chunks);
   }
   async remove(storageKey: string) {
     try {

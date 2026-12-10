@@ -13,6 +13,7 @@ import {
   ListChecks,
   MessageSquare,
   UsersRound,
+  Paperclip,
   Plus,
   RefreshCw,
   Search,
@@ -24,6 +25,7 @@ import {
 const config = useRuntimeConfig(),
   route = useRoute();
 const router = useRouter();
+const { uploadAttachment: uploadTaskFile, size: fileSize } = useCrmDrive();
 const { token, user } = useWorkspaceSession();
 const { openContextMenu } = useContextMenu();
 const taskFilterKey = (owner: string) => `sarkisian-crm-task-filters:v1:${encodeURIComponent(owner)}`;
@@ -63,13 +65,14 @@ const cardTab = ref('general');
 const {panel:taskPanel,keyboard:taskKeys}=useCatalogDialog(computed(()=>!!selected.value),()=>{closeTask(true);});
 const {panel:createPanel,keyboard:createKeys}=useCatalogDialog(computed(()=>dialog.value),closeCreate);
 const createBaseline = ref("");
+const createFiles = ref<{ id: string; file: File; uploaded: boolean }[]>([]), createdTaskId = ref(''), createUploadId = ref(''), createUploadProgress = ref(0);
 const subtaskTitle = ref(''), subtaskAssignee = ref(''), attachmentBusy = ref(false), commentLoading = ref(false);
 const { can } = useWorkspaceAccess();
 const writable = computed(() => can('crm.write'));
 const cardDrag = useCrmCardDrag((id, status, beforeId) => reorderTask(id, status, beforeId));
 const taskChildren = computed(() => selected.value?.children || []);
 const dirty = computed(() => !!selected.value && JSON.stringify(selected.value) !== selectedBaseline.value);
-const createDirty = computed(() => dialog.value && JSON.stringify(draft) !== createBaseline.value);
+const createDirty = computed(() => dialog.value && (JSON.stringify(draft) !== createBaseline.value || createFiles.value.length > 0));
 const cloneTask = crmTaskDraft;
 function openTask(task: any) {
   if (!task) return;
@@ -91,9 +94,15 @@ function closeTask(clearLink = false) {
 }
 function closeCreate() {
   if (!canDiscard()) return false;
-  dialog.value = false;
+  dialog.value = false; createFiles.value = []; createdTaskId.value = '';
   return true;
 }
+function addCreateFiles(event: Event) {
+ const input = event.target as HTMLInputElement;
+ for (const file of Array.from(input.files || [])) createFiles.value.push({ id: crypto.randomUUID(), file: markRaw(file), uploaded: false });
+ input.value = '';
+}
+function removeCreateFile(id: string) { createFiles.value = createFiles.value.filter(item => item.id !== id); }
 function failure(exception: any) {
   error.value = Array.isArray(exception?.data?.message) ? exception.data.message.join(", ") : exception?.data?.message || "Не удалось выполнить действие. Изменения не сохранены — повторите попытку.";
 }
@@ -269,6 +278,7 @@ function person(u: any) {
 }
 function openCreate(seed: any = {}) {
   if (!writable.value || saving.value || !closeTask()) return;
+  createFiles.value = []; createdTaskId.value = '';
   Object.assign(draft, {
     pipelineId: pipelineId.value,
     title: "",
@@ -294,7 +304,7 @@ async function createTask() {
   saving.value = true;
   error.value = "";
   try {
-    await $fetch("/crm/tasks", {
+    const created = createdTaskId.value ? { id: createdTaskId.value } : await $fetch<any>("/crm/tasks", {
       baseURL: config.public.apiBase,
       method: "POST",
       headers: headers.value,
@@ -318,6 +328,14 @@ async function createTask() {
           .filter(Boolean),
       },
     });
+    createdTaskId.value = created.id;
+    for (const item of createFiles.value) {
+      if (item.uploaded) continue;
+      createUploadId.value = item.id; createUploadProgress.value = 0;
+      await uploadTaskFile(`tasks/${createdTaskId.value}/files`, item.file, value => { createUploadProgress.value = value; });
+      item.uploaded = true;
+    }
+    createFiles.value = []; createdTaskId.value = ''; createUploadId.value = '';
     dialog.value = false;
     await load();
     flash("Задача создана");
@@ -437,10 +455,16 @@ async function saveSelected() {
     selectedBaseline.value = JSON.stringify(selected.value);
     flash("Задача сохранена");
     await refreshRelated();
-  } catch (exception: any) { failure(exception); }
+    return true;
+  } catch (exception: any) { failure(exception); return false; }
   finally {
     saving.value = false;
   }
+}
+async function completeSelected() {
+ if (!selected.value || saving.value || taskChildren.value.some(task => task.status !== 'DONE')) return;
+ if (dirty.value && !await saveSelected()) return;
+ await moveTask(selected.value.id, 'DONE');
 }
 async function archiveTask(item: any) {
   if (!writable.value || saving.value || (selected.value?.id === item.id && !canDiscard())) return;
@@ -594,20 +618,7 @@ onMounted(async () => {
             v-model="search"
             placeholder="Найти задачу или сотрудника"
         /></label>
-        <nav data-v-ui-acc13851dfa0>
-          <button class="crm-button" data-v-ui-acc13851dfa0
-            v-for="v in [
-              { id: 'kanban', l: 'Канбан', i: LayoutGrid },
-              { id: 'gantt', l: 'Гант', i: GanttChartSquare },
-              { id: 'calendar', l: 'Календарь', i: CalendarDays },
-              { id: 'list', l: 'Список', i: List },
-            ]"
-            :class="{ active: view === v.id }" :aria-pressed="view === v.id"
-            @click="view = v.id"
-          >
-            <component data-v-ui-acc13851dfa0 :is="v.i" :size="14" />{{ v.l }}
-          </button>
-        </nav>
+        <select class="crm-input crm-task-view-select" v-model="view" aria-label="Вид задач"><option value="kanban">Канбан</option><option value="gantt">Гант</option><option value="calendar">Календарь</option><option value="list">Список</option></select>
       </section>
       </div>
       <div v-if="!error" class="crm-ops-result"><span role="status">Найдено задач: {{ filtered.length }}</span><button v-if="search || taskSavedView!=='all'" class="crm-button crm-button--text" @click="resetTaskSearch">Сбросить фильтры</button></div>
@@ -814,6 +825,7 @@ onMounted(async () => {
         </fieldset>
         <footer class="crm-detail-footer">
           <button v-if="writable" type="button" class="crm-button crm-button--danger" :disabled="saving || attachmentBusy" @click="requestArchiveTask(selected)"><Trash2 :size="18" />В архив</button>
+          <button v-if="writable && selected.status !== 'DONE' && !taskChildren.some(task => task.status !== 'DONE')" type="button" class="crm-button" :disabled="saving || attachmentBusy" @click="completeSelected"><CheckCircle2 :size="18" />Выполнить задачу</button>
           <button type="button" class="crm-button" :disabled="saving || attachmentBusy" @click="closeTask(true)">Отмена</button>
           <button v-if="writable" type="button" class="crm-button crm-button--primary" :disabled="saving || attachmentBusy || !dirty" @click="saveSelected">{{ saving ? 'Сохраняем…' : 'Сохранить изменения' }}</button>
         </footer>
@@ -880,6 +892,7 @@ onMounted(async () => {
               <option data-v-ui-acc13851dfa0 :value="4320">За 3 дня</option>
             </select></label
           >
+          <div class="crm-field crm-create-files"><span class="crm-icon-heading"><Paperclip :size="18" />Вложения</span><label class="crm-button"><Plus :size="16" />Добавить файлы<input class="crm-visually-hidden" type="file" multiple aria-label="Добавить вложения к новой задаче" :disabled="saving" @change="addCreateFiles" /></label><div v-for="item in createFiles" :key="item.id" class="crm-create-file"><span>{{ item.file.name }}<small>{{ fileSize(item.file.size) }}</small></span><button type="button" class="crm-button crm-button--icon" aria-label="Убрать файл" :disabled="saving" @click="removeCreateFile(item.id)"><X :size="16" /></button><progress v-if="saving && createUploadId === item.id" :value="createUploadProgress" max="100" :aria-label="`Загрузка ${item.file.name}`" /></div><small v-if="createFiles.length">Файлы загрузятся сразу после создания задачи.</small></div>
         </fieldset>
         <footer data-v-ui-acc13851dfa0 class="crm-detail-footer">
           <button data-v-ui-acc13851dfa0 type="button" class="light crm-button" :disabled="saving" @click="closeCreate">

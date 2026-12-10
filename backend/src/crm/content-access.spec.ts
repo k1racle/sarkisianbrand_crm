@@ -82,16 +82,16 @@ describe('Content-plan read/write and material boundaries', () => {
   it('controllers carry the authenticated identity and keep SMM drive in its own domain', async () => {
     const f = fixture(), req = { user: { sub: f.actor.id } };
     const service: any = { list: jest.fn(), team: jest.fn(), get: jest.fn(), archive: jest.fn() };
-    const drive: any = { list: jest.fn(), upload: jest.fn(), content: jest.fn().mockResolvedValue({ name: 'f', buffer: Buffer.alloc(0) }), uploadAttachment: jest.fn() };
+    const drive: any = { list: jest.fn(), upload: jest.fn(), contentStream: jest.fn().mockResolvedValue({ name: 'f', stream: { pipe: jest.fn() }, size: 0 }), uploadAttachment: jest.fn() };
     const controller = new CrmContentController(service, drive, {} as any, { publicationTask: jest.fn().mockResolvedValue('task') } as any);
     controller.list({}, req); controller.team(req); controller.get('post', req); controller.archive('post', { version: 1 }, req);
     controller.disk({ scope: 'PERSONAL' }, req); controller.upload({}, { scope: 'PERSONAL' }, req);
-    await controller.bytes('file', req, { set: jest.fn(), send: jest.fn() } as any);
+    await controller.bytes('file', req, { set: jest.fn(), setHeader: jest.fn(), send: jest.fn() } as any);
     await controller.uploadFile('post', {}, req);
     expect(service.get).toHaveBeenCalledWith('post', f.actor.id); expect(service.archive).toHaveBeenCalledWith('post', 1, false, f.actor.id);
     expect(drive.list).toHaveBeenCalledWith({ scope: 'TEAM', view: 'files' }, f.actor.id, 'content_plan.read');
     expect(drive.upload).toHaveBeenCalledWith({}, { scope: 'TEAM' }, f.actor.id, 'content_plan.write');
-    expect(drive.content).toHaveBeenCalledWith('file', f.actor.id, 'content_plan.read');
+    expect(drive.contentStream).toHaveBeenCalledWith('file', f.actor.id, 'content_plan.read');
     expect(drive.uploadAttachment).toHaveBeenCalledWith('task', 'task', {}, f.actor.id, 'content_plan.write');
   });
 });
