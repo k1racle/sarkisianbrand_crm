@@ -274,7 +274,7 @@ function openCreate(seed: any = {}) {
     title: "",
     description: "",
     participants: [],
-    assignedToId: team.value[0]?.id || "",
+    assignedToId: team.value.some(member => member.id === user.value?.id) ? user.value!.id : team.value[0]?.id || "",
     leadId: "",
     status: columns.value[0]?.id || "TODO",
     priority: "MEDIUM",
@@ -837,7 +837,7 @@ onMounted(async () => {
           </label>
           <div data-v-ui-acc13851dfa0 class="two">
             <label class="crm-field" data-v-ui-acc13851dfa0
-              >Ответственный<select class="crm-input" data-v-ui-acc13851dfa0 v-model="draft.assignedToId">
+              >Ответственный<select class="crm-input" data-v-ui-acc13851dfa0 v-model="draft.assignedToId" aria-label="Ответственный">
                 <option data-v-ui-acc13851dfa0 v-for="u in team" :value="u.id">{{ person(u) }}</option>
               </select></label
             ><label class="crm-field" data-v-ui-acc13851dfa0

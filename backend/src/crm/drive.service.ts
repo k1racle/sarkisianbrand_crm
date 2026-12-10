@@ -18,8 +18,7 @@ export function driveName(value: string) {
   return name;
 }
 export function driveMime(name: string, buffer: Buffer) {
-  const ext = name.split('.').pop()?.toLowerCase();
-  if (!ext || !['png','jpg','jpeg','webp','pdf','txt','csv','md','doc','docx','xls','xlsx','ppt','pptx','zip','mp4','mp3','mov'].includes(ext)) throw new BadRequestException('Поддерживаются изображения, PDF, текст, документы Office, ZIP, MP3, MP4 и MOV. Исполняемые файлы, HTML и SVG запрещены.');
+  const ext = name.split('.').pop()?.toLowerCase() || '';
   if (['png','jpg','jpeg','webp'].includes(ext)) {
     if (ext === 'png' && buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) return 'image/png';
     if (['jpg','jpeg'].includes(ext) && buffer.subarray(0, 3).equals(Buffer.from([255,216,255]))) return 'image/jpeg';

@@ -20,8 +20,9 @@ describe('Private CRM drive', () => {
     for (const name of ['', '..', '../secrets', 'a\\b', 'bad\nname']) expect(() => driveName(name)).toThrow();
     expect(driveName('  Договор 2026.pdf  ')).toBe('Договор 2026.pdf');
   });
-  it('never trusts uploaded MIME; blocks active types and fake image/pdf extensions', () => {
-    for (const name of ['a.html','a.svg','a.exe','a.png','a.pdf']) expect(() => driveMime(name, Buffer.from('<script>'))).toThrow();
+  it('serves arbitrary formats as downloads while rejecting fake image/pdf extensions', () => {
+    for (const name of ['a.png','a.pdf']) expect(() => driveMime(name, Buffer.from('<script>'))).toThrow();
+    for (const name of ['a.html','a.svg','a.exe','design.psd','layout.ai','source']) expect(driveMime(name, Buffer.from('bytes'))).toBe('application/octet-stream');
     expect(driveMime('safe.txt', Buffer.from('<script>'))).toBe('text/plain');
     expect(driveMime('report.docx', Buffer.from('bytes'))).toBe('application/octet-stream');
   });

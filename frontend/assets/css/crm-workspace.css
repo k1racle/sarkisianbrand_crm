@@ -154,3 +154,13 @@
     html[data-crm-ui] .crm-topbar .crm-favorite-button {display:none !important;}
   }
 }
+
+@layer crm-workspace {
+  html[data-crm-ui] .crm-app-sidebar .crm-workspace-navigation {min-height:0;}
+  html[data-crm-ui] .crm-app-sidebar.crm-sidebar--collapsed .crm-workspace-navigation {display:none!important;}
+  html[data-crm-ui] .crm-app-sidebar .crm-navigation-collapse {display:flex!important;align-items:center!important;gap:10px!important;flex:none!important;min-height:44px!important;margin:8px 12px 0!important;padding:10px 12px!important;border:1px solid var(--crm-line)!important;border-radius:var(--crm-control-radius)!important;background:var(--crm-surface)!important;color:var(--crm-accent-ink)!important;font-size:var(--crm-type-body)!important;font-weight:500!important;cursor:pointer!important;}
+  html[data-crm-ui] .crm-app-sidebar .crm-navigation-collapse > svg {flex:none!important;transition:transform .16s ease!important;}
+  html[data-crm-ui] .crm-app-sidebar .crm-navigation-collapse > svg.is-collapsed {transform:rotate(90deg)!important;}
+  html[data-crm-ui] .crm-app--compact .crm-navigation-collapse {justify-content:center!important;padding:10px!important;}
+  html[data-crm-ui] .crm-app--compact .crm-navigation-collapse > span {display:none!important;}
+}

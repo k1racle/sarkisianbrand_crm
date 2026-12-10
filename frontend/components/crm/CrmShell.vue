@@ -11,6 +11,7 @@ const { online } = useCrmPwa();
 const signingOut = useState<boolean>('workspace-signing-out', () => false);
 const menuOpen = ref(false);
 const railCollapsed = useCookie<boolean>('sarkisian-crm-sidebar-compact', { default: () => false, sameSite: 'lax', maxAge: 60 * 60 * 24 * 180 });
+const navigationCollapsed = useCookie<boolean>('sarkisian-crm-navigation-collapsed', { default: () => false, sameSite: 'lax', maxAge: 60 * 60 * 24 * 180 });
 const searchOpen = ref(false);
 const query = ref('');
 const orderDestination = computed(() => items.value.find(item => item.id === 'b2b-orders') || items.value.find(item => item.id === 'web-orders'));
@@ -119,7 +120,7 @@ onBeforeUnmount(() => { recordsVersion++; if (recordsTimer) clearTimeout(records
   <div class="crm-app" :class="{ 'crm-app--compact': railCollapsed }">
     <a href="#crm-content" class="crm-skip-link">Перейти к содержимому</a>
     <div v-if="menuOpen" class="crm-menu-backdrop" @click="menuOpen = false" />
-    <aside ref="menuPanel" class="crm-app-sidebar" :class="{ 'is-open': menuOpen }" :role="menuOpen ? 'dialog' : undefined" :aria-modal="menuOpen ? true : undefined" aria-label="Разделы CRM" tabindex="-1" @keydown="menuOpen && menuKeys($event)">
+    <aside ref="menuPanel" class="crm-app-sidebar" :class="{ 'is-open': menuOpen, 'crm-sidebar--collapsed': navigationCollapsed }" :role="menuOpen ? 'dialog' : undefined" :aria-modal="menuOpen ? true : undefined" aria-label="Разделы CRM" tabindex="-1" @keydown="menuOpen && menuKeys($event)">
       <CrmLiquidMaterial class="crm-sidebar-material" :displacement="52" :blur="7" :saturation="160" mode="prominent" />
       <header class="crm-brand"><NuxtLink :to="home" aria-label="SARKISIAN CRM — рабочий стол"><img class="crm-brand-mark" src="/crm/pwa/icon.svg?v=brand2" width="42" height="42" alt="" /><span>SARKISIAN<small>Рабочее пространство</small></span></NuxtLink><button type="button" class="crm-icon-button crm-rail-toggle" :aria-label="railCollapsed ? 'Развернуть меню CRM' : 'Свернуть меню CRM'" :title="railCollapsed ? 'Развернуть меню' : 'Свернуть меню'" :aria-expanded="!railCollapsed" @click="railCollapsed = !railCollapsed"><PanelLeftOpen v-if="railCollapsed" :size="18" /><PanelLeftClose v-else :size="18" /></button><button type="button" class="crm-icon-button crm-close-menu" aria-label="Закрыть разделы CRM" @click="menuOpen = false"><X :size="20" /></button></header>
       <button class="crm-sidebar-search" type="button" title="Найти раздел CRM · Ctrl K" @click="openSearch"><Search :size="17" /><span>Найти в CRM</span><kbd>Ctrl K</kbd></button>
@@ -142,6 +143,7 @@ onBeforeUnmount(() => { recordsVersion++; if (recordsTimer) clearTimeout(records
         </div>
         <p v-if="!items.length" class="crm-menu-empty">Для вашей роли пока нет доступных разделов CRM.</p>
       </nav>
+      <button class="crm-button crm-navigation-collapse" type="button" :aria-expanded="!navigationCollapsed" :title="navigationCollapsed ? 'Показать разделы' : 'Свернуть разделы'" @click="navigationCollapsed = !navigationCollapsed"><ChevronRight :size="18" :class="{ 'is-collapsed': navigationCollapsed }" /><span>{{ navigationCollapsed ? 'Показать разделы' : 'Свернуть разделы' }}</span></button>
       <div class="crm-sidebar-tools"><CrmInstallButton /></div>
       <footer class="crm-sidebar-footer"><button class="crm-sidebar-profile" type="button" :title="fullName" @click="openProfile"><span class="crm-profile-avatar" aria-hidden="true">{{ initials }}</span><span>{{ fullName }}<small>Мой профиль</small></span></button><button class="crm-sidebar-signout" type="button" aria-label="Выйти из CRM" title="Выйти из CRM" :disabled="signingOut" @click="signOut"><LogOut :size="18" /></button></footer>
     </aside>

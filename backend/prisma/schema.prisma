@@ -2633,6 +2633,8 @@ model CrmPublication {
   task          Task     @relation(fields: [taskId], references: [id], onDelete: Restrict)
   ideaId        String
   platform      String
+  platforms     String[] @default([])
+  brand         String   @default("")
   format        String
   campaign      String   @default("")
   brief         String   @default("")

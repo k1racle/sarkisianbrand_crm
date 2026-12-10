@@ -10,6 +10,17 @@ const person = { id:true, firstName:true, lastName:true, email:true } as const;
 const include = (read: CrmReadPolicy) => ({ task:{ select:{ id:true,title:true,status:true,progress:true,dueDate:true,assignedToId:true,assignedTo:{select:person}, _count:{select:{comments:true,files:{where:{node:{AND:[driveWhere(read,'TEAM'),{deletedAt:null}]}}},children:{where:read.tasks()}}} } } });
 export function contentTimezone(value:string) { try { new Intl.DateTimeFormat('ru',{timeZone:value}).format();return value; } catch { throw new BadRequestException('Укажите существующий часовой пояс'); } }
 export function contentUrl(value:string) { if(!value)return '';try{const url=new URL(value);if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw new Error();return url.href;}catch{throw new BadRequestException('Укажите полную ссылку на публикацию: https://…');} }
+export function contentPlatforms(dto: ContentCreateDto) {
+ const source = dto.platforms || (dto.platform ? [dto.platform] : []);
+ const result: string[] = [], seen = new Set<string>();
+ for (const value of source) {
+  if (typeof value !== 'string' || !value.trim() || value.trim().length > 40) throw new BadRequestException('Название площадки должно содержать от 1 до 40 символов');
+  const trimmed = value.trim(), platform = ['INSTAGRAM','YOUTUBE','VK','TELEGRAM','MAX','TIKTOK','OTHER'].includes(trimmed.toUpperCase()) ? trimmed.toUpperCase() : trimmed, key = platform.toLocaleLowerCase('ru');
+  if (!seen.has(key)) { seen.add(key); result.push(platform); }
+ }
+ if (!result.length || result.length > 12) throw new BadRequestException('Выберите от 1 до 12 площадок');
+ return result;
+}
 @Injectable()
 export class CrmContentService {
  constructor(private readonly prisma:PrismaService,private readonly access:CrmReadAccess) {}
@@ -23,14 +34,14 @@ export class CrmContentService {
  async list(dto:ContentListDto,actor:string){
   if(dto.from&&dto.to&&new Date(dto.from)>=new Date(dto.to))throw new BadRequestException('Некорректный период');
   return this.read(async db=>{const read=await this.access.resolve(db,actor,'content_plan.read');
-  const where:Prisma.CrmPublicationWhereInput={archivedAt:dto.archived==='true'?{not:null}:null,platform:dto.platform,status:dto.status,
+  const where:Prisma.CrmPublicationWhereInput={archivedAt:dto.archived==='true'?{not:null}:null,platforms:dto.platform?{has:dto.platform}:undefined,status:dto.status,
    task:{AND:[read.tasks(),{assignedToId:dto.assignedToId,...(dto.search?.trim()?{title:{contains:dto.search.trim(),mode:'insensitive' as const}}:{})}]},
    ...(dto.from||dto.to?{OR:[{scheduledAt:null},{scheduledAt:{gte:dto.from?new Date(dto.from):undefined,lt:dto.to?new Date(dto.to):undefined}}]}:{})};
   const [items,total]=await Promise.all([db.crmPublication.findMany({where,include:include(read),orderBy:[{scheduledAt:'asc'},{id:'asc'}],skip:dto.offset||0,take:100}),db.crmPublication.count({where})]);return {items,total};});
  }
  async create(dto:ContentCreateDto,actor:string){
   if(!dto.title.trim())throw new BadRequestException('Введите название публикации');
-  const timezone=contentTimezone(dto.timezone||'Europe/Moscow');
+  const timezone=contentTimezone(dto.timezone||'Europe/Moscow'), platforms=contentPlatforms(dto);
   return this.write(async db=>{
    const {read,write}=await this.policies(db,actor);
    const assignedToId=dto.assignedToId||actor;await this.assignee(db,assignedToId,read,write);
@@ -38,7 +49,7 @@ export class CrmContentService {
    const sourceFiles=source?await db.crmTaskFile.findMany({where:{taskId:source.taskId,node:{scope:'TEAM',deletedAt:null}},select:{nodeId:true}}):[];
    if(sourceFiles.length&&await db.crmDriveNode.count({where:{AND:[{id:{in:sourceFiles.map(file=>file.nodeId)}},driveWhere(read,'TEAM',write)]}})!==sourceFiles.length)throw new NotFoundException('Материалы исходной публикации недоступны');
    const task=await db.task.create({data:{title:dto.title.trim(),assignedToId,createdById:actor,labels:['SMM'],dueDate:dto.scheduledAt?new Date(dto.scheduledAt):null,description:'Подготовка публикации. Сценарий и согласование — в контент-плане.'}});
-   const row=await db.crmPublication.create({data:{taskId:task.id,ideaId:source?.ideaId||randomUUID(),platform:dto.platform,format:dto.format,campaign:dto.campaign||'',brief:dto.brief||'',script:dto.script||'',caption:dto.caption||'',cta:dto.cta||'',timezone,scheduledAt:dto.scheduledAt?new Date(dto.scheduledAt):null},include:include(read)});
+   const row=await db.crmPublication.create({data:{taskId:task.id,ideaId:source?.ideaId||randomUUID(),platform:platforms[0],platforms,brand:dto.brand||'',format:dto.format,campaign:dto.campaign||'',brief:dto.brief||'',script:dto.script||'',caption:dto.caption||'',cta:dto.cta||'',timezone,scheduledAt:dto.scheduledAt?new Date(dto.scheduledAt):null},include:include(read)});
    if(sourceFiles.length)await db.crmTaskFile.createMany({data:sourceFiles.map(f=>({taskId:task.id,nodeId:f.nodeId}))});
    await this.reminder(db,task.id,assignedToId,row.scheduledAt);return this.find(db,row.id,read,write);
   });
@@ -50,11 +61,12 @@ export class CrmContentService {
   if(dto.title!==undefined&&!dto.title.trim())throw new BadRequestException('Введите название публикации');
   if(dto.assignedToId)await this.assignee(db,dto.assignedToId,read,write);
   const data:any={version:{increment:1}};
-  for(const key of ['platform','format','campaign','brief','script','caption','cta'] as const)if(dto[key]!==undefined)data[key]=dto[key];
+  for(const key of ['format','brand','campaign','brief','script','caption','cta'] as const)if(dto[key]!==undefined)data[key]=dto[key];
+  if(dto.platform!==undefined||dto.platforms!==undefined){const platforms=contentPlatforms(dto);data.platform=platforms[0];data.platforms=platforms;}
   if(dto.timezone!==undefined)data.timezone=contentTimezone(dto.timezone);
   if(dto.scheduledAt!==undefined)data.scheduledAt=dto.scheduledAt?new Date(dto.scheduledAt):null;
   if(dto.publishedUrl!==undefined)data.publishedUrl=contentUrl(dto.publishedUrl.trim());
-  const contentChanged=(dto.title!==undefined&&dto.title.trim()!==row.task.title)||['platform','format','brief','script','caption','cta'].some(k=>data[k]!==undefined&&data[k]!==row[k]);
+  const contentChanged=(dto.title!==undefined&&dto.title.trim()!==row.task.title)||['platform','platforms','format','brand','brief','script','caption','cta'].some(k=>data[k]!==undefined&&data[k]!==row[k]);
   const next=dto.status||row.status;
   if(next==='REVIEW'&&row.status!=='REVIEW'){data.approvedAt=null;data.approvedById=null;}
   if(row.status==='PUBLISHED'&&contentChanged&&next==='PUBLISHED')throw new BadRequestException('Для правки опубликованного материала сначала верните его на согласование');
