@@ -152,8 +152,11 @@ async function measures(page) {
         if(!visible(el))continue;
         const css=getComputedStyle(el),radius=parseFloat(css.borderRadius),padding=Math.min(parseFloat(css.paddingLeft),parseFloat(css.paddingRight),parseFloat(css.paddingTop),parseFloat(css.paddingBottom));
         if(radius<11.5||padding<3.5||parseFloat(css.borderTopWidth)<1||rgba(css.backgroundColor)[3]<.03)tabStyleFindings.push({kind:'container',class:String(el.className),radius:css.borderRadius,padding:css.padding,border:css.borderTopWidth,background:css.backgroundColor});
-        const active=[...el.querySelectorAll(':scope > button,:scope > a')].find(item=>item.matches('.active,.is-active,[aria-current="page"],[aria-selected="true"],[aria-pressed="true"]'));
-        if(active){const activeCss=getComputedStyle(active);if(parseFloat(activeCss.borderRadius)<7.5||rgba(activeCss.backgroundColor)[3]<.03)tabStyleFindings.push({kind:'active-tab',class:String(active.className),parent:String(el.className),radius:activeCss.borderRadius,background:activeCss.backgroundColor,text:active.textContent.trim().slice(0,60)});}
+        for(const tab of el.querySelectorAll(':scope > button,:scope > a')){
+          const tabCss=getComputedStyle(tab),active=tab.matches('.active,.is-active,[aria-current="page"],[aria-selected="true"],[aria-pressed="true"]'),backgroundAlpha=rgba(tabCss.backgroundColor)[3],borderAlpha=rgba(tabCss.borderTopColor)[3];
+          const invalidRadius=parseFloat(tabCss.borderRadius)<7.5,invalidBackground=active?backgroundAlpha<.03:backgroundAlpha>=.03,invalidChrome=borderAlpha>=.01||tabCss.boxShadow!=='none';
+          if(invalidRadius||invalidBackground||invalidChrome)tabStyleFindings.push({kind:active?'active-tab':'inactive-tab',class:String(tab.className),parent:String(el.className),radius:tabCss.borderRadius,border:tabCss.borderTopColor,background:tabCss.backgroundColor,shadow:tabCss.boxShadow,text:tab.textContent.trim().slice(0,60)});
+        }
       }
     }
     return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth, headings: [...document.querySelectorAll('h1,h2')].filter(visible).map(e => ({ text: e.textContent.trim(), size: getComputedStyle(e).fontSize })), outside, contrast, metricOverflow, unifiedControls, typographyFindings, iconFindings, iconColorFindings, fieldPaddingFindings, tabStyleFindings, controls: interactive.length };
