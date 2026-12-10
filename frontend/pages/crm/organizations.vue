@@ -78,7 +78,7 @@ async function load() {
 async function openOrganization(item: any, tab = 'profile', focusManager = false) {
   if (!closeEditor()) return;
   await runOperation(async () => { const [row] = await Promise.all([$fetch(`/customer-360/organizations/${item.id}`, { baseURL: config.public.apiBase, headers: headers.value }), loadManagers()]); organizationTab.value = tab; setEntity(row); });
-  if (focusManager && selected.value) { await nextTick(); entityPanel.value?.querySelector<HTMLSelectElement>('.crm-field select')?.focus(); }
+  if (focusManager && selected.value) { await nextTick(); entityPanel.value?.querySelector<HTMLSelectElement>('select[name="accountManagerId"]')?.focus(); }
 }
 async function openNewOrganization() {
   if (!canEdit.value || !closeEditor()) return;

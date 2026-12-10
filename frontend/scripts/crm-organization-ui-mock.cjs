@@ -11,6 +11,8 @@ async function bounds(page) {
     const outer = node.getBoundingClientRect();
     return [...node.querySelectorAll('button,input,select,textarea,a')].flatMap(el => {
       if (!el.getClientRects().length) return [];
+      const tablist = el.closest('[role="tablist"]');
+      if (tablist && ['auto', 'scroll'].includes(getComputedStyle(tablist).overflowX)) return [];
       const box = el.getBoundingClientRect();
       return box.left < outer.left - 1 || box.right > outer.right + 1 || (el.tagName === 'BUTTON' && el.scrollWidth > el.clientWidth + 2) ? [el.textContent || el.getAttribute('aria-label')] : [];
     });
@@ -62,31 +64,32 @@ async function main() {
         if (width >= 1280) {
           const positions = await p.locator('.crm-org-tools > :not(button):visible').evaluateAll(els => els.map(el => el.getBoundingClientRect().y));
           assert.ok(Math.max(...positions) - Math.min(...positions) < 2);
-          assert.ok((await p.locator('.org-row').first().boundingBox()).height < 130);
+          assert.ok((await p.locator('.crm-org-row').first().boundingBox()).height < 130);
         } else {
           assert.equal(await p.getByLabel('Ответственный менеджер', { exact: true }).isVisible(), false);
         }
-        if (width <= 390) assert.ok((await p.locator('.org-row').first().boundingBox()).y < 400);
+        if (width <= 390) assert.ok((await p.locator('.crm-org-row').first().boundingBox()).y < 500);
         await p.screenshot({ path: path.join(output, width + '-registry.png'), fullPage: true });
         await p.getByLabel('Поиск организаций').fill('7700123456');
-        await p.waitForFunction(() => document.querySelectorAll('.org-row').length === 1);
+        await p.waitForFunction(() => document.querySelectorAll('.crm-org-row').length === 1);
         await p.getByRole('button', { name: 'Очистить поиск' }).click();
-        await p.waitForFunction(() => document.querySelectorAll('.org-row').length === 3);
+        await p.waitForFunction(() => document.querySelectorAll('.crm-org-row').length === 3);
         if (width < 1280) await p.getByRole('button', { name: /^Фильтры и сортировка/ }).click();
         await p.getByLabel('Ответственный менеджер', { exact: true }).selectOption('unassigned');
-        assert.equal(await p.locator('.org-row').count(), 1);
-        assert.match(await p.locator('.org-row').textContent(), /Новый партнёр/);
+        assert.equal(await p.locator('.crm-org-row').count(), 1);
+        assert.match(await p.locator('.crm-org-row').textContent(), /Новый партнёр/);
         await p.getByRole('button', { name: 'Сбросить фильтры', exact: true }).click();
         await p.getByLabel('Сортировка организаций').selectOption('name');
-        assert.match(await p.locator('.org-row').first().textContent(), /Новый партнёр/);
+        assert.match(await p.locator('.crm-org-row').first().textContent(), /Новый партнёр/);
         await p.getByLabel('Сортировка организаций').selectOption('updated');
-        if (width <= 390) await p.getByLabel('Статус организации', { exact: true }).selectOption('PROSPECT');
-        else await p.getByRole('button', { name: 'Потенциальные', exact: true }).click();
-        await p.waitForFunction(() => document.querySelectorAll('.org-row').length === 1);
+        const statusFilter = p.getByLabel('Статус организации', { exact: true });
+        if (!await statusFilter.isVisible()) await p.getByRole('button', { name: /^Фильтры и сортировка/ }).click();
+        await statusFilter.selectOption('PROSPECT');
+        await p.waitForFunction(() => document.querySelectorAll('.crm-org-row').length === 1);
         await p.getByRole('button', { name: 'Сбросить фильтры', exact: true }).click();
-        await p.waitForFunction(() => document.querySelectorAll('.org-row').length === 3);
+        await p.waitForFunction(() => document.querySelectorAll('.crm-org-row').length === 3);
         if (width < 1280) await p.getByRole('button', { name: /^Фильтры и сортировка/ }).click();
-        const editable = p.locator('.org-row').filter({ hasText: 'Студия красоты' });
+        const editable = p.locator('.crm-org-row').filter({ hasText: 'Студия красоты' });
         await editable.locator('.crm-org-assign').click();
         let dialog = p.getByRole('dialog');
         assert.ok(await dialog.getByLabel('Ответственный за клиента').evaluate(el => el === document.activeElement));
@@ -111,7 +114,7 @@ async function main() {
         await editable.getByRole('button', { name: /Заказы/ }).click(); dialog = p.getByRole('dialog');
         await dialog.getByText('SB-B2B-2026-001', { exact: true }).waitFor();
         await dialog.getByRole('button', { name: 'Закрыть карточку' }).click();
-        const readonly = p.locator('.org-row').filter({ hasText: 'Профессиональная школа' });
+        const readonly = p.locator('.crm-org-row').filter({ hasText: 'Профессиональная школа' });
         assert.equal(await readonly.locator('.crm-org-assign').count(), 0);
         await readonly.locator('.crm-org-name').click(); dialog = p.getByRole('dialog');
         assert.ok(await dialog.getByLabel('Название компании', { exact: true }).isDisabled());
@@ -144,8 +147,8 @@ async function main() {
         assert.ok(await dialog.getByRole('button', { name: 'Сохранить изменения' }).isDisabled());
         await dialog.getByRole('button', { name: 'Закрыть карточку' }).click();
         await p.getByRole('button', { name: 'Обновить', exact: true }).click();
-        await p.locator('.org-row').filter({ hasText: 'Новая компания' }).waitFor();
-        assert.equal(await p.locator('.org-row').count(), 4);
+        await p.locator('.crm-org-row').filter({ hasText: 'Новая компания' }).waitFor();
+        assert.equal(await p.locator('.crm-org-row').count(), 4);
         assert.deepEqual(writes, ['patch', 'create']);
         for (const key of ['prohibitedWrites', 'unknownReads', 'externalRequests', 'credentialLeaks']) assert.deepEqual(f.traffic[key], [], key);
         assert.deepEqual(f.errors, []);

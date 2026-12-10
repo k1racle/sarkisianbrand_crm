@@ -6,7 +6,7 @@ const options = computed(() => props.current && !props.people.some(person => per
 </script>
 <template>
   <label class="crm-field">Ответственный за клиента
-    <select class="crm-input" :value="modelValue || ''" @change="emit('update:modelValue', ($event.target as HTMLSelectElement).value || null)">
+    <select class="crm-input" name="accountManagerId" :value="modelValue || ''" @change="emit('update:modelValue', ($event.target as HTMLSelectElement).value || null)">
       <option value="">Не назначен</option>
       <option v-for="person in options" :key="person.id" :value="person.id">{{ name(person) }}</option>
     </select>

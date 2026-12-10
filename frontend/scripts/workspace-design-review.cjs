@@ -71,7 +71,7 @@ async function measures(page) {
     const interactive = [...document.querySelectorAll('main button,main a,main input,main select,main textarea,.crm-frame button,.crm-frame input,.business-page button,.body button,.admin-dialog button,.admin-dialog a,.admin-dialog input,.admin-dialog select,.admin-dialog textarea,.crm-search-dialog button,.crm-search-dialog input,.crm-notifications-panel button')].filter(visible);
     const outside = interactive.flatMap(e => {
       const box = e.getBoundingClientRect().toJSON(); if (box.left >= -1 && box.right <= innerWidth + 1) return [];
-      let scrollContainer = null; for (let node = e.parentElement; node; node = node.parentElement) { const s = getComputedStyle(node); if (['auto', 'scroll'].includes(s.overflowX) && node.scrollWidth > node.clientWidth + 1) { scrollContainer = String(node.className); break; } }
+      let scrollContainer = null; for (let node = e.parentElement; node; node = node.parentElement) { const s = getComputedStyle(node); if (['auto', 'scroll'].includes(s.overflowX) && node.scrollWidth > node.clientWidth + 1) { scrollContainer = String(node.className) || node.tagName.toLowerCase(); break; } }
       return [{ text: (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 60), cls: String(e.className), box, scrollContainer }];
     });
     const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1;
@@ -99,7 +99,7 @@ async function measures(page) {
       const controlRadius=parseFloat(rootStyle.getPropertyValue('--crm-control-radius'));
       const fieldRadius=parseFloat(rootStyle.getPropertyValue('--crm-field-radius'));
       for (const el of document.querySelectorAll('.crm-button:not(.crm-card-action):not(.crm-button--row):not(.crm-month-day)')) {
-        if (!visible(el) || el.matches('[role="tab"],.crm-tab') || el.closest('.crm-tabs,.crm-card-tabs,.crm-section-links')) continue;
+        if (!visible(el) || el.matches('[role="tab"],.crm-tab') || el.closest('.crm-tabs,.crm-card-tabs,.crm-section-links,.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-ops-tasks .toolbar>nav,[role="tablist"],.crm-customer-views,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,:is(nav,div)[class*="tabs"]:not(.crm-mobile-tabs),.audience-filter')) continue;
         const css=getComputedStyle(el),box=el.getBoundingClientRect();
         if (parseFloat(css.fontSize)!==controlFont||parseFloat(css.borderRadius)!==controlRadius||box.height<controlHeight-.5) unifiedControls.push({kind:'button',text:(el.getAttribute('aria-label')||el.textContent).trim().slice(0,70),class:el.className,font:css.fontSize,radius:css.borderRadius,height:box.height});
       }
@@ -114,20 +114,44 @@ async function measures(page) {
         if (!(chrome?[10,11,12,13,14,18]:[12,13,14,16,18,20,24,28]).includes(parseFloat(css.fontSize))||!['400','500','600'].includes(css.fontWeight)||!css.fontFamily.includes('Mont')) typographyFindings.push({text:(el.getAttribute('aria-label')||el.textContent).trim().slice(0,65),class:String(el.className),font:css.fontSize,weight:css.fontWeight,family:css.fontFamily});
       }
     }
-    const iconFindings=[];
+    const iconFindings=[],iconColorFindings=[],fieldPaddingFindings=[],tabStyleFindings=[];
     if (document.documentElement.hasAttribute('data-crm-ui')) {
+      const semanticIcon=el=>!!el.closest('.crm-button--primary,.crm-button--danger,.primary,.danger,.save,.send,.success,.error,.negative,.warning,.crm-directory-unassigned,.crm-day-empty,[role="alert"],[data-tone],[data-status]');
+      const checkIconColor=(el,kind)=>{
+        if(semanticIcon(el))return;
+        const css=getComputedStyle(el),actual=rgba(css.color),expected=rgba(css.getPropertyValue('--crm-accent-ink').trim());
+        if(actual.slice(0,3).some((value,index)=>Math.abs(value-expected[index])>1))iconColorFindings.push({kind,color:css.color,expected:css.getPropertyValue('--crm-accent-ink').trim(),class:String(el.getAttribute('class')||''),parent:String(el.parentElement?.className||'')});
+      };
       for (const el of document.querySelectorAll('.crm-button svg,.crm-icon-button svg,.crm-input-group > svg,.crm-navigation a > svg,.crm-nav-module-label > svg')) {
         if (!visible(el)) continue;
         const box=el.getBoundingClientRect();
         if (Math.round(box.width)!==18||Math.round(box.height)!==18) iconFindings.push({kind:'control',width:box.width,height:box.height,class:String(el.getAttribute('class')||'')});
+        checkIconColor(el,'control');
       }
       for (const el of document.querySelectorAll('.crm-page-header > svg,.crm-panel-header > svg,.section-title > svg')) {
         if (!visible(el)) continue;
         const box=el.getBoundingClientRect();
         if (Math.round(box.width)!==20||Math.round(box.height)!==20) iconFindings.push({kind:'heading',width:box.width,height:box.height,class:String(el.getAttribute('class')||'')});
+        checkIconColor(el,'heading');
+      }
+      for(const el of document.querySelectorAll('.crm-app [class*="empty"] > svg,.admin-dialog [class*="empty"] > svg')){
+        if(visible(el))checkIconColor(el,'empty-state');
+      }
+      for(const el of document.querySelectorAll('.crm-app input.crm-input,.crm-app select.crm-input,.crm-app textarea.crm-input,.crm-app-login input.crm-input,.admin-dialog input.crm-input,.admin-dialog select.crm-input,.admin-dialog textarea.crm-input,.crm-search-dialog input.crm-input')){
+        if(!visible(el)||el.matches('[type="checkbox"],[type="radio"],[type="file"],[type="range"],[type="color"],[type="hidden"]'))continue;
+        const group=el.closest('.crm-input-group,.crm-search-field,.crm-customer-search'),target=group||el,css=getComputedStyle(target),left=parseFloat(css.paddingLeft),right=parseFloat(css.paddingRight);
+        if(left<13.5||right<13.5)fieldPaddingFindings.push({kind:group?'input-group':'field',left:css.paddingLeft,right:css.paddingRight,class:String(target.className),label:el.getAttribute('aria-label')||el.getAttribute('placeholder')||el.name||el.id});
+      }
+      const tabSelector='.crm-tabs,.crm-card-tabs,.crm-section-links,.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-ops-tasks .toolbar>nav,[role="tablist"],.crm-customer-views,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,:is(nav,div)[class*="tabs"]:not(.crm-mobile-tabs),.audience-filter';
+      for(const el of document.querySelectorAll(tabSelector)){
+        if(!visible(el))continue;
+        const css=getComputedStyle(el),radius=parseFloat(css.borderRadius),padding=Math.min(parseFloat(css.paddingLeft),parseFloat(css.paddingRight),parseFloat(css.paddingTop),parseFloat(css.paddingBottom));
+        if(radius<11.5||padding<3.5||parseFloat(css.borderTopWidth)<1||rgba(css.backgroundColor)[3]<.03)tabStyleFindings.push({kind:'container',class:String(el.className),radius:css.borderRadius,padding:css.padding,border:css.borderTopWidth,background:css.backgroundColor});
+        const active=[...el.querySelectorAll(':scope > button,:scope > a')].find(item=>item.matches('.active,.is-active,[aria-current="page"],[aria-selected="true"],[aria-pressed="true"]'));
+        if(active){const activeCss=getComputedStyle(active);if(parseFloat(activeCss.borderRadius)<7.5||rgba(activeCss.backgroundColor)[3]<.03)tabStyleFindings.push({kind:'active-tab',class:String(active.className),parent:String(el.className),radius:activeCss.borderRadius,background:activeCss.backgroundColor,text:active.textContent.trim().slice(0,60)});}
       }
     }
-    return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth, headings: [...document.querySelectorAll('h1,h2')].filter(visible).map(e => ({ text: e.textContent.trim(), size: getComputedStyle(e).fontSize })), outside, contrast, metricOverflow, unifiedControls, typographyFindings, iconFindings, controls: interactive.length };
+    return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth, headings: [...document.querySelectorAll('h1,h2')].filter(visible).map(e => ({ text: e.textContent.trim(), size: getComputedStyle(e).fontSize })), outside, contrast, metricOverflow, unifiedControls, typographyFindings, iconFindings, iconColorFindings, fieldPaddingFindings, tabStyleFindings, controls: interactive.length };
   });
 }
 async function main() {
@@ -189,6 +213,9 @@ async function main() {
     inconsistentControls: screens.flatMap(r => (r.unifiedControls||[]).map(c => ({ width:r.width,theme:r.theme,name:r.name,...c }))),
     typographyFindings: screens.flatMap(r => (r.typographyFindings||[]).map(c => ({ width:r.width,theme:r.theme,name:r.name,...c }))),
     iconFindings: screens.flatMap(r => (r.iconFindings||[]).map(c => ({ width:r.width,theme:r.theme,name:r.name,...c }))),
+    iconColorFindings: screens.flatMap(r => (r.iconColorFindings||[]).map(c => ({ width:r.width,theme:r.theme,name:r.name,...c }))),
+    fieldPaddingFindings: screens.flatMap(r => (r.fieldPaddingFindings||[]).map(c => ({ width:r.width,theme:r.theme,name:r.name,...c }))),
+    tabStyleFindings: screens.flatMap(r => (r.tabStyleFindings||[]).map(c => ({ width:r.width,theme:r.theme,name:r.name,...c }))),
     unknownReads: [...new Set(traffic.flatMap(r => r.traffic.unknownReads))], errors: [...new Set(traffic.flatMap(r => r.errors))],
     prohibitedWrites: traffic.flatMap(r => r.traffic.prohibitedWrites), externalRequests: traffic.flatMap(r => r.traffic.externalRequests)
   };

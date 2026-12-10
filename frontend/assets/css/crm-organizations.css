@@ -8,11 +8,11 @@
  html[data-crm-ui] :is(.crm-org-name,.crm-org-assign,.crm-org-stat,.crm-org-statuses > button) {display:flex;align-items:center;gap:8px;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--crm-ink)!important;text-align:left!important;font:inherit;line-height:1.5!important;cursor:pointer;}
  html[data-crm-ui] .crm-org-statuses > button {min-height:58px!important;padding-top:3px!important;border-bottom:3px solid transparent!important;white-space:nowrap;color:var(--crm-muted)!important;}
  html[data-crm-ui] .crm-org-statuses > button[aria-pressed=true] {color:var(--crm-ink)!important;border-bottom-color:var(--crm-accent)!important;}
- html[data-crm-ui] .crm-org-tools {display:grid;grid-template-columns:minmax(200px,1fr) 195px 225px;gap:10px;padding:16px 20px;}
+ html[data-crm-ui] .crm-org-tools {display:grid;grid-template-columns:minmax(200px,1fr) minmax(150px,175px) minmax(170px,195px) minmax(190px,225px);gap:10px;padding:16px 20px;}
  html[data-crm-ui] .crm-org-search {min-width:0;}
  html[data-crm-ui] .crm-org-search input {min-height:42px!important;}
  html[data-crm-ui] .crm-org-tools > select {width:100%;min-width:0;}
- html[data-crm-ui] .crm-org-status-select, html[data-crm-ui] .crm-button.crm-org-filter-toggle {display:none!important;}
+ html[data-crm-ui] .crm-button.crm-org-filter-toggle {display:none!important;}
  html[data-crm-ui] .crm-button.crm-org-filter-toggle {position:relative;}
  html[data-crm-ui] .crm-org-filter-toggle > span {position:absolute;top:0;right:0;min-width:16px;padding:0 3px;border-radius:20px;background:var(--crm-accent);color:#fff!important;font-size:11px!important;}
  html[data-crm-ui] .crm-org-filter-summary {display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 20px 12px;color:var(--crm-muted);}

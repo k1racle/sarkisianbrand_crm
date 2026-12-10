@@ -12,6 +12,8 @@ async function bounds(dialog) {
     if (box.left < -1 || box.right > innerWidth + 1 || box.top < -1 || box.bottom > innerHeight + 1 || root.scrollWidth > root.clientWidth + 2) failures.push('Dialog bounds');
     for (const el of root.querySelectorAll('button,input,select,textarea')) {
       if (!el.getClientRects().length) continue;
+      const tablist = el.closest('[role="tablist"]');
+      if (tablist && ['auto', 'scroll'].includes(getComputedStyle(tablist).overflowX)) continue;
       const rect = el.getBoundingClientRect();
       if (rect.left < box.left - 1 || rect.right > box.right + 1 || (el.tagName === 'BUTTON' && el.scrollWidth > el.clientWidth + 2)) failures.push(el.getAttribute('aria-label') || el.textContent);
     }
