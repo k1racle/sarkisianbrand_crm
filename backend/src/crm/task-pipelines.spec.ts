@@ -7,7 +7,7 @@ describe('Task pipeline settings', () => {
   }
  });
  it('accepts a partial ordered set of stages', () => {
-  expect(normalizeTaskPipeline({ name: 'Короткая воронка', labels: { BACKLOG: 'Идеи', DONE: 'Завершено' } })).toEqual({ name: 'Короткая воронка', labels: { BACKLOG: 'Идеи', DONE: 'Завершено' }, departmentId: null });
+  expect(normalizeTaskPipeline({ name: 'Короткая воронка', labels: { BACKLOG: 'Идеи', DONE: 'Завершено' } })).toEqual({ name: 'Короткая воронка', labels: { BACKLOG: 'Идеи', DONE: 'Завершено' }, stageOrder: ['BACKLOG', 'DONE'], departmentId: null });
   expect(() => normalizeTaskPipeline({ name: 'Ошибка', labels: { UNKNOWN: 'Неизвестно' } })).toThrow('неизвестный тип');
  });
  it('rejects stale settings without overwriting another editor', async () => {

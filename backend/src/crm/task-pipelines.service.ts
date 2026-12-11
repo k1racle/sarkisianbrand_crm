@@ -30,7 +30,7 @@ export function normalizeTaskPipeline(dto: CreateTaskPipelineDto) {
   labels[key] = value.trim();
  }
  if (new Set(Object.values(labels).map(value => value.toLocaleLowerCase('ru'))).size !== keys.length) throw new BadRequestException('Названия статусов должны различаться');
- return { name, labels, departmentId: dto.departmentId || null };
+ return { name, labels, stageOrder: keys, departmentId: dto.departmentId || null };
 }
 // A department organizes boards; it never grants access to the tasks in them.
 export function taskPipelineScope(policy: CrmReadPolicy): Prisma.CrmTaskPipelineWhereInput {

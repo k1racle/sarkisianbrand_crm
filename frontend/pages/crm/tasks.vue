@@ -140,7 +140,8 @@ const baseColumns = [
 ];
 function pipelineColumns(pipeline: any, currentStatus?: string) {
  const labels = pipeline?.labels && Object.keys(pipeline.labels).length ? pipeline.labels : Object.fromEntries(baseColumns.map(column => [column.id, column.label]));
- const result = Object.keys(labels).flatMap(id => baseColumns.filter(column => column.id === id).map(column => ({ ...column, label: labels[id] || column.label })));
+ const order = pipeline?.stageOrder?.length ? pipeline.stageOrder : Object.keys(labels);
+ const result = order.filter(id => Object.prototype.hasOwnProperty.call(labels, id)).flatMap(id => baseColumns.filter(column => column.id === id).map(column => ({ ...column, label: labels[id] || column.label })));
  if (currentStatus && !result.some(column => column.id === currentStatus)) result.push(...baseColumns.filter(column => column.id === currentStatus));
  return result;
 }

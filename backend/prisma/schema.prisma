@@ -2560,6 +2560,7 @@ model CrmTaskPipeline {
   departmentId String?
   department CrmDepartment? @relation(fields: [departmentId], references: [id], onDelete: Restrict)
   labels Json
+  stageOrder String[] @default([])
   sortOrder Int @default(0)
   version Int @default(1)
   tasks Task[]

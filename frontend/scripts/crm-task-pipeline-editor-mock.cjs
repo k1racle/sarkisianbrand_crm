@@ -26,7 +26,12 @@ async function main() {
           return reply({ pipelines, departments: [], canManage: true });
         }
         writes.push(body);
-        const result = { id: 'created-pipeline', version: 1, ...body };
+        if (req.method() === 'PATCH' && url.pathname.endsWith('/created-pipeline')) {
+          const current = pipelines.find(item => item.id === 'created-pipeline');
+          Object.assign(current, body, { version: current.version + 1, stageOrder: Object.keys(body.labels) });
+          return reply(current);
+        }
+        const result = { id: 'created-pipeline', version: 1, ...body, stageOrder: Object.keys(body.labels) };
         pipelines.push(result);
         return reply(result, 201);
       });
@@ -78,6 +83,14 @@ async function main() {
         await p.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2, { steps: 8 }); await p.mouse.up();
         await p.waitForFunction(() => document.querySelector('select[aria-label="Воронка задач"] option')?.textContent === 'Короткий процесс');
         assert.deepEqual(reorders[0], ['created-pipeline', '00000000-0000-4000-8000-000000000001']);
+        await stageHandle.focus(); await stageHandle.press('ArrowDown');
+        await editor.getByRole('button', { name: 'Сохранить воронку', exact: true }).click(); await editor.waitFor({ state: 'hidden' });
+        await p.getByRole('button', { name: 'Настроить статусы', exact: true }).click();
+        assert.equal(await editor.getByLabel('Название этапа 1', { exact: true }).inputValue(), 'Бэклог');
+        assert.equal(await editor.getByLabel('Название этапа 2', { exact: true }).inputValue(), 'Сделать');
+        await p.reload({ waitUntil: 'networkidle' }); await p.getByRole('button', { name: 'Настроить статусы', exact: true }).click();
+        assert.equal(await editor.getByLabel('Название этапа 1', { exact: true }).inputValue(), 'Бэклог', 'Saved stage order survives reload');
+        assert.equal(await editor.getByLabel('Название этапа 2', { exact: true }).inputValue(), 'Сделать');
         await p.screenshot({ path: path.join(output, `${width}-six.png`) });
         assert.ok(await editor.evaluate(root => {
           const box = root.getBoundingClientRect();

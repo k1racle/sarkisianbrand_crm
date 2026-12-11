@@ -11,10 +11,11 @@ const statusOptions = [
  { id: 'DONE', label: 'Готово' },
 ];
 const configuredLabels = props.pipeline?.labels && Object.keys(props.pipeline.labels).length ? props.pipeline.labels : props.pipeline ? Object.fromEntries(statusOptions.map(item => [item.id, item.label])) : {};
+const configuredOrder = props.pipeline?.stageOrder?.length ? props.pipeline.stageOrder : Object.keys(configuredLabels);
 const draft = reactive({
  name: props.pipeline?.name || '',
  departmentId: props.pipeline?.departmentId || '',
- stages: Object.entries(configuredLabels).map(([status, label]) => ({ status, label: String(label) })),
+ stages: configuredOrder.filter((status: string) => Object.prototype.hasOwnProperty.call(configuredLabels, status)).map((status: string) => ({ status, label: String(configuredLabels[status]) })),
 });
 const baseline = JSON.stringify(draft), busy = ref(false), error = ref('');
 const config = useRuntimeConfig(), session = useWorkspaceSession();
