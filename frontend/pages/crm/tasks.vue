@@ -907,7 +907,7 @@ onMounted(async () => {
       :pipeline-id="pipelineId"
       @created="load(); flash('Задача создана по шаблону')"
     />
-    <CrmTaskPipelineEditor v-if="pipelineEditor" :pipeline="editingPipeline" :departments="departments" @close="pipelineEditor = false" @saved="pipelineSaved" />
+    <CrmTaskPipelineEditor v-if="pipelineEditor" :pipeline="editingPipeline" :pipelines="pipelines" :departments="departments" @close="pipelineEditor = false" @saved="pipelineSaved" @reordered="load" />
     <div data-v-ui-acc13851dfa0 v-if="notice" class="toast">{{ notice }}</div>
   </main>
 </template>

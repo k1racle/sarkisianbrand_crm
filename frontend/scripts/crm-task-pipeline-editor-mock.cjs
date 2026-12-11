@@ -14,16 +14,21 @@ async function main() {
       const pipelines = settings.pipelines.map(item => ({ ...item }));
       fixtures.set('/crm/tasks', []);
       fixtures.set('/crm/task-pipelines', { ...settings, pipelines, canManage: true });
-      const f = await isolatedContext(browser, width, false, false, { fixtures, allowFixtureForms: true }), writes = [];
+      const f = await isolatedContext(browser, width, false, false, { fixtures, allowFixtureForms: true }), writes = [], reorders = [];
       const cors = { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS' };
       await f.context.route('**/api/v1/crm/task-pipelines**', async route => {
-        const req = route.request();
-        if (req.method() === 'GET') return route.fallback();
+        const req = route.request(), url = new URL(req.url()), reply = (body, status = 200) => route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body) });
+        if (req.method() === 'GET') return url.pathname === '/api/v1/crm/task-pipelines' ? reply({ ...settings, pipelines, canManage: true }) : route.fallback();
         if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
-        const body = req.postDataJSON(); writes.push(body);
+        const body = req.postDataJSON();
+        if (url.pathname.endsWith('/reorder')) {
+          reorders.push(body.pipelineIds); const ordered = body.pipelineIds.map(id => pipelines.find(item => item.id === id)); pipelines.splice(0, pipelines.length, ...ordered);
+          return reply({ pipelines, departments: [], canManage: true });
+        }
+        writes.push(body);
         const result = { id: 'created-pipeline', version: 1, ...body };
-        pipelines.push(result); fixtures.set('/crm/task-pipelines', { ...settings, pipelines, canManage: true });
-        return route.fulfill({ status: 201, headers: cors, contentType: 'application/json', body: JSON.stringify(result) });
+        pipelines.push(result);
+        return reply(result, 201);
       });
       try {
         const p = f.page;
@@ -55,6 +60,18 @@ async function main() {
         for (let index = 1; index < 6; index++) await editor.getByRole('button', { name: 'Добавить этап', exact: true }).click();
         assert.equal(await editor.locator('.crm-task-pipeline-stage').count(), 6);
         assert.equal(await editor.getByRole('button', { name: 'Добавить этап', exact: true }).isDisabled(), true);
+        const stageHandle = editor.getByRole('button', { name: 'Переместить этап Сделать', exact: true });
+        await stageHandle.hover(); await p.mouse.down(); await p.mouse.move(600, 500, { steps: 6 });
+        const stageEnd = editor.locator('.crm-subtask-drop-end'); await stageEnd.waitFor(); await stageEnd.scrollIntoViewIfNeeded();
+        const stageBox = await stageEnd.boundingBox(); await p.mouse.move(stageBox.x + stageBox.width / 2, stageBox.y + stageBox.height / 2, { steps: 6 }); await p.mouse.up();
+        await p.waitForFunction(() => document.querySelector('input[aria-label="Название этапа 6"]')?.value === 'Сделать');
+        assert.equal(await editor.getByLabel('Название этапа 6', { exact: true }).inputValue(), 'Сделать');
+        const pipelineHandle = editor.getByRole('button', { name: 'Переместить воронку Короткий процесс', exact: true });
+        await pipelineHandle.hover(); await p.mouse.down();
+        const pipelineTarget = editor.locator('.crm-pipeline-order-row').first(), targetBox = await pipelineTarget.boundingBox();
+        await p.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2, { steps: 8 }); await p.mouse.up();
+        await p.waitForFunction(() => document.querySelector('select[aria-label="Воронка задач"] option')?.textContent === 'Короткий процесс');
+        assert.deepEqual(reorders[0], ['created-pipeline', '00000000-0000-4000-8000-000000000001']);
         await p.screenshot({ path: path.join(output, `${width}-six.png`) });
         assert.ok(await editor.evaluate(root => {
           const box = root.getBoundingClientRect();

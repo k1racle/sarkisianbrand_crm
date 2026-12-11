@@ -13,7 +13,7 @@ import { CrmReadService } from './crm-read.service';
 import { CrmTaskWriteService } from './task-write.service';
 import { CrmLeadWriteService } from './lead-write.service';
 import { CrmRemindersService } from './reminders.service';
-import { CrmTaskPipelinesService, CreateTaskPipelineDto, UpdateTaskPipelineDto } from './task-pipelines.service';
+import { CrmTaskPipelinesService, CreateTaskPipelineDto, ReorderTaskPipelinesDto, UpdateTaskPipelineDto } from './task-pipelines.service';
 import { AddTaskParticipantDto, MoveTaskDto, TaskPeopleQueryDto } from './dto/crm.dto';
 import { CreateInteractionDto, CreateLeadDto, CreatePipelineDto, CreatePipelineStageDto, CreateTaskCommentDto, CreateTaskDto, CreateTaskFromTemplateDto, CreateTaskTemplateDto, ReorderPipelineStagesDto, UpdateLeadDto, UpdatePipelineDto, UpdatePipelineStageDto, UpdateTaskDto, UpdateTaskTemplateDto } from './dto/crm.dto';
 
@@ -26,6 +26,7 @@ const crmSalesRoles = ['ADMIN', 'MANAGER_B2B', 'MANAGER_SALES', 'SUPERVISOR', 'E
 export class CrmController {
   @Get('task-pipelines') @Header('Cache-Control', 'private, no-store') @Permissions('crm.read') listTaskPipelines(@Req() req: any) { return this.taskPipelines.list(req.user.sub); }
   @Post('task-pipelines') @Permissions('crm.write') @CompanyScope('crm.read', 'crm.write') createTaskPipeline(@Req() req: any, @Body() dto: CreateTaskPipelineDto) { return this.taskPipelines.save(req.user.sub, dto); }
+  @Post('task-pipelines/reorder') @Permissions('crm.write') @CompanyScope('crm.read', 'crm.write') reorderTaskPipelines(@Req() req: any, @Body() dto: ReorderTaskPipelinesDto) { return this.taskPipelines.reorder(req.user.sub, dto); }
   @Patch('task-pipelines/:id') @Permissions('crm.write') @CompanyScope('crm.read', 'crm.write') updateTaskPipeline(@Req() req: any, @Param('id') id: string, @Body() dto: UpdateTaskPipelineDto) { return this.taskPipelines.save(req.user.sub, dto, id); }
   constructor(private readonly crm: CrmService, private readonly reads: CrmReadService, private readonly tasksWrite: CrmTaskWriteService, private readonly leadsWrite: CrmLeadWriteService, private readonly reminderService: CrmRemindersService, private readonly taskPipelines: CrmTaskPipelinesService) {}
 

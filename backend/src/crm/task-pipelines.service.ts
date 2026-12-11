@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, TaskStatus } from '@prisma/client';
-import { IsInt, IsObject, IsOptional, IsString, IsUUID, MaxLength, Min } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsInt, IsObject, IsOptional, IsString, IsUUID, MaxLength, Min } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
 import { CrmReadAccess, CrmReadPolicy } from './read-access';
 
@@ -13,6 +13,9 @@ export class CreateTaskPipelineDto {
 }
 export class UpdateTaskPipelineDto extends CreateTaskPipelineDto {
  @IsInt() @Min(1) expectedVersion!: number;
+}
+export class ReorderTaskPipelinesDto {
+ @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100) @IsUUID(undefined, { each: true }) pipelineIds!: string[];
 }
 export function normalizeTaskPipeline(dto: CreateTaskPipelineDto) {
  const name = dto.name.trim();
@@ -42,11 +45,26 @@ export class CrmTaskPipelinesService {
  list(actorId: string) {
   return this.prisma.$transaction(async db => {
    const policy = await this.access.resolve(db, actorId);
-   const pipelines = await db.crmTaskPipeline.findMany({ where: taskPipelineScope(policy), include: { department: { select: { id: true, name: true, archivedAt: true } } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+   const pipelines = await db.crmTaskPipeline.findMany({ where: taskPipelineScope(policy), include: { department: { select: { id: true, name: true, archivedAt: true } } }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }] });
    const canManage = policy.company('crm.read') && policy.company('crm.write');
    const departments = canManage ? await db.crmDepartment.findMany({ where: { archivedAt: null }, select: { id: true, name: true }, orderBy: [{ name: 'asc' }, { id: 'asc' }] }) : [];
    return { pipelines, departments, canManage };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+ }
+ async reorder(actorId: string, dto: ReorderTaskPipelinesDto) {
+  const ids = dto.pipelineIds;
+  if (new Set(ids).size !== ids.length) throw new BadRequestException('Список воронок содержит повторы');
+  await this.prisma.$transaction(async db => {
+   await db.$executeRaw`SELECT pg_advisory_xact_lock(73422112)`;
+   await db.$executeRaw`SELECT pg_advisory_xact_lock(73422110)`;
+   const read = await this.access.resolve(db, actorId), write = await this.access.resolve(db, actorId, 'crm.write');
+   if (!read.company('crm.read') || !write.company('crm.write')) throw new ForbiddenException('Изменение порядка требует доступа к CRM всей компании');
+   const visible = await db.crmTaskPipeline.findMany({ where: taskPipelineScope(read), select: { id: true } });
+   if (visible.length !== ids.length) throw new BadRequestException('Список воронок изменился. Обновите его и повторите перестановку.');
+   for (let index = 0; index < ids.length; index++) await db.crmTaskPipeline.update({ where: { id: ids[index] }, data: { sortOrder: index } });
+   await db.auditLog.create({ data: { actorId, resource: 'crm.task-pipeline', action: 'Изменён порядок воронок задач', payload: { pipelineIds: ids } } });
+  });
+  return this.list(actorId);
  }
  save(actorId: string, dto: CreateTaskPipelineDto | UpdateTaskPipelineDto, id?: string) {
   const data = normalizeTaskPipeline(dto);

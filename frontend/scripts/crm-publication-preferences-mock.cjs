@@ -42,6 +42,7 @@ async function main() {
       assert.equal(await p.locator('.crm-workspace-navigation').isVisible(), false);
       assert.equal(await collapse.isVisible(), true);
       assert.match(await collapse.textContent(), /Показать разделы/);
+      assert.ok(await collapse.evaluate(el => { const style = getComputedStyle(el); return parseFloat(style.borderTopWidth) >= 1 && style.backgroundColor !== 'rgba(0, 0, 0, 0)' && style.borderTopColor !== 'rgba(0, 0, 0, 0)'; }), 'Collapsed-menu control remains visible');
       await collapse.click();
       await p.getByRole('button', { name: 'Новая публикация', exact: true }).click();
       const editor = p.getByRole('dialog', { name: 'Карточка публикации', exact: true });
