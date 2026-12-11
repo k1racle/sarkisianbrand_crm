@@ -68,3 +68,11 @@
     html[data-crm-ui] .crm-task-pipeline-stage > .crm-button--danger { grid-column:3;grid-row:1 / span 2; }
   }
 }
+
+@layer crm-elements {
+  html[data-crm-ui] :is(.crm-stage-drag,.crm-pipeline-drag) { touch-action:none;user-select:none; }
+  html[data-crm-ui] :is(.crm-task-pipeline-stage,.crm-pipeline-order-row).is-sort-dragging { opacity:.5; }
+  html[data-crm-ui] :is(.crm-task-pipeline-stage,.crm-pipeline-order-row).crm-sort-before { box-shadow:inset 0 3px 0 var(--crm-accent); }
+  html[data-crm-ui] :is(.crm-task-pipeline-stage,.crm-pipeline-order-row).crm-sort-after { box-shadow:inset 0 -3px 0 var(--crm-accent); }
+  @media(prefers-reduced-motion:reduce) { html[data-crm-ui] :is(.crm-stage-drag,.crm-pipeline-drag) { scroll-behavior:auto; } }
+}

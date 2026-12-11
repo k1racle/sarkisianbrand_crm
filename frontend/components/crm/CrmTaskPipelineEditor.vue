@@ -18,8 +18,8 @@ const draft = reactive({
 });
 const baseline = JSON.stringify(draft), busy = ref(false), error = ref('');
 const config = useRuntimeConfig(), session = useWorkspaceSession();
-const pipelineOrder = ref<any[]>([...(props.pipelines || [])]), draggedPipeline = ref(''), draggedStage = ref('');
-watch(() => props.pipelines, value => { if (!draggedPipeline.value) pipelineOrder.value = [...(value || [])]; });
+const pipelineOrder = ref<any[]>([...(props.pipelines || [])]);
+watch(() => props.pipelines, value => { if (!busy.value) pipelineOrder.value = [...(value || [])]; });
 function discard() { return !busy.value && (JSON.stringify(draft) === baseline || window.confirm('Закрыть настройки без сохранения?')); }
 function close() { if (discard()) emit('close'); }
 const opened = ref(false);
@@ -33,19 +33,11 @@ function addStage() {
 function availableStages(current: string) {
  return statusOptions.filter(option => option.id === current || !draft.stages.some(stage => stage.status === option.id));
 }
-function startStage(stage: any, event: DragEvent) {
- if (busy.value) return event.preventDefault();
- draggedStage.value = stage.status;
- if (event.dataTransfer) { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', stage.status); }
-}
 function moveStage(from: number, to: number) {
  if (busy.value || from < 0 || from >= draft.stages.length || to < 0 || to > draft.stages.length || from === to) return;
  const [stage] = draft.stages.splice(from, 1); draft.stages.splice(to, 0, stage);
 }
-function dropStage(index: number) {
- const from = draft.stages.findIndex(stage => stage.status === draggedStage.value);
- draggedStage.value = ''; moveStage(from, index);
-}
+const stageSort = useCrmPointerSort({ root: panel, items: '.crm-task-pipeline-stage', disabled: busy, move: moveStage });
 async function movePipeline(from: number, to: number) {
  if (busy.value || from < 0 || from >= pipelineOrder.value.length || to < 0 || to > pipelineOrder.value.length || from === to) return;
  const previous = [...pipelineOrder.value], [pipeline] = pipelineOrder.value.splice(from, 1);
@@ -56,15 +48,7 @@ async function movePipeline(from: number, to: number) {
  } catch (e: any) { pipelineOrder.value = previous; error.value = e?.data?.message || 'Не удалось сохранить порядок воронок'; }
  finally { busy.value = false; }
 }
-function startPipeline(pipeline: any, event: DragEvent) {
- if (busy.value) return event.preventDefault();
- draggedPipeline.value = pipeline.id;
- if (event.dataTransfer) { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', pipeline.id); }
-}
-function dropPipeline(index: number) {
- const from = pipelineOrder.value.findIndex(item => item.id === draggedPipeline.value);
- draggedPipeline.value = ''; void movePipeline(from, index);
-}
+const pipelineSort = useCrmPointerSort({ root: panel, items: '.crm-pipeline-order-row', disabled: busy, move: (from, to) => { void movePipeline(from, to); } });
 async function save() {
  if (busy.value || !draft.stages.length) return;
  busy.value = true; error.value = '';
@@ -95,22 +79,20 @@ async function save() {
     <div class="crm-task-pipeline-stages-heading"><h3>Этапы <small>{{ draft.stages.length }} / {{ statusOptions.length }}</small></h3><button type="button" class="crm-button crm-button--icon" aria-label="Добавить этап" title="Добавить этап" :disabled="busy || draft.stages.length >= statusOptions.length" @click="addStage"><Plus :size="18" /></button></div>
     <p v-if="!draft.stages.length" class="crm-inline-note">Добавьте первый этап через «+». Сохранить воронку без этапов нельзя.</p>
     <p v-else class="crm-inline-note">Перетаскивайте этапы за ручку или используйте стрелки вверх и вниз.</p>
-    <div v-for="(stage, index) in draft.stages" :key="stage.status" class="crm-task-pipeline-stage" @dragover.prevent @drop.prevent="dropStage(index)">
-     <button type="button" class="crm-button crm-button--icon crm-stage-drag" :draggable="!busy" :aria-label="`Переместить этап ${stage.label || index + 1}`" :disabled="busy" @dragstart="startStage(stage, $event)" @dragend="draggedStage = ''" @keydown.up.prevent="moveStage(index, index - 1)" @keydown.down.prevent="moveStage(index, index + 1)"><GripVertical :size="18" /></button>
+    <div v-for="(stage, index) in draft.stages" :key="stage.status" class="crm-task-pipeline-stage" :class="{ 'is-sort-dragging': stageSort.active.value === stage.status, 'crm-sort-before': stageSort.over.value === index, 'crm-sort-after': stageSort.over.value === index + 1 }">
+     <button type="button" class="crm-button crm-button--icon crm-stage-drag" :aria-label="`Переместить этап ${stage.label || index + 1}`" :disabled="busy" @pointerdown="stageSort.start($event, stage.status, index)" @keydown.up.prevent="moveStage(index, index - 1)" @keydown.down.prevent="moveStage(index, index + 1)"><GripVertical :size="18" /></button>
      <label class="crm-field">Тип этапа<select v-model="stage.status" class="crm-input" :aria-label="`Тип этапа ${index + 1}`"><option v-for="option in availableStages(stage.status)" :key="option.id" :value="option.id">{{ option.label }}</option></select></label>
      <label class="crm-field">Название<input v-model="stage.label" class="crm-input" required maxlength="60" :aria-label="`Название этапа ${index + 1}`" /></label>
      <button type="button" class="crm-button crm-button--icon crm-button--danger" :aria-label="`Удалить этап ${stage.label || index + 1}`" :disabled="busy" @click="draft.stages.splice(index, 1)"><Minus :size="18" /></button>
     </div>
-    <div v-if="draggedStage" class="crm-subtask-drop-end" @dragover.prevent @drop.prevent="dropStage(draft.stages.length)">Отпустите, чтобы переместить этап в конец</div>
     <p class="crm-inline-note">Можно добавить до шести этапов и задать свои названия. Этап с задачами удалить нельзя: сначала переместите их в другие этапы.</p>
     <section v-if="pipelineOrder.length" class="crm-pipeline-order" aria-label="Порядок воронок">
      <div class="crm-task-pipeline-stages-heading"><h3>Порядок воронок</h3></div>
      <p class="crm-inline-note">Перетаскивайте воронки за ручку или используйте стрелки. Новый порядок сохраняется сразу.</p>
-     <div v-for="(item, index) in pipelineOrder" :key="item.id" class="crm-pipeline-order-row" @dragover.prevent @drop.prevent="dropPipeline(index)">
-      <button type="button" class="crm-button crm-button--icon crm-pipeline-drag" :draggable="!busy" :aria-label="`Переместить воронку ${item.name}`" :disabled="busy" @dragstart="startPipeline(item, $event)" @dragend="draggedPipeline = ''" @keydown.up.prevent="movePipeline(index, index - 1)" @keydown.down.prevent="movePipeline(index, index + 1)"><GripVertical :size="18" /></button>
+     <div v-for="(item, index) in pipelineOrder" :key="item.id" class="crm-pipeline-order-row" :class="{ 'is-sort-dragging': pipelineSort.active.value === item.id, 'crm-sort-before': pipelineSort.over.value === index, 'crm-sort-after': pipelineSort.over.value === index + 1 }">
+      <button type="button" class="crm-button crm-button--icon crm-pipeline-drag" :aria-label="`Переместить воронку ${item.name}`" :disabled="busy" @pointerdown="pipelineSort.start($event, item.id, index)" @keydown.up.prevent="movePipeline(index, index - 1)" @keydown.down.prevent="movePipeline(index, index + 1)"><GripVertical :size="18" /></button>
       <span><strong>{{ item.name }}</strong><small>{{ item.department?.name || 'Все отделы' }}</small></span>
      </div>
-     <div v-if="draggedPipeline" class="crm-subtask-drop-end" @dragover.prevent @drop.prevent="dropPipeline(pipelineOrder.length)">Отпустите, чтобы переместить воронку в конец</div>
     </section>
    </fieldset>
    <footer class="crm-detail-footer"><button type="button" class="crm-button" :disabled="busy" @click="close">Отмена</button><button type="submit" class="crm-button crm-button--primary" :disabled="busy || !draft.stages.length">{{ busy ? 'Сохраняем…' : 'Сохранить воронку' }}</button></footer>
