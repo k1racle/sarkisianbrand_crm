@@ -109,7 +109,9 @@
  html[data-crm-ui] .crm-ops-meetings .crm-filter-form>.crm-field {gap:8px!important;font-size:13px!important;line-height:1.5!important;}
  html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions {justify-content:flex-start!important;gap:12px!important;min-height:var(--crm-control-height,44px)!important;}
  html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions>.crm-toggle-row {margin-left:auto!important;}
- @media(min-width:1000px) {html[data-crm-ui] .crm-ops-meetings .crm-filter-form {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) auto!important;align-items:end!important;gap:12px!important;}}
+ @media(min-width:1000px) {html[data-crm-ui] .crm-ops-meetings .crm-filter-form {display:grid!important;grid-template-columns:minmax(150px,170px) minmax(180px,210px) minmax(240px,1fr) auto!important;align-items:end!important;gap:12px!important;}}
+ html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions {padding:0 2px!important;}
+ html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions>small {margin-left:auto!important;}
  html[data-crm-ui] .crm-ops-tasks .calendar-grid>article>.crm-button {display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;text-align:left!important;white-space:normal!important;font-size:12px!important;line-height:1.5!important;}
  html[data-crm-ui] .automation>.crm-standard,
  html[data-crm-ui] .automation :is(.template-list,main>form,.reminders) {background:var(--crm-surface)!important;color:var(--crm-ink)!important;}

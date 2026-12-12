@@ -1,114 +1,160 @@
-/* One visual contract for employee controls, including teleported editors.
- * Layout belongs to screens. Cards, row actions and calendar cells are separate
- * interaction roles and must not acquire the ordinary button's box geometry. */
+/* Atlas control contract. Geometry and interaction states live here; screens own layout.
+ * Section navigation uses underline tabs. View selection uses segmented controls.
+ * Calendar cells, record rows and card actions intentionally keep their own geometry. */
 @layer crm-workspace {
- html[data-crm-ui] {
-  --crm-control-height:44px!important;
-  --crm-control-y:10px!important;
-  --crm-control-font:var(--crm-type-body)!important;
-  --crm-control-weight:500!important;
-  --crm-control-radius:9px!important;
-  --crm-field-radius:9px!important;
-  --crm-control-padding:16px!important;
-  --crm-label-font:var(--crm-type-body)!important;
-  --crm-on-danger:#fff!important;
- }
- html[data-crm-ui][data-crm-theme="dark"] {--crm-on-danger:#3b1010!important;}
- html[data-crm-ui] .crm-button:where(:not(.crm-card-action):not(.crm-tab):not([role="tab"]):not(.crm-button--row):not(.crm-month-day)) {
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
-  box-sizing:border-box!important;min-height:var(--crm-control-height)!important;height:auto!important;
-  min-width:0!important;padding:var(--crm-control-y) var(--crm-control-padding)!important;
-  border:1px solid var(--crm-line)!important;border-radius:var(--crm-control-radius)!important;
-  background:var(--crm-surface)!important;color:var(--crm-ink)!important;
-  font-size:var(--crm-control-font)!important;font-weight:var(--crm-control-weight)!important;line-height:22px!important;
-  text-align:center!important;text-decoration:none!important;box-shadow:none!important;
-  touch-action:manipulation!important;cursor:pointer!important;vertical-align:middle!important;
-  transition:background-color .12s,border-color .12s,color .12s!important;
- }
- html[data-crm-ui] .crm-button:where(:not(.crm-card-action):not(.crm-tab):not([role="tab"]):not(.crm-button--row):not(.crm-month-day)) > :is(span,b,strong,small) {font:inherit!important;color:inherit!important;line-height:inherit!important;}
- html[data-crm-ui] .crm-button > svg {flex:none!important;}
- html[data-crm-ui] :is(.crm-button,.crm-icon-button) svg {width:18px!important;height:18px!important;flex:none!important;}
- html[data-crm-ui] .crm-button:where(:not(.crm-card-action):not(.crm-tab):not([role="tab"]):not(.crm-button--row):not(.crm-month-day)):hover:not(:disabled):not([aria-disabled="true"]) {background:var(--crm-accent-soft)!important;color:var(--crm-accent-ink)!important;border-color:var(--crm-hover-border)!important;}
- html[data-crm-ui] .crm-button.crm-button--primary {background:var(--crm-accent)!important;border-color:var(--crm-accent)!important;color:var(--crm-on-accent)!important;font-weight:600!important;}
- html[data-crm-ui] .crm-button.crm-button--primary:hover:not(:disabled) {background:var(--crm-accent-hover)!important;border-color:var(--crm-accent-hover)!important;color:var(--crm-on-accent)!important;}
- html[data-crm-ui] .crm-button:is(.crm-button--text,.crm-button--quiet) {background:transparent!important;border-color:transparent!important;color:var(--crm-accent-ink)!important;}
- html[data-crm-ui] .crm-button:is(.crm-button--text,.crm-button--quiet):hover:not(:disabled) {background:var(--crm-accent-soft)!important;border-color:transparent!important;color:var(--crm-accent-ink)!important;}
- html[data-crm-ui] .crm-button.crm-button--danger {background:var(--crm-surface)!important;border-color:var(--crm-line)!important;color:var(--crm-danger)!important;}
- html[data-crm-ui] .crm-button.crm-button--danger:hover:not(:disabled) {background:var(--crm-danger-bg)!important;border-color:var(--crm-danger)!important;color:var(--crm-danger)!important;}
- html[data-crm-ui] .crm-button.crm-button--danger.crm-button--primary {background:var(--crm-danger)!important;border-color:var(--crm-danger)!important;color:var(--crm-on-danger)!important;}
- html[data-crm-ui] .crm-button.crm-button--icon {flex:0 0 var(--crm-control-height)!important;width:var(--crm-control-height)!important;min-width:var(--crm-control-height)!important;height:var(--crm-control-height)!important;padding:var(--crm-control-y)!important;}
- html[data-crm-ui] :is(.crm-icon-button,.crm-install-button) {min-height:var(--crm-control-height)!important;min-width:var(--crm-control-height)!important;border-radius:var(--crm-control-radius)!important;font-size:var(--crm-control-font)!important;line-height:22px!important;font-weight:500!important;}
- html[data-crm-ui] .crm-icon-button {width:var(--crm-control-height)!important;height:var(--crm-control-height)!important;}
- html[data-crm-ui] :is(.crm-sidebar-search,.crm-navigation .crm-shortcuts a) {min-height:var(--crm-control-height)!important;}
- html[data-crm-ui] .crm-button.crm-button--row {display:flex!important;align-items:center!important;gap:10px!important;min-height:var(--crm-control-height)!important;padding:var(--crm-control-y) 12px!important;border:0!important;border-radius:6px!important;background:transparent!important;color:var(--crm-ink)!important;text-align:left!important;box-shadow:none!important;}
- html[data-crm-ui] .crm-button:is(:disabled,[aria-disabled="true"]) {opacity:.55!important;cursor:not-allowed!important;filter:none!important;}
- html[data-crm-ui] .crm-button[aria-busy="true"] {cursor:progress!important;}
- html[data-crm-ui] :is(.crm-input,input.crm-input,select.crm-input,textarea.crm-input) {
-  box-sizing:border-box!important;min-height:var(--crm-control-height)!important;min-width:0!important;
-  padding:var(--crm-control-y) 12px!important;border:1px solid var(--crm-line)!important;border-radius:var(--crm-field-radius)!important;
-  background:var(--crm-surface)!important;color:var(--crm-ink)!important;
-  font-size:var(--crm-type-input)!important;font-weight:400!important;line-height:22px!important;box-shadow:none!important;
-  transition:border-color .12s,background-color .12s!important;
- }
- html[data-crm-ui] textarea.crm-input {min-height:112px!important;resize:vertical!important;}
- html[data-crm-ui] :is(input.crm-input,select.crm-input:not([multiple])) {height:var(--crm-control-height)!important;}
- html[data-crm-ui] .crm-input::placeholder {color:var(--crm-muted)!important;opacity:1!important;}
- html[data-crm-ui] .crm-input:hover:not(:disabled):not([readonly]) {border-color:var(--crm-hover-border)!important;}
- html[data-crm-ui] .crm-input:is(:disabled,[readonly]) {background:var(--crm-tint)!important;color:var(--crm-muted)!important;}
- html[data-crm-ui] .crm-input:disabled {cursor:not-allowed!important;opacity:.75!important;}
- html[data-crm-ui] .crm-input[aria-invalid="true"] {border-color:var(--crm-danger)!important;}
- html[data-crm-ui] .crm-input[aria-invalid="true"]:focus-visible {outline-color:var(--crm-danger)!important;}
- html[data-crm-ui] .crm-input-group {display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;min-height:var(--crm-control-height)!important;padding:0 12px!important;background:var(--crm-surface)!important;border:1px solid var(--crm-line)!important;border-radius:var(--crm-field-radius)!important;box-shadow:none!important;}
- html[data-crm-ui] .crm-input-group > :is(input.crm-input,select.crm-input) {flex:1!important;width:100%!important;min-height:calc(var(--crm-control-height) - 2px)!important;height:calc(var(--crm-control-height) - 2px)!important;padding:calc(var(--crm-control-y) - 2px) 0!important;border:0!important;border-radius:0!important;background:transparent!important;outline:0!important;}
- html[data-crm-ui] .crm-input-group > svg {position:static!important;transform:none!important;flex:none!important;width:18px!important;height:18px!important;color:var(--crm-muted)!important;}
- html[data-crm-ui] .crm-input-group > .crm-button--icon {width:var(--crm-control-height)!important;min-width:var(--crm-control-height)!important;min-height:var(--crm-control-height)!important;height:var(--crm-control-height)!important;flex-basis:var(--crm-control-height)!important;padding:var(--crm-control-y)!important;margin:-1px 0!important;}
- html[data-crm-ui] .crm-input-group:focus-within {outline:3px solid var(--crm-accent)!important;outline-offset:2px!important;}
- html[data-crm-ui] .crm-input-group:has([aria-invalid="true"]) {border-color:var(--crm-danger)!important;}
- html[data-crm-ui] .crm-field {display:grid!important;gap:8px!important;min-width:0!important;font-size:var(--crm-label-font)!important;font-weight:500!important;line-height:1.5!important;color:var(--crm-muted)!important;}
- html[data-crm-ui] label:not(.crm-input-group):not(.crm-saved-view-select):has(> .crm-input) {display:grid!important;gap:8px!important;min-width:0!important;color:var(--crm-muted)!important;font-size:var(--crm-label-font)!important;font-weight:500!important;}
- html[data-crm-ui] .crm-field > :is(.crm-input,.crm-input-group) {width:100%!important;}
- html[data-crm-ui] .crm-field > :is(small,.crm-field-help) {font-size:12px!important;line-height:1.6!important;color:var(--crm-muted)!important;font-weight:400!important;}
- html[data-crm-ui] .crm-field > .crm-field-error {color:var(--crm-danger)!important;}
- html[data-crm-ui] :is(.crm-tabs,.crm-card-tabs) {display:flex!important;align-items:stretch!important;gap:20px!important;min-height:calc(var(--crm-control-height) + 2px)!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;padding:0!important;margin:0 0 var(--crm-space-section,24px)!important;border-bottom:1px solid var(--crm-line)!important;}
- html[data-crm-ui] :is(.crm-tabs,.crm-card-tabs) > :is(button,a) {display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex:none!important;min-height:var(--crm-control-height)!important;height:auto!important;padding:var(--crm-control-y) 0!important;margin:0!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:var(--crm-muted)!important;font-size:var(--crm-type-body)!important;font-weight:500!important;line-height:22px!important;white-space:nowrap!important;box-shadow:none!important;}
- html[data-crm-ui] :is(.crm-tabs,.crm-card-tabs) > :is(button,a):is(.active,.is-active,[aria-current="page"],[aria-selected="true"],[aria-pressed="true"]) {background:transparent!important;border-bottom-color:var(--crm-accent)!important;color:var(--crm-accent-ink)!important;font-weight:600!important;}
- html[data-crm-ui] :is(.crm-tabs,.crm-card-tabs) > :is(button,a):hover {color:var(--crm-accent-ink)!important;}
- html[data-crm-ui] :is(.crm-tabs,.crm-card-tabs) > :is(button,a):focus-visible {outline:3px solid var(--crm-accent)!important;outline-offset:-3px!important;}
- html[data-crm-ui] .crm-tabs.crm-tabs--segmented {gap:6px!important;padding:0 0 10px!important;}
- html[data-crm-ui] .crm-tabs.crm-tabs--segmented > :is(button,a) {padding:var(--crm-control-y) 14px!important;border:0!important;border-radius:7px!important;}
- html[data-crm-ui] .crm-tabs.crm-tabs--segmented > :is(button,a):is(.active,[aria-selected="true"],[aria-pressed="true"]) {background:var(--crm-accent-soft)!important;}
- html[data-crm-ui] :is(.crm-app,.crm-app-login,.admin-dialog,.crm-search-dialog,.crm-notifications-panel,.profile-drawer,.platform-chat) :is(.crm-button,.crm-icon-button):not(.crm-button--primary):not(.crm-button--danger):not(.primary):not(.danger):not(.save):not(.send):not(.success) svg {color:var(--crm-accent-ink)!important;}
- html[data-crm-ui] :is(.crm-app,.crm-app-login,.admin-dialog,.crm-search-dialog,.crm-notifications-panel,.profile-drawer,.platform-chat) :is(.crm-button--primary,.crm-button--danger,.primary,.danger,.save,.send,.success) svg {color:inherit!important;}
- html[data-crm-ui] .crm-app .crm-navigation :is(a,.crm-nav-module-label) > svg,html[data-crm-ui] .crm-app .crm-sidebar-footer :is(a,button) > svg,html[data-crm-ui] .crm-app .crm-sidebar-search > svg {color:var(--crm-accent-ink)!important;}
- html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-page-header,.crm-panel-header,.crm-icon-heading,.section-title) > svg {color:var(--crm-accent-ink)!important;}
- html[data-crm-ui] :is(.crm-app,.admin-dialog) [class*="empty"] > svg {color:var(--crm-accent-ink)!important;}
- html[data-crm-ui] :is(.crm-app,.admin-dialog) :is([role="alert"],.error,.success,.negative,.warning) > svg {color:inherit!important;}
- html[data-crm-ui] :is(.crm-app,.crm-app-login,.admin-dialog,.crm-search-dialog) :is(input.crm-input,select.crm-input,textarea.crm-input) {padding:var(--crm-control-y) 14px!important;}
- html[data-crm-ui] :is(.crm-app,.crm-app-login,.admin-dialog,.crm-search-dialog) :is(.crm-input-group,.crm-search-field,.crm-customer-search) {padding:0 14px!important;}
- html[data-crm-ui] :is(.crm-app,.crm-app-login,.admin-dialog,.crm-search-dialog) :is(.crm-input-group,.crm-search-field) > svg,html[data-crm-ui] .crm-app .crm-customer-search > svg {color:var(--crm-accent-ink)!important;}
- html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs,.crm-card-tabs,.crm-section-links,.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-ops-tasks .toolbar>nav,[role="tablist"],.crm-customer-views,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,:is(nav,div)[class*="tabs"]:not(.crm-mobile-tabs),.audience-filter) {box-sizing:border-box!important;display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:4px!important;min-width:0!important;max-width:100%!important;min-height:52px!important;padding:4px!important;overflow-x:auto!important;overflow-y:hidden!important;border:1px solid var(--crm-line)!important;border-radius:12px!important;background:var(--crm-tint)!important;box-shadow:none!important;scrollbar-width:thin!important;overscroll-behavior-x:contain!important;}
- html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs,.crm-card-tabs,.crm-section-links,.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-ops-tasks .toolbar>nav,[role="tablist"],.crm-customer-views,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,:is(nav,div)[class*="tabs"]:not(.crm-mobile-tabs),.audience-filter) > :is(button,a) {display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex:0 0 auto!important;box-sizing:border-box!important;min-height:44px!important;height:auto!important;padding:8px 12px!important;margin:0!important;border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;color:var(--crm-muted)!important;font-size:var(--crm-type-body)!important;font-weight:500!important;line-height:22px!important;text-align:center!important;white-space:nowrap!important;box-shadow:none!important;}
- html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs,.crm-card-tabs,.crm-section-links,.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-ops-tasks .toolbar>nav,[role="tablist"],.crm-customer-views,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,:is(nav,div)[class*="tabs"]:not(.crm-mobile-tabs),.audience-filter) > :is(button,a):is(.active,.is-active,[aria-current="page"],[aria-selected="true"],[aria-pressed="true"]) {border-color:transparent!important;background:var(--crm-accent-soft)!important;color:var(--crm-accent-ink)!important;font-weight:600!important;}
- html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs,.crm-card-tabs,.crm-section-links,.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-ops-tasks .toolbar>nav,[role="tablist"],.crm-customer-views,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,:is(nav,div)[class*="tabs"]:not(.crm-mobile-tabs),.audience-filter) > :is(button,a):hover:not(:disabled) {background:var(--crm-surface)!important;color:var(--crm-accent-ink)!important;}
- html[data-crm-ui] .crm-app .crm-button.crm-org-filter-toggle {display:none!important;}
- @container (max-width:1000px) {html[data-crm-ui] .crm-app .crm-button.crm-org-filter-toggle {display:inline-flex!important;}}
- html[data-crm-ui] .crm-badge {display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:26px!important;padding:3px 9px!important;border-radius:5px!important;font-size:12px!important;font-weight:500!important;line-height:20px!important;}
- html[data-crm-ui] .crm-action-bar {display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;min-width:0!important;}
- html[data-crm-ui] :is(.crm-detail-footer,.admin-dialog>footer,.admin-dialog form>footer) {display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:10px!important;min-width:0!important;padding:16px 24px!important;border-top:1px solid var(--crm-line)!important;background:var(--crm-surface)!important;}
- html[data-crm-ui] :is(.crm-button,.crm-input,.crm-tab,.crm-check,.crm-icon-button):focus-visible {outline:3px solid var(--crm-accent)!important;outline-offset:3px!important;}
- html[data-crm-ui] .crm-saved-views {display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;}
- html[data-crm-ui] .crm-saved-view-select {display:flex;align-items:center;gap:6px;min-width:190px;color:var(--crm-muted);}
- html[data-crm-ui] .crm-saved-view-select select {appearance:none;min-width:0;width:100%;padding-right:24px!important;}
- html[data-crm-ui] .crm-saved-view-select > svg:last-child {margin-left:-26px;pointer-events:none;}
- html[data-crm-ui] .crm-saved-view-editor {display:flex;align-items:end;flex-wrap:wrap;gap:8px;flex:1 1 100%;padding:12px;border:1px solid var(--crm-line);border-radius:12px;background:var(--crm-tint);}
- html[data-crm-ui] .crm-saved-view-editor label {display:grid;gap:6px;flex:1;min-width:200px;}
- @media(max-width:1023px) {html[data-crm-ui] {--crm-type-input:16px!important;}}
- @media(max-width:767px) {
-  html[data-crm-ui] :is(.crm-detail-footer,.admin-dialog>footer,.admin-dialog form>footer) {padding:14px 16px!important;}
-  html[data-crm-ui] .crm-input {font-size:16px!important;}
-  html[data-crm-ui] .crm-management-dialog.integration-drawer > footer {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;}
-  html[data-crm-ui] .crm-management-dialog.integration-drawer > footer > button {width:100%!important;min-width:0!important;height:auto!important;min-height:44px!important;white-space:normal!important;padding:10px 12px!important;}
-  html[data-crm-ui] .crm-management-dialog.integration-drawer > footer > button.primary:last-child {grid-column:1/-1;}
- }
- @media(prefers-reduced-motion:reduce) {html[data-crm-ui] :is(.crm-button,.crm-input) {transition:none!important;}}
+  html[data-crm-ui] {
+    --crm-control-height:44px!important;
+    --crm-control-y:10px!important;
+    --crm-control-font:var(--crm-type-body)!important;
+    --crm-control-weight:500!important;
+    --crm-control-radius:9px!important;
+    --crm-field-radius:9px!important;
+    --crm-control-padding:16px!important;
+    --crm-label-font:13px!important;
+    --crm-on-danger:#fff!important;
+  }
+  html[data-crm-ui][data-crm-theme="dark"] {--crm-on-danger:#3b1010!important;}
+
+  html[data-crm-ui] .crm-button:where(:not(.crm-card-action):not(.crm-tab):not([role="tab"]):not(.crm-button--row):not(.crm-month-day)) {
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+    box-sizing:border-box!important;min-height:var(--crm-control-height)!important;height:auto!important;min-width:0!important;
+    padding:var(--crm-control-y) var(--crm-control-padding)!important;border:1px solid var(--crm-line)!important;
+    border-radius:var(--crm-control-radius)!important;background:var(--crm-surface)!important;color:var(--crm-ink)!important;
+    font-size:var(--crm-control-font)!important;font-weight:var(--crm-control-weight)!important;line-height:22px!important;
+    text-align:center!important;text-decoration:none!important;box-shadow:none!important;touch-action:manipulation!important;
+    cursor:pointer!important;vertical-align:middle!important;transition:background-color .12s,border-color .12s,color .12s!important;
+  }
+  html[data-crm-ui] .crm-button:where(:not(.crm-card-action):not(.crm-tab):not([role="tab"]):not(.crm-button--row):not(.crm-month-day)) > :is(span,b,strong,small) {font:inherit!important;color:inherit!important;line-height:inherit!important;}
+  html[data-crm-ui] .crm-button > svg,
+  html[data-crm-ui] :is(.crm-button,.crm-icon-button) svg {width:18px!important;height:18px!important;flex:none!important;}
+  html[data-crm-ui] .crm-button:where(:not(.crm-card-action):not(.crm-tab):not([role="tab"]):not(.crm-button--row):not(.crm-month-day)):hover:not(:disabled):not([aria-disabled="true"]) {background:var(--crm-accent-soft)!important;color:var(--crm-accent-ink)!important;border-color:var(--crm-hover-border)!important;}
+  html[data-crm-ui] .crm-button.crm-button--primary {background:var(--crm-accent)!important;border-color:var(--crm-accent)!important;color:var(--crm-on-accent)!important;font-weight:600!important;}
+  html[data-crm-ui] .crm-button.crm-button--primary:hover:not(:disabled) {background:var(--crm-accent-hover)!important;border-color:var(--crm-accent-hover)!important;color:var(--crm-on-accent)!important;}
+  html[data-crm-ui] .crm-button:is(.crm-button--text,.crm-button--quiet) {background:transparent!important;border-color:transparent!important;color:var(--crm-accent-ink)!important;}
+  html[data-crm-ui] .crm-button:is(.crm-button--text,.crm-button--quiet):hover:not(:disabled) {background:var(--crm-accent-soft)!important;border-color:transparent!important;color:var(--crm-accent-ink)!important;}
+  html[data-crm-ui] .crm-button.crm-button--danger {background:var(--crm-surface)!important;border-color:var(--crm-line)!important;color:var(--crm-danger)!important;}
+  html[data-crm-ui] .crm-button.crm-button--danger:hover:not(:disabled) {background:var(--crm-danger-bg)!important;border-color:var(--crm-danger)!important;color:var(--crm-danger)!important;}
+  html[data-crm-ui] .crm-button.crm-button--danger.crm-button--primary {background:var(--crm-danger)!important;border-color:var(--crm-danger)!important;color:var(--crm-on-danger)!important;}
+  html[data-crm-ui] .crm-button.crm-button--icon {flex:0 0 var(--crm-control-height)!important;width:var(--crm-control-height)!important;min-width:var(--crm-control-height)!important;height:var(--crm-control-height)!important;padding:var(--crm-control-y)!important;}
+  html[data-crm-ui] :is(.crm-icon-button,.crm-install-button) {min-height:var(--crm-control-height)!important;min-width:var(--crm-control-height)!important;border-radius:var(--crm-control-radius)!important;font-size:var(--crm-control-font)!important;line-height:22px!important;font-weight:500!important;}
+  html[data-crm-ui] .crm-icon-button {width:var(--crm-control-height)!important;height:var(--crm-control-height)!important;}
+  html[data-crm-ui] :is(.crm-sidebar-search,.crm-navigation .crm-shortcuts a) {min-height:var(--crm-control-height)!important;}
+  html[data-crm-ui] .crm-button.crm-button--row {display:flex!important;align-items:center!important;gap:10px!important;min-height:var(--crm-control-height)!important;padding:var(--crm-control-y) 12px!important;border:0!important;border-radius:6px!important;background:transparent!important;color:var(--crm-ink)!important;text-align:left!important;box-shadow:none!important;}
+  html[data-crm-ui] .crm-button:is(:disabled,[aria-disabled="true"]) {opacity:.55!important;cursor:not-allowed!important;filter:none!important;}
+  html[data-crm-ui] .crm-button[aria-busy="true"] {cursor:progress!important;}
+
+  html[data-crm-ui] :is(.crm-input,input.crm-input,select.crm-input,textarea.crm-input) {
+    box-sizing:border-box!important;min-height:var(--crm-control-height)!important;min-width:0!important;
+    padding:var(--crm-control-y) 14px!important;border:1px solid var(--crm-line)!important;border-radius:var(--crm-field-radius)!important;
+    background:var(--crm-surface)!important;color:var(--crm-ink)!important;font-size:var(--crm-type-input)!important;
+    font-weight:400!important;line-height:22px!important;box-shadow:none!important;transition:border-color .12s,background-color .12s!important;
+  }
+  html[data-crm-ui] textarea.crm-input {min-height:112px!important;resize:vertical!important;}
+  html[data-crm-ui] :is(input.crm-input,select.crm-input:not([multiple])) {height:var(--crm-control-height)!important;}
+  html[data-crm-ui] .crm-input::placeholder {color:var(--crm-muted)!important;opacity:1!important;}
+  html[data-crm-ui] .crm-input:hover:not(:disabled):not([readonly]) {border-color:var(--crm-hover-border)!important;}
+  html[data-crm-ui] .crm-input:is(:disabled,[readonly]) {background:var(--crm-tint)!important;color:var(--crm-muted)!important;}
+  html[data-crm-ui] .crm-input:disabled {cursor:not-allowed!important;opacity:.75!important;}
+  html[data-crm-ui] .crm-input[aria-invalid="true"] {border-color:var(--crm-danger)!important;}
+  html[data-crm-ui] .crm-input[aria-invalid="true"]:focus-visible {outline-color:var(--crm-danger)!important;}
+  html[data-crm-ui] :is(.crm-input-group,.crm-search-field,.crm-customer-search) {
+    display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;
+    min-height:var(--crm-control-height)!important;box-sizing:border-box!important;padding:0 14px!important;
+    background:var(--crm-surface)!important;border:1px solid var(--crm-line)!important;
+    border-radius:var(--crm-field-radius)!important;box-shadow:none!important;
+  }
+  html[data-crm-ui] :is(.crm-input-group,.crm-search-field) > :is(input.crm-input,select.crm-input),
+  html[data-crm-ui] .crm-customer-search > input.crm-input {
+    flex:1!important;width:100%!important;min-height:calc(var(--crm-control-height) - 2px)!important;
+    height:calc(var(--crm-control-height) - 2px)!important;padding:calc(var(--crm-control-y) - 2px) 0!important;
+    border:0!important;border-radius:0!important;background:transparent!important;outline:0!important;
+  }
+  html[data-crm-ui] :is(.crm-input-group,.crm-search-field,.crm-customer-search) > svg {position:static!important;transform:none!important;flex:none!important;width:18px!important;height:18px!important;color:var(--crm-accent-ink)!important;}
+  html[data-crm-ui] .crm-input-group > .crm-button--icon {width:var(--crm-control-height)!important;min-width:var(--crm-control-height)!important;min-height:var(--crm-control-height)!important;height:var(--crm-control-height)!important;flex-basis:var(--crm-control-height)!important;padding:var(--crm-control-y)!important;margin:-1px 0!important;}
+  html[data-crm-ui] :is(.crm-input-group,.crm-search-field):focus-within {outline:3px solid var(--crm-accent)!important;outline-offset:2px!important;}
+  html[data-crm-ui] .crm-input-group:has([aria-invalid="true"]) {border-color:var(--crm-danger)!important;}
+  html[data-crm-ui] .crm-field {display:grid!important;gap:7px!important;min-width:0!important;font-size:var(--crm-label-font)!important;font-weight:500!important;line-height:1.5!important;color:var(--crm-muted)!important;}
+  html[data-crm-ui] label:not(.crm-input-group):not(.crm-saved-view-select):has(> .crm-input) {display:grid!important;gap:7px!important;min-width:0!important;color:var(--crm-muted)!important;font-size:var(--crm-label-font)!important;font-weight:500!important;}
+  html[data-crm-ui] .crm-field > :is(.crm-input,.crm-input-group) {width:100%!important;}
+  html[data-crm-ui] .crm-field > :is(small,.crm-field-help) {font-size:12px!important;line-height:1.6!important;color:var(--crm-muted)!important;font-weight:400!important;}
+  html[data-crm-ui] .crm-field > .crm-field-error {color:var(--crm-danger)!important;}
+
+  /* Navigation between content sections: one quiet underline rail. */
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs:not(.crm-tabs--segmented),.crm-card-tabs,.crm-section-links,[role="tablist"]) {
+    box-sizing:border-box!important;display:flex!important;align-items:stretch!important;gap:20px!important;min-width:0!important;max-width:100%!important;
+    min-height:calc(var(--crm-control-height) + 2px)!important;padding:0!important;margin:0 0 var(--crm-space-section,24px)!important;
+    overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;overscroll-behavior-x:contain!important;
+    border:0!important;border-bottom:1px solid var(--crm-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  }
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs:not(.crm-tabs--segmented),.crm-card-tabs,.crm-section-links,[role="tablist"]) > :is(button,a) {
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex:0 0 auto!important;
+    box-sizing:border-box!important;min-height:var(--crm-control-height)!important;height:auto!important;padding:var(--crm-control-y) 0!important;margin:0!important;
+    border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:var(--crm-muted)!important;
+    font-size:var(--crm-type-body)!important;font-weight:500!important;line-height:22px!important;text-align:center!important;white-space:nowrap!important;box-shadow:none!important;
+  }
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs:not(.crm-tabs--segmented),.crm-card-tabs,.crm-section-links,[role="tablist"]) > :is(button,a):is(.active,.is-active,[aria-current="page"],[aria-selected="true"],[aria-pressed="true"]) {background:transparent!important;border-bottom-color:var(--crm-accent)!important;color:var(--crm-accent-ink)!important;font-weight:600!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs:not(.crm-tabs--segmented),.crm-card-tabs,.crm-section-links,[role="tablist"]) > :is(button,a):hover:not(:disabled) {background:transparent!important;color:var(--crm-accent-ink)!important;}
+
+  /* Mutually exclusive display modes: one segmented control, not a second tab style. */
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs--segmented,.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-ops-tasks .toolbar>nav,.crm-customer-views,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,.audience-filter) {
+    box-sizing:border-box!important;display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:4px!important;
+    min-width:0!important;max-width:100%!important;min-height:calc(var(--crm-control-height) + 8px)!important;padding:3px!important;
+    overflow-x:auto!important;overflow-y:hidden!important;border:1px solid var(--crm-line)!important;border-radius:12px!important;
+    background:var(--crm-tint)!important;box-shadow:none!important;scrollbar-width:thin!important;overscroll-behavior-x:contain!important;
+  }
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs--segmented,.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-ops-tasks .toolbar>nav,.crm-customer-views,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,.audience-filter) > :is(button,a) {
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;flex:0 0 auto!important;
+    box-sizing:border-box!important;min-height:var(--crm-control-height)!important;height:auto!important;padding:8px 12px!important;margin:0!important;
+    border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;color:var(--crm-muted)!important;
+    font-size:var(--crm-type-body)!important;font-weight:500!important;line-height:22px!important;text-align:center!important;white-space:nowrap!important;box-shadow:none!important;
+  }
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs--segmented,.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-ops-tasks .toolbar>nav,.crm-customer-views,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,.audience-filter) > :is(button,a):is(.active,.is-active,[aria-current="page"],[aria-selected="true"],[aria-pressed="true"]) {border-color:var(--crm-line)!important;background:var(--crm-surface)!important;color:var(--crm-accent-ink)!important;font-weight:600!important;box-shadow:0 1px 2px oklch(0.25 0.02 230 / 6%)!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs--segmented,.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-ops-tasks .toolbar>nav,.crm-customer-views,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,.audience-filter) > :is(button,a):hover:not(:disabled) {background:var(--crm-surface)!important;color:var(--crm-accent-ink)!important;}
+
+  html[data-crm-ui] :is(.crm-app,.crm-app-login,.admin-dialog,.crm-search-dialog,.crm-notifications-panel,.profile-drawer,.platform-chat) :is(.crm-button,.crm-icon-button):not(.crm-button--primary):not(.crm-button--danger):not(.primary):not(.danger):not(.save):not(.send):not(.success) svg {color:var(--crm-accent-ink)!important;}
+  html[data-crm-ui] :is(.crm-app,.crm-app-login,.admin-dialog,.crm-search-dialog,.crm-notifications-panel,.profile-drawer,.platform-chat) :is(.crm-button--primary,.crm-button--danger,.primary,.danger,.save,.send,.success) svg {color:inherit!important;}
+  html[data-crm-ui] .crm-app .crm-navigation :is(a,.crm-nav-module-label) > svg,
+  html[data-crm-ui] .crm-app .crm-sidebar-footer :is(a,button) > svg,
+  html[data-crm-ui] .crm-app .crm-sidebar-search > svg {color:var(--crm-accent-ink)!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-page-header,.crm-panel-header,.crm-icon-heading,.section-title) > svg {color:var(--crm-accent-ink)!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) [class*="empty"] > svg {color:var(--crm-accent-ink)!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) :is([role="alert"],.error,.success,.negative,.warning) > svg {color:inherit!important;}
+
+  html[data-crm-ui] .crm-app .crm-button.crm-org-filter-toggle {display:none!important;}
+  @container (max-width:1000px) {html[data-crm-ui] .crm-app .crm-button.crm-org-filter-toggle {display:inline-flex!important;}}
+  html[data-crm-ui] .crm-badge {display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:26px!important;padding:3px 9px!important;border-radius:5px!important;font-size:12px!important;font-weight:500!important;line-height:20px!important;}
+  html[data-crm-ui] .crm-action-bar {display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;min-width:0!important;}
+  html[data-crm-ui] :is(.crm-detail-footer,.admin-dialog>footer,.admin-dialog form>footer) {display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:10px!important;min-width:0!important;padding:16px 24px!important;border-top:1px solid var(--crm-line)!important;background:var(--crm-surface)!important;}
+  html[data-crm-ui] :is(.crm-button,.crm-input,.crm-tab,.crm-check,.crm-icon-button):focus-visible {outline:3px solid var(--crm-accent)!important;outline-offset:3px!important;}
+  html[data-crm-ui] .crm-saved-views {display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;}
+  html[data-crm-ui] .crm-saved-view-select {display:flex;align-items:center;gap:6px;min-width:190px;color:var(--crm-muted);}
+  html[data-crm-ui] .crm-saved-view-select select {appearance:none;min-width:0;width:100%;padding-right:24px!important;}
+  html[data-crm-ui] .crm-saved-view-select > svg:last-child {margin-left:-26px;pointer-events:none;}
+  html[data-crm-ui] .crm-saved-view-editor {display:flex;align-items:end;flex-wrap:wrap;gap:8px;flex:1 1 100%;padding:12px;border:1px solid var(--crm-line);border-radius:12px;background:var(--crm-tint);}
+  html[data-crm-ui] .crm-saved-view-editor label {display:grid;gap:6px;flex:1;min-width:200px;}
+
+  /* Headers and top-level filter panels share the same reading direction and surface. */
+  html[data-crm-ui] .crm-app .crm-page-header {text-align:left!important;}
+  html[data-crm-ui] .crm-app .crm-page-header > * {margin-left:0!important;margin-right:0!important;}
+  html[data-crm-ui] .crm-app .crm-page-header :is(h1,h2,p) {text-align:left!important;}
+  html[data-crm-ui] .crm-app .crm-page-header :is(.crm-action-bar,.partner-actions,.actions,.head-actions) {justify-content:flex-end!important;}
+  html[data-crm-ui] .crm-app .crm-operational-page .crm-page-content > .crm-filter-form {
+    box-sizing:border-box!important;padding:16px!important;margin:0 0 16px!important;border:1px solid var(--crm-line)!important;
+    border-radius:var(--crm-radius-card)!important;background:var(--crm-surface)!important;box-shadow:var(--crm-shadow)!important;
+  }
+
+  @media(max-width:1023px) {
+    html[data-crm-ui] {--crm-type-input:16px!important;}
+    html[data-crm-ui] .crm-app .crm-page-header {align-items:flex-start!important;}
+  }
+  @media(max-width:767px) {
+    html[data-crm-ui] :is(.crm-detail-footer,.admin-dialog>footer,.admin-dialog form>footer) {padding:14px 16px!important;}
+    html[data-crm-ui] .crm-input {font-size:16px!important;}
+    html[data-crm-ui] .crm-app .crm-page-header :is(.crm-action-bar,.partner-actions,.actions,.head-actions) {justify-content:flex-start!important;}
+    html[data-crm-ui] .crm-app .crm-operational-page .crm-page-content > .crm-filter-form {padding:14px!important;}
+    html[data-crm-ui] .crm-management-dialog.integration-drawer > footer {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;}
+    html[data-crm-ui] .crm-management-dialog.integration-drawer > footer > button {width:100%!important;min-width:0!important;height:auto!important;min-height:44px!important;white-space:normal!important;padding:10px 12px!important;}
+    html[data-crm-ui] .crm-management-dialog.integration-drawer > footer > button.primary:last-child {grid-column:1/-1;}
+  }
+  @media(prefers-reduced-motion:reduce) {html[data-crm-ui] :is(.crm-button,.crm-input) {transition:none!important;}}
 }

@@ -61,6 +61,8 @@ async function main() {
         assert.equal(fontSizes.length, 1, `All navigation links share one font size: ${fontSizes.join(', ')}`);
         assert.ok(await page.locator('.crm-nav-group-toggle').evaluateAll(buttons => buttons.every(button => button.getBoundingClientRect().height >= 44)), 'Every group has a full-height keyboard/touch target');
         await openGroup(page, 'Партнёры и маркетинг', width);
+        assert.equal(await page.locator('.crm-nav-group-toggle[aria-expanded="true"]').count(), 1, 'Opening another group closes the previous group');
+        assert.equal(await learning.locator('.crm-nav-group-toggle').getAttribute('aria-expanded'), 'false');
         const moduleLabel = page.locator('[data-module="bloggers"] > .crm-nav-module-label');
         const minimumLabelHeight = await page.evaluate(() => document.documentElement.dataset.crmDensity === 'compact' && innerWidth >= 1024 ? 36 : 44);
         assert.ok((await moduleLabel.boundingBox()).height >= minimumLabelHeight, 'Group header respects the selected density');
@@ -82,7 +84,9 @@ async function main() {
         assert.equal(await page.locator('.crm-section-links [aria-current="page"]').textContent(), 'Настройки авторов');
         const currentStyle = await page.locator('.crm-section-links [aria-current="page"]').evaluate(el => { const s = getComputedStyle(el); return { color: s.color, background: s.backgroundColor, radius: parseFloat(s.borderRadius) }; });
         const otherStyle = await page.locator('.crm-section-links a:not([aria-current="page"])').first().evaluate(el => { const s = getComputedStyle(el); return { color: s.color, background: s.backgroundColor }; });
-        assert.ok(currentStyle.radius >= 7 && currentStyle.color !== otherStyle.color && currentStyle.background !== otherStyle.background, 'Active subsection has the shared pill highlight');
+        assert.equal(currentStyle.radius, 0, 'Active subsection uses the shared underline rather than a competing pill');
+        assert.equal(currentStyle.background, otherStyle.background, 'Subsection rail stays transparent');
+        assert.notEqual(currentStyle.color, otherStyle.color, 'Active subsection has a distinct accessible color');
         assert.ok(await page.locator('.crm-section-links').evaluate(bar => {
           const bounds = bar.getBoundingClientRect(), item = bar.querySelector('[aria-current="page"]').getBoundingClientRect();
           return item.left >= bounds.left - 1 && item.right <= bounds.right + 1;

@@ -70,7 +70,8 @@
   .workspace-frame.workspace-frame.workspace-frame :is(.page-head,.page-header,.mp-header,.hd-header,.leader-header,.system-header,.crm-header)>div:last-child { display:flex; flex-wrap:wrap; gap:8px; max-width:100%; }
   .workspace-frame.workspace-frame.workspace-frame :is(.mp-header,.hd-header,.leader-header,.system-header,.crm-header,.customer-header,.organization-header,.tasks-header,.pipeline-header) { padding:24px 16px!important; min-height:96px!important; align-items:flex-start!important; flex-direction:column!important; }
   .workspace-frame.workspace-frame.workspace-frame :is(.mp-body,.hd-body,.leader-body,.system-body,.crm-body,.customer-body,.organization-body,.tasks-body,.pipeline-body) { padding:0 16px 32px!important; }
-  .workspace-frame.workspace-frame.workspace-frame .marketplace-page .order-row.clickable { display:grid; grid-template-columns:minmax(0,1fr) auto; padding:18px 16px; gap:12px; }
+  .workspace-frame.workspace-frame.workspace-frame .marketplace-page .order-row.clickable { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; padding:18px 16px; gap:12px; }
+  .workspace-frame.workspace-frame.workspace-frame .marketplace-page .order-row.clickable > * { min-width:0; }
   .workspace-frame.workspace-frame.workspace-frame .marketplace-page .order-row.table-head { display:none; }
   .workspace-frame.workspace-frame.workspace-frame .marketplace-page .order-row.clickable>div { grid-column:1/-1; }
   .workspace-frame.workspace-frame.workspace-frame .marketplace-page .filters { padding:16px; }
