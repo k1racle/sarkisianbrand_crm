@@ -32,8 +32,10 @@ const remainingGroups = computed(() => {
   })).filter(group => group.entries.length);
 });
 const expandedGroup = ref('');
-watch(() => active.value?.group, group => {
-  expandedGroup.value = group && group !== 'Мой день' ? group : '';
+watch(() => active.value?.id, () => {
+  const current = active.value;
+  const pinned = new Set([...primaryNavigation.value, ...shortcutItems.value].map(item => item.id));
+  expandedGroup.value = current?.group && current.group !== 'Мой день' && !pinned.has(current.id) ? current.group : '';
 }, { immediate: true });
 function toggleGroup(label: string) {
   expandedGroup.value = expandedGroup.value === label ? '' : label;

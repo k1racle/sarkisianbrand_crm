@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { SmsService } from '../notifications/sms.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { PartnerDocumentSettingsDto, PartnerDocumentTemplateDto, PartnerGenerateDocumentsDto, PartnerLegalEntityDto, PartnerLegalProfileDto } from './partner-documents.dto';
+import { collaborationCapabilities } from './partner-workspace.rules';
 
 const TEMPLATE_VERSION = 'partner-docs-2026-10-v1-draft';
 const esc = (value: unknown) => String(value ?? '—').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -37,16 +38,17 @@ export class PartnerDocumentsService {
 
   async workspace(userId: string, kind: string) {
     const participant = await this.participant(userId, kind);
-    const [legalProfile, entities, documents, settings, sms] = await Promise.all([
+    const [legalProfile, entities, documents, settings, sms, content] = await Promise.all([
       this.prisma.partnerLegalProfile.findUnique({ where: { userId }, select: { id: true, taxStatus: true, fullName: true, inn: true, ogrnip: true, address: true, updatedAt: true } }),
       this.prisma.partnerLegalEntity.findMany({ where: { isActive: true }, select: { id: true, entityType: true, legalName: true, inn: true, kpp: true, ogrn: true, ogrnip: true, address: true, signerName: true, signerTitle: true, signerBasis: true, email: true }, orderBy: [{ entityType: 'asc' }, { legalName: 'asc' }] }),
       this.prisma.partnerGeneratedDocument.findMany({ where: { participantId: participant.id }, select: { id: true, documentType: true, title: true, fileName: true, status: true, templateVersion: true, createdAt: true, entity: { select: { legalName: true, entityType: true } } }, orderBy: { createdAt: 'desc' }, take: 50 }),
       this.prisma.partnerDocumentSettings.findUnique({ where: { id: 'default' } }),
       this.prisma.ecosystemIntegration.findUnique({ where: { key: 'SMS_AERO' }, select: { isEnabled: true, configuredSecretKeys: true, config: true } }),
+      this.prisma.partnerContentItem.findMany({ where: { participantId: participant.id }, orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }] }),
     ]);
     const smsConfig = sms?.config as Record<string, unknown> | null;
     const smsConfigured = Boolean(sms?.configuredSecretKeys.includes('apiKey') && smsConfig?.email && smsConfig?.signature);
-    return { legalProfile, entities, documents, signingEnabled: Boolean(settings?.pepEnabled && sms?.isEnabled && smsConfigured), templateStatus: 'DRAFT_LEGAL_REVIEW' };
+    return { legalProfile, entities, documents, content, capabilities: collaborationCapabilities(participant.collaborationType), collaborationType: participant.collaborationType, signingEnabled: Boolean(settings?.pepEnabled && sms?.isEnabled && smsConfigured), templateStatus: 'DRAFT_LEGAL_REVIEW' };
   }
 
   async saveProfile(userId: string, dto: PartnerLegalProfileDto) {

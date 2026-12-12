@@ -9,6 +9,7 @@ import { CreateTaskCommentDto, CreateTaskDto, CreateTaskFromTemplateDto, UpdateT
 import { DEFAULT_TASK_PIPELINE, taskPipelineScope } from './task-pipelines.service';
 import { addTaskParticipants, taskParticipants, taskPeople, taskPerson, taskPersonName } from './task-collaboration';
 import { recordCrmChange } from './history';
+import { memoArchiveError, memoMutationError } from '../partners/partner-workspace.rules';
 
 type Context = { db: Prisma.TransactionClient; read: CrmReadPolicy; write: CrmReadPolicy; core: CrmService; reader: CrmReadService };
 
@@ -99,6 +100,8 @@ export class CrmTaskWriteService {
   update(actorId: string, id: string, dto: UpdateTaskDto, beforeId?: string | null) {
     return this.run(actorId, async ctx => {
       const current = await this.task(ctx, id);
+      const memoError = memoMutationError(current, dto);
+      if (memoError) throw new BadRequestException(memoError);
       const pipelineId = dto.pipelineId || current.pipelineId || DEFAULT_TASK_PIPELINE;
       if (dto.status || dto.pipelineId) await this.pipeline(ctx, pipelineId, dto.status || current.status);
       if (dto.pipelineId && dto.pipelineId !== current.pipelineId) {
@@ -125,7 +128,10 @@ export class CrmTaskWriteService {
   }
   archive(actorId: string, id: string) {
     return this.run(actorId, async ctx => {
-      const task = await this.task(ctx, id); await this.children(ctx, id); await this.parents(ctx, task.parentId);
+      const task = await this.task(ctx, id);
+      const archiveError = memoArchiveError(task.labels, task.status);
+      if (archiveError) throw new BadRequestException(archiveError);
+      await this.children(ctx, id); await this.parents(ctx, task.parentId);
       await ctx.core.archiveTask(id, actorId); return ctx.reader.task(actorId, id);
     });
   }

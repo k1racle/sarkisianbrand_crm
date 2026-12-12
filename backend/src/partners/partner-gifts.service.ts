@@ -29,7 +29,7 @@ export class PartnerGiftsService {
 
   async workspace() {
     const [participants, products, shipments, integration] = await Promise.all([
-      this.prisma.partnerParticipant.findMany({ where: { kind: 'BLOGGER', status: 'ACTIVE' }, select: { id: true, displayName: true, code: true, user: { select: { email: true, phone: true } } }, orderBy: [{ displayName: 'asc' }, { id: 'asc' }] }),
+      this.prisma.partnerParticipant.findMany({ where: { kind: { in: ['BLOGGER', 'REFERRAL'] }, status: 'ACTIVE' }, select: { id: true, displayName: true, code: true, user: { select: { email: true, phone: true } } }, orderBy: [{ displayName: 'asc' }, { id: 'asc' }] }),
       this.prisma.productVariant.findMany({ where: { isActive: true, product: { isActive: true, productType: 'PHYSICAL' } }, select: { id: true, sku: true, name: true, price: true, stock: true, reserved: true, product: { select: { nameRu: true, externalId: true, productType: true } }, oneCWarehouseStock: true }, orderBy: [{ product: { nameRu: 'asc' } }, { name: 'asc' }] }),
       this.prisma.partnerGiftShipment.findMany({
         take: 100,
@@ -40,7 +40,7 @@ export class PartnerGiftsService {
             select: {
               id: true, orderNumber: true, source: true, sourceChannel: true, status: true, isSynced1C: true, oneCStatus: true,
               oneCSyncError: true, warehouseDocumentId: true, createdAt: true, buyerName: true, shippingAddress: true,
-              totalAmount: true, discountAmount: true, finalAmount: true, currency: true, shippingCost: true, shippingProvider: true, paymentMethod: true,
+              totalAmount: true, discountAmount: true, finalAmount: true, currency: true, shippingCost: true, shippingProvider: true, paymentMethod: true, trackingNumber: true, shippingStatus: true, shippingExternalId: true,
               execution: { select: { version: true } },
               warehouseExecution: { select: { basisHash: true, executionVersion: true, owner: true, status: true, asOf: true, validUntil: true, receivedAt: true, revision: true, warehouseId: true, documentId: true, documentNumber: true, executorName: true, error: true, lines: true, documents: true } },
               items: { select: { id: true, variantId: true, productName: true, variantName: true, externalSku: true, quantity: true, price: true, total: true, productType: true, pickedQuantity: true, shippedQuantity: true } },
@@ -61,7 +61,10 @@ export class PartnerGiftsService {
   }
 
   async create(actorId: string, dto: CreatePartnerGiftDto) {
-    const result = await this.prisma.$transaction(async tx => {
+    return this.prisma.$transaction(tx => this.createIn(tx, actorId, dto), { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 30000 });
+  }
+
+  async createIn(tx: Prisma.TransactionClient, actorId: string, dto: CreatePartnerGiftDto) {
       const signature = giftSignature(dto.participantId, dto.note?.trim() || '', dto.recipientName.trim(), dto.recipientEmail?.trim() || null, dto.recipientPhone.trim(), dto.deliveryAddress.trim(), dto.deliveryService?.trim() || null, dto.items);
       await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${'partner-gift:' + dto.requestKey}))`;
       const repeated = await tx.partnerGiftShipment.findUnique({ where: { requestKey: dto.requestKey }, select: { participantId: true, note: true, orderId: true, order: { select: { orderNumber: true, buyerName: true, buyerEmail: true, buyerPhone: true, shippingAddress: true, shippingProvider: true, items: { select: { variantId: true, quantity: true } } } } } });
@@ -72,8 +75,8 @@ export class PartnerGiftsService {
         return { id: repeated.orderId, orderNumber: repeated.order.orderNumber, repeated: true };
       }
 
-      const participant = await tx.partnerParticipant.findFirst({ where: { id: dto.participantId, kind: 'BLOGGER', status: 'ACTIVE' }, select: { id: true, displayName: true, code: true } });
-      if (!participant) throw new NotFoundException('Активный блогер не найден');
+      const participant = await tx.partnerParticipant.findFirst({ where: { id: dto.participantId, kind: { in: ['BLOGGER', 'REFERRAL'] }, status: 'ACTIVE' }, select: { id: true, displayName: true, code: true } });
+      if (!participant) throw new NotFoundException('Активный участник не найден');
       const actor = await tx.user.findUnique({ where: { id: actorId }, select: { firstName: true, lastName: true, email: true } });
       if (!actor) throw new NotFoundException('Сотрудник не найден');
 
@@ -107,14 +110,14 @@ export class PartnerGiftsService {
           shippingAddress: { recipientName: dto.recipientName.trim(), phone: dto.recipientPhone.trim(), email: dto.recipientEmail?.trim() || null, address: dto.deliveryAddress.trim(), deliveryService: dto.deliveryService?.trim() || null } as Prisma.InputJsonValue,
           shippingProvider: dto.deliveryService?.trim() || null, shippingCost: 0, totalAmount: 0, discountAmount: 0, finalAmount: 0, currency: 'RUB',
           paymentStatus: 'NOT_REQUIRED', paymentMethod: null, reservationState: 'ACTIVE', reservationExpiresAt: null,
-          managerId: actorId, internalNotes: note || `Подарок блогеру ${participant.displayName} (${participant.code})`, comments: `Подарочная отправка блогеру ${participant.displayName}`,
+          managerId: actorId, internalNotes: note || `Подарок участнику ${participant.displayName} (${participant.code})`, comments: `Подарочная отправка участнику ${participant.displayName}`,
           fulfillmentManaged: false, isSynced1C: false,
           items: { create: selectedItems },
-          history: { create: { toStatus: OrderStatus.CONFIRMED, changedBy: actorId, comment: `Подарочная отправка блогеру ${participant.displayName}. Сумма продажи: 0 ₽. Подготовлена передача в 1С.` } },
+          history: { create: { toStatus: OrderStatus.CONFIRMED, changedBy: actorId, comment: `Подарочная отправка участнику ${participant.displayName}. Сумма продажи: 0 ₽. Подготовлена передача в 1С.` } },
         }, include: { items: true },
       });
       const deliveryTerms = `${dto.deliveryService?.trim() || 'Служба доставки не указана'} · ${dto.deliveryAddress.trim()}`;
-      await tx.orderExecution.create({ data: { orderId, snapshotHash: executionSnapshot(order), paymentTerms: 'Оплата не требуется: подарок блогеру, стоимость продажи 0 ₽', deliveryTerms, confirmedBy: actorId } });
+      await tx.orderExecution.create({ data: { orderId, snapshotHash: executionSnapshot(order), paymentTerms: 'Оплата не требуется: подарок участнику, стоимость продажи 0 ₽', deliveryTerms, confirmedBy: actorId } });
       await tx.orderExecutionOperation.create({ data: {
         orderId, requestKey: randomUUID(), requestHash: createHash('sha256').update(`${dto.requestKey}:CONFIRM`).digest('hex'), kind: 'CONFIRM', actorId,
         actorName: nameOf(actor), lines: [],
@@ -122,9 +125,6 @@ export class PartnerGiftsService {
       await tx.partnerGiftShipment.create({ data: { requestKey: dto.requestKey, orderId, participantId: participant.id, createdById: actorId, createdByName: nameOf(actor), note } });
       await tx.auditLog.create({ data: { actorId, resource: 'partner-gift', resourceId: orderId, action: 'PARTNER_GIFT_CREATED', payload: { participantId: participant.id, requestKey: dto.requestKey, items: selectedItems.map(({ variantId, quantity }) => ({ variantId, quantity })), finalAmount: 0 } } });
       await this.oneC.stageOrderExport(tx, order.id, actorId);
-      return { id: order.id, orderNumber: order.orderNumber, repeated: false };
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 30000 });
-
-    return { ...result, message: 'Подарочная отправка подготовлена. Состояние передачи и задание склада появятся после подтверждения 1С.' };
+      return { id: order.id, orderNumber: order.orderNumber, repeated: false, message: 'Подарочная отправка подготовлена. Состояние передачи и задание склада появятся после подтверждения 1С.' };
   }
 }

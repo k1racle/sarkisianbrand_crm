@@ -108,7 +108,7 @@
  html[data-crm-ui] .crm-ops-tasks .gantt-row>span>strong {font-size:14px!important;line-height:1.5!important;overflow-wrap:anywhere!important;}
  html[data-crm-ui] .crm-ops-meetings .crm-filter-form>.crm-field {gap:8px!important;font-size:13px!important;line-height:1.5!important;}
  html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions {justify-content:flex-start!important;gap:12px!important;min-height:var(--crm-control-height,44px)!important;}
- html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions>.crm-toggle-row {margin-left:auto!important;}
+ html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions>.crm-toggle-row {margin-left:0!important;flex:none!important;}
  @media(min-width:1000px) {html[data-crm-ui] .crm-ops-meetings .crm-filter-form {display:grid!important;grid-template-columns:minmax(150px,170px) minmax(180px,210px) minmax(240px,1fr) auto!important;align-items:end!important;gap:12px!important;}}
  html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions {padding:0 2px!important;}
  html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions>small {margin-left:auto!important;}

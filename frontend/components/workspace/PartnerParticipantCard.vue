@@ -1,0 +1,192 @@
+<script setup lang="ts">
+import { ArrowLeft, ArrowUpRight, CalendarDays, Check, ChevronRight, CircleAlert, Clock3, Download, FileCheck2, FileText, Gift, AtSign, Link2, Mail, MapPin, MessageSquare, Package, Plus, RefreshCw, Save, Send, ShieldAlert, Truck, UserRound, X } from '@lucide/vue';
+
+const props = defineProps<{ participantId: string; kind: 'BLOGGER' | 'REFERRAL'; canWrite: boolean }>();
+const emit = defineEmits<{ close: [] }>();
+const config = useRuntimeConfig();
+const { token, user } = useWorkspaceSession();
+const data = ref<any>(null), loading = ref(false), busy = ref(false), error = ref(''), notice = ref('');
+const tab = ref<'general' | 'calendar' | 'contracts' | 'shipments' | 'closing'>('general');
+const profile = reactive({ displayName: '', collaborationType: '', birthDate: '', shippingAddress: '', description: '' });
+const contentDraft = reactive({ title: '', dueDate: new Date().toISOString().slice(0, 10) });
+const comment = ref(''), taskDraft = reactive({ title: '', description: '', assignedToId: '', dueDate: '', priority: 'MEDIUM' });
+const memoOpen = ref(false), memoKey = ref('');
+const memo = reactive<any>({ title: '', recipientName: '', recipientPhone: '', recipientEmail: '', deliveryAddress: '', deliveryService: 'СДЭК', note: '', items: [{ variantId: '', quantity: 1 }] });
+const closing = reactive<any>({ entityId: '', documentType: 'SERVICE_ACT', month: new Date().toISOString().slice(0, 7), amount: undefined });
+const tabs = [{ id: 'general', label: 'Общее' }, { id: 'calendar', label: 'Календарь' }, { id: 'contracts', label: 'Договоры' }, { id: 'shipments', label: 'Отправки' }, { id: 'closing', label: 'Акты и счета' }] as const;
+const statusLabels: Record<string, string> = { PENDING: 'Ожидает материал', SUBMITTED: 'Материал прислан', PUBLISHED: 'Опубликовано', PENDING_SIGNATURE: 'Ожидает подписи', SENT_TO_WAREHOUSE: 'Передано на склад', TODO: 'К выполнению', IN_PROGRESS: 'В работе', REVIEW: 'Проверка', DONE: 'Выполнено', BACKLOG: 'Бэклог', CANCELLED: 'Отменено', NEW: 'Новый', CONFIRMED: 'Подтверждён', ASSEMBLING: 'В сборке', SHIPPED: 'Отправлен', DELIVERED: 'Доставлен' };
+const documentLabels: Record<string, string> = { SERVICE_AGREEMENT: 'Договор', REWARD_SCHEDULE: 'Приложение', SERVICE_ACT: 'Акт', INVOICE: 'Счёт', PEP_CONSENT: 'Согласие ПЭП', PAYOUT_REQUEST: 'Заявление' };
+const contracts = computed(() => (data.value?.documents || []).filter((doc: any) => !['SERVICE_ACT', 'INVOICE'].includes(doc.documentType)));
+const closingDocuments = computed(() => (data.value?.documents || []).filter((doc: any) => ['SERVICE_ACT', 'INVOICE'].includes(doc.documentType)));
+const nextContent = computed(() => (data.value?.content || []).filter((row: any) => row.status !== 'PUBLISHED').slice(0, 4));
+const signerName = computed(() => data.value?.memoSigner?.name || 'подписанта');
+const person = (row: any) => [row?.firstName, row?.lastName].filter(Boolean).join(' ') || row?.email || 'Сотрудник';
+const date = (value?: string) => value ? new Date(value).toLocaleDateString('ru-RU') : '—';
+const dateTime = (value?: string) => value ? new Date(value).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+const day = (value?: string) => value?.slice(0, 10) || '';
+const money = (value: any) => Number(value || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+function api(path: string, options: any = {}) { return $fetch<any>(`/partners/admin/workspace/${path}`, { baseURL: config.public.apiBase, headers: { Authorization: `Bearer ${token.value}` }, timeout: 30000, ...options }); }
+function message(e: any) { return Array.isArray(e?.data?.message) ? e.data.message.join(' · ') : e?.data?.message || 'Не удалось выполнить действие. Повторите запрос.'; }
+async function load() {
+  loading.value = true; error.value = '';
+  try {
+    const result = await api(`participants/${props.participantId}`);
+    data.value = result;
+    Object.assign(profile, { displayName: result.participant.displayName || '', collaborationType: result.participant.collaborationType || '', birthDate: day(result.participant.birthDate), shippingAddress: result.participant.shippingAddress || '', description: result.participant.description || '' });
+    if (!taskDraft.assignedToId) taskDraft.assignedToId = result.team.some((row: any) => row.id === user.value?.id) ? user.value!.id : result.team[0]?.id || '';
+    if (!closing.entityId) closing.entityId = result.entities[0]?.id || '';
+  } catch (e) { error.value = message(e); } finally { loading.value = false; }
+}
+async function run(action: () => Promise<any>, success: string) {
+  if (busy.value) return false;
+  busy.value = true; error.value = ''; notice.value = '';
+  try { await action(); await load(); notice.value = success; return true; }
+  catch (e) { error.value = message(e); return false; }
+  finally { busy.value = false; }
+}
+async function saveProfile() { await run(() => api(`participants/${props.participantId}`, { method: 'PATCH', body: { ...profile, collaborationType: profile.collaborationType || null, birthDate: profile.birthDate || null } }), 'Профиль участника сохранён'); }
+async function addContent() {
+  const ok = await run(() => api(`participants/${props.participantId}/content`, { method: 'POST', body: contentDraft }), 'Дата добавлена в контентный календарь');
+  if (ok) contentDraft.title = '';
+}
+async function saveContent(row: any) { await run(() => api(`content/${row.id}`, { method: 'PATCH', body: { title: row.title, dueDate: day(row.dueDate), status: row.status, publishedUrl: row.publishedUrl || undefined } }), 'Пункт календаря обновлён'); }
+async function addComment() {
+  if (!comment.value.trim()) return;
+  const ok = await run(() => api(`participants/${props.participantId}/comments`, { method: 'POST', body: { body: comment.value.trim() } }), 'Комментарий добавлен');
+  if (ok) comment.value = '';
+}
+async function addTask() {
+  const ok = await run(() => api(`participants/${props.participantId}/tasks`, { method: 'POST', body: { ...taskDraft, dueDate: taskDraft.dueDate || undefined } }), 'Задача создана и назначена сотруднику');
+  if (ok) Object.assign(taskDraft, { title: '', description: '', dueDate: '', priority: 'MEDIUM' });
+}
+function openMemo() {
+  if (!data.value?.memoSigner) { error.value = 'Подписант ещё не настроен. Укажите PARTNER_MEMO_SIGNER_ID в настройках сервера.'; return; }
+  const participant = data.value.participant;
+  Object.assign(memo, { recipientName: participant.displayName || '', recipientPhone: participant.user.phone || '', recipientEmail: participant.user.email || '', deliveryAddress: participant.shippingAddress || '', title: memo.title || 'Подарочная отправка', items: memo.items?.length ? memo.items : [{ variantId: '', quantity: 1 }] });
+  memoKey.value = crypto.randomUUID(); memoOpen.value = true; tab.value = 'shipments';
+}
+async function createMemo() {
+  const ok = await run(() => api(`participants/${props.participantId}/memos`, { method: 'POST', body: { requestKey: memoKey.value || (memoKey.value = crypto.randomUUID()), ...memo, items: memo.items.map((line: any) => ({ variantId: line.variantId, quantity: Number(line.quantity) })) } }), `Служебная записка отправлена на подпись: ${data.value?.memoSigner?.name || 'Владимир'}`);
+  if (ok) { memoOpen.value = false; memoKey.value = ''; memo.title = ''; memo.note = ''; memo.items = [{ variantId: '', quantity: 1 }]; }
+}
+async function printMemo(id: string) {
+  error.value = '';
+  try {
+    const response = await fetch(`${config.public.apiBase}/partners/admin/workspace/memos/${id}/print`, { headers: { Authorization: `Bearer ${token.value}` } });
+    if (!response.ok) throw new Error('print');
+    const html = await response.text(), popup = window.open('', '_blank');
+    if (!popup) throw new Error('popup');
+    popup.opener = null;
+    popup.document.open(); popup.document.write(html); popup.document.close(); popup.focus();
+  } catch { error.value = 'Не удалось открыть служебную записку. Разрешите всплывающие окна и повторите.'; }
+}
+async function downloadDocument(doc: any) {
+  error.value = '';
+  try {
+    const response = await fetch(`${config.public.apiBase}/partners/admin/documents/download/${doc.id}`, { headers: { Authorization: `Bearer ${token.value}` } });
+    if (!response.ok) throw new Error('download');
+    const url = URL.createObjectURL(await response.blob()), anchor = document.createElement('a');
+    anchor.href = url; anchor.download = doc.fileName; document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+  } catch { error.value = 'Не удалось скачать документ.'; }
+}
+async function createClosing() {
+  await run(() => api(`participants/${props.participantId}/closing-documents`, { method: 'POST', body: { ...closing, amount: closing.documentType === 'INVOICE' ? Number(closing.amount) : undefined } }), closing.documentType === 'INVOICE' ? 'Счёт сформирован, задача бухгалтеру создана' : 'Акт сформирован по выполненному календарю');
+}
+function productName(id: string) { const item = data.value?.products?.find((row: any) => row.id === id); return item ? `${item.productName} · ${item.variantName}` : 'Товар'; }
+watch(() => props.participantId, () => { data.value = null; memoOpen.value = false; tab.value = 'general'; load(); });
+onMounted(load);
+</script>
+
+<template>
+  <section class="participant-card" :aria-busy="loading || busy">
+    <header class="participant-card__header">
+      <button class="crm-button" type="button" @click="emit('close')"><ArrowLeft :size="17" />К списку</button>
+      <div class="participant-card__identity"><span class="participant-card__avatar"><UserRound :size="22" /></span><div><h2>{{ data?.participant?.displayName || 'Карточка участника' }}</h2><p>{{ data?.participant?.code }} · {{ kind === 'BLOGGER' ? 'Автор и блогер' : 'Партнёр' }}</p></div></div>
+      <span v-if="data" class="participant-card__format">{{ data.collaborationLabel }}</span>
+      <button class="crm-button crm-button--icon" type="button" aria-label="Обновить карточку" :disabled="loading || busy" @click="load"><RefreshCw :size="18" /></button>
+    </header>
+    <p v-if="error" class="participant-card__alert" role="alert"><CircleAlert :size="17" />{{ error }}</p>
+    <p v-if="notice" class="participant-card__notice" role="status"><Check :size="17" />{{ notice }}</p>
+    <div v-if="loading && !data" class="participant-card__empty"><RefreshCw :size="24" />Загружаем карточку…</div>
+    <div v-else-if="!data" class="participant-card__empty"><button class="crm-button" @click="load">Повторить загрузку</button></div>
+    <div v-else class="participant-card__grid">
+      <aside class="participant-profile crm-surface">
+        <div class="participant-profile__heading"><span>Профиль</span><span class="crm-badge" :data-status="data.participant.status">{{ data.participant.status === 'ACTIVE' ? 'Активен' : data.participant.status }}</span></div>
+        <div class="participant-profile__contact"><a :href="`mailto:${data.participant.user.email}`"><Mail :size="16" />{{ data.participant.user.email }}</a><a v-for="channel in data.participant.channels" :key="channel.url" :href="channel.url" target="_blank" rel="noopener noreferrer"><AtSign :size="16" />{{ channel.label }}<ArrowUpRight :size="13" /></a><p v-if="data.participant.shippingAddress"><MapPin :size="16" />{{ data.participant.shippingAddress }}</p></div>
+        <form class="participant-profile__form" @submit.prevent="saveProfile">
+          <fieldset :disabled="!canWrite || busy">
+            <label>Публичное имя<input v-model="profile.displayName" class="crm-input" required maxlength="120" /></label>
+            <label>Формат сотрудничества<select v-model="profile.collaborationType" class="crm-input"><option value="">Не указан</option><option v-for="(label, key) in data.collaborationTypes" :key="key" :value="key">{{ label }}</option></select></label>
+            <label>Дата рождения<input v-model="profile.birthDate" class="crm-input" type="date" /></label>
+            <label>Адрес доставки<textarea v-model="profile.shippingAddress" class="crm-input" rows="3" maxlength="500" placeholder="Город, улица, дом, пункт выдачи" /></label>
+            <label>О участнике<textarea v-model="profile.description" class="crm-input" rows="4" maxlength="2000" /></label>
+            <button v-if="canWrite" class="crm-button crm-button--primary participant-wide" type="submit" :disabled="busy"><Save :size="16" />Сохранить профиль</button>
+          </fieldset>
+        </form>
+        <dl class="participant-profile__facts"><div><dt>Email</dt><dd>{{ data.participant.user.email }}</dd></div><div><dt>Телефон</dt><dd>{{ data.participant.user.phone || 'Не указан' }}</dd></div><div><dt>Дата рождения</dt><dd>{{ date(data.participant.birthDate) }}</dd></div><div><dt>В программе с</dt><dd>{{ date(data.participant.createdAt) }}</dd></div></dl>
+      </aside>
+
+      <section class="participant-main crm-surface">
+        <nav class="participant-tabs" aria-label="Разделы карточки"><button v-for="item in tabs" :key="item.id" class="crm-button participant-tab" type="button" :class="{ active: tab === item.id }" :aria-pressed="tab === item.id" @click="tab = item.id">{{ item.label }}<span v-if="item.id === 'calendar'">{{ data.content.length }}</span><span v-if="item.id === 'shipments'">{{ data.requests.length + data.shipments.length }}</span></button></nav>
+        <div class="participant-main__body">
+          <template v-if="tab === 'general'">
+            <section class="participant-section-heading"><div><p>Рабочий центр</p><h3>Сотрудничество в одном окне</h3></div><button v-if="canWrite" class="crm-button crm-button--primary" :disabled="!data.memoSigner" @click="openMemo"><FileCheck2 :size="17" />Сформировать служебку</button></section>
+            <div class="participant-summary"><button class="crm-button participant-summary__card" type="button" @click="tab = 'calendar'"><CalendarDays :size="19" /><span>Календарь<strong>{{ data.content.length }}</strong><small>{{ nextContent.length }} требуют внимания</small></span><ChevronRight :size="17" /></button><button class="crm-button participant-summary__card" type="button" @click="tab = 'shipments'"><Truck :size="19" /><span>Отправки<strong>{{ data.requests.length + data.shipments.length }}</strong><small>{{ data.requests.filter((row:any) => row.status === 'PENDING_SIGNATURE').length }} ждут подписи</small></span><ChevronRight :size="17" /></button><button class="crm-button participant-summary__card" type="button" @click="tab = 'closing'"><FileText :size="19" /><span>Акты и счета<strong>{{ closingDocuments.length }}</strong><small>Документы по периодам</small></span><ChevronRight :size="17" /></button></div>
+            <section class="participant-block"><header><div><h3>Ближайший контент</h3><p>Даты, сдача материалов и публикации</p></div><button class="crm-button" @click="tab = 'calendar'">Весь календарь</button></header><div v-if="!nextContent.length" class="participant-empty">Добавьте первую дату в контентный календарь.</div><article v-for="row in nextContent" :key="row.id" class="participant-content-compact"><time>{{ date(row.dueDate) }}</time><div><strong>{{ row.title }}</strong><small v-if="row.movedFromDate">Перенесено с {{ date(row.movedFromDate) }}</small></div><span class="participant-status" :data-status="row.status">{{ statusLabels[row.status] }}</span></article></section>
+            <section class="participant-block participant-process"><ShieldAlert :size="21" /><div><h3>Как работает служебная записка</h3><p v-if="data.memoSigner">Она сразу появляется у {{ signerName }} в задачах с критическим приоритетом. Только его подпись создаёт заказ на 0 ₽, резервирует товары и передаёт отправку на склад.</p><p v-else>Подписант ещё не настроен. Администратору нужно указать PARTNER_MEMO_SIGNER_ID в настройках сервера; до этого создание служебной записки недоступно.</p></div></section>
+          </template>
+
+          <template v-else-if="tab === 'calendar'">
+            <section class="participant-section-heading"><div><p>Контент-план</p><h3>Календарь публикаций и UGC</h3></div></section>
+            <form v-if="canWrite" class="participant-inline-form" @submit.prevent="addContent"><label>Материал<input v-model="contentDraft.title" class="crm-input" required minlength="2" maxlength="240" placeholder="Например, обзор новой коллекции" /></label><label>Дата<input v-model="contentDraft.dueDate" class="crm-input" type="date" required /></label><button class="crm-button crm-button--primary" type="submit" :disabled="busy"><Plus :size="16" />Добавить</button></form>
+            <div v-if="!data.content.length" class="participant-empty">Пока нет запланированных материалов.</div>
+            <article v-for="row in data.content" :key="row.id" class="participant-content-row">
+              <div class="participant-content-row__top"><input v-model="row.title" class="crm-input" :readonly="!canWrite" aria-label="Название материала" /><span class="participant-status" :data-status="row.status">{{ statusLabels[row.status] }}</span></div>
+              <div class="participant-content-row__controls"><label>Дата<input :value="day(row.dueDate)" class="crm-input" type="date" :disabled="!canWrite" @input="row.dueDate=($event.target as HTMLInputElement).value" /></label><label>Статус<select v-model="row.status" class="crm-input" :disabled="!canWrite"><option value="PENDING">Ожидает материал</option><option value="SUBMITTED">Материал прислан</option><option value="PUBLISHED">Опубликовано</option></select></label><label class="participant-content-link">Ссылка на публикацию<input v-model="row.publishedUrl" class="crm-input" type="url" :readonly="!canWrite" placeholder="https://…" /></label><button v-if="canWrite" class="crm-button" :disabled="busy" @click="saveContent(row)"><Save :size="16" />Сохранить</button></div>
+              <footer><span v-if="row.submittedAt">Материал отмечен {{ dateTime(row.submittedAt) }}</span><span v-if="row.movedFromDate">Перенесено с {{ date(row.movedFromDate) }}</span><a v-if="row.publishedUrl" :href="row.publishedUrl" target="_blank" rel="noopener noreferrer"><Link2 :size="14" />Открыть публикацию</a></footer>
+            </article>
+          </template>
+
+          <template v-else-if="tab === 'contracts'">
+            <section class="participant-section-heading"><div><p>Документооборот</p><h3>Договоры и приложения</h3></div></section>
+            <p class="participant-hint">Комплект создаётся в личном кабинете участника после заполнения реквизитов. Здесь доступны все сформированные версии.</p>
+            <div v-if="!contracts.length" class="participant-empty">Договоры ещё не сформированы.</div>
+            <article v-for="doc in contracts" :key="doc.id" class="participant-document"><span class="participant-document__icon"><FileText :size="19" /></span><div><strong>{{ doc.title }}</strong><small>{{ documentLabels[doc.documentType] || doc.documentType }} · {{ doc.entity.legalName }} · {{ date(doc.createdAt) }}</small><small>{{ doc.status === 'SIGNED' ? 'Подписан' : 'Проект для правовой проверки' }}</small></div><button class="crm-button" @click="downloadDocument(doc)"><Download :size="16" />Скачать</button></article>
+          </template>
+
+          <template v-else-if="tab === 'shipments'">
+            <section class="participant-section-heading"><div><p>Подарки и товары</p><h3>Служебные записки и отправки</h3></div><button v-if="canWrite && !memoOpen" class="crm-button crm-button--primary" :disabled="!data.memoSigner" @click="openMemo"><Plus :size="17" />Сформировать служебку</button></section>
+            <form v-if="memoOpen && canWrite" class="participant-memo" @submit.prevent="createMemo">
+              <header><div><h3>Новая служебная записка</h3><p>Подписант: <strong>{{ signerName }}</strong>. Отправка будет создана только после подписи.</p></div><button type="button" class="crm-button crm-button--icon" aria-label="Закрыть форму" @click="memoOpen = false"><X :size="18" /></button></header>
+              <fieldset :disabled="busy"><label class="participant-wide">Название отправки<input v-model="memo.title" class="crm-input" required minlength="2" maxlength="240" placeholder="Например, набор для съёмки контента" /></label><label>Получатель<input v-model="memo.recipientName" class="crm-input" required maxlength="180" /></label><label>Телефон<input v-model="memo.recipientPhone" class="crm-input" required maxlength="40" /></label><label class="participant-wide">Адрес доставки<textarea v-model="memo.deliveryAddress" class="crm-input" rows="2" required minlength="10" maxlength="500" /></label><label>Служба доставки<input v-model="memo.deliveryService" class="crm-input" maxlength="100" /></label><label>Комментарий<input v-model="memo.note" class="crm-input" maxlength="1000" /></label>
+                <div class="participant-memo__lines participant-wide"><div><h4>Товары</h4><button type="button" class="crm-button" @click="memo.items.push({ variantId: '', quantity: 1 })"><Plus :size="15" />Добавить товар</button></div><div v-for="(line, index) in memo.items" :key="index" class="participant-memo__line"><select v-model="line.variantId" class="crm-input" required aria-label="Товар"><option value="" disabled>Выберите товар</option><option v-for="product in data.products" :key="product.id" :value="product.id">{{ product.productName }} · {{ product.variantName }} · {{ product.sku }}<template v-if="typeof product.available === 'number'"> · доступно {{ product.available }}</template></option></select><input v-model.number="line.quantity" class="crm-input" type="number" min="1" max="100" required aria-label="Количество" /><button type="button" class="crm-button crm-button--icon" :disabled="memo.items.length === 1" aria-label="Удалить товар" @click="memo.items.splice(index, 1)"><X :size="16" /></button></div></div>
+                <div class="participant-memo__critical participant-wide"><ShieldAlert :size="20" /><span><strong>ЖЁСТКО КРИТИЧЕСКИ ВАЖНО</strong><small>Задача появится у {{ signerName }} сразу после формирования. Обычное завершение задачи не заменяет подпись.</small></span></div><button class="crm-button crm-button--primary participant-wide" type="submit" :disabled="busy"><Send :size="17" />{{ busy ? 'Формируем…' : 'Отправить на подпись' }}</button>
+              </fieldset>
+            </form>
+            <div v-if="!data.requests.length && !data.shipments.length && !memoOpen" class="participant-empty">Сформируйте первую служебную записку. До подписи заказ и резерв не создаются.</div>
+            <article v-for="request in data.requests" :key="request.id" class="participant-shipment">
+              <header><div><span class="participant-status" :data-status="request.status">{{ statusLabels[request.status] }}</span><h3>{{ request.title }}</h3><p>{{ request.memoNumber }} · {{ dateTime(request.createdAt) }}</p></div><button class="crm-button" @click="printMemo(request.id)"><FileText :size="16" />Открыть служебку</button></header>
+              <div class="participant-shipment__flow"><span :class="{ done: true }">Записка создана</span><i /><span :class="{ done: request.status === 'SENT_TO_WAREHOUSE' }">Подпись</span><i /><span :class="{ done: request.order }">Склад</span></div>
+              <div v-if="request.order" class="participant-shipment__order"><Package :size="19" /><div><strong>{{ request.order.orderNumber }}</strong><p v-for="item in request.order.items" :key="`${item.productName}-${item.variantName}`">{{ item.productName }} · {{ item.variantName }} — {{ item.quantity }} шт.</p><small>Склад: {{ statusLabels[request.order.warehouseExecution?.status] || request.order.warehouseExecution?.status || statusLabels[request.order.status] || request.order.status }}</small><small v-if="request.order.trackingNumber">СДЭК / трек: {{ request.order.trackingNumber }}</small><small v-else>Трек и квитанция ожидаются от склада.</small><small v-if="request.order.warehouseExecution?.documentNumber">Складской документ: {{ request.order.warehouseExecution.documentNumber }}</small></div><NuxtLink class="crm-button" :to="`/crm/fulfillment?order=${request.order.id}`">Монитор склада<ArrowUpRight :size="15" /></NuxtLink></div>
+              <p v-else class="participant-hint">Ожидает подписи {{ signerName }}. Товары ещё не зарезервированы.</p>
+            </article>
+            <article v-for="gift in data.shipments" :key="gift.id" class="participant-shipment"><header><div><span class="participant-status" data-status="SENT_TO_WAREHOUSE">Подарочный заказ</span><h3>{{ gift.order.orderNumber }}</h3><p>{{ dateTime(gift.createdAt) }}</p></div><NuxtLink class="crm-button" :to="`/crm/fulfillment?order=${gift.order.id}`">Монитор склада<ArrowUpRight :size="15" /></NuxtLink></header><div class="participant-shipment__order"><Gift :size="19" /><div><p v-for="item in gift.order.items" :key="item.id">{{ item.productName }} · {{ item.variantName }} — {{ item.quantity }} шт.</p><small v-if="gift.order.trackingNumber">Трек: {{ gift.order.trackingNumber }}</small><small v-else>Трек и квитанция ожидаются от склада.</small></div></div></article>
+          </template>
+
+          <template v-else>
+            <section class="participant-section-heading"><div><p>Закрывающие документы</p><h3>Акты и счета</h3></div></section>
+            <div class="participant-capabilities"><span :data-enabled="data.capabilities.canCreateAct">Акт: {{ data.capabilities.canCreateAct ? 'доступен' : 'не предусмотрен форматом' }}</span><span :data-enabled="data.capabilities.canCreateInvoice">Счёт: {{ data.capabilities.canCreateInvoice ? 'доступен' : 'не формируется' }}</span></div>
+            <form v-if="canWrite && (data.capabilities.canCreateAct || data.capabilities.canCreateInvoice)" class="participant-closing-form" @submit.prevent="createClosing"><label>Документ<select v-model="closing.documentType" class="crm-input"><option v-if="data.capabilities.canCreateAct" value="SERVICE_ACT">Акт</option><option v-if="data.capabilities.canCreateInvoice" value="INVOICE">Счёт</option></select></label><label>Период<input v-model="closing.month" class="crm-input" type="month" required /></label><label>Сторона SARKISIAN<select v-model="closing.entityId" class="crm-input" required><option v-for="entity in data.entities" :key="entity.id" :value="entity.id">{{ entity.legalName }}</option></select></label><label v-if="closing.documentType === 'INVOICE'">Сумма, ₽<input v-model.number="closing.amount" class="crm-input" type="number" min="0.01" step="0.01" required /></label><button class="crm-button crm-button--primary" type="submit" :disabled="busy || !data.legalProfile"><FileText :size="16" />Сформировать</button></form>
+            <p v-if="!data.legalProfile" class="participant-hint">Для документов участнику нужно заполнить реквизиты исполнителя в личном кабинете.</p><p v-else class="participant-hint">Акт формируется только если все материалы за месяц присланы или опубликованы. Счёт автоматически создаёт задачу бухгалтеру. Файлы остаются проектами для правовой проверки.</p>
+            <div v-if="!closingDocuments.length" class="participant-empty">Закрывающих документов пока нет.</div><article v-for="doc in closingDocuments" :key="doc.id" class="participant-document"><span class="participant-document__icon"><FileCheck2 :size="19" /></span><div><strong>{{ doc.title }}</strong><small>{{ documentLabels[doc.documentType] }} · {{ date(doc.createdAt) }} · проект для проверки</small></div><button class="crm-button" @click="downloadDocument(doc)"><Download :size="16" />Скачать</button></article>
+          </template>
+        </div>
+      </section>
+
+      <aside class="participant-side">
+        <section class="participant-comments crm-surface"><header><MessageSquare :size="18" /><div><h3>Комментарии</h3><p>Рабочая история участника</p></div></header><div class="participant-comments__list"><p v-if="!data.comments.length" class="participant-empty">Комментариев пока нет.</p><article v-for="entry in data.comments" :key="entry.id"><strong>{{ entry.actorName }}</strong><time>{{ dateTime(entry.createdAt) }}</time><p>{{ entry.payload.body }}</p></article></div><form v-if="canWrite" @submit.prevent="addComment"><textarea v-model="comment" class="crm-input" rows="3" maxlength="3000" required aria-label="Комментарий участнику" placeholder="Добавить комментарий…" /><button class="crm-button participant-wide" type="submit" :disabled="busy || !comment.trim()"><Send :size="15" />Отправить</button></form></section>
+        <section class="participant-tasks crm-surface"><header><Clock3 :size="18" /><div><h3>Задачи</h3><p>По этому участнику</p></div></header><div class="participant-tasks__list"><p v-if="!data.tasks.length" class="participant-empty">Связанных задач пока нет.</p><NuxtLink v-for="task in data.tasks" :key="task.id" :to="`/crm/tasks?task=${task.id}`"><span class="participant-status" :data-status="task.status">{{ statusLabels[task.status] || task.status }}</span><strong>{{ task.title }}</strong><small>{{ person(task.assignedTo) }}<template v-if="task.dueDate"> · до {{ date(task.dueDate) }}</template></small></NuxtLink></div><form v-if="canWrite" class="participant-task-form" @submit.prevent="addTask"><input v-model="taskDraft.title" class="crm-input" required minlength="2" maxlength="200" aria-label="Название новой задачи" placeholder="Новая задача" /><textarea v-model="taskDraft.description" class="crm-input" rows="2" maxlength="5000" aria-label="Описание новой задачи" placeholder="Что нужно сделать" /><select v-model="taskDraft.assignedToId" class="crm-input" required aria-label="Ответственный"><option v-for="member in data.team" :key="member.id" :value="member.id">{{ person(member) }}</option></select><div><input v-model="taskDraft.dueDate" class="crm-input" type="date" aria-label="Срок" /><select v-model="taskDraft.priority" class="crm-input" aria-label="Приоритет"><option value="LOW">Низкий</option><option value="MEDIUM">Обычный</option><option value="HIGH">Высокий</option><option value="CRITICAL">Критический</option></select></div><button class="crm-button crm-button--primary participant-wide" type="submit" :disabled="busy"><Plus :size="15" />Создать задачу</button></form></section>
+      </aside>
+    </div>
+  </section>
+</template>

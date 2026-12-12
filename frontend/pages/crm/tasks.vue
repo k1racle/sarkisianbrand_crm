@@ -21,6 +21,9 @@ import {
   Trash2,
   X,
   CornerDownRight,
+  FileCheck2,
+  FileText,
+  ShieldAlert,
 } from "@lucide/vue";
 const config = useRuntimeConfig(),
   route = useRoute();
@@ -71,6 +74,9 @@ const { can } = useWorkspaceAccess();
 const writable = computed(() => can('crm.write'));
 const cardDrag = useCrmCardDrag((id, status, beforeId) => reorderTask(id, status, beforeId));
 const taskChildren = computed(() => selected.value?.children || []);
+const memoRequest = ref<any>(null);
+const selectedMemoId = computed(() => selected.value?.labels?.find((label: string) => label.startsWith('PARTNER_MEMO:'))?.slice('PARTNER_MEMO:'.length) || '');
+const isMemoTask = (task: any) => Boolean(task?.labels?.some((label: string) => label.startsWith('PARTNER_MEMO:')));
 const dirty = computed(() => !!selected.value && JSON.stringify(selected.value) !== selectedBaseline.value);
 const createDirty = computed(() => dialog.value && (JSON.stringify(draft) !== createBaseline.value || createFiles.value.length > 0));
 const cloneTask = crmTaskDraft;
@@ -82,6 +88,35 @@ function openTask(task: any) {
   selectedBaseline.value = JSON.stringify(selected.value);
   subtaskTitle.value = ''; subtaskAssignee.value = selected.value.assignedToId;
   error.value = "";
+}
+watch(selectedMemoId, async id => {
+  memoRequest.value = null;
+  if (!id || !selected.value) return;
+  try { memoRequest.value = await $fetch(`/partners/admin/workspace/memos/task/${selected.value.id}`, { baseURL: config.public.apiBase, headers: headers.value }); }
+  catch (exception) { failure(exception); }
+});
+async function printSelectedMemo() {
+  if (!selectedMemoId.value) return;
+  try {
+    const response = await fetch(`${config.public.apiBase}/partners/admin/workspace/memos/${selectedMemoId.value}/print`, { headers: headers.value });
+    if (!response.ok) throw new Error('print');
+    const html = await response.text(), popup = window.open('', '_blank');
+    if (!popup) throw new Error('popup');
+    popup.opener = null;
+    popup.document.open(); popup.document.write(html); popup.document.close(); popup.focus();
+  } catch { error.value = 'Не удалось открыть служебную записку. Разрешите всплывающие окна и повторите.'; }
+}
+async function signSelectedMemo() {
+  if (!selected.value || !selectedMemoId.value || saving.value || !memoRequest.value?.canSign || !window.confirm('Подписать служебную записку и передать отправку на склад? Будут созданы заказ и резерв товаров.')) return;
+  saving.value = true; error.value = '';
+  try {
+    await $fetch(`/partners/admin/workspace/memos/${selectedMemoId.value}/sign`, { baseURL: config.public.apiBase, headers: headers.value, method: 'POST' });
+    const fresh = await $fetch<any>(`/crm/tasks/${selected.value.id}`, { baseURL: config.public.apiBase, headers: headers.value });
+    commitTask(fresh); selected.value = cloneTask(fresh); selectedBaseline.value = JSON.stringify(fresh);
+    memoRequest.value = await $fetch(`/partners/admin/workspace/memos/task/${selected.value.id}`, { baseURL: config.public.apiBase, headers: headers.value });
+    await refreshRelated(); flash('Служебная записка подписана, отправка передана на склад');
+  } catch (exception) { failure(exception); }
+  finally { saving.value = false; }
 }
 function canDiscard() {
   return !saving.value && !attachmentBusy.value && (!(dirty.value || createDirty.value || comment.value.trim() || subtaskTitle.value.trim()) || window.confirm("Отменить несохранённые изменения и текст комментария?"));
@@ -357,7 +392,7 @@ async function patchTask(id: string, body: any) {
   return updated;
 }
 async function moveTask(id: string, status: string) {
-  if (!writable.value || !id || saving.value || tasks.value.find(item => item.id === id)?.status === status) return;
+  if (!writable.value || !id || saving.value || tasks.value.find(item => item.id === id)?.status === status || (status === 'DONE' && isMemoTask(tasks.value.find(item => item.id === id)))) return;
   if (selected.value?.id === id && !canDiscard()) return;
   saving.value = true; error.value = "";
   try {
@@ -529,7 +564,7 @@ function menu(e: MouseEvent, t: any) {
         icon: "open",
         action: () => openTask(t),
       },
-      ...(writable.value ? [{
+      ...(writable.value && !isMemoTask(t) ? [{
         label: "Отметить выполненной",
         icon: "status" as const,
         action: () => moveTask(t.id, "DONE"),
@@ -774,6 +809,10 @@ onMounted(async () => {
           <p data-v-ui-acc13851dfa0 v-if="error" class="operation-error" role="alert">{{ error }}</p>
           <p data-v-ui-acc13851dfa0 v-if="dirty" role="status">Есть несохранённые изменения</p>
           <section v-show="cardTab==='general'" id="task-general-panel" role="tabpanel" aria-labelledby="task-general-tab" class="crm-card-general crm-detail-general">
+          <section v-if="selectedMemoId" class="crm-memo-approval" aria-label="Подпись служебной записки">
+            <ShieldAlert :size="24" />
+            <div><strong>ЖЁСТКО КРИТИЧЕСКИ ВАЖНО</strong><h3>{{ memoRequest?.memoNumber || 'Служебная записка на отправку' }}</h3><p v-if="memoRequest?.status === 'SENT_TO_WAREHOUSE'">Подписана и передана на склад. Заказ и резерв созданы автоматически.</p><p v-else>Обычное завершение задачи отключено. После подписи CRM создаст заказ на 0 ₽, зарезервирует товары и передаст отправку на склад через 1С.</p><div><button type="button" class="crm-button" :disabled="saving" @click="printSelectedMemo"><FileText :size="17" />Открыть служебку</button><button v-if="memoRequest?.canSign" type="button" class="crm-button crm-button--primary" :disabled="saving || attachmentBusy" @click="signSelectedMemo"><FileCheck2 :size="17" />{{ saving ? 'Подписываем…' : 'Подписать и передать на склад' }}</button></div></div>
+          </section>
           <label class="crm-field">Воронка<select v-model="selected.pipelineId" class="crm-input" :disabled="!writable || !!selected.parentId || !!selected._count?.children"><option v-for="pipeline in pipelines" :key="pipeline.id" :value="pipeline.id">{{ pipeline.name }}</option></select><small v-if="selected.parentId || selected._count?.children">Задачи с подзадачами остаются в одной воронке.</small></label>
           <label class="crm-field" data-v-ui-acc13851dfa0>Название<input :readonly="!writable" class="crm-input" data-v-ui-acc13851dfa0 v-model="selected.title" /></label
           ><label class="crm-field" data-v-ui-acc13851dfa0
@@ -781,13 +820,13 @@ onMounted(async () => {
           </label>
           <div data-v-ui-acc13851dfa0 class="two">
             <label class="crm-field" data-v-ui-acc13851dfa0
-              >Статус<select :disabled="!writable" class="crm-input" data-v-ui-acc13851dfa0 v-model="selected.status">
+              >Статус<select :disabled="!writable || !!selectedMemoId" class="crm-input" data-v-ui-acc13851dfa0 v-model="selected.status">
                 <option data-v-ui-acc13851dfa0 v-for="c in selectedColumns" :value="c.id">
                   {{ c.label }}
                 </option>
               </select></label
             ><label class="crm-field" data-v-ui-acc13851dfa0
-              >Приоритет<select :disabled="!writable" class="crm-input" data-v-ui-acc13851dfa0 v-model="selected.priority">
+              >Приоритет<select :disabled="!writable || !!selectedMemoId" class="crm-input" data-v-ui-acc13851dfa0 v-model="selected.priority">
                 <option data-v-ui-acc13851dfa0 v-for="(l, k) in priorityLabels" :value="k">
                   {{ l }}
                 </option>
@@ -795,7 +834,7 @@ onMounted(async () => {
             >
           </div>
           <label class="crm-field" data-v-ui-acc13851dfa0
-            >Ответственный<select :disabled="!writable" class="crm-input" data-v-ui-acc13851dfa0 v-model="selected.assignedToId">
+            >Ответственный<select :disabled="!writable || !!selectedMemoId" class="crm-input" data-v-ui-acc13851dfa0 v-model="selected.assignedToId">
               <option data-v-ui-acc13851dfa0 v-for="u in team" :value="u.id">{{ person(u) }}</option>
             </select></label
           >
@@ -825,8 +864,8 @@ onMounted(async () => {
           <section v-if="cardTab==='history'" id="task-history-panel" role="tabpanel" aria-labelledby="task-history-tab"><CrmChangeHistory kind="tasks" :entity-id="selected.id" :team="team" /></section>
         </fieldset>
         <footer class="crm-detail-footer">
-          <button v-if="writable" type="button" class="crm-button crm-button--danger" :disabled="saving || attachmentBusy" @click="requestArchiveTask(selected)"><Trash2 :size="18" />В архив</button>
-          <button v-if="writable && selected.status !== 'DONE' && !taskChildren.some(task => task.status !== 'DONE')" type="button" class="crm-button" :disabled="saving || attachmentBusy" @click="completeSelected"><CheckCircle2 :size="18" />Выполнить задачу</button>
+          <button v-if="writable && (!selectedMemoId || selected.status === 'DONE')" type="button" class="crm-button crm-button--danger" :disabled="saving || attachmentBusy" @click="requestArchiveTask(selected)"><Trash2 :size="18" />В архив</button>
+          <button v-if="writable && !selectedMemoId && selected.status !== 'DONE' && !taskChildren.some(task => task.status !== 'DONE')" type="button" class="crm-button" :disabled="saving || attachmentBusy" @click="completeSelected"><CheckCircle2 :size="18" />Выполнить задачу</button>
           <button type="button" class="crm-button" :disabled="saving || attachmentBusy" @click="closeTask(true)">Отмена</button>
           <button v-if="writable" type="button" class="crm-button crm-button--primary" :disabled="saving || attachmentBusy || !dirty" @click="saveSelected">{{ saving ? 'Сохраняем…' : 'Сохранить изменения' }}</button>
         </footer>

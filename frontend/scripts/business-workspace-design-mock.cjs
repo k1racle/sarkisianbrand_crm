@@ -53,7 +53,7 @@ async function contrast(page, selector) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(require('./crm-test-browser.cjs'));
   const results = [];
   try {
     for (const width of [1440, 390, 320]) for (const dark of [false, true]) {

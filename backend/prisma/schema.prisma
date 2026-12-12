@@ -1799,6 +1799,9 @@ model PartnerParticipant {
   displayName String
   channels Json @default("[]")
   description String @default("")
+  collaborationType String?
+  birthDate DateTime? @db.Date
+  shippingAddress String @default("")
   rewardPercent Decimal? @db.Decimal(5, 2)
   payoutVerified Boolean @default(false)
   bonusDebt Int @default(0)
@@ -1816,6 +1819,8 @@ model PartnerParticipant {
   documents PartnerGeneratedDocument[]
   signings PartnerDocumentSigning[]
   giftShipments PartnerGiftShipment[]
+  contentItems PartnerContentItem[]
+  shipmentRequests PartnerShipmentRequest[]
   @@unique([userId, kind])
   @@index([kind, status, createdAt])
 }
@@ -1833,6 +1838,43 @@ model PartnerGiftShipment {
   createdAt DateTime @default(now())
   @@index([participantId, createdAt])
   @@index([createdAt])
+}
+
+model PartnerContentItem {
+  id String @id @default(uuid())
+  participantId String
+  participant PartnerParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  title String
+  dueDate DateTime @db.Date
+  status String @default("PENDING")
+  submittedAt DateTime?
+  publishedUrl String @default("")
+  movedFromDate DateTime? @db.Date
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([participantId, dueDate])
+}
+
+model PartnerShipmentRequest {
+  id String @id @default(uuid())
+  requestKey String @unique
+  participantId String
+  participant PartnerParticipant @relation(fields: [participantId], references: [id], onDelete: Restrict)
+  title String
+  memoNumber String @unique
+  payload Json
+  status String @default("PENDING_SIGNATURE")
+  approvalTaskId String @unique
+  createdById String
+  createdByName String
+  signedById String?
+  signedByName String?
+  signedAt DateTime?
+  orderId String? @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([participantId, createdAt])
+  @@index([status, createdAt])
 }
 
 model PartnerLegalProfile {

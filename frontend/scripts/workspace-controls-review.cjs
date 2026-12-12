@@ -111,13 +111,13 @@ async function main() {
         await p.setViewportSize({ width, height: 960 });
         assert.equal(await p.locator('.crm-app--compact').count(), 1, 'Returning to desktop retains the saved compact preference');
         assert.equal(await p.locator('.crm-all-sections, .crm-navigation details').count(), 0, 'Navigation has no hidden disclosures');
-        const compactChild = p.locator('.crm-nav-children a').first();
+        const compactChild = p.locator('.crm-nav-children a:visible').first();
         assert.ok(await compactChild.isVisible(), 'Compact navigation retains child links');
         await compactChild.focus();
         assert.equal(await compactChild.evaluate(e => document.activeElement === e), true, 'Compact child links remain keyboard accessible');
         await p.getByRole('button', { name: 'Развернуть меню CRM', exact: true }).click();
         assert.equal(await p.locator('.crm-app--compact').count(), 0);
-        assert.ok(await p.locator('.crm-nav-children a').first().isVisible(), 'Expanded navigation retains the same child links');
+        assert.ok(await p.locator('.crm-nav-children a:visible').first().isVisible(), 'Expanded navigation retains the same child links');
       }
       if (width < 1024) await p.getByRole('button', { name: 'Открыть разделы CRM', exact: true }).click();
       await p.locator('.crm-sidebar-profile').click();

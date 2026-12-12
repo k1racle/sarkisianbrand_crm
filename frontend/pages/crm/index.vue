@@ -35,7 +35,10 @@ const money = (value: unknown) => new Intl.NumberFormat('ru-RU', { style: 'curre
 const person = (user: any) => [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'Не назначен';
 const validDate = (value?: string) => { const date = value ? new Date(value) : null; return date && Number.isFinite(date.getTime()) ? date : null; };
 const isLate = (task: any) => task.status === 'OVERDUE' || Boolean(validDate(task.dueDate) && validDate(task.dueDate)!.getTime() < now.value.getTime());
-const activeTasks = computed(() => tasks.value.filter(task => !['DONE', 'CANCELLED'].includes(task.status)));
+const activeTasks = computed(() => tasks.value.filter(task => {
+  const userId = session.user.value?.id;
+  return !['DONE', 'CANCELLED'].includes(task.status) && Boolean(userId) && (task.assignedToId === userId || (task.participants || []).some((participant: any) => (participant.userId || participant.user?.id) === userId));
+}));
 const overdueCount = computed(() => activeTasks.value.filter(isLate).length);
 const dueTodayCount = computed(() => activeTasks.value.filter(task => { const date = validDate(task.dueDate); return date && calendarDay(date) === today.value; }).length);
 const invitationMeetings = computed(() => meetings.value.filter(meeting => meeting.canRespond && !['ACCEPTED', 'DECLINED'].includes(meeting.myResponse || '')));

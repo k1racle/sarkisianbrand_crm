@@ -10,7 +10,8 @@ import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { PartnerDocumentsService } from './partner-documents.service';
 import { PartnerAdminGenerateDto, PartnerDocumentSettingsDto, PartnerDocumentTemplateDto, PartnerGenerateDocumentsDto, PartnerLegalEntityDto, PartnerLegalProfileDto, PartnerDocumentSignRequestDto, PartnerDocumentVerifyDto } from './partner-documents.dto';
 import { PartnerGiftsService } from './partner-gifts.service';
-import { CreatePartnerGiftDto } from './partner-gifts.dto';
+import { PartnerWorkspaceService } from './partner-workspace.service';
+import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerMemoCreateDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
 
 const partnerWriteRoles = ['ADMIN', 'SUPERVISOR'];
 
@@ -24,7 +25,7 @@ export class PartnerLinkController {
 @Controller('partners')
 @UseGuards(JwtAuthGuard)
 export class PartnersController {
- constructor(private readonly service:PartnersService,private readonly docs:PartnerDocumentsService){}
+ constructor(private readonly service:PartnersService,private readonly docs:PartnerDocumentsService,private readonly workspaceService:PartnerWorkspaceService){}
  @Get('me/:kind') me(@Req() req:any,@Param('kind') kind:string){return this.service.me(req.user.sub,kind);}
  @Get('documents/:kind') documents(@Req() req:any,@Param('kind') kind:string){return this.docs.workspace(req.user.sub,kind);}
  @Patch('legal-profile') legalProfile(@Req() req:any,@Body() dto:PartnerLegalProfileDto){return this.docs.saveProfile(req.user.sub,dto);}
@@ -35,6 +36,7 @@ export class PartnersController {
  @Post('join') join(@Req() req:any,@Body() dto:PartnerJoinDto){return this.service.join(req.user.sub,dto);}
  @Post('payouts') payout(@Req() req:any,@Body() dto:PartnerPayoutRequestDto){return this.service.requestPayout(req.user.sub,dto);}
  @Post('payouts/:id/cancel') cancel(@Req() req:any,@Param('id') id:string){return this.service.cancelPayout(req.user.sub,id);}
+ @Post('content/:id/submit') submitContent(@Req() req:any,@Param('id') id:string){return this.workspaceService.submitContent(req.user.sub,id);}
 }
 
 @Controller('partners/admin/legal-entities')
@@ -67,7 +69,24 @@ export class PartnerDocumentAdminController {
 export class PartnerGiftsAdminController {
  constructor(private readonly gifts:PartnerGiftsService){}
  @Get() @Permissions('partners.read') workspace(){return this.gifts.workspace();}
- @Post() @Roles(...partnerWriteRoles) @Permissions('partners.write') create(@Req() req:any,@Body() dto:CreatePartnerGiftDto){return this.gifts.create(req.user.sub,dto);}
+}
+
+@Controller('partners/admin/workspace')
+@UseGuards(JwtAuthGuard,RolesGuard)
+@Roles('ADMIN','SUPERVISOR','MANAGER_SALES','EXECUTIVE')
+export class PartnerParticipantWorkspaceController {
+ constructor(private readonly workspace:PartnerWorkspaceService){}
+ @Get('participants/:id') @Permissions('partners.read') detail(@Param('id') id:string){return this.workspace.detail(id);}
+ @Patch('participants/:id') @Roles(...partnerWriteRoles) @Permissions('partners.write') profile(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerWorkspaceProfileDto){return this.workspace.updateProfile(req.user.sub,id,dto);}
+ @Post('participants/:id/content') @Roles(...partnerWriteRoles) @Permissions('partners.write') content(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerContentCreateDto){return this.workspace.createContent(req.user.sub,id,dto);}
+ @Patch('content/:id') @Roles(...partnerWriteRoles) @Permissions('partners.write') updateContent(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerContentUpdateDto){return this.workspace.updateContent(req.user.sub,id,dto);}
+ @Post('participants/:id/comments') @Roles(...partnerWriteRoles) @Permissions('partners.write') comment(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerCommentDto){return this.workspace.comment(req.user.sub,id,dto);}
+ @Post('participants/:id/tasks') @Roles(...partnerWriteRoles) @Permissions('partners.write') task(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerCardTaskDto){return this.workspace.createTask(req.user.sub,id,dto);}
+ @Post('participants/:id/memos') @Roles(...partnerWriteRoles) @Permissions('partners.write') memo(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerMemoCreateDto){return this.workspace.createMemo(req.user.sub,id,dto);}
+ @Post('participants/:id/closing-documents') @Roles(...partnerWriteRoles) @Permissions('partners.write') closing(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerClosingDocumentDto){return this.workspace.createClosingDocument(req.user.sub,id,dto);}
+ @Get('memos/task/:taskId') @Permissions('partners.read') memoByTask(@Req() req:any,@Param('taskId') taskId:string){return this.workspace.memoByTask(req.user.sub,taskId);}
+ @Post('memos/:id/sign') @Permissions('partners.read') sign(@Req() req:any,@Param('id') id:string){return this.workspace.signMemo(req.user.sub,id);}
+ @Get('memos/:id/print') @Permissions('partners.read') async print(@Param('id') id:string,@Res() res:Response){res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');res.send(await this.workspace.printMemo(id));}
 }
 
 @Controller('partners/admin')
