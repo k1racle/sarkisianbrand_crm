@@ -9,7 +9,7 @@ export default defineNuxtConfig({
     { dir: fileURLToPath(new URL('./node_modules/pdfjs-dist/cmaps/', import.meta.url)), baseURL: '/crm/pdf/cmaps' },
     { dir: fileURLToPath(new URL('./node_modules/pdfjs-dist/standard_fonts/', import.meta.url)), baseURL: '/crm/pdf/fonts' },
   ] },
-  devtools: { enabled: true },
+  devtools: { enabled: false },
   experimental: { appManifest: false, defaults: { useAsyncData: { deep: true } } },
   css: ['~/assets/css/foundation.css', '~/assets/css/site.css', '~/assets/css/site-courses.css', '~/assets/css/admin.css', '~/assets/css/course-quiz.css'],
   components: [{ path: '~/components', pathPrefix: false }],

@@ -15,11 +15,11 @@ const navigationCollapsed = useCookie<boolean>('sarkisian-crm-navigation-collaps
 const searchOpen = ref(false);
 const query = ref('');
 const orderDestination = computed(() => items.value.find(item => item.id === 'b2b-orders') || items.value.find(item => item.id === 'web-orders'));
-const primaryNavigation = computed(() => ['crm-dashboard', 'customers', 'pipeline', orderDestination.value?.id, 'tasks', 'crm-meetings', 'courses']
+const primaryNavigation = computed(() => ['crm-dashboard', 'customers', 'pipeline', 'tasks', 'crm-meetings']
   .flatMap(id => items.value.filter(item => item.id === id)));
 const primaryName: Record<string, string> = { 'crm-dashboard': 'Мой день', customers: 'Клиенты', pipeline: 'Сделки', 'b2b-orders': 'Заказы', 'web-orders': 'Заказы', tasks: 'Задачи', 'crm-meetings': 'Календарь', courses: 'Обучение' };
 const favoriteShortcuts = computed(() => favorites.value.filter(favorite => !primaryNavigation.value.some(item => item.id === favorite.id)));
-const shortcutItems = computed(() => favoriteShortcuts.value.length ? favoriteShortcuts.value : favorites.value.length ? [] : ['order-fulfillment', 'partner-documents-settings', 'leadership'].flatMap(id => items.value.filter(item => item.id === id)));
+const shortcutItems = computed(() => favoriteShortcuts.value);
 const remainingGroups = computed(() => {
   const pinned = new Set([...primaryNavigation.value, ...shortcutItems.value].map(item => item.id));
   return groups.value.map(group => ({
@@ -31,6 +31,15 @@ const remainingGroups = computed(() => {
     }),
   })).filter(group => group.entries.length);
 });
+const expandedGroups = ref<string[]>([]);
+watch(() => active.value?.group, group => {
+  if (group && group !== 'Мой день' && !expandedGroups.value.includes(group)) expandedGroups.value.push(group);
+}, { immediate: true });
+function toggleGroup(label: string) {
+  expandedGroups.value = expandedGroups.value.includes(label)
+    ? expandedGroups.value.filter(item => item !== label)
+    : [...expandedGroups.value, label];
+}
 const initials = computed(() => [user.value?.firstName?.[0], user.value?.lastName?.[0]].filter(Boolean).join('').toLocaleUpperCase('ru-RU') || user.value?.email?.[0]?.toLocaleUpperCase('ru-RU') || 'Я');
 const { panel: menuPanel, keyboard: menuKeys } = useCatalogDialog(computed(() => menuOpen.value), () => { menuOpen.value = false; });
 const { panel: searchPanel, keyboard: searchKeys } = useCatalogDialog(computed(() => searchOpen.value), () => { searchOpen.value = false; });
@@ -130,8 +139,9 @@ onBeforeUnmount(() => { recordsVersion++; if (recordsTimer) clearTimeout(records
         </section>
         <section v-if="shortcutItems.length" class="crm-shortcuts"><h2><Star v-if="favorites.length" :size="14" />{{ favorites.length ? 'Избранное' : 'Быстрый доступ' }}</h2><NuxtLink v-for="item in shortcutItems" :key="item.id" :to="item.to" :title="item.label" :aria-current="active?.id === item.id ? 'page' : undefined" @click="menuOpen = false"><WorkspaceSectionIcon :name="item.icon" :size="18" /><span>{{ item.label }}</span></NuxtLink></section>
         <div class="crm-workspace-navigation">
-          <section v-for="group in remainingGroups" :key="group.label" :aria-label="group.label">
-            <h2>{{ group.label }}</h2>
+          <section v-for="(group, groupIndex) in remainingGroups" :key="group.label" :aria-label="group.label" :data-expanded="expandedGroups.includes(group.label)">
+            <h2><button class="crm-button crm-nav-group-toggle" type="button" :aria-expanded="expandedGroups.includes(group.label)" :aria-controls="`crm-nav-group-${groupIndex}`" @click="toggleGroup(group.label)"><span>{{ group.label }}</span><ChevronRight :size="16" :class="{ 'is-expanded': expandedGroups.includes(group.label) }" /></button></h2>
+            <div v-show="expandedGroups.includes(group.label)" :id="`crm-nav-group-${groupIndex}`" class="crm-nav-group-items">
             <template v-for="entry in group.entries" :key="entry.id">
               <NuxtLink v-if="entry.item" :to="entry.item.to" :title="entry.label" :aria-current="active?.id === entry.item.id ? 'page' : undefined" @click="menuOpen = false"><WorkspaceSectionIcon :name="entry.icon" :size="20" /><span>{{ entry.label }}</span></NuxtLink>
               <div v-else class="crm-nav-module" :data-module="entry.id" :data-active="active?.parent === entry.id || undefined">
@@ -139,6 +149,7 @@ onBeforeUnmount(() => { recordsVersion++; if (recordsTimer) clearTimeout(records
                 <div class="crm-nav-children"><NuxtLink v-for="item in entry.children" :key="item.id" :to="item.to" :title="item.label" :aria-current="active?.id === item.id ? 'page' : undefined" @click="menuOpen = false"><WorkspaceSectionIcon :name="item.icon" :size="18" /><span>{{ item.label }}</span></NuxtLink></div>
               </div>
             </template>
+            </div>
           </section>
         </div>
         <p v-if="!items.length" class="crm-menu-empty">Для вашей роли пока нет доступных разделов CRM.</p>

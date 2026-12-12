@@ -9,20 +9,21 @@
   @media(max-width:1023px) {html[data-crm-ui] .crm-sidebar-tools {display:block!important;padding:8px 12px!important;}html[data-crm-ui] .crm-sidebar-tools .crm-install-button {width:100%!important;justify-content:flex-start!important;}}
   html[data-crm-ui] {
     color-scheme:light !important;
-    --crm-ink:#25272b!important; --crm-muted:#5c6470!important; --crm-line:#e2e5e9!important;
-    --crm-bg:#fff!important; --crm-surface:#fff!important; --crm-tint:#f1f3f5!important;
-    --crm-nav:#f7f8fa !important; --crm-selected:#e7e9ed !important;
-    --crm-accent:#4f46e5!important; --crm-accent-hover:#4338ca!important; --crm-accent-ink:#4338ca!important;
-    --crm-accent-soft:#eef2ff !important; --crm-on-accent:#fff!important;
-    --crm-success:#226448!important; --crm-success-bg:#eaf5ef!important;
-    --crm-warning:#805816!important; --crm-warning-bg:#fff3da!important;
-    --crm-danger:#a63939!important; --crm-danger-bg:#fceded!important;
-    --crm-hover-bg:var(--crm-tint)!important; --crm-hover-border:#aeb5c0!important;
+    --crm-ink:oklch(0.255 0.025 240)!important; --crm-muted:oklch(0.46 0.022 235)!important; --crm-line:oklch(0.875 0.012 230)!important;
+    --crm-bg:oklch(0.965 0.006 230)!important; --crm-surface:oklch(0.992 0.003 230)!important; --crm-tint:oklch(0.95 0.012 225)!important;
+    --crm-nav:oklch(0.985 0.004 230) !important; --crm-selected:oklch(0.935 0.016 225) !important;
+    --crm-accent:oklch(0.51 0.105 222)!important; --crm-accent-hover:oklch(0.43 0.095 222)!important; --crm-accent-ink:oklch(0.43 0.095 222)!important;
+    --crm-accent-soft:oklch(0.92 0.035 218) !important; --crm-on-accent:oklch(0.99 0.002 220)!important;
+    --crm-success:oklch(0.47 0.12 157)!important; --crm-success-bg:oklch(0.93 0.035 157)!important;
+    --crm-warning:oklch(0.5 0.12 65)!important; --crm-warning-bg:oklch(0.94 0.04 75)!important;
+    --crm-danger:oklch(0.51 0.17 15)!important; --crm-danger-bg:oklch(0.94 0.03 15)!important;
+    --crm-hover-bg:var(--crm-tint)!important; --crm-hover-border:oklch(0.7 0.035 225)!important;
+    --crm-shadow:0 5px 18px oklch(0.25 0.02 230 / 5%);
     --crm-background-image:none!important; --crm-background-veil:transparent!important;
-    --crm-type-page:28px!important; --crm-type-heading:18px!important; --crm-type-metric:24px!important;
+    --crm-type-page:29px!important; --crm-type-heading:18px!important; --crm-type-metric:25px!important;
     --crm-type-body:14px!important; --crm-type-caption:12px!important; --crm-type-input:14px!important;
-    --crm-radius-card:8px!important; --crm-radius-control:8px!important;
-    --brand-font-body:Montserrat,Arial,sans-serif!important;
+    --crm-radius-card:12px!important; --crm-radius-control:9px!important;
+    --brand-font-body:'Manrope Variable',sans-serif!important; --brand-font-ui:'Manrope Variable',sans-serif!important;
     --brand-graphite:var(--crm-ink)!important; --brand-muted:var(--crm-muted)!important;
     --brand-gray:var(--crm-line)!important; --brand-bg:var(--crm-bg)!important; --brand-soft:var(--crm-tint)!important;
     --brand-gray-soft:var(--crm-selected)!important;
@@ -31,15 +32,16 @@
   }
   html[data-crm-ui][data-crm-theme="dark"] {
     color-scheme:dark !important;
-    --crm-ink:#f0f2f5!important; --crm-muted:#adb5c1!important; --crm-line:#3c424c!important;
-    --crm-bg:#23262b!important; --crm-surface:#23262b!important; --crm-tint:#2c3037!important;
-    --crm-nav:#1d2025 !important; --crm-selected:#373d47 !important;
-    --crm-accent:#a5b4fc!important; --crm-accent-hover:#c7d2fe!important; --crm-accent-ink:#c7d2fe!important;
-    --crm-accent-soft:#303554 !important; --crm-on-accent:#1e1b4b!important;
-    --crm-success:#92d6b3!important; --crm-success-bg:#233c31!important;
-    --crm-warning:#efcf8a!important; --crm-warning-bg:#403725!important;
-    --crm-danger:#f2a5a5!important; --crm-danger-bg:#452e30!important;
-    --crm-hover-border:#7b8697!important;
+    --crm-ink:oklch(0.93 0.009 220)!important; --crm-muted:oklch(0.73 0.016 225)!important; --crm-line:oklch(0.34 0.02 235)!important;
+    --crm-bg:oklch(0.175 0.014 235)!important; --crm-surface:oklch(0.215 0.017 235)!important; --crm-tint:oklch(0.255 0.02 235)!important;
+    --crm-nav:oklch(0.15 0.014 235) !important; --crm-selected:oklch(0.3 0.025 225) !important;
+    --crm-accent:oklch(0.79 0.12 166)!important; --crm-accent-hover:oklch(0.85 0.11 166)!important; --crm-accent-ink:oklch(0.79 0.12 166)!important;
+    --crm-accent-soft:oklch(0.3 0.045 172) !important; --crm-on-accent:oklch(0.19 0.025 180)!important;
+    --crm-success:oklch(0.8 0.13 157)!important; --crm-success-bg:oklch(0.3 0.055 157)!important;
+    --crm-warning:oklch(0.82 0.13 75)!important; --crm-warning-bg:oklch(0.31 0.05 65)!important;
+    --crm-danger:oklch(0.74 0.15 18)!important; --crm-danger-bg:oklch(0.32 0.065 18)!important;
+    --crm-hover-border:oklch(0.55 0.025 225)!important;
+    --crm-shadow:0 8px 24px oklch(0.08 0.01 235 / 22%);
   }
   html[data-crm-ui] body {background:var(--crm-bg)!important;background-image:none!important;color:var(--crm-ink) !important;}
   html[data-crm-ui] :is(.crm-app,.crm-app-login,.admin-dialog,.profile-drawer,.platform-chat,.workspace-context,.crm-search-dialog,.crm-install-dialog,.crm-notifications-panel) {

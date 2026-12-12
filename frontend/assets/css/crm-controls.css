@@ -7,8 +7,8 @@
   --crm-control-y:10px!important;
   --crm-control-font:var(--crm-type-body)!important;
   --crm-control-weight:500!important;
-  --crm-control-radius:12px!important;
-  --crm-field-radius:12px!important;
+  --crm-control-radius:9px!important;
+  --crm-field-radius:9px!important;
   --crm-control-padding:16px!important;
   --crm-label-font:var(--crm-type-body)!important;
   --crm-on-danger:#fff!important;

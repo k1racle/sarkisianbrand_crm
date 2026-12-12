@@ -81,6 +81,7 @@
     "smoke:crm-order-workspace": "node scripts/crm-order-workspace-mock.cjs"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
     "@lucide/vue": "^1.46.0",
     "@wxperia/liquid-glass-vue": "^1.0.9",
     "livekit-client": "2.23.0",

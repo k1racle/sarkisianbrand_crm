@@ -3,6 +3,7 @@
  * never inside Vue components. Dynamic business colors/progress remain bindings.
  */
 @layer crm-liquid-glass, crm-workspace, heading-typography, business-theme, crm-theme, crm-elements;
+@import "@fontsource-variable/manrope";
 @import "./crm-workspace.css";
 @import "./crm-controls.css";
 @import "./crm-density.css";
@@ -59,4 +60,4 @@
 @import "./contact-inbox.css";
 @import "./crm-course-management.css";
 @import "./crm-course-students.css";
-@import "./crm-liquid-glass.css";
+@import "./crm-atlas.css";

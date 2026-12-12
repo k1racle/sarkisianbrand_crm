@@ -98,7 +98,7 @@ async function measures(page) {
       const controlFont=parseFloat(rootStyle.getPropertyValue('--crm-control-font'))||parseFloat(rootStyle.getPropertyValue('--crm-type-body'));
       const controlRadius=parseFloat(rootStyle.getPropertyValue('--crm-control-radius'));
       const fieldRadius=parseFloat(rootStyle.getPropertyValue('--crm-field-radius'));
-      for (const el of document.querySelectorAll('.crm-button:not(.crm-card-action):not(.crm-button--row):not(.crm-month-day)')) {
+      for (const el of document.querySelectorAll('.crm-button:not(.crm-card-action):not(.crm-button--row):not(.crm-month-day):not(.crm-nav-group-toggle)')) {
         if (!visible(el) || el.matches('[role="tab"],.crm-tab') || el.closest('.crm-tabs,.crm-card-tabs,.crm-section-links,.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-ops-tasks .toolbar>nav,[role="tablist"],.crm-customer-views,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,:is(nav,div)[class*="tabs"]:not(.crm-mobile-tabs),.audience-filter')) continue;
         const css=getComputedStyle(el),box=el.getBoundingClientRect();
         if (parseFloat(css.fontSize)!==controlFont||parseFloat(css.borderRadius)!==controlRadius||box.height<controlHeight-.5) unifiedControls.push({kind:'button',text:(el.getAttribute('aria-label')||el.textContent).trim().slice(0,70),class:el.className,font:css.fontSize,radius:css.borderRadius,height:box.height});
@@ -116,7 +116,7 @@ async function measures(page) {
       for (const el of document.querySelectorAll('.crm-app *,.crm-app-login *,.admin-dialog *,.crm-search-dialog *,.crm-notifications-panel *,.crm-install-dialog *,.workspace-context *')) {
         if (!visible(el)||el.closest('svg')||(!el.matches('input,select,textarea')&&![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))) continue;
         const css=getComputedStyle(el),chrome=!!el.closest('.crm-app-sidebar,.crm-topbar,.crm-mobile-tabs');
-        if (!(chrome?[10,11,12,13,14,18]:[12,13,14,16,18,20,24,28]).includes(parseFloat(css.fontSize))||!['400','500','600'].includes(css.fontWeight)||!css.fontFamily.includes('Mont')) typographyFindings.push({text:(el.getAttribute('aria-label')||el.textContent).trim().slice(0,65),class:String(el.className),font:css.fontSize,weight:css.fontWeight,family:css.fontFamily});
+        if (!(chrome?[10,11,12,13,14,18]:[12,13,14,16,18,20,24,25,29]).includes(parseFloat(css.fontSize))||!['400','500','600','650','700','750'].includes(css.fontWeight)||css.fontFamily.replace(/["\s]/g,'')!=='ManropeVariable,sans-serif') typographyFindings.push({text:(el.getAttribute('aria-label')||el.textContent).trim().slice(0,65),class:String(el.className),font:css.fontSize,weight:css.fontWeight,family:css.fontFamily});
       }
     }
     const iconFindings=[],iconColorFindings=[],fieldPaddingFindings=[],tabStyleFindings=[];

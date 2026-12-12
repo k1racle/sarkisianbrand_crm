@@ -14,22 +14,22 @@ const all = itemsFor();
 const checks = [];
 function check(name, run) { run(); checks.push(name); }
 check('approved-groups-including-training-and-finance', () => {
-  assert.deepEqual(plain(h.crmNavigationGroups(all).map(g => g.label)), ['Мой день', 'Клиенты и продажи', 'Заказы и исполнение', 'Финансы', 'Команда', 'Обучение', 'Маркетинг и партнёры', 'Поддержка', 'Аналитика', 'Настройки CRM']);
+  assert.deepEqual(plain(h.crmNavigationGroups(all).map(g => g.label)), ['Мой день', 'Продажи', 'Команда', 'Контент и обучение', 'Партнёры и маркетинг', 'Сервис и аналитика', 'Система']);
   assert.deepEqual(plain(all.map(item=>item.id).sort()),plain(h.CRM_DESTINATIONS.map(item=>item.id).sort()));
   assert.equal(new Set(all.map(i => i.id)).size, all.length);
   assert.equal(new Set(all.map(i => i.to)).size, all.length);
 });
 check('learning-destinations-have-own-group-and-proper-permissions', () => {
-  const learning = h.crmNavigationGroups(all).find(group => group.label === 'Обучение');
+  const learning = h.crmNavigationGroups(all).find(group => group.label === 'Контент и обучение');
   assert.deepEqual(plain(learning.entries.map(entry => [entry.label, entry.item.to])), [
     ['Курсы','/crm/courses'], ['Ученики','/crm/course-students'], ['Настройки','/crm/course-settings'], ['Онлайн-трансляции','/crm/course-live'],
   ]);
-  assert.ok(!h.crmNavigationGroups(all).find(group => group.label === 'Маркетинг и партнёры').entries.some(entry => entry.id === 'courses'));
-  for (const id of ['courses','course-students','course-settings','course-live']) assert.equal(all.find(item => item.id === id).group, 'Обучение');
+  assert.ok(!h.crmNavigationGroups(all).find(group => group.label === 'Партнёры и маркетинг').entries.some(entry => entry.id === 'courses'));
+  for (const id of ['courses','course-students','course-settings','course-live']) assert.equal(all.find(item => item.id === id).group, 'Контент и обучение');
   for (const role of ['ADMIN','SUPERVISOR','CONTENT_MANAGER']) assert.ok(itemsFor(role, key => key === 'lms.read').some(item => item.id === 'course-students'));
   assert.ok(!itemsFor('ADMIN', key => key === 'lms.read').some(item => item.id === 'course-live'));
   assert.ok(itemsFor('ADMIN', key => ['lms.read','lms.write'].includes(key)).some(item => item.id === 'course-live'));
-  assert.ok(!itemsFor('MANAGER_SALES').some(item => item.group === 'Обучение'));
+  assert.ok(!itemsFor('MANAGER_SALES').some(item => item.group === 'Контент и обучение'));
   assert.ok(h.searchCrmNavigation(all,'обучение ученики').some(item => item.id === 'course-students'));
   assert.ok(h.searchCrmNavigation(all,'обучение эфир').some(item => item.id === 'course-live'));
 });
@@ -45,15 +45,15 @@ check('each-primary-leaf-exactly-once-and-no-empty-folders', () => {
 check('program-settings-are-inside-programs-not-top-level', () => {
   for (const [id, parent] of [['loyalty-settings', 'loyalty'], ['referral-settings', 'referrals'], ['bloggers-settings', 'bloggers']]) {
     const item = all.find(i => i.id === id);
-    assert.equal(item.parent, parent); assert.equal(item.group, 'Маркетинг и партнёры');
+    assert.equal(item.parent, parent); assert.equal(item.group, 'Партнёры и маркетинг');
   }
-  assert.equal(all.find(i => i.id === 'channel-integrations').group, 'Настройки CRM');
-  assert.equal(all.find(i => i.id === 'channel-orders').group, 'Заказы и исполнение');
+  assert.equal(all.find(i => i.id === 'channel-integrations').group, 'Система');
+  assert.equal(all.find(i => i.id === 'channel-orders').group, 'Продажи');
 });
 check('finance-is-permission-gated-and-searchable',()=>{
-  assert.equal(all.find(item=>item.id==='payment-calendar').group,'Финансы');
+  assert.equal(all.find(item=>item.id==='payment-calendar').group,'Продажи');
   assert.ok(h.searchCrmNavigation(all,'сервер подписка').some(item=>item.id==='payment-calendar'));
-  assert.ok(!h.crmNavigationGroups(itemsFor('ADMIN',p=>p!=='payment_calendar.read')).some(group=>group.label==='Финансы'));
+  assert.ok(!h.crmNavigationGroups(itemsFor('ADMIN',p=>p!=='payment_calendar.read')).some(group=>group.entries.some(entry=>entry.item?.id==='payment-calendar')));
 });
 check('inventory-needs-stock-and-order-read-permissions',()=>{
   for(const role of ['ADMIN','WAREHOUSE','MANAGER_B2B','MANAGER_SALES','MARKETPLACE_MANAGER','EXECUTIVE','SUPERVISOR']) assert.ok(itemsFor(role).some(item=>item.id==='inventory'));
@@ -105,12 +105,14 @@ for (const file of ['components/crm/CrmShell.vue','components/crm/CrmSavedViews.
   const template = compileTemplate({ source:sfc.descriptor.template.content, filename:file, id:'crm-nav-contract', compilerOptions:{ bindingMetadata:script.bindings } });
   assert.deepEqual(template.errors, []);
 });
-check('shared-dialog-recipes-and-shell-without-disclosures', () => {
+check('shared-dialog-recipes-and-keyboard-group-disclosures', () => {
   postcss.parse(read('assets/css/crm-shell.css'));
+  postcss.parse(read('assets/css/crm-atlas.css'));
   assert.ok(read('composables/useCatalogDialog.ts').includes('a[href],summary,'));
   const shell = read('components/crm/CrmShell.vue');
-  assert.ok(!shell.includes('<details') && !shell.includes('crm-all-sections'), 'All permitted navigation is visible without disclosure');
+  assert.ok(!shell.includes('<details') && !shell.includes('crm-all-sections'), 'Native keyboard disclosure remains available');
+  assert.ok(/class="[^"]*\bcrm-nav-group-toggle\b[^"]*"/.test(shell) && shell.includes(':aria-expanded=') && shell.includes(':aria-controls='), 'Every group has an accessible disclosure button');
   assert.ok(shell.includes('class="crm-workspace-navigation"') && shell.includes(':title="item.label"'));
   assert.ok(!parse(read('components/crm/CrmSectionNavigation.vue')).descriptor.styles.length);
 });
-console.log(`CRM navigation contract PASS: ${checks.length} checks, 10 groups, ${all.length} destinations, roles/DENY, legacy fallback, program search, SFC/CSS compile.`);
+console.log(`CRM navigation contract PASS: ${checks.length} checks, 6 workspace sections, ${all.length} destinations, roles/DENY, legacy fallback, program search, SFC/CSS compile.`);

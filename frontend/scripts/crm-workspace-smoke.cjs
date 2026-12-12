@@ -34,14 +34,17 @@ async function assertTypography(page) {
     const style=getComputedStyle(el), input=el.matches('input,select,textarea');
     const chrome=!!el.closest('.crm-app-sidebar,.crm-topbar,.crm-mobile-tabs');
     const family=style.fontFamily.replace(/["\s]/g,'');
-    const sizes=chrome?[10,11,12,13,14,18]:[12,13,14,16,18,20,24,28];
-    return sizes.includes(parseFloat(style.fontSize)) && ['400','500','600'].includes(style.fontWeight) && family==='Montserrat,Arial,sans-serif' ? [] : [{tag:el.tagName,cls:el.className,text:el.textContent.trim().slice(0,40),size:style.fontSize,weight:style.fontWeight,family}];
+    const sizes=chrome?[10,11,12,13,14,18]:[12,13,14,16,18,20,24,25,29];
+    return sizes.includes(parseFloat(style.fontSize)) && ['400','500','600','650','700','750'].includes(style.fontWeight) && family==='ManropeVariable,sans-serif' ? [] : [{tag:el.tagName,cls:el.className,text:el.textContent.trim().slice(0,40),size:style.fontSize,weight:style.fontWeight,family}];
   }));
   assert.deepEqual(findings,[], 'CRM uses only approved text sizes and weights');
 }
+async function tokenColor(page, token) {
+  return page.evaluate(name=>{const probe=document.createElement('span');probe.style.color=`var(${name})`;probe.style.display='none';document.body.append(probe);const color=getComputedStyle(probe).color;probe.remove();return color;},token);
+}
 async function assertMenuSurface(page,theme='light') {
   const sidebar=page.locator('.crm-app-sidebar');
-  assert.equal(await sidebar.evaluate(el=>getComputedStyle(el).backgroundColor),theme==='dark'?'rgb(29, 32, 37)':'rgb(247, 248, 250)');
+  assert.equal(await sidebar.evaluate(el=>getComputedStyle(el).backgroundColor),await tokenColor(page,'--crm-nav'));
   const target=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--crm-control-height')));
   for(const height of await page.locator('.crm-navigation a:visible').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().height)))assert.ok(height>=target-.5,'Navigation follows the current density; touch targets remain44px');
   await assertTypography(page);
@@ -69,15 +72,15 @@ async function main() {
         assert.equal(await p.locator('.crm-frame h1').evaluate(el=>getComputedStyle(el).fontSize),await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--crm-type-page').trim()));
         await assertWidth(p);await assertTypography(p);
         const primary=p.locator('.crm-day-head .crm-button--primary').first();
-        assert.equal(await primary.evaluate(el=>getComputedStyle(el).fontSize),'13px');
-        assert.equal(await primary.evaluate(el=>getComputedStyle(el).color),theme==='dark'?'rgb(30, 27, 75)':'rgb(255, 255, 255)');
+        assert.equal(await primary.evaluate(el=>getComputedStyle(el).fontSize),await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--crm-type-body').trim()));
+        assert.equal(await primary.evaluate(el=>getComputedStyle(el).color),await tokenColor(p,'--crm-on-accent'));
         await primary.hover();
-        assert.equal(await primary.evaluate(el=>getComputedStyle(el).color),theme==='dark'?'rgb(30, 27, 75)':'rgb(255, 255, 255)');
+        assert.equal(await primary.evaluate(el=>getComputedStyle(el).color),await tokenColor(p,'--crm-on-accent'));
         await p.mouse.move(0,0);
         if(width<1024){await p.getByRole('button',{name:'Открыть разделы CRM',exact:true}).click();await p.getByRole('dialog',{name:'Разделы CRM'}).waitFor();}
         await assertMenuSurface(p,theme);
         if(width<1024)await p.keyboard.press('Escape');
-        await p.keyboard.press('Control+k');await p.getByLabel('Поиск по CRM').fill('клиенты 360');
+        await p.keyboard.press('Control+k');await p.getByRole('searchbox',{name:'Поиск по CRM'}).fill('клиенты 360');
         await p.locator('.crm-search-dialog a[href="/crm/customers"]').click();await p.waitForURL('**/crm/customers');
         await p.locator('.crm-frame h1').waitFor();await assertWidth(p);await assertTypography(p);
         for(const destination of ['/crm/tasks','/crm/deals']){
@@ -125,9 +128,9 @@ async function main() {
       await page.waitForURL(url=>url.pathname==='/crm/login' && url.searchParams.get('redirect')==='/crm/deals?pipeline=test#card');
       await page.locator('.crm-login-card').waitFor();
       const installButton=page.getByRole('button',{name:'Установить CRM',exact:true});
-      assert.equal(await installButton.evaluate(el=>getComputedStyle(el).color),'rgb(67, 56, 202)','Installation is a readable secondary action');
+      assert.equal(await installButton.evaluate(el=>getComputedStyle(el).color),await tokenColor(page,'--crm-accent-ink'),'Installation is a readable secondary action');
       await installButton.hover();
-      assert.equal(await installButton.evaluate(el=>getComputedStyle(el).color),'rgb(67, 56, 202)','Install label remains readable on hover');
+      assert.equal(await installButton.evaluate(el=>getComputedStyle(el).color),await tokenColor(page,'--crm-accent-ink'),'Install label remains readable on hover');
       await assertTypography(page);
       await page.getByRole('button',{name:'Показать пароль'}).click();
       assert.equal(await page.locator('#crm-password').getAttribute('type'),'text');
