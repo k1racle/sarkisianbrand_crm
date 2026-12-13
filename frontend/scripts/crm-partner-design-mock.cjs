@@ -39,6 +39,7 @@ async function main() {
       fixtures.set('/partners/admin/documents/participants',[person]);
       fixtures.set('/partners/admin/legal-entities',[company]);
       fixtures.set('/partners/admin/BLOGGER/participants',{...base.get('/partners/admin/BLOGGER/participants'),rows:[{...person,user:{...person.user},status:'ACTIVE',payoutVerified:true,rewardPercent:7,channels:[{label:'Канал партнёра',url:'https://example.invalid/channel'}],_count:{clicks:23,attributions:8,registrations:1}}],total:1});
+      fixtures.set('/partners/admin/BLOGGER/overview',{...base.get('/partners/admin/BLOGGER/overview'),rows:[{...person,user:{...person.user},status:'ACTIVE',payoutVerified:true,rewardPercent:7,channels:[{label:'Канал партнёра',url:'https://example.invalid/channel'}],_count:{clicks:23,attributions:8,registrations:1}}],total:1,summary:{participants:1,active:1,pending:0,uniqueVisitors:23,registrations:1,pendingRegistrations:1,payoutRequests:1,totals:[{unit:'RUB',status:'APPROVED',_sum:{amount:5000}},{unit:'RUB',status:'PENDING',_sum:{amount:1200}},{unit:'BONUS',status:'APPROVED',_sum:{amount:40}},{unit:'BONUS',status:'PENDING',_sum:{amount:10}}]}});
       fixtures.set('/partners/admin/BLOGGER/rewards',{...base.get('/partners/admin/BLOGGER/rewards'),rows:[{id:'reward-design',participant:person,amount:500,unit:'RUB',status:'APPROVED',order:{orderNumber:'SB-2026-008'},readyAt:'2026-10-25T10:00:00Z'}],total:1});
       fixtures.set('/helpdesk/tickets',[ticket]);
       fixtures.set('/helpdesk/agents',[]);
@@ -66,14 +67,22 @@ async function main() {
       await f.context.addCookies([{name:'sarkisian-crm-theme',value:dark?'dark':'light',url:origin}]);
       const shot=async name=>{await presentationTop(p);await checkLayout(p,name);await p.screenshot({path:path.join(output,`${width}-${dark?'dark':'light'}-${name}.png`),fullPage:true});};
       try {
+        await p.goto(origin+'/crm/bloggers/overview',{waitUntil:'networkidle'});
+        await p.getByRole('heading',{name:'Авторы и блогеры',exact:true}).waitFor();
+        await p.locator('.partner-command-person').click();
+        await p.locator('.participant-card__grid').waitFor();
+        assert.equal(await p.locator('.participant-card__identity h2').innerText(),'Мария Александрова','New overview opens the new participant workspace');
+        await p.getByRole('button',{name:'К списку',exact:true}).click();
+        await p.locator('.partner-command-person').waitFor();
+        await shot('bloggers-overview');
         await p.goto(origin+'/crm/partners/documents',{waitUntil:'networkidle'});
         assert.equal(await p.locator('html').getAttribute('data-crm-theme'),dark?'dark':'light','Requested theme is actually applied');
         await p.getByRole('button',{name:'Открыть шаблон'}).waitFor();
         assert.equal(await p.locator('.pds-excerpt').innerText().then(x=>x.includes('{{')),false,'Template summaries use human field labels');
         const tab=p.getByRole('tab',{name:'Шаблоны',exact:true});assert.equal(await tab.getAttribute('aria-selected'),'true');
-        const activeTab=await tab.evaluate(el=>{const s=getComputedStyle(el);return{border:s.borderBottomColor,borderWidth:parseFloat(s.borderBottomWidth),color:s.color};});
-        const inactiveTab=await p.getByRole('tab',{name:'Генератор',exact:true}).evaluate(el=>{const s=getComputedStyle(el);return{border:s.borderBottomColor,color:s.color};});
-        assert.ok(activeTab.borderWidth>=2&&activeTab.border!==inactiveTab.border&&activeTab.color!==inactiveTab.color,'Active section has a visible distinct underline and text in either theme');
+        const activeTab=await tab.evaluate(el=>{const s=getComputedStyle(el);return{background:s.backgroundColor,color:s.color,radius:parseFloat(s.borderRadius)};});
+        const inactiveTab=await p.getByRole('tab',{name:'Генератор',exact:true}).evaluate(el=>{const s=getComputedStyle(el);return{background:s.backgroundColor,color:s.color};});
+        assert.ok(activeTab.radius===8&&activeTab.background!==inactiveTab.background&&activeTab.color!==inactiveTab.color,'Active section uses the shared segmented-tab surface and text in either theme');
         await shot('documents');
         await p.getByRole('button',{name:'Открыть шаблон'}).click();
         await p.getByRole('heading',{name:'Новая версия шаблона'}).waitFor();

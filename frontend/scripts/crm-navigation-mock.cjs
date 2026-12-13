@@ -69,7 +69,7 @@ async function main() {
         if (width >= 1024) {
           await page.getByRole('button', { name:'Свернуть меню CRM' }).click();
           assert.equal(await page.locator('.crm-app--compact').count(), 1);
-          assert.equal(await page.locator('.crm-workspace-navigation').isVisible(), false, 'Compact mode keeps primary links and moves the full catalogue to search');
+          assert.equal(await page.locator('.crm-workspace-navigation').isVisible(), true, 'Rail compaction retains icon access to the catalogue');
           assert.equal(await page.locator('.crm-navigation h2:visible').count(), 0, 'Compact mode hides group captions');
           assert.equal(await page.locator('.crm-primary-navigation a:visible').count(), expectedPrimary.length);
           await page.screenshot({ path:path.join(output, `menu-compact-${width}.png`) });
@@ -84,8 +84,8 @@ async function main() {
         assert.equal(await page.locator('.crm-section-links [aria-current="page"]').textContent(), 'Настройки авторов');
         const currentStyle = await page.locator('.crm-section-links [aria-current="page"]').evaluate(el => { const s = getComputedStyle(el); return { color: s.color, background: s.backgroundColor, radius: parseFloat(s.borderRadius) }; });
         const otherStyle = await page.locator('.crm-section-links a:not([aria-current="page"])').first().evaluate(el => { const s = getComputedStyle(el); return { color: s.color, background: s.backgroundColor }; });
-        assert.equal(currentStyle.radius, 0, 'Active subsection uses the shared underline rather than a competing pill');
-        assert.equal(currentStyle.background, otherStyle.background, 'Subsection rail stays transparent');
+        assert.equal(currentStyle.radius, 8, 'Active subsection uses the shared segmented-tab geometry');
+        assert.notEqual(currentStyle.background, otherStyle.background, 'Active subsection has a distinct surface');
         assert.notEqual(currentStyle.color, otherStyle.color, 'Active subsection has a distinct accessible color');
         assert.ok(await page.locator('.crm-section-links').evaluate(bar => {
           const bounds = bar.getBoundingClientRect(), item = bar.querySelector('[aria-current="page"]').getBoundingClientRect();

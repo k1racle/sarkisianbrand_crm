@@ -638,24 +638,22 @@ onMounted(async () => {
           </button>
         </div>
       </header>
-      <nav class="crm-ops-views" aria-label="Представления задач"><button v-for="item in taskSavedViews" :key="item.id" class="crm-button crm-button--quiet" :aria-pressed="taskSavedView===item.id" @click="taskSavedView=item.id">{{ item.label }}<span>{{ item.count }}</span></button></nav>
-      <CrmSavedViews :storage-key="`tasks:${user?.id || 'unknown'}`" :current="currentSavedView" @apply="applySavedView" />
       <div class="crm-task-controls">
-      <section class="crm-toolbar crm-task-pipeline-toolbar" aria-label="Воронки задач">
-        <label class="crm-field"><span class="wn-sr-only">Воронка задач</span><select aria-label="Воронка задач" class="crm-input" :value="pipelineId" :disabled="saving" @change="changePipeline"><option v-for="pipeline in pipelines" :key="pipeline.id" :value="pipeline.id">{{ pipeline.name }}{{ pipeline.department ? ` · ${pipeline.department.name}` : '' }}</option></select></label>
-        <button v-if="canManagePipelines" class="crm-button" :disabled="saving" @click="editPipeline()">Настроить статусы</button>
-        <button v-if="canManagePipelines" class="crm-button" :disabled="saving" @click="editPipeline(true)"><Plus :size="16" />Новая воронка</button>
-      </section>
-      <section data-v-ui-acc13851dfa0 class="toolbar crm-toolbar">
-        <label class="crm-input-group" data-v-ui-acc13851dfa0
-          ><Search data-v-ui-acc13851dfa0 :size="15" /><input class="crm-input" data-v-ui-acc13851dfa0
-            id="task-query"
-            aria-label="Поиск задач"
-            v-model="search"
-            placeholder="Найти задачу или сотрудника"
-        /></label>
-        <select class="crm-input crm-task-view-select" v-model="view" aria-label="Вид задач"><option value="kanban">Канбан</option><option value="gantt">Гант</option><option value="calendar">Календарь</option><option value="list">Список</option></select>
-      </section>
+        <div class="crm-task-viewbar">
+          <nav class="crm-ops-views" aria-label="Представления задач"><button v-for="item in taskSavedViews" :key="item.id" class="crm-button crm-button--quiet" :aria-pressed="taskSavedView===item.id" @click="taskSavedView=item.id">{{ item.label }}<span>{{ item.count }}</span></button></nav>
+          <CrmSavedViews :storage-key="`tasks:${user?.id || 'unknown'}`" :current="currentSavedView" @apply="applySavedView" />
+        </div>
+        <div class="crm-task-filterbar">
+          <section class="crm-toolbar crm-task-pipeline-toolbar" aria-label="Воронки задач">
+            <label class="crm-field"><span class="wn-sr-only">Воронка задач</span><select aria-label="Воронка задач" class="crm-input" :value="pipelineId" :disabled="saving" @change="changePipeline"><option v-for="pipeline in pipelines" :key="pipeline.id" :value="pipeline.id">{{ pipeline.name }}{{ pipeline.department ? ` · ${pipeline.department.name}` : '' }}</option></select></label>
+            <button v-if="canManagePipelines" class="crm-button" :disabled="saving" @click="editPipeline()">Настроить статусы</button>
+            <button v-if="canManagePipelines" class="crm-button crm-button--icon" :disabled="saving" aria-label="Новая воронка" title="Новая воронка" @click="editPipeline(true)"><Plus :size="16" /></button>
+          </section>
+          <section data-v-ui-acc13851dfa0 class="toolbar crm-toolbar">
+            <label class="crm-input-group" data-v-ui-acc13851dfa0><Search data-v-ui-acc13851dfa0 :size="15" /><input class="crm-input" data-v-ui-acc13851dfa0 id="task-query" aria-label="Поиск задач" v-model="search" placeholder="Найти задачу или сотрудника" /></label>
+            <select class="crm-input crm-task-view-select" v-model="view" aria-label="Вид задач"><option value="kanban">Канбан</option><option value="gantt">Гант</option><option value="calendar">Календарь</option><option value="list">Список</option></select>
+          </section>
+        </div>
       </div>
       <div v-if="!error" class="crm-ops-result"><span role="status">Найдено задач: {{ filtered.length }}</span><button v-if="search || taskSavedView!=='all'" class="crm-button crm-button--text" @click="resetTaskSearch">Сбросить фильтры</button></div>
       <section v-if="!error && !filtered.length" class="crm-ops-empty" aria-label="Нет подходящих задач"><ListChecks :size="28" /><h2>{{ search || taskSavedView!=='all'?'Задачи не найдены':'Запланируйте работу команды' }}</h2><p>{{ search || taskSavedView!=='all'?'Измените запрос или выберите другое представление.':'Создайте задачу, назначьте ответственного и укажите срок.' }}</p><button v-if="search || taskSavedView!=='all'" class="crm-button" @click="resetTaskSearch">Показать все задачи</button><button v-else-if="writable" class="crm-button crm-button--primary" @click="openCreate()">Создать задачу</button></section>

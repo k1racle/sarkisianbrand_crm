@@ -2,8 +2,8 @@
  * readable; employee preference never changes records, permissions or routes. */
 @layer crm-workspace {
  html[data-crm-ui] {
-  --crm-space-page:32px!important;--crm-space-section:24px!important;
-  --crm-space-row:12px!important;--crm-space-card:24px!important;
+  --crm-space-page:24px!important;--crm-space-section:20px!important;
+  --crm-space-row:10px!important;--crm-space-card:20px!important;
  }
  html[data-crm-ui] .crm-density-toggle {display:inline-flex!important;align-items:center!important;gap:7px!important;width:auto!important;padding:0 10px!important;white-space:nowrap!important;color:var(--crm-muted)!important;font-size:12px!important;}
  html[data-crm-ui] .crm-density-toggle:hover {color:var(--crm-accent-ink)!important;background:var(--crm-accent-soft)!important;}
