@@ -615,11 +615,10 @@
 
 @layer crm-liquid-glass {
   html[data-crm-ui] .crm-app-sidebar .crm-navigation-collapse {
-    background:var(--crm-accent-soft)!important;
-    border:1px solid var(--crm-accent)!important;
-    color:var(--crm-accent-ink)!important;
+    background:transparent!important;
+    border:1px solid transparent!important;
+    color:var(--crm-muted)!important;
     box-shadow:none!important;
-    font-weight:600!important;
   }
-  html[data-crm-ui] .crm-app-sidebar .crm-navigation-collapse:hover {background:var(--crm-surface)!important;}
+  html[data-crm-ui] .crm-app-sidebar .crm-navigation-collapse:hover {background:var(--crm-selected)!important;color:var(--crm-accent-ink)!important;}
 }

@@ -47,8 +47,8 @@ async function main() {
         await page.locator('.crm-primary-navigation > a').first().waitFor();
         assert.deepEqual(await page.locator('.crm-primary-navigation > a').allTextContents(), expectedPrimary);
         const learning = await openGroup(page, 'Контент и обучение', width);
-        assert.deepEqual(await learning.locator('a').allTextContents(), ['Курсы','Ученики','Настройки','Онлайн-трансляции']);
-        assert.deepEqual(await learning.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href'))), ['/crm/courses','/crm/course-students','/crm/course-settings','/crm/course-live']);
+        assert.deepEqual(await learning.locator('a').allTextContents(), ['Обучение']);
+        assert.deepEqual(await learning.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href'))), ['/crm/courses']);
         assert.deepEqual(await page.locator('.crm-workspace-navigation > section > h2').allTextContents(), expectedGroups);
         assert.equal(await page.locator('.crm-navigation a[href="/crm/buyers"]').count(), 0);
         assert.equal(await page.locator('.crm-navigation details, .crm-all-sections').count(), 0, 'Native buttons provide keyboard-accessible groups');
@@ -66,6 +66,14 @@ async function main() {
         const moduleLabel = page.locator('[data-module="bloggers"] > .crm-nav-module-label');
         const minimumLabelHeight = await page.evaluate(() => document.documentElement.dataset.crmDensity === 'compact' && innerWidth >= 1024 ? 36 : 44);
         assert.ok((await moduleLabel.boundingBox()).height >= minimumLabelHeight, 'Group header respects the selected density');
+        const collapseSections = page.getByRole('button', { name:'Свернуть разделы', exact:true });
+        const collapseBox = await collapseSections.boundingBox();
+        assert.ok(collapseBox.width <= 44 && collapseBox.height <= 44, 'Section collapse is a compact icon, not a wide banner');
+        await collapseSections.click();
+        assert.equal(await page.locator('.crm-workspace-navigation').isVisible(), false);
+        assert.equal((await f.context.cookies()).find(cookie => cookie.name === 'sarkisian-crm-navigation-collapsed')?.value, 'true');
+        await page.getByRole('button', { name:'Показать разделы', exact:true }).click();
+        assert.equal(await page.locator('.crm-workspace-navigation').isVisible(), true);
         if (width >= 1024) {
           await page.getByRole('button', { name:'Свернуть меню CRM' }).click();
           assert.equal(await page.locator('.crm-app--compact').count(), 1);
@@ -86,6 +94,10 @@ async function main() {
         assert.equal(await page.locator('.crm-breadcrumbs [aria-current="page"]').textContent(), 'Настройки авторов');
         assert.match(await page.locator('.crm-breadcrumbs').textContent(), /Партнёры и маркетинг[\s\S]*Авторы и блогеры[\s\S]*Настройки авторов/);
         assert.equal(await page.locator('.crm-section-links [aria-current="page"]').textContent(), 'Настройки авторов');
+        assert.equal(await page.locator('.crm-section-links a').last().getAttribute('href'), '/crm/bloggers/settings', 'Author settings stay last, after gifts');
+        assert.equal(await page.locator('.crm-section-links a').last().getAttribute('aria-label'), 'Настройки авторов');
+        assert.equal(await page.locator('.crm-section-links a').last().getAttribute('title'), 'Настройки авторов');
+        assert.equal(await page.locator('.crm-section-links a').last().locator('svg').count(), 1, 'Author settings use a compact gear icon');
         const currentStyle = await page.locator('.crm-section-links [aria-current="page"]').evaluate(el => { const s = getComputedStyle(el); return { color: s.color, background: s.backgroundColor, radius: parseFloat(s.borderRadius) }; });
         const otherStyle = await page.locator('.crm-section-links a:not([aria-current="page"])').first().evaluate(el => { const s = getComputedStyle(el); return { color: s.color, background: s.backgroundColor }; });
         assert.equal(currentStyle.radius, 8, 'Active subsection uses the shared segmented-tab geometry');
@@ -137,6 +149,10 @@ async function main() {
           ['/crm/loyalty/members', 'loyalty', 2],
           ['/crm/referrals/participants', 'referrals', 3],
           ['/crm/bloggers/overview', 'bloggers', 7],
+          ['/crm/courses', 'training', 4],
+          ['/crm/support/overview', 'support', 4],
+          ['/crm/reports/overview', 'reports', 3],
+          ['/crm/settings/overview', 'system', 10],
           ['/crm/settings/integrations', 'connections', 2],
         ]) {
           await page.goto(base + path, { waitUntil:'networkidle' });

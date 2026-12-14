@@ -7,10 +7,10 @@
   html[data-crm-ui] :is(.crm-app-sidebar,.crm-topbar,.crm-mobile-tabs) {border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
   html[data-crm-ui] .crm-app-sidebar {box-shadow:4px 0 18px oklch(0.25 0.02 230 / 3%);}
   html[data-crm-ui] .crm-brand {min-height:76px!important;padding-block:16px!important;border-bottom:1px solid var(--crm-line)!important;}
-  html[data-crm-ui] .crm-brand a {gap:10px!important;}
-  html[data-crm-ui] .crm-brand-mark {display:block!important;width:34px!important;height:34px!important;border-radius:50%!important;}
-  html[data-crm-ui] .crm-brand a > span {font-size:14px!important;font-weight:750!important;letter-spacing:.06em!important;}
-  html[data-crm-ui] .crm-brand small {font-size:10px!important;letter-spacing:0!important;}
+  html[data-crm-ui] .crm-brand a {gap:8px!important;}
+  html[data-crm-ui] .crm-brand-mark {display:block!important;flex:0 0 34px!important;width:34px!important;height:34px!important;border-radius:50%!important;}
+  html[data-crm-ui] .crm-brand a > span {min-width:0!important;overflow:hidden!important;font-size:14px!important;font-weight:750!important;letter-spacing:.06em!important;}
+  html[data-crm-ui] .crm-brand small {font-size:9px!important;letter-spacing:0!important;}
   html[data-crm-ui] .crm-sidebar-search {margin-bottom:16px!important;border-radius:9px!important;}
   html[data-crm-ui] .crm-navigation .crm-primary-navigation {gap:3px!important;}
   html[data-crm-ui] .crm-navigation .crm-shortcuts {margin-top:16px!important;padding-top:12px!important;}

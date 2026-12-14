@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Search, Star, WifiOff, X } from '@lucide/vue';
+import { ChevronRight, ChevronsDown, ChevronsUp, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Search, Star, WifiOff, X } from '@lucide/vue';
 const route = useRoute();
 const router = useRouter();
 const { user, token, endSession, request } = useWorkspaceSession();
@@ -153,7 +153,7 @@ onBeforeUnmount(() => { recordsVersion++; if (recordsTimer) clearTimeout(records
         </div>
         <p v-if="!items.length" class="crm-menu-empty">Для вашей роли пока нет доступных разделов CRM.</p>
       </nav>
-      <button class="crm-button crm-navigation-collapse" type="button" :aria-expanded="!navigationCollapsed" :title="navigationCollapsed ? 'Показать разделы' : 'Свернуть разделы'" @click="navigationCollapsed = !navigationCollapsed"><ChevronRight :size="18" :class="{ 'is-collapsed': navigationCollapsed }" /><span>{{ navigationCollapsed ? 'Показать разделы' : 'Свернуть разделы' }}</span></button>
+      <button class="crm-icon-button crm-navigation-collapse" type="button" :aria-label="navigationCollapsed ? 'Показать разделы' : 'Свернуть разделы'" :aria-expanded="!navigationCollapsed" :title="navigationCollapsed ? 'Показать разделы' : 'Свернуть разделы'" @click="navigationCollapsed = !navigationCollapsed"><ChevronsDown v-if="navigationCollapsed" :size="17" aria-hidden="true" /><ChevronsUp v-else :size="17" aria-hidden="true" /><span class="crm-visually-hidden">{{ navigationCollapsed ? 'Показать разделы' : 'Свернуть разделы' }}</span></button>
       <div class="crm-sidebar-tools"><CrmInstallButton /></div>
       <footer class="crm-sidebar-footer"><button class="crm-sidebar-profile" type="button" :title="fullName" @click="openProfile"><span class="crm-profile-avatar" aria-hidden="true">{{ initials }}</span><span>{{ fullName }}<small>Мой профиль</small></span></button><button class="crm-sidebar-signout" type="button" aria-label="Выйти из CRM" title="Выйти из CRM" :disabled="signingOut" @click="signOut"><LogOut :size="18" /></button></footer>
     </aside>
