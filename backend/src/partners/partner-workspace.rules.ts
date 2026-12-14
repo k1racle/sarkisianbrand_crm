@@ -17,6 +17,14 @@ export function collaborationCapabilities(type: string | null | undefined) {
   };
 }
 
+export function instagramChannel(value: string | null | undefined) {
+  const input = value?.trim() || '';
+  if (!input) return { handle: '', channels: [] as { label: string; url: string }[] };
+  const handle = input.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0];
+  if (!/^[A-Za-z0-9._]{2,100}$/.test(handle)) return null;
+  return { handle: `@${handle}`, channels: [{ label: `@${handle}`, url: `https://instagram.com/${handle}` }] };
+}
+
 export type StaffChoice = { id: string; firstName?: string | null; lastName?: string | null; email?: string | null; position?: string | null; role: string; isActive: boolean };
 
 export function staffName(user: Partial<StaffChoice> | null | undefined) {

@@ -1802,6 +1802,7 @@ model PartnerParticipant {
   collaborationType String?
   birthDate DateTime? @db.Date
   shippingAddress String @default("")
+  instagram String @default("")
   rewardPercent Decimal? @db.Decimal(5, 2)
   payoutVerified Boolean @default(false)
   bonusDebt Int @default(0)
@@ -1821,6 +1822,7 @@ model PartnerParticipant {
   giftShipments PartnerGiftShipment[]
   contentItems PartnerContentItem[]
   shipmentRequests PartnerShipmentRequest[]
+  attachments PartnerAttachment[]
   @@unique([userId, kind])
   @@index([kind, status, createdAt])
 }
@@ -1875,6 +1877,23 @@ model PartnerShipmentRequest {
   updatedAt DateTime @updatedAt
   @@index([participantId, createdAt])
   @@index([status, createdAt])
+}
+
+model PartnerAttachment {
+  id String @id @default(uuid())
+  participantId String
+  participant PartnerParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  requestId String?
+  category String
+  fileName String
+  storageKey String @unique
+  mime String
+  size Int
+  createdById String
+  createdByName String
+  createdAt DateTime @default(now())
+  @@index([participantId, category, createdAt])
+  @@index([requestId, category])
 }
 
 model PartnerLegalProfile {

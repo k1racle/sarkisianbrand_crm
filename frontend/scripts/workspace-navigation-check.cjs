@@ -18,7 +18,7 @@ const mounted = [];
 const identity = vue.ref({ id: 'fixture-a', role: 'ADMIN' });
 const route = vue.reactive({ path: '/workspace', query: {}, fullPath: '/workspace' });
 const access = { can: () => true, ready: vue.ref(true) };
-const context = { exports: {}, URLSearchParams, computed: vue.computed, watch: vue.watch,
+const context = { exports: {}, URLSearchParams, ref: vue.ref, computed: vue.computed, watch: vue.watch,
   useRoute: () => route, useWorkspaceSession: () => ({ user: identity }), useWorkspaceAccess: () => access,
   useState: (key, init) => { if (!states.has(key)) states.set(key, vue.ref(init())); return states.get(key); },
   onMounted: fn => mounted.push(fn),
@@ -75,7 +75,7 @@ check('content-manager-no-crm-sales-marketing', () => {
   assert.ok(groups.some(x => x.id === 'site'));
   assert.ok(groups.some(x => x.id === 'catalog'));
   assert.ok(!groups.some(x => ['sales', 'marketing', 'settings'].includes(x.id)));
-  assert.deepEqual(plain(groups.find(x => x.id === 'crm').items.map(x => x.id)), ['work-schedule', 'work-time', 'crm-chat', 'crm-meetings', 'content-plan']);
+  assert.deepEqual(plain(groups.find(x => x.id === 'crm').items.map(x => x.id)), ['crm-dashboard', 'tasks', 'crm-files', 'work-schedule', 'work-time', 'crm-chat', 'crm-meetings', 'content-plan']);
 });
 check('warehouse-no-site-or-marketing', () => {
   const groups = h.buildWorkspaceNavigation('WAREHOUSE');

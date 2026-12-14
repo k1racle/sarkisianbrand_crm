@@ -1,4 +1,6 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import { Response } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -11,7 +13,7 @@ import { PartnerDocumentsService } from './partner-documents.service';
 import { PartnerAdminGenerateDto, PartnerDocumentSettingsDto, PartnerDocumentTemplateDto, PartnerGenerateDocumentsDto, PartnerLegalEntityDto, PartnerLegalProfileDto, PartnerDocumentSignRequestDto, PartnerDocumentVerifyDto } from './partner-documents.dto';
 import { PartnerGiftsService } from './partner-gifts.service';
 import { PartnerWorkspaceService } from './partner-workspace.service';
-import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerMemoCreateDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
+import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerManualCreateDto, PartnerMemoCreateDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
 
 const partnerWriteRoles = ['ADMIN', 'SUPERVISOR'];
 
@@ -83,6 +85,9 @@ export class PartnerParticipantWorkspaceController {
  @Post('participants/:id/comments') @Roles(...partnerWriteRoles) @Permissions('partners.write') comment(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerCommentDto){return this.workspace.comment(req.user.sub,id,dto);}
  @Post('participants/:id/tasks') @Roles(...partnerWriteRoles) @Permissions('partners.write') task(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerCardTaskDto){return this.workspace.createTask(req.user.sub,id,dto);}
  @Post('participants/:id/memos') @Roles(...partnerWriteRoles) @Permissions('partners.write') memo(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerMemoCreateDto){return this.workspace.createMemo(req.user.sub,id,dto);}
+ @Post('participants/:id/attachments/:category') @Roles(...partnerWriteRoles) @Permissions('partners.write') @UseInterceptors(FileInterceptor('file',{storage:memoryStorage(),limits:{fileSize:10*1024*1024,files:1,fields:0}})) upload(@Req() req:any,@Param('id') id:string,@Param('category') category:string,@Query('requestId') requestId:string|undefined,@UploadedFile() file:any){return this.workspace.uploadAttachment(req.user.sub,id,category,requestId,file);}
+ @Get('attachments/:id/download') @Permissions('partners.read') async attachment(@Param('id') id:string,@Res() res:Response){const file=await this.workspace.attachmentContent(id);res.setHeader('Content-Type',file.mime||'application/octet-stream');res.setHeader('Content-Disposition',`attachment; filename*=UTF-8''${encodeURIComponent(file.fileName)}`);res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"sandbox; default-src 'none'");res.send(file.buffer);}
+ @Post('documents/:id/review') @Roles(...partnerWriteRoles) @Permissions('partners.write') review(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerDocumentReviewDto){return this.workspace.reviewDocument(req.user.sub,id,dto);}
  @Post('participants/:id/closing-documents') @Roles(...partnerWriteRoles) @Permissions('partners.write') closing(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerClosingDocumentDto){return this.workspace.createClosingDocument(req.user.sub,id,dto);}
  @Get('memos/task/:taskId') @Permissions('partners.read') memoByTask(@Req() req:any,@Param('taskId') taskId:string){return this.workspace.memoByTask(req.user.sub,taskId);}
  @Post('memos/:id/sign') @Permissions('partners.read') sign(@Req() req:any,@Param('id') id:string){return this.workspace.signMemo(req.user.sub,id);}
@@ -95,7 +100,8 @@ export class PartnerParticipantWorkspaceController {
 export class PartnerAdminController {
  constructor(private readonly service:PartnersService){}
  @Post('bloggers/invite') @Roles(...partnerWriteRoles) @Permissions('partners.write') invite(@Req() req:any,@Body() dto:PartnerInviteDto){return this.service.invite(dto,req.user.sub);}
- @Get(':kind/:section') @Permissions('partners.read') overview(@Param('kind') kind:string,@Param('section') section:string,@Query('search') search?:string,@Query('page') page?:string){return this.service.overview(kind,section,search,page);}
+ @Post('bloggers/manual') @Roles(...partnerWriteRoles) @Permissions('partners.write') manual(@Req() req:any,@Body() dto:PartnerManualCreateDto){return this.service.createManualBlogger(dto,req.user.sub);}
+ @Get(':kind/:section') @Permissions('partners.read') overview(@Param('kind') kind:string,@Param('section') section:string,@Query('search') search?:string,@Query('page') page?:string,@Query('collaborationType') collaborationType?:string){return this.service.overview(kind,section,search,page,collaborationType);}
  @Patch(':kind/settings') @Roles(...partnerWriteRoles) @Permissions('partners.write') settings(@Param('kind') kind:string,@Body() dto:PartnerSettingsDto){return this.service.updateSettings(kind,dto);}
  @Patch('participants/:id') @Roles(...partnerWriteRoles) @Permissions('partners.write') participant(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerParticipantDto){return this.service.participant(id,dto,req.user.sub);}
  @Patch('participants/:id/verification') @Roles('ADMIN') @Permissions('partners.payouts') verification(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerVerificationDto){return this.service.verify(id,dto,req.user.sub);}

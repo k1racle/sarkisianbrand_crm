@@ -69,11 +69,11 @@ async function main() {
       try {
         await p.goto(origin+'/crm/bloggers/overview',{waitUntil:'networkidle'});
         await p.getByRole('heading',{name:'Авторы и блогеры',exact:true}).waitFor();
-        await p.locator('.partner-command-person').click();
+        await p.locator('.partner-roster-row').click();
         await p.locator('.participant-card__grid').waitFor();
         assert.equal(await p.locator('.participant-card__identity h2').innerText(),'Мария Александрова','New overview opens the new participant workspace');
         await p.getByRole('button',{name:'К списку',exact:true}).click();
-        await p.locator('.partner-command-person').waitFor();
+        await p.locator('.partner-roster-row').waitFor();
         await shot('bloggers-overview');
         await p.goto(origin+'/crm/partners/documents',{waitUntil:'networkidle'});
         assert.equal(await p.locator('html').getAttribute('data-crm-theme'),dark?'dark':'light','Requested theme is actually applied');

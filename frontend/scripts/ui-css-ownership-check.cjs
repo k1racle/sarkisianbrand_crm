@@ -25,6 +25,7 @@ const scopedOwners = new Map([
   ['components/storefront/SiteDesktopToolDiagram.vue', 'Animated SVG tool diagram'],
   ['components/storefront/SiteDesktopTools.vue', 'Interactive product picker visual composition'],
   ['components/storefront/SiteHomeBloggers.vue', 'Animated blogger orbit visual composition'],
+  ['components/storefront/SiteScrollMenu.vue', 'Storefront scroll navigation geometry'],
 ]);
 // SVG compositing is part of rendering the photograph, not a UI theme override.
 const svgCompositing = new Map([
