@@ -114,6 +114,7 @@ check('shared-dialog-recipes-and-keyboard-group-disclosures', () => {
   assert.ok(/class="[^"]*\bcrm-nav-group-toggle\b[^"]*"/.test(shell) && shell.includes(':aria-expanded=') && shell.includes(':aria-controls='), 'Every group has an accessible disclosure button');
   assert.ok(shell.includes('class="crm-workspace-navigation"') && shell.includes(':title="item.label"'));
   assert.ok(shell.includes('const expandedGroup = ref(\'\')') && !shell.includes('expandedGroups'), 'Only one navigation group can be expanded');
+  assert.ok(!shell.includes('crm-nav-children') && shell.includes(':to="entry.children[0].to"'), 'Sidebar exposes one module link while subsections stay in the top tabs');
   assert.ok(!parse(read('components/crm/CrmSectionNavigation.vue')).descriptor.styles.length);
 });
 console.log(`CRM navigation contract PASS: ${checks.length} checks, 6 workspace sections, ${all.length} destinations, roles/DENY, legacy fallback, program search, SFC/CSS compile.`);

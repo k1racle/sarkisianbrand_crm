@@ -75,7 +75,11 @@ async function main() {
           await page.screenshot({ path:path.join(output, `menu-compact-${width}.png`) });
           await page.getByRole('button', { name:'Развернуть меню CRM' }).click();
         }
-        await page.locator('[data-module="bloggers"] a[href="/crm/bloggers/settings"]').click();
+        assert.equal(await moduleLabel.getAttribute('href'), '/crm/bloggers/overview', 'Sidebar module opens its default subsection');
+        assert.equal(await page.locator('.crm-nav-children').count(), 0, 'Sidebar does not duplicate subsection links');
+        await moduleLabel.click();
+        await page.waitForURL('**/crm/bloggers/overview');
+        await page.locator('.crm-section-links a[href="/crm/bloggers/settings"]').click();
         await page.waitForURL('**/crm/bloggers/settings');
         await page.locator('.crm-frame h1').filter({ hasText:'Настройки авторов' }).waitFor();
         assert.equal(await page.locator('.crm-app-sidebar.is-open').count(), 0, 'Mobile menu closes on navigation');
@@ -95,7 +99,8 @@ async function main() {
         await page.screenshot({ path:path.join(output, `program-${width}.png`) });
         await menu(page, width);
         await page.locator('[data-module="bloggers"][data-active]').waitFor();
-        assert.equal(await page.locator('.crm-navigation a[aria-current="page"]').getAttribute('href'), '/crm/bloggers/settings');
+        assert.equal(await page.locator('[data-module="bloggers"] > .crm-nav-module-label').getAttribute('href'), '/crm/bloggers/overview');
+        assert.equal(await page.locator('.crm-navigation a[aria-current="page"]').count(), 0, 'Parent module stays active without impersonating the current subsection');
         await page.screenshot({ path:path.join(output, `menu-${width}.png`) });
         if (width < 1024) {
           assert.equal(await page.locator('.crm-frame').getAttribute('inert'), '');
@@ -126,6 +131,18 @@ async function main() {
           assert.equal(await page.locator('.crm-shortcuts a').first().getAttribute('href'), '/crm/bloggers/rewards');
           await page.waitForTimeout(400);
           assert.equal(await page.locator('.crm-navigation').evaluate(nav => nav.scrollTop), menuScroll, 'Navigation keeps its scroll position during access recheck');
+        }
+        for (const [path, module, tabCount] of [
+          ['/crm/marketplaces/overview', 'marketplaces', 2],
+          ['/crm/loyalty/members', 'loyalty', 2],
+          ['/crm/referrals/participants', 'referrals', 3],
+          ['/crm/bloggers/overview', 'bloggers', 7],
+          ['/crm/settings/integrations', 'connections', 2],
+        ]) {
+          await page.goto(base + path, { waitUntil:'networkidle' });
+          assert.equal(await page.locator('.crm-section-links a').count(), tabCount, `${module}: every subsection is available in the top tabs`);
+          assert.equal(await page.locator(`[data-module="${module}"] > .crm-nav-module-label`).count(), 1, `${module}: one parent link remains in the sidebar`);
+          assert.equal(await page.locator('.crm-nav-children').count(), 0, `${module}: no duplicated sidebar subsections`);
         }
         await page.goto(base + '/admin-workspace/referral-settings?keep=1#rules', { waitUntil:'networkidle' });
         assert.equal(new URL(page.url()).pathname, '/crm/referrals/settings');

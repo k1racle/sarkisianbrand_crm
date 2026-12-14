@@ -106,7 +106,6 @@
   html[data-crm-ui] .crm-workspace-navigation section + section {margin-top:18px !important;padding-top:18px !important;border-top:1px solid var(--crm-line-soft) !important;}
   html[data-crm-ui] .crm-nav-module-label > span {flex:1 !important;min-width:0 !important;overflow-wrap:anywhere !important;}
   html[data-crm-ui] .crm-nav-module[data-active] > .crm-nav-module-label,html[data-crm-ui] .crm-nav-module[data-active] > .crm-nav-module-label svg {color:var(--crm-accent-ink)!important;}
-  html[data-crm-ui] .crm-nav-children {margin-left:19px !important;border-color:var(--crm-line) !important;}
   html[data-crm-ui] .crm-sidebar-footer {background:var(--crm-nav)!important;border-color:var(--crm-line)!important;padding:12px 8px !important;gap:0 !important;}
   html[data-crm-ui] .crm-sidebar-footer .crm-sidebar-profile {padding:8px !important;gap:10px !important;}
   html[data-crm-ui] .crm-profile-avatar {display:inline-flex !important;align-items:center !important;justify-content:center !important;flex:0 0 32px !important;width:32px !important;height:32px !important;border-radius:50% !important;background:var(--crm-selected) !important;color:var(--crm-accent-ink) !important;font-size:11px!important;font-weight:600!important;}
@@ -137,7 +136,6 @@
     html[data-crm-ui] .crm-app--compact .crm-sidebar-search {justify-content:center !important;padding:0 !important;margin:0 10px 16px !important;}
     html[data-crm-ui] .crm-app--compact .crm-navigation :is(a,.crm-nav-module-label) {justify-content:center !important;padding:10px !important;gap:0 !important;}
     html[data-crm-ui] .crm-app--compact .crm-navigation :is(a,.crm-nav-module-label) > span {position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;overflow:hidden !important;clip-path:inset(50%) !important;white-space:nowrap !important;}
-    html[data-crm-ui] .crm-app--compact .crm-nav-children {margin-left:0 !important;padding-left:0 !important;border-left:0 !important;}
     html[data-crm-ui] .crm-app--compact .crm-sidebar-profile > .crm-profile-avatar {display:flex !important;}
     html[data-crm-ui] .crm-app--compact .crm-sidebar-footer {padding:8px 4px !important;}
   }

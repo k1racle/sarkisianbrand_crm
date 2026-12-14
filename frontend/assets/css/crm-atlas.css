@@ -25,7 +25,6 @@
   html[data-crm-ui] .crm-nav-group-items {display:grid!important;gap:3px!important;margin-top:3px!important;}
   html[data-crm-ui] .crm-nav-group-items[hidden],html[data-crm-ui] .crm-nav-group-items[style*="display: none"] {display:none!important;}
   html[data-crm-ui] .crm-nav-module-label {margin-top:4px!important;color:var(--crm-muted)!important;font-size:12px!important;}
-  html[data-crm-ui] .crm-nav-children {margin-left:20px!important;padding-left:8px!important;}
   html[data-crm-ui] .crm-navigation :is(a,.crm-nav-module-label) {border-radius:9px!important;}
   html[data-crm-ui] .crm-navigation a[aria-current="page"] {font-weight:700!important;}
   html[data-crm-ui] .crm-navigation-collapse {margin-top:8px!important;border-color:transparent!important;background:transparent!important;color:var(--crm-muted)!important;}

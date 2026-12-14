@@ -145,8 +145,7 @@ onBeforeUnmount(() => { recordsVersion++; if (recordsTimer) clearTimeout(records
             <template v-for="entry in group.entries" :key="entry.id">
               <NuxtLink v-if="entry.item" :to="entry.item.to" :title="entry.label" :aria-current="active?.id === entry.item.id ? 'page' : undefined" @click="menuOpen = false"><WorkspaceSectionIcon :name="entry.icon" :size="20" /><span>{{ entry.label }}</span></NuxtLink>
               <div v-else class="crm-nav-module" :data-module="entry.id" :data-active="active?.parent === entry.id || undefined">
-                <div class="crm-nav-module-label" :title="entry.label"><WorkspaceSectionIcon :name="entry.icon" :size="20" /><span>{{ entry.label }}</span></div>
-                <div class="crm-nav-children"><NuxtLink v-for="item in entry.children" :key="item.id" :to="item.to" :title="item.label" :aria-current="active?.id === item.id ? 'page' : undefined" @click="menuOpen = false"><WorkspaceSectionIcon :name="item.icon" :size="18" /><span>{{ item.label }}</span></NuxtLink></div>
+                <NuxtLink class="crm-nav-module-label" :to="entry.children[0].to" :title="entry.label" @click="menuOpen = false"><WorkspaceSectionIcon :name="entry.icon" :size="20" /><span>{{ entry.label }}</span></NuxtLink>
               </div>
             </template>
             </div>
