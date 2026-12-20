@@ -241,7 +241,7 @@
     .participant-card-dialog { border:0;border-radius:0;padding:13px; }
     .participant-card-dialog .participant-card__header { top:-13px;margin:-13px -13px 14px;padding:13px; }
     .partner-manual-grid,.participant-content-editor__grid { grid-template-columns:1fr; }
-    .partner-roster-row { grid-template-columns:34px minmax(0,1fr) 18px; }
+    .partner-roster-row { grid-template-columns:34px minmax(0,1fr) 18px; scroll-margin-block:110px; }
     .partner-roster-row>span:nth-child(3),.partner-roster-row .partner-roster-metric { display:none; }
     .participant-calendar { gap:2px; }
     .participant-calendar__empty,.participant-calendar__day { min-height:54px;border-radius:4px; }

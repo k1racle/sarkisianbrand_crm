@@ -219,7 +219,7 @@
   }
   html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) :is(input,textarea)::placeholder { color: var(--crm-muted) !important; }
   html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) option { color: #172944; background: #f4f8ff; }
-  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) .crm-button:not(.crm-button--primary):not(.crm-button--text):not(.crm-button--quiet):not(.crm-nav-group-toggle):not(.crm-navigation-collapse):not(.crm-install-button):not([role="tab"]) {
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) .crm-button:not(.crm-button--primary):not(.crm-button--text):not(.crm-button--quiet):not(.crm-nav-group-toggle):not(.crm-navigation-collapse):not(.crm-install-button):not(.crm-section-links > .crm-button):not([role="tab"]) {
     border-color: var(--crm-line) !important;
     background: rgb(255 255 255 / 44%) !important;
     color: var(--crm-ink) !important;
@@ -289,13 +289,13 @@
     color: #dcebff !important;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%) !important;
   }
-  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) [role="tablist"] > :is(button,a) {
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) :is(.crm-section-links,[role="tablist"]) > :is(button,a) {
     border-radius: 8px !important;
     background: transparent !important;
     color: var(--crm-muted) !important;
     box-shadow: none !important;
   }
-  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) [role="tablist"] > :is(button,a):is(.active,.is-active,[aria-current="page"],[aria-selected="true"],[aria-pressed="true"]) {
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) :is(.crm-section-links,[role="tablist"]) > :is(button,a):is(.active,.is-active,[aria-current="page"],[aria-selected="true"],[aria-pressed="true"]) {
     background: var(--crm-surface) !important;
     color: var(--crm-accent-ink) !important;
   }

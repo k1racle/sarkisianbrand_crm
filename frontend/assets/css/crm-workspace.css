@@ -2,6 +2,8 @@
  * This first important layer owns CRM tokens, shell and shared control states.
  * Page geometry stays in the relevant CRM page stylesheet. No storefront/B2B selectors. */
 @layer crm-workspace {
+  /* Internal tab rails scroll themselves and must never expand the mobile viewport. */
+  html[data-crm-ui] .crm-app { position:relative!important;isolation:isolate!important;overflow-x:clip!important; }
   html[data-crm-ui] .crm-skip-link {position:fixed!important;top:8px!important;left:8px!important;z-index:2000!important;transform:translateY(-200%)!important;padding:12px!important;background:var(--crm-surface)!important;color:var(--crm-ink)!important;}
   html[data-crm-ui] .crm-skip-link:focus {transform:none!important;}
   @media(min-width:1024px) {html[data-crm-ui] .crm-sidebar-tools {display:block!important;padding:8px 12px!important;}html[data-crm-ui] .crm-sidebar-tools .crm-install-button {width:100%!important;justify-content:flex-start!important;}html[data-crm-ui] .crm-app--compact .crm-sidebar-tools .crm-install-button {justify-content:center!important;}html[data-crm-ui] .crm-app--compact .crm-sidebar-tools .crm-install-button > span {display:none!important;}}
