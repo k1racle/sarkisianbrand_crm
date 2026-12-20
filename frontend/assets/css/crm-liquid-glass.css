@@ -1,625 +1,334 @@
-@layer crm-liquid-glass {
-  html[data-crm-ui][data-crm-ui] {
-    --brand-bg: #e8edf4 !important;
-    --brand-soft: #dce4ee !important;
-    --brand-muted: #5d6a7d !important;
-    --brand-gray-soft: #e2e8f0 !important;
-    --brand-action: #0071e3 !important;
-    --brand-action-hover: #0062c4 !important;
-    --crm-bg: #e8edf4 !important;
-    --crm-nav: #e8edf4 !important;
-    --crm-selected: #dce5ef !important;
-    --crm-ink: #15202e !important;
-    --crm-muted: #5d6a7d !important;
-    --crm-surface: rgb(248 250 253 / .94) !important;
-    --crm-tint: rgb(255 255 255 / .48) !important;
-    --crm-line: rgb(80 105 135 / .2) !important;
-    --crm-line-soft: rgb(80 105 135 / .12) !important;
-    --crm-accent: #0071e3 !important;
-    --crm-accent-hover: #0062c4 !important;
-    --crm-accent-ink: #0062c4 !important;
-    --crm-accent-soft: rgb(0 113 227 / .11) !important;
+/* Aurora — final Liquid Glass theme for the compact production CRM.
+ * Light CRM only: storefront, B2B and the optional dark CRM theme stay isolated. */
+@layer crm-refinements {
+  html[data-crm-ui]:not([data-crm-theme="dark"]) {
+    color-scheme: light;
+    --brand-bg: #f4f8ff !important;
+    --brand-soft: #e8f0fb !important;
+    --brand-graphite: #172944 !important;
+    --brand-muted: #586b84 !important;
+    --brand-gray-soft: #e3ecf8 !important;
+    --brand-action: #376fe5 !important;
+    --brand-action-hover: #285bc4 !important;
+    --crm-bg: #f4f8ff !important;
+    --crm-nav: #12294d !important;
+    --crm-selected: rgb(111 157 234 / 22%) !important;
+    --crm-ink: #172944 !important;
+    --crm-muted: #586b84 !important;
+    --crm-surface: rgb(248 251 255 / 90%) !important;
+    --crm-tint: rgb(232 240 252 / 78%) !important;
+    --crm-line: rgb(105 137 180 / 22%) !important;
+    --crm-line-soft: rgb(105 137 180 / 13%) !important;
+    --crm-accent: #376fe5 !important;
+    --crm-accent-hover: #285bc4 !important;
+    --crm-accent-ink: #285bc4 !important;
+    --crm-accent-soft: rgb(55 111 229 / 11%) !important;
     --crm-on-accent: #fff !important;
-    --crm-hover-bg: rgb(255 255 255 / .58) !important;
-    --crm-hover-border: rgb(0 113 227 / .34) !important;
+    --crm-hover-bg: rgb(255 255 255 / 58%) !important;
+    --crm-hover-border: rgb(55 111 229 / 34%) !important;
     --crm-radius-card: 20px !important;
     --crm-radius-control: 12px !important;
     --crm-control-radius: 12px !important;
     --crm-field-radius: 12px !important;
-    --crm-glass-bg: rgb(237 244 252 / .58);
-    --crm-glass-solid: #f2f6fb;
-    --crm-glass-field: rgb(255 255 255 / .56);
-    --crm-glass-border: rgb(255 255 255 / .8);
-    --crm-glass-shadow: 0 18px 50px rgb(39 63 91 / .14);
+    --crm-shadow: 0 18px 48px rgb(40 74 130 / 10%) !important;
+    --crm-glass-bg: rgb(237 245 255 / 58%);
+    --crm-glass-solid: #f4f8ff;
+    --crm-glass-field: rgb(255 255 255 / 56%);
+    --crm-glass-border: rgb(255 255 255 / 76%);
+    --crm-glass-shadow: 0 18px 48px rgb(40 74 130 / 12%);
   }
 
-  html[data-crm-ui][data-crm-ui][data-crm-theme="dark"] {
-    --brand-bg: #0d0d0d !important;
-    --brand-soft: #1a2230 !important;
-    --brand-muted: #9ba9bb !important;
-    --brand-gray-soft: #202a38 !important;
-    --brand-action: #a3caff !important;
-    --brand-action-hover: #a3caff !important;
-    --crm-bg: #0d0d0d !important;
-    --crm-nav: #111823 !important;
-    --crm-selected: #253142 !important;
-    --crm-ink: #f2f6fb !important;
-    --crm-muted: #9daabc !important;
-    --crm-surface: rgb(23 29 39 / .96) !important;
-    --crm-tint: rgb(255 255 255 / .055) !important;
-    --crm-line: rgb(190 214 240 / .16) !important;
-    --crm-line-soft: rgb(190 214 240 / .09) !important;
-    --crm-accent: #a3caff !important;
-    --crm-accent-hover: #a3caff !important;
-    --crm-accent-ink: #a3caff !important;
-    --crm-accent-soft: rgb(163 202 255 / .14) !important;
-    --crm-on-accent: #10233f !important;
-    --crm-hover-bg: rgb(255 255 255 / .075) !important;
-    --crm-hover-border: rgb(163 202 255 / .38) !important;
-    --crm-glass-bg: rgb(25 35 49 / .48);
-    --crm-glass-solid: #151c26;
-    --crm-glass-field: rgb(8 13 21 / .38);
-    --crm-glass-border: rgb(220 235 255 / .2);
-    --crm-glass-shadow: 0 20px 54px rgb(0 0 0 / .36);
-    --crm-success-bg: rgb(48 209 145 / .12) !important;
-    --crm-warning-bg: rgb(255 184 76 / .12) !important;
-    --crm-danger-bg: rgb(255 105 120 / .12) !important;
-  }
-
-  html[data-crm-ui] body {
-    background-color: var(--crm-bg) !important;
-    background-image:
-      radial-gradient(ellipse at 4% -8%, rgb(93 157 218 / .3), transparent 38%),
-      radial-gradient(ellipse at -5% 40%, rgb(110 166 218 / .3), transparent 25%),
-      radial-gradient(ellipse at 2% 86%, rgb(157 180 207 / .28), transparent 24%),
-      radial-gradient(ellipse at 88% -12%, rgb(157 195 228 / .4), transparent 35%),
-      radial-gradient(ellipse at 100% 52%, rgb(225 180 151 / .16), transparent 30%),
-      linear-gradient(rgb(232 237 244 / .36), rgb(232 237 244 / .82)),
-      url('/crm/backgrounds/light.png') !important;
+  html[data-crm-ui]:not([data-crm-theme="dark"]) body {
+    background-color: #f4f8ff !important;
+    background-image: linear-gradient(135deg, #f7faff 0%, #eaf3ff 48%, #f4f8ff 100%) !important;
     background-position: center !important;
     background-size: cover !important;
     background-attachment: fixed !important;
   }
 
-  html[data-crm-ui][data-crm-theme="dark"] body {
-    background-color: #0d0d0d !important;
-    background-image:
-      radial-gradient(ellipse at 12% -10%, rgb(75 94 124 / .14), transparent 42%),
-      radial-gradient(ellipse at 92% 8%, rgb(113 128 149 / .09), transparent 38%),
-      linear-gradient(#0d0d0d,#0d0d0d),
-      url('/crm/backgrounds/dark.png') !important;
-  }
-
-  html[data-crm-ui] :is(.crm-app,.crm-app-login) {
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.crm-app-login) {
     position: relative;
     isolation: isolate;
   }
 
-  html[data-crm-ui] :is(.crm-app,.crm-app-login)::before {
-    content: '';
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.crm-app-login)::before {
+    content: '' !important;
     position: fixed;
-    inset: -25%;
+    inset: -18%;
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(ellipse at 18% 24%,rgb(70 91 122 / .24),transparent 34%),
-      radial-gradient(ellipse at 78% 18%,rgb(103 119 143 / .17),transparent 30%),
-      radial-gradient(ellipse at 56% 82%,rgb(49 65 88 / .2),transparent 36%);
-    filter: blur(64px);
-    opacity: .62;
-    animation: crm-liquid-background 26s ease-in-out infinite alternate;
+      radial-gradient(ellipse at 18% 22%, rgb(185 216 255 / 58%) 0, transparent 34%),
+      radial-gradient(ellipse at 82% 14%, rgb(207 238 255 / 70%) 0, transparent 32%),
+      radial-gradient(ellipse at 76% 82%, rgb(190 205 250 / 42%) 0, transparent 36%),
+      radial-gradient(ellipse at 24% 88%, rgb(240 249 255 / 88%) 0, transparent 32%);
+    transform: translate3d(-2%, -1%, 0) scale(1.02) rotate(-1deg);
+    animation: crm-aurora-background 20s ease-in-out infinite alternate;
     will-change: transform;
   }
 
-  @keyframes crm-liquid-background {
-    from {transform: translate3d(-2%,-1%,0) scale(1);}
-    to {transform: translate3d(3%,2%,0) scale(1.06);}
+  @keyframes crm-aurora-background {
+    0% { transform: translate3d(-2%, -1%, 0) scale(1.02) rotate(-1deg); }
+    50% { transform: translate3d(2%, 1.5%, 0) scale(1.075) rotate(1.5deg); }
+    100% { transform: translate3d(-1%, 3%, 0) scale(1.11) rotate(3deg); }
   }
 
-  html[data-crm-ui] :is(.crm-app,.crm-frame,.crm-frame>main,.crm-standard,.crm-app-login) {
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.crm-frame,.crm-frame>main,.crm-standard,.crm-app-login) {
     background: transparent !important;
   }
 
-  html[data-crm-ui] :is(.crm-app-sidebar,.crm-topbar,.crm-mobile-tabs) {
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-liquid-material { display: none !important; }
+
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app-sidebar,.crm-topbar,.crm-mobile-tabs) {
+    --crm-ink: #f3f7ff !important;
+    --crm-muted: #b7cbe7 !important;
+    --crm-accent-ink: #c4dcff !important;
+    --crm-tint: rgb(137 180 247 / 10%) !important;
+    --crm-line: rgb(180 211 255 / 20%) !important;
+    --crm-line-soft: rgb(180 211 255 / 12%) !important;
     isolation: isolate;
+    border: 1px solid rgb(180 211 255 / 20%) !important;
+    background-color: var(--crm-nav) !important;
+    background-image: linear-gradient(145deg, rgb(10 25 52 / 96%), rgb(20 43 79 / 91%)) !important;
+    color: #f3f7ff !important;
+    box-shadow: 0 20px 55px rgb(7 23 55 / 24%), inset 0 1px 0 rgb(255 255 255 / 12%), inset 0 -1px 0 rgb(255 255 255 / 5%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
+    backdrop-filter: blur(28px) saturate(165%) !important;
+  }
+
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app-sidebar { border-radius: 28px !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-topbar { border-radius: 20px !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-mobile-tabs { border-radius: 22px !important; }
+
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-brand,.crm-sidebar-footer) {
     background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    border-color: rgb(180 211 255 / 16%) !important;
+    color: #f3f7ff !important;
   }
 
-  html[data-crm-ui] :is(.crm-app-sidebar,.crm-topbar,.crm-mobile-tabs,.crm-day-create>summary,.crm-day-widget[data-day-widget="clock"]) > :not(.crm-liquid-material) {
-    position: relative;
-    z-index: 2;
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-brand-mark {
+    border: 1px solid rgb(190 218 255 / 25%) !important;
+    border-radius: 11px !important;
+    background: rgb(143 187 255 / 10%) !important;
   }
 
-  html[data-crm-ui] .crm-liquid-material {
-    --crm-liquid-light-x: 24%;
-    --crm-liquid-light-y: 0%;
-    --crm-liquid-light-opacity: .7;
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    border-radius: inherit;
-    clip-path: inset(0 round 20px);
-    overflow: hidden;
-    pointer-events: none;
-    color: inherit;
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-sidebar-search {
+    border: 1px solid rgb(180 211 255 / 20%) !important;
+    border-radius: 14px !important;
+    background: rgb(137 180 247 / 10%) !important;
+    color: #b7cbe7 !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%) !important;
   }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-sidebar-search:hover { background: rgb(137 180 247 / 16%) !important; color: #f3f7ff !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-sidebar-search,.crm-topbar) kbd { border-color: rgb(180 211 255 / 18%) !important; color: #b7cbe7 !important; }
 
-  html[data-crm-ui] .crm-liquid-material > svg {
-    position: absolute !important;
-    width: 0 !important;
-    height: 0 !important;
-    overflow: visible;
-    opacity: 0;
-  }
-
-  html[data-crm-ui] .crm-liquid-material > span {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-  }
-
-  html[data-crm-ui] .crm-liquid-material__optics {
-    background:
-      linear-gradient(125deg, rgb(255 255 255 / .38), rgb(230 241 253 / .13) 38%, rgb(255 255 255 / .2)),
-      var(--crm-glass-bg);
-    backdrop-filter: blur(6px) saturate(155%) contrast(106%) !important;
-    -webkit-backdrop-filter: blur(6px) saturate(155%) contrast(106%) !important;
-  }
-
-  @supports (backdrop-filter:url("#liquid-glass-reference")) {
-    html[data-crm-ui] .crm-liquid-material__optics {
-      backdrop-filter: var(--crm-liquid-filter) blur(var(--crm-liquid-blur)) saturate(var(--crm-liquid-saturation)) contrast(106%) !important;
-      -webkit-backdrop-filter: var(--crm-liquid-filter) blur(var(--crm-liquid-blur)) saturate(var(--crm-liquid-saturation)) contrast(106%) !important;
-    }
-  }
-
-  html[data-crm-ui] .crm-liquid-material__rim {
-    border: 1px solid rgb(255 255 255 / .64);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / .95),
-      inset 1px 0 0 rgb(255 255 255 / .5),
-      inset -1px 0 0 rgb(163 201 237 / .2),
-      inset 0 -1px 0 rgb(255 255 255 / .34),
-      inset 0 -16px 28px rgb(112 157 202 / .06),
-      var(--crm-glass-shadow);
-  }
-
-  html[data-crm-ui] .crm-liquid-material__light {
-    background:
-      radial-gradient(ellipse 36% 90% at var(--crm-liquid-light-x) var(--crm-liquid-light-y), rgb(255 255 255 / .48), transparent 70%),
-      linear-gradient(112deg, rgb(255 255 255 / .3), transparent 23%, transparent 78%, rgb(188 220 250 / .12));
-    mix-blend-mode: screen;
-    opacity: var(--crm-liquid-light-opacity);
-    transition: opacity .24s ease;
-  }
-
-  html[data-crm-ui][data-crm-theme="dark"] .crm-liquid-material__optics {
-    background:
-      linear-gradient(125deg, rgb(157 199 238 / .08), rgb(41 57 77 / .05) 42%, rgb(114 161 205 / .04)),
-      var(--crm-glass-bg);
-  }
-
-  html[data-crm-ui][data-crm-theme="dark"] .crm-liquid-material__rim {
-    border-color: rgb(210 231 251 / .14);
-    box-shadow:
-      inset 0 1px 0 rgb(239 247 255 / .26),
-      inset 1px 0 0 rgb(210 231 251 / .1),
-      inset -1px 0 0 rgb(102 157 209 / .07),
-      inset 0 -1px 0 rgb(190 220 248 / .08),
-      inset 0 -18px 30px rgb(93 145 194 / .025),
-      0 16px 40px rgb(0 0 0 / .24);
-  }
-
-  html[data-crm-ui][data-crm-theme="dark"] .crm-liquid-material__light {
-    background:
-      radial-gradient(ellipse 36% 90% at var(--crm-liquid-light-x) var(--crm-liquid-light-y), rgb(207 232 255 / .16), transparent 70%),
-      linear-gradient(112deg, rgb(223 239 255 / .07), transparent 23%, transparent 78%, rgb(109 173 229 / .04));
-    opacity: .12 !important;
-  }
-
-  html[data-crm-ui][data-crm-theme="dark"] :is(.crm-app-sidebar,.crm-topbar,.crm-mobile-tabs) {
-    --crm-ink: #121923 !important;
-    --crm-muted: #5d6978 !important;
-    --crm-accent-ink: #10233f !important;
-    color: #121923 !important;
-  }
-
-  html[data-crm-ui][data-crm-theme="dark"] :is(.crm-app-sidebar,.crm-topbar,.crm-mobile-tabs) .crm-liquid-material__optics {
-    background: linear-gradient(125deg,rgb(255 255 255 / .12),transparent 45%),rgb(237 241 251 / .88) !important;
-  }
-
-  html[data-crm-ui][data-crm-theme="dark"] :is(.crm-app-sidebar,.crm-topbar,.crm-mobile-tabs) .crm-liquid-material__rim {
-    border-color: rgb(16 35 63 / .1);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .5),inset 0 -1px 0 rgb(16 35 63 / .06),0 14px 36px rgb(0 0 0 / .18);
-  }
-
-  html[data-crm-ui][data-crm-theme="dark"] :is(.crm-app-sidebar,.crm-topbar,.crm-mobile-tabs) :is(a,button,summary,.crm-nav-module-label) {
-    color: #121923 !important;
-  }
-
-  html[data-crm-ui][data-crm-theme="dark"] .crm-app-sidebar .crm-sidebar-search {
-    background: rgb(255 255 255 / .38) !important;
-    border-color: rgb(16 35 63 / .12) !important;
-    box-shadow: none !important;
-  }
-
-  html[data-crm-ui][data-crm-theme="dark"] .crm-app-sidebar .crm-navigation a[aria-current="page"],
-  html[data-crm-ui][data-crm-theme="dark"] .crm-mobile-tabs [aria-current="page"] {
-    background: #a3caff !important;
-    border-color: rgb(163 202 255 / .65) !important;
-    color: #10233f !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .35) !important;
-  }
-
-  html[data-crm-ui] .crm-topbar {
-    top: 10px;
-    height: 64px !important;
-    min-height: 64px !important;
-    margin: 10px 10px 0;
-    border-radius: 20px;
-  }
-
-  html[data-crm-ui] .crm-app-sidebar {
-    inset: 10px auto 10px 10px;
-    width: min(350px,calc(100% - 20px));
-    height: calc(100dvh - 20px);
-    border-radius: 22px;
-    overflow: hidden;
-  }
-
-  html[data-crm-ui] .crm-app-sidebar .crm-liquid-material {clip-path: inset(0 round 22px);}
-  html[data-crm-ui] .crm-mobile-tabs .crm-liquid-material {clip-path: inset(0 round 22px);}
-
-  html[data-crm-ui] :is(.crm-brand,.crm-sidebar-footer) {
-    background: transparent !important;
-    border-color: var(--crm-line-soft) !important;
-  }
-
-  html[data-crm-ui] .crm-sidebar-search {
-    margin: 0 12px 18px !important;
-    border: 1px solid rgb(255 255 255 / .22) !important;
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-navigation :is(a,.crm-nav-module-label) {
+    border: 1px solid transparent !important;
     border-radius: 13px !important;
-    background: var(--crm-glass-field) !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .12) !important;
+    color: #b7cbe7 !important;
   }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-navigation svg { color: #b7cbe7 !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-navigation a:hover {
+    border-color: rgb(180 211 255 / 8%) !important;
+    background: rgb(137 180 247 / 10%) !important;
+    color: #f3f7ff !important;
+  }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-navigation a[aria-current="page"] {
+    border-color: rgb(180 211 255 / 20%) !important;
+    background: linear-gradient(135deg, rgb(69 128 238 / 48%), rgb(90 151 246 / 24%)) !important;
+    color: #f7faff !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 8px 24px rgb(4 17 43 / 18%) !important;
+  }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-navigation a[aria-current="page"] svg { color: #dcebff !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-nav-module[data-active] > .crm-nav-module-label,
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-nav-module[data-active] > .crm-nav-module-label svg { color: #c4dcff !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-nav-group-toggle { color: #b7cbe7 !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-nav-group-toggle:hover { background: rgb(137 180 247 / 10%) !important; color: #f3f7ff !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-nav-group-toggle[aria-expanded="true"] { color: #f3f7ff !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-nav-children { border-color: rgb(180 211 255 / 14%) !important; }
 
-  html[data-crm-ui] .crm-navigation :is(a,.crm-nav-module-label) {
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app-sidebar .crm-navigation-collapse {
+    border: 1px solid rgb(180 211 255 / 14%) !important;
+    background: rgb(137 180 247 / 7%) !important;
+    color: #b7cbe7 !important;
+    box-shadow: none !important;
+  }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app-sidebar .crm-navigation-collapse:hover { background: rgb(137 180 247 / 13%) !important; color: #f3f7ff !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-sidebar-footer :is(a,button) { color: #b7cbe7 !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-sidebar-footer :is(a,button):hover { background: rgb(137 180 247 / 10%) !important; color: #f3f7ff !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app-sidebar .crm-profile-avatar { background: rgb(137 180 247 / 14%) !important; color: #dcebff !important; }
+
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app .crm-topbar .crm-icon-button {
     border: 1px solid transparent !important;
     border-radius: 12px !important;
+    background: transparent !important;
+    color: #f3f7ff !important;
+  }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app .crm-topbar .crm-icon-button:hover,
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app .crm-topbar .crm-icon-button[aria-pressed="true"] {
+    border-color: rgb(180 211 255 / 12%) !important;
+    background: rgb(137 180 247 / 13%) !important;
+    color: #dcebff !important;
+  }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app .crm-topbar .crm-install-button {
+    border: 1px solid rgb(180 211 255 / 18%) !important;
+    background: rgb(137 180 247 / 10%) !important;
+    color: #dcebff !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%) !important;
+  }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app .crm-topbar .crm-install-button:hover { background: rgb(137 180 247 / 16%) !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-topbar-context .crm-breadcrumbs > span:last-child { color: #f3f7ff !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-topbar .crm-breadcrumbs a { color: #c4dcff !important; }
+
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-mobile-tabs :is(a,button) { color: #b7cbe7 !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-mobile-tabs :is(a,button):hover { background: rgb(137 180 247 / 10%) !important; color: #f3f7ff !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-mobile-tabs [aria-current="page"] {
+    background: linear-gradient(135deg, rgb(69 128 238 / 48%), rgb(90 151 246 / 24%)) !important;
+    color: #f7faff !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%) !important;
   }
 
-  html[data-crm-ui] .crm-navigation a:hover {
-    background: var(--crm-hover-bg) !important;
-    border-color: var(--crm-line-soft) !important;
-  }
-
-  html[data-crm-ui] .crm-navigation a[aria-current="page"] {
-    background: linear-gradient(110deg,rgb(0 113 227 / .2),rgb(0 113 227 / .09)) !important;
-    border-color: rgb(112 184 255 / .25) !important;
-    color: var(--crm-accent-ink) !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 2px 0 var(--crm-accent) !important;
-  }
-
-  html[data-crm-ui] .crm-app .crm-topbar .crm-icon-button {
-    border: 1px solid transparent !important;
-    border-radius: 12px !important;
-  }
-
-  html[data-crm-ui] .crm-app .crm-topbar .crm-icon-button:hover {
-    background: var(--crm-hover-bg) !important;
-    border-color: var(--crm-line-soft) !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .12) !important;
-  }
-
-  html[data-crm-ui] .crm-mobile-tabs {
-    inset: auto 10px calc(10px + env(safe-area-inset-bottom));
-    width: auto;
-    max-width: 480px;
-    margin-inline: auto;
-    border-radius: 22px;
-  }
-
-  html[data-crm-ui] .crm-mobile-tabs :is(a,button) {border-radius: 13px !important;}
-  html[data-crm-ui] .crm-mobile-tabs [aria-current="page"] {
-    background: var(--crm-accent-soft) !important;
-    color: var(--crm-accent-ink) !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .16);
-  }
-
-  html[data-crm-ui] .crm-day-head {margin-bottom: 24px;}
-  html[data-crm-ui] .crm-day-widgets {gap: 20px;}
-
-  html[data-crm-ui] :is(.crm-day-widget,.crm-main .kpis article,.crm-main .panel,.crm-surface,.crm-toolbar,.crm-board-column) {
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-day-widget,.crm-main .kpis article,.crm-main .panel,.crm-surface,.crm-toolbar,.crm-board-column,.partner-command-panel,.partner-command-roster,.partner-command-kpis,.crm-content-action-panel) {
     border: 1px solid var(--crm-line) !important;
-    border-radius: 20px !important;
+    border-radius: var(--crm-radius-card) !important;
     background: var(--crm-surface) !important;
-    box-shadow: 0 10px 30px rgb(38 58 82 / .07), inset 0 1px 0 rgb(255 255 255 / .05) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    box-shadow: var(--crm-shadow), inset 0 1px 0 rgb(255 255 255 / 58%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+    backdrop-filter: blur(18px) saturate(135%) !important;
   }
-
-  html[data-crm-ui] .crm-day-widget {
-    position: relative;
-    padding: 20px;
-    overflow: hidden;
-  }
-
-  html[data-crm-ui][data-crm-theme="dark"] :is(.crm-day-widget,.crm-main .kpis article,.crm-main .panel,.crm-surface,.crm-toolbar,.crm-board-column) {
-    box-shadow: 0 12px 34px rgb(0 0 0 / .2), inset 0 1px 0 rgb(255 255 255 / .045) !important;
-  }
-
-  html[data-crm-ui] .crm-day-widget[data-day-widget="clock"] {
-    isolation: isolate;
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-  }
-
-  html[data-crm-ui] .crm-day-widget[data-day-widget="clock"] .crm-liquid-material__optics {
-    background: linear-gradient(115deg,rgb(255 255 255 / .3),rgb(255 255 255 / .08) 45%,rgb(0 113 227 / .1)),var(--crm-glass-bg);
-  }
-
-  html[data-crm-ui][data-crm-theme="dark"] .crm-day-widget[data-day-widget="clock"] .crm-liquid-material__optics {
-    background: linear-gradient(115deg,rgb(130 181 228 / .13),rgb(21 29 40 / .2) 48%,rgb(10 132 255 / .09)),var(--crm-glass-bg);
-  }
-
-  html[data-crm-ui] .crm-day-widget .crm-clock-strip {
-    padding: 0;
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  html[data-crm-ui] :is(.crm-day-action,.crm-day-funnel>a,.crm-day-interactions>a) {
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-main .tasks-panel { border-top: 1px solid var(--crm-line) !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-main .kpis article:is(.accent,.danger) { box-shadow: var(--crm-shadow) !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-day-result-grid>article,.crm-day-action-icon,.crm-day-calendar-link,.crm-day-shortcuts>a) {
     border-color: var(--crm-line-soft) !important;
-    background: transparent !important;
-    box-shadow: none !important;
+    background: rgb(255 255 255 / 45%) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%) !important;
   }
-
-  html[data-crm-ui] .crm-day-action:first-child {
-    padding-left: 12px;
-    border: 1px solid color-mix(in srgb,var(--crm-accent) 22%,transparent) !important;
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-day-result-grid>article { border-radius: 14px !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-day-action,.crm-day-funnel>a,.crm-day-interactions>a) { border-color: var(--crm-line-soft) !important; box-shadow: none !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-day-action:first-child {
+    border: 1px solid rgb(55 111 229 / 18%) !important;
     border-left: 2px solid var(--crm-accent) !important;
     border-radius: 14px !important;
     background: var(--crm-accent-soft) !important;
   }
 
-  html[data-crm-ui] .crm-day-action + .crm-day-action {margin-top: 8px;}
-
-  html[data-crm-ui] :is(.crm-day-action-icon,.crm-day-result-grid>article,.crm-day-calendar-link,.crm-day-shortcuts>a) {
-    border-color: var(--crm-line-soft) !important;
-    background: var(--crm-glass-field) !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .06) !important;
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),select,textarea) {
+    border-color: var(--crm-line) !important;
+    background-color: rgb(255 255 255 / 58%) !important;
+    color: var(--crm-ink) !important;
   }
-
-  html[data-crm-ui] .crm-day-result-grid {gap: 12px;margin-top: 16px;}
-  html[data-crm-ui] .crm-day-result-grid>article {padding: 16px;border: 1px solid var(--crm-line-soft);border-radius: 14px;}
-  html[data-crm-ui] .crm-day-result-grid>.crm-day-metric-wide {grid-column: span 2;}
-
-  html[data-crm-ui] .crm-day-week {gap: 5px;}
-  html[data-crm-ui] .crm-day-week>div {border: 1px solid transparent;border-radius: 12px;}
-  html[data-crm-ui] .crm-day-week>.current {
-    border-color: rgb(255 255 255 / .2) !important;
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) :is(input,textarea)::placeholder { color: var(--crm-muted) !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) option { color: #172944; background: #f4f8ff; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) .crm-button:not(.crm-button--primary):not(.crm-button--text):not(.crm-button--quiet):not(.crm-nav-group-toggle):not(.crm-navigation-collapse):not(.crm-install-button):not([role="tab"]) {
+    border-color: var(--crm-line) !important;
+    background: rgb(255 255 255 / 44%) !important;
+    color: var(--crm-ink) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%) !important;
+  }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) :is(.crm-button,.crm-primary-button) { border-radius: 999px !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) :is(.crm-button--text,.crm-button--quiet) { background: transparent !important; box-shadow: none !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-button--primary,.crm-primary-button,button.primary,a.primary,button.save,button.send):not(.danger):not(.light):not(summary) {
+    border-color: var(--crm-accent) !important;
+    border-radius: 999px !important;
     background: var(--crm-accent) !important;
     color: var(--crm-on-accent) !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 5px 14px rgb(8 35 63 / .14) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 8px 20px rgb(40 91 196 / 18%) !important;
   }
-  html[data-crm-ui] .crm-day-week>.current>span {color: var(--crm-on-accent) !important;}
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-button--primary,.crm-primary-button,button.primary,a.primary,button.save,button.send):hover:not(:disabled):not(summary) {
+    border-color: var(--crm-accent-hover) !important;
+    background: var(--crm-accent-hover) !important;
+    color: var(--crm-on-accent) !important;
+  }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-day-create>summary {
+    border: 1px solid var(--crm-accent) !important;
+    border-radius: 999px !important;
+    background: var(--crm-accent) !important;
+    color: var(--crm-on-accent) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 8px 20px rgb(40 91 196 / 18%) !important;
+  }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-day-create>summary:hover { background: var(--crm-accent-hover) !important; border-color: var(--crm-accent-hover) !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-day-week>.current { background: var(--crm-accent) !important; color: var(--crm-on-accent) !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-day-week>.current>span { color: var(--crm-on-accent) !important; }
 
-  html[data-crm-ui] :is(.crm-day-empty,.crm-day-agenda-empty,.crm-day-placeholder) {
-    border-color: var(--crm-line-soft) !important;
-    background: transparent !important;
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-search-dialog,.crm-install-dialog,.admin-dialog,.profile-drawer,.platform-chat,.workspace-context,.crm-notifications-panel,.reminder-center,.context-notice,.crm-login-card,.crm-day-create>nav,.toast,.integration-toast,.crm-notification-toasts>article) {
+    border: 1px solid rgb(255 255 255 / 76%) !important;
+    border-radius: 20px !important;
+    background: rgb(246 250 255 / 94%) !important;
+    color: #172944 !important;
+    box-shadow: 0 22px 65px rgb(30 62 112 / 20%), inset 0 1px 0 rgb(255 255 255 / 58%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(145%) !important;
+    backdrop-filter: blur(26px) saturate(145%) !important;
+  }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.admin-dialog-backdrop,.platform-chat-backdrop,.profile-backdrop,.crm-dialog-backdrop,.crm-menu-backdrop,.crm-notifications-backdrop,.crm-detail-backdrop) {
+    background: rgb(8 20 40 / 34%) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    backdrop-filter: blur(8px) !important;
   }
 
-  html[data-crm-ui] .crm-day-create>summary {
-    isolation: isolate;
-    overflow: hidden;
-    border: 0 !important;
-    border-radius: var(--crm-control-radius,12px) !important;
+  /* Navigation and segmented tabs keep their own geometry above generic buttons. */
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-navigation .crm-nav-group-toggle {
+    border-color: transparent !important;
+    border-radius: 10px !important;
     background: transparent !important;
+    color: #b7cbe7 !important;
     box-shadow: none !important;
   }
-
-  html[data-crm-ui] .crm-day-create>summary .crm-liquid-material {clip-path: inset(0 round 12px);}
-  html[data-crm-ui] .crm-liquid-material--accent .crm-liquid-material__optics {
-    background: linear-gradient(135deg,rgb(255 255 255 / .12),transparent 45%),var(--crm-accent);
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-navigation .crm-nav-group-toggle:hover { background: rgb(137 180 247 / 10%) !important; color: #f3f7ff !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-navigation .crm-nav-group-toggle[aria-expanded="true"] { color: #f3f7ff !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app-sidebar .crm-navigation-collapse {
+    border-color: rgb(180 211 255 / 14%) !important;
+    border-radius: 12px !important;
+    background: rgb(137 180 247 / 7%) !important;
+    color: #b7cbe7 !important;
+    box-shadow: none !important;
   }
-  html[data-crm-ui] .crm-liquid-material--accent .crm-liquid-material__rim {
-    border-color: rgb(255 255 255 / .26);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .3),inset 0 -1px 0 rgb(16 35 63 / .12),0 6px 16px rgb(8 35 63 / .14);
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app-sidebar .crm-navigation-collapse:hover { background: rgb(137 180 247 / 13%) !important; color: #f3f7ff !important; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-sidebar-tools .crm-install-button {
+    border: 1px solid rgb(180 211 255 / 18%) !important;
+    background: rgb(137 180 247 / 10%) !important;
+    color: #dcebff !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%) !important;
   }
-  html[data-crm-ui] .crm-day-create>summary:hover {transform: translateY(-1px);}
-  html[data-crm-ui] .crm-day-create>summary:active {transform: scale(.98);}
-
-  html[data-crm-ui] :is(.crm-button,.crm-icon-button,.crm-install-button) {
-    transition: background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease !important;
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) [role="tablist"] > :is(button,a) {
+    border-radius: 8px !important;
+    background: transparent !important;
+    color: var(--crm-muted) !important;
+    box-shadow: none !important;
   }
-
-  html[data-crm-ui] :is(.crm-button,.crm-input,.crm-input-group):not(.crm-button--primary):not(.crm-button--text):not(.crm-button--quiet):not([aria-pressed="true"]):not(:where(.crm-card-tabs > *,.crm-tabs > *,.crm-section-links > *,.crm-ops-views > *,.crm-directory-tabs > *,.crm-view-switch > *,.crm-content-view-switch > *,.crm-org-statuses > *,.crm-org-card-tabs > *,.crm-ops-tasks .toolbar>nav>*,[role="tablist"] > *,.crm-customer-views > *,.crm-order-tabs > *,.studio-order-views > *,.sca-tabs > *,.pds-tabs > *,:is(nav,div)[class*="tabs"]:not(.crm-mobile-tabs) > *,.audience-filter > *)) {
-    background: var(--crm-glass-field) !important;
-    border-color: var(--crm-line) !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .08) !important;
-  }
-
-  html[data-crm-ui] .crm-button[aria-pressed="true"]:not(.crm-button--primary):not(:where(.crm-card-tabs > *,.crm-tabs > *,.crm-section-links > *,.crm-ops-views > *,.crm-directory-tabs > *,.crm-view-switch > *,.crm-content-view-switch > *,.crm-org-statuses > *,.crm-org-card-tabs > *,.crm-ops-tasks .toolbar>nav>*,[role="tablist"] > *,.crm-customer-views > *,.crm-order-tabs > *,.studio-order-views > *,.sca-tabs > *,.pds-tabs > *,:is(nav,div)[class*="tabs"]:not(.crm-mobile-tabs) > *,.audience-filter > *)) {
-    background: var(--crm-accent-soft) !important;
+  html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.admin-dialog) [role="tablist"] > :is(button,a):is(.active,.is-active,[aria-current="page"],[aria-selected="true"],[aria-pressed="true"]) {
+    background: var(--crm-surface) !important;
     color: var(--crm-accent-ink) !important;
-    border-color: transparent !important;
   }
 
-  html[data-crm-ui] :is(.crm-button--primary,.crm-primary-button,button.primary,a.primary,button.save,button.send):not(.danger):not(.light):not(summary) {
-    background: var(--crm-accent) !important;
-    border-color: var(--crm-accent) !important;
-    color: var(--crm-on-accent) !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .22),0 5px 14px rgb(8 35 63 / .14) !important;
-  }
-
-  html[data-crm-ui] :is(.crm-button--primary,.crm-primary-button,button.primary,a.primary,button.save,button.send):hover:not(:disabled):not(summary) {
-    background: var(--crm-accent-hover) !important;
-    border-color: var(--crm-accent-hover) !important;
-    color: var(--crm-on-accent) !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .28),0 7px 18px rgb(8 35 63 / .18) !important;
-  }
-
-  html[data-crm-ui][data-crm-theme="dark"] :is(.crm-search-dialog,.crm-install-dialog,.admin-dialog,.profile-drawer,.platform-chat,.workspace-context,.crm-notifications-panel,.reminder-center,.context-notice,.crm-login-card,.crm-day-create>nav,.toast,.integration-toast,.crm-notification-toasts>article) {
-    --brand-bg: #edf1fb !important;
-    --brand-soft: #dfe7f3 !important;
-    --brand-muted: #5d6978 !important;
-    --brand-gray-soft: #e1e8f2 !important;
-    --crm-bg: #edf1fb !important;
-    --crm-ink: #121923 !important;
-    --crm-muted: #5d6978 !important;
-    --crm-surface: rgb(237 241 251 / .96) !important;
-    --crm-tint: rgb(255 255 255 / .42) !important;
-    --crm-line: rgb(16 35 63 / .15) !important;
-    --crm-line-soft: rgb(16 35 63 / .09) !important;
-    --crm-selected: #dce6f4 !important;
-    --crm-accent-ink: #10233f !important;
-    --crm-hover-bg: rgb(255 255 255 / .5) !important;
-    --crm-glass-solid: #edf1fb;
-    --crm-glass-field: rgb(255 255 255 / .46);
-    --crm-glass-border: rgb(255 255 255 / .72);
-    --crm-popup-filter: blur(24px) saturate(145%);
-    color: #121923 !important;
-    border: 1px solid rgb(255 255 255 / .72) !important;
-    border-radius: 20px !important;
-    background: rgb(237 241 251 / .94) !important;
-    -webkit-backdrop-filter: var(--crm-popup-filter) !important;
-    backdrop-filter: var(--crm-popup-filter) !important;
-    box-shadow: 0 20px 60px rgb(0 0 0 / .3),inset 0 1px 0 rgb(255 255 255 / .5) !important;
-  }
-
-  html[data-crm-ui] :is(.admin-dialog-backdrop,.platform-chat-backdrop,.profile-backdrop,.crm-dialog-backdrop,.crm-menu-backdrop,.crm-notifications-backdrop,.crm-detail-backdrop) {
-    background: rgb(8 15 25 / .34) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-  }
-
-  html[data-crm-ui] :is(.toast,.integration-toast,.crm-notification-toasts>article) {
-    background: var(--crm-glass-solid) !important;
-    border: 1px solid var(--crm-glass-border) !important;
-    box-shadow: var(--crm-glass-shadow) !important;
-    font-size: var(--crm-type-caption) !important;
-  }
-
-  html[data-crm-ui] .crm-setup-readiness {margin-bottom:var(--crm-space-section,24px);padding:var(--crm-space-card,24px);border:1px solid var(--crm-line);border-radius:var(--crm-radius-card);background:var(--crm-surface);}
-  html[data-crm-ui] .crm-setup-readiness > header {display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
-  html[data-crm-ui] .crm-setup-readiness > header h2 {margin:0 0 6px;}
-  html[data-crm-ui] .crm-setup-readiness .crm-icon-button {color:var(--crm-ink)!important;background:var(--crm-tint)!important;border:1px solid var(--crm-line)!important;}
-  html[data-crm-ui] .crm-setup-readiness > header p {margin:0;color:var(--crm-muted);}
-  html[data-crm-ui] .crm-setup-readiness ol {display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none;}
-  html[data-crm-ui] .crm-setup-readiness li a {display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--crm-line-soft);border-radius:12px;background:var(--crm-tint);}
-  html[data-crm-ui] .crm-setup-readiness li a > span {display:grid;flex:1;min-width:0;gap:4px;}
-  html[data-crm-ui] .crm-setup-readiness li small {color:var(--crm-muted);}
-  html[data-crm-ui] .crm-setup-readiness li em {flex:0 0 auto;color:var(--crm-muted);font-size:var(--crm-type-caption);}
-  html[data-crm-ui] .crm-setup-readiness li[data-status="READY"] > a > svg {color:var(--crm-success);}
-  html[data-crm-ui] .crm-setup-readiness li[data-status="ATTENTION"] > a > svg {color:var(--crm-warning);}
-  html[data-crm-ui] .crm-setup-readiness > footer {display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;color:var(--crm-muted);}
-  html[data-crm-ui] .crm-setup-readiness > footer .has-attention {color:var(--crm-warning);}
-  @media(max-width:639px) {html[data-crm-ui] .crm-setup-readiness li a {align-items:flex-start;flex-wrap:wrap;}html[data-crm-ui] .crm-setup-readiness li em {margin-left:30px;}}
-
-  html[data-crm-ui] .admin-dialog .automation-rules {display:grid;gap:12px;}
-  html[data-crm-ui] .admin-dialog .automation-rule {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border:1px solid var(--crm-line);border-radius:12px;background:var(--crm-tint);}
-  html[data-crm-ui] .admin-dialog .automation-rule > div {display:grid;gap:6px;min-width:0;}
-  html[data-crm-ui] .admin-dialog .automation-rule small {color:var(--crm-muted);}
-  html[data-crm-ui] .admin-dialog .automation-rule > button {flex:0 0 auto;}
-
-  html[data-crm-ui] .profile-drawer .two-factor-enabled {display:flex;align-items:center;gap:8px;color:var(--crm-success);}
-  html[data-crm-ui] .profile-drawer :is(.two-factor-setup,.two-factor-recovery) {display:grid;gap:14px;margin-top:16px;}
-  html[data-crm-ui] .profile-drawer .two-factor-secret {display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--crm-line);border-radius:12px;background:var(--crm-tint);}
-  html[data-crm-ui] .profile-drawer .two-factor-secret code {flex:1;min-width:0;overflow-wrap:anywhere;color:var(--crm-ink);}
-  html[data-crm-ui] .profile-drawer .two-factor-actions {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;}
-  html[data-crm-ui] .profile-drawer .two-factor-actions > * {min-width:0;}
-  html[data-crm-ui] .profile-drawer .two-factor-recovery {padding:16px;border:1px solid var(--crm-line);border-radius:12px;background:var(--crm-tint);}
-  html[data-crm-ui] .profile-drawer .two-factor-recovery > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-  html[data-crm-ui] .profile-drawer .two-factor-recovery code {padding:8px;text-align:center;border-radius:8px;background:var(--crm-surface);color:var(--crm-ink);}
-  html[data-crm-ui] .profile-drawer .two-factor-recovery p {margin:0;color:var(--crm-muted);}
-
-  html[data-crm-ui] :is(.crm-brand,.crm-login-brand) .crm-brand-mark {
-    display: block !important;
-    flex: 0 0 38px;
-    width: 38px !important;
-    height: 38px !important;
-    border-radius: 11px;
-  }
-
-  html[data-crm-ui] :is(.crm-brand,.crm-login-brand) > a,
-  html[data-crm-ui] .crm-login-brand {
-    align-items: center;
-    gap: 11px !important;
-  }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-topbar { top: 10px; height: 64px !important; min-height: 64px !important; margin: 10px 10px 0; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app-sidebar { inset: 10px auto 10px 10px; width: min(350px,calc(100% - 20px)); height: calc(100dvh - 20px); overflow: hidden; }
+  html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-mobile-tabs { inset: auto 10px calc(10px + env(safe-area-inset-bottom)); width: auto; max-width: 480px; margin-inline: auto; }
 
   @media (min-width:1024px) {
-    html[data-crm-ui] .crm-app-sidebar {inset: 16px auto 16px 16px !important;width: 252px !important;height: calc(100dvh - 32px) !important;}
-    html[data-crm-ui] .crm-app .crm-frame {width: calc(100% - 284px) !important;margin-left: 284px !important;padding-left: 0 !important;}
-    html[data-crm-ui] .crm-topbar {top: 16px !important;margin: 16px 24px 0 !important;}
-    html[data-crm-ui] .crm-app--compact .crm-app-sidebar {width: 76px !important;}
-    html[data-crm-ui] .crm-app--compact .crm-frame {width: calc(100% - 108px) !important;margin-left: 108px !important;}
-    html[data-crm-ui] .crm-workspace-content {padding-top: 28px !important;}
+    html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app-sidebar { inset: 16px auto 16px 16px !important; width: 252px !important; height: calc(100dvh - 32px) !important; }
+    html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app .crm-frame { width: calc(100% - 284px) !important; margin-left: 284px !important; padding-left: 0 !important; }
+    html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-topbar { top: 16px !important; margin: 16px 24px 0 !important; }
+    html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app--compact .crm-app-sidebar { width: 76px !important; }
+    html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app--compact .crm-frame { width: calc(100% - 108px) !important; margin-left: 108px !important; }
+    html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-workspace-content { padding-top: 28px !important; }
   }
-
   @media (max-width:1023px) {
-    html[data-crm-ui] .crm-app .crm-frame {padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;}
+    html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-app .crm-frame { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
   }
-
   @media (max-width:760px) {
-    html[data-crm-ui] .crm-day-widget {padding: 18px;border-radius: 18px !important;}
-    html[data-crm-ui] .crm-day-widget .crm-liquid-material__optics {
-      backdrop-filter: blur(8px) saturate(145%) !important;
-      -webkit-backdrop-filter: blur(8px) saturate(145%) !important;
-    }
-    html[data-crm-ui] .crm-day-result-grid>article {padding: 12px;}
+    html[data-crm-ui]:not([data-crm-theme="dark"]) .crm-day-widget { padding: 18px !important; border-radius: 18px !important; }
   }
-
   @media (prefers-reduced-motion:reduce) {
-    html[data-crm-ui] :is(.crm-button,.crm-icon-button,.crm-install-button,.crm-day-create>summary) {transition: none !important;transform: none !important;}
-    html[data-crm-ui] .crm-liquid-material__light {transition: none;}
-    html[data-crm-ui] :is(.crm-app,.crm-app-login)::before {animation: none;will-change: auto;}
+    html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.crm-app-login)::before { animation: none; transform: none; will-change: auto; }
+    html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-button,.crm-icon-button,.crm-install-button,.crm-day-create>summary) { transition: none !important; transform: none !important; }
   }
-
   @media (prefers-reduced-transparency:reduce) {
-    html[data-crm-ui] .crm-liquid-material__optics {
-      background: var(--crm-glass-solid) !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
-    html[data-crm-ui] .crm-liquid-material__light {display: none;}
-    html[data-crm-ui] :is(.crm-search-dialog,.crm-install-dialog,.admin-dialog,.profile-drawer,.platform-chat,.workspace-context,.crm-notifications-panel,.reminder-center,.context-notice,.crm-login-card,.crm-day-create>nav,.toast,.integration-toast,.crm-notification-toasts>article) {
-      background: var(--crm-glass-solid) !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
+    html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-day-widget,.crm-main .kpis article,.crm-main .panel,.crm-surface,.crm-toolbar,.crm-board-column,.partner-command-panel,.partner-command-roster,.partner-command-kpis,.crm-content-action-panel) { background: #f4f8ff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   }
-
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-    html[data-crm-ui] .crm-liquid-material__optics {background: var(--crm-glass-solid) !important;}
+    html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-day-widget,.crm-main .kpis article,.crm-main .panel,.crm-surface,.crm-toolbar,.crm-board-column) { background: #f4f8ff !important; }
   }
-
   @media print {
-    html[data-crm-ui] :is(.crm-liquid-material,.crm-topbar,.crm-app-sidebar,.crm-mobile-tabs) {display: none !important;}
-    html[data-crm-ui] :is(.crm-day-widget,.crm-main .panel,.crm-surface,.admin-dialog) {
-      background: #fff !important;
-      box-shadow: none !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
+    html[data-crm-ui]:not([data-crm-theme="dark"]) :is(.crm-app,.crm-app-login)::before { display: none !important; }
   }
-}
-
-@layer crm-liquid-glass {
-  html[data-crm-ui] .crm-app-sidebar .crm-navigation-collapse {
-    background:var(--crm-accent-soft)!important;
-    border:1px solid var(--crm-accent)!important;
-    color:var(--crm-accent-ink)!important;
-    box-shadow:none!important;
-    font-weight:600!important;
-  }
-  html[data-crm-ui] .crm-app-sidebar .crm-navigation-collapse:hover {background:var(--crm-surface)!important;}
 }
