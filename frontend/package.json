@@ -78,7 +78,8 @@
     "smoke:crm-day-workspace": "node scripts/crm-day-workspace-mock.cjs",
     "check:crm-day-widgets": "node scripts/crm-day-widgets-check.cjs",
     "smoke:crm-day-widgets": "node scripts/crm-day-widgets-mock.cjs",
-    "smoke:crm-order-workspace": "node scripts/crm-order-workspace-mock.cjs"
+    "smoke:crm-order-workspace": "node scripts/crm-order-workspace-mock.cjs",
+    "smoke:crm-bloggers": "node scripts/crm-blogger-workspace-mock.cjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

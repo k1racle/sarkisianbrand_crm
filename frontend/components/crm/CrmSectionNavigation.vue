@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight } from '@lucide/vue';
+import { ChevronRight, Settings2 } from '@lucide/vue';
 withDefaults(defineProps<{ mode?: 'full' | 'breadcrumb' | 'tabs' }>(), { mode: 'full' });
 const { active, moduleItems, legacyAlternative } = useCrmNavigation();
 const sectionLinks = ref<HTMLElement | null>(null);
@@ -37,7 +37,7 @@ onBeforeUnmount(() => { disposed = true; resized?.disconnect(); });
       <ChevronRight v-if="active.group !== active.label || active.parentLabel" :size="14" aria-hidden="true" /><span aria-current="page">{{ active.label }}</span>
     </nav>
     <nav v-if="mode !== 'breadcrumb' && moduleItems.length > 1" ref="sectionLinks" class="crm-section-links" :aria-label="`Подразделы: ${active.parentLabel}`">
-      <NuxtLink v-for="item in moduleItems" :key="item.id" :to="item.to" class="crm-button" :aria-current="active.id === item.id ? 'page' : undefined">{{ item.label }}</NuxtLink>
+      <NuxtLink v-for="item in moduleItems" :key="item.id" :to="item.to" class="crm-button" :class="{ 'crm-section-settings': item.id === 'bloggers-settings' }" :title="item.label" :aria-label="item.label" :aria-current="active.id === item.id ? 'page' : undefined"><template v-if="item.id === 'bloggers-settings'"><Settings2 :size="18" aria-hidden="true" /><span class="crm-visually-hidden">{{ item.label }}</span></template><template v-else>{{ item.label }}</template></NuxtLink>
     </nav>
     <p v-if="mode !== 'breadcrumb' && legacyAlternative" class="crm-legacy-navigation">Этот экран сохранён для прежних ссылок. <NuxtLink :to="legacyAlternative.to">Открыть единую базу клиентов</NuxtLink></p>
   </div>

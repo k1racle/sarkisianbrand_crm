@@ -21,7 +21,9 @@ check('approved-groups-including-training-and-finance', () => {
 });
 check('learning-destinations-have-own-group-and-proper-permissions', () => {
   const learning = h.crmNavigationGroups(all).find(group => group.label === 'Контент и обучение');
-  assert.deepEqual(plain(learning.entries.map(entry => [entry.label, entry.item.to])), [
+  assert.equal(learning.entries.length, 1);
+  assert.equal(learning.entries[0].id, 'training');
+  assert.deepEqual(plain(learning.entries[0].children.map(item => [item.label, item.to])), [
     ['Курсы','/crm/courses'], ['Ученики','/crm/course-students'], ['Настройки','/crm/course-settings'], ['Онлайн-трансляции','/crm/course-live'],
   ]);
   assert.ok(!h.crmNavigationGroups(all).find(group => group.label === 'Партнёры и маркетинг').entries.some(entry => entry.id === 'courses'));
@@ -49,6 +51,20 @@ check('program-settings-are-inside-programs-not-top-level', () => {
   }
   assert.equal(all.find(i => i.id === 'channel-integrations').group, 'Система');
   assert.equal(all.find(i => i.id === 'channel-orders').group, 'Продажи');
+});
+check('service-screens-share-top-tabs-under-one-sidebar-module', () => {
+  const expected = {
+    training:['courses','course-students','course-settings','course-live'],
+    support:['helpdesk','tickets','queues','knowledge'],
+    reports:['leadership','sales-report','customers-report'],
+    system:['system-overview','staff','departments','access','accounts','bot-commands','salon-subscription','audit','logs','trash'],
+  };
+  const entries = h.crmNavigationGroups(all).flatMap(group => group.entries);
+  for (const [parent, children] of Object.entries(expected)) {
+    assert.deepEqual(plain(entries.find(entry => entry.id === parent)?.children.map(item => item.id)), children, parent);
+    for (const id of children) assert.equal(all.find(item => item.id === id).parent, parent, id);
+  }
+  assert.ok(!entries.some(entry => ['courses','helpdesk','leadership','system-overview'].includes(entry.item?.id)), 'Leaves no longer duplicate their modules in the sidebar');
 });
 check('finance-is-permission-gated-and-searchable',()=>{
   assert.equal(all.find(item=>item.id==='payment-calendar').group,'Продажи');
@@ -114,6 +130,7 @@ check('shared-dialog-recipes-and-keyboard-group-disclosures', () => {
   assert.ok(/class="[^"]*\bcrm-nav-group-toggle\b[^"]*"/.test(shell) && shell.includes(':aria-expanded=') && shell.includes(':aria-controls='), 'Every group has an accessible disclosure button');
   assert.ok(shell.includes('class="crm-workspace-navigation"') && shell.includes(':title="item.label"'));
   assert.ok(shell.includes('const expandedGroup = ref(\'\')') && !shell.includes('expandedGroups'), 'Only one navigation group can be expanded');
+  assert.ok(!shell.includes('crm-nav-children') && shell.includes(':to="entry.children[0].to"'), 'Sidebar exposes one module link while subsections stay in the top tabs');
   assert.ok(!parse(read('components/crm/CrmSectionNavigation.vue')).descriptor.styles.length);
 });
 console.log(`CRM navigation contract PASS: ${checks.length} checks, 6 workspace sections, ${all.length} destinations, roles/DENY, legacy fallback, program search, SFC/CSS compile.`);

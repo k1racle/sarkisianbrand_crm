@@ -2,12 +2,31 @@ import { Type } from 'class-transformer';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsEmail, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUrl, IsUUID, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 import { COLLABORATION_TYPES } from './partner-workspace.rules';
 
-export class PartnerWorkspaceProfileDto {
-  @IsString() @MinLength(1) @MaxLength(120) displayName!: string;
+export class PartnerManualCreateDto {
+  @IsString() @MinLength(2) @MaxLength(120) displayName!: string;
+  @IsEmail() @MaxLength(254) email!: string;
+  @IsOptional() @IsString() @MaxLength(40) phone?: string;
+  @IsOptional() @IsString() @MaxLength(200) instagram?: string;
   @IsOptional() @IsIn(COLLABORATION_TYPES as unknown as string[]) collaborationType?: string | null;
   @IsOptional() @IsDateString() birthDate?: string | null;
   @IsOptional() @IsString() @MaxLength(500) shippingAddress?: string;
   @IsOptional() @IsString() @MaxLength(2000) description?: string;
+}
+
+export class PartnerWorkspaceProfileDto {
+  @IsString() @MinLength(1) @MaxLength(120) displayName!: string;
+  @IsEmail() @MaxLength(254) email!: string;
+  @IsOptional() @IsString() @MaxLength(40) phone?: string;
+  @IsOptional() @IsString() @MaxLength(200) instagram?: string;
+  @IsOptional() @IsIn(COLLABORATION_TYPES as unknown as string[]) collaborationType?: string | null;
+  @IsOptional() @IsDateString() birthDate?: string | null;
+  @IsOptional() @IsString() @MaxLength(500) shippingAddress?: string;
+  @IsOptional() @IsString() @MaxLength(2000) description?: string;
+}
+
+export class PartnerDocumentReviewDto {
+  @IsIn(['APPROVED', 'REJECTED']) decision!: 'APPROVED' | 'REJECTED';
+  @IsOptional() @IsString() @MaxLength(1000) note?: string;
 }
 
 export class PartnerContentCreateDto {

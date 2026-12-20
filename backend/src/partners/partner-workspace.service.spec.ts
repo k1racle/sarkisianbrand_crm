@@ -1,16 +1,19 @@
 import { PartnerWorkspaceService } from './partner-workspace.service';
+import { rm } from 'fs/promises';
+import { resolve } from 'path';
 
 const signer = { id: 'vladimir', firstName: 'Владимир', lastName: '', email: 'vladimir@example.invalid', role: 'EXECUTIVE', isActive: true };
 const actor = { id: 'manager', firstName: 'Менеджер', lastName: '', email: 'manager@example.invalid', role: 'ADMIN', isActive: true };
 
 function fixture() {
-  const state: any = { request: null, task: null, notifications: [], events: [] };
+  const state: any = { request: null, task: null, notifications: [], events: [], attachments: [], document: { id: 'act-1', participantId: 'participant', documentType: 'SERVICE_ACT', status: 'DRAFT_LEGAL_REVIEW' } };
   const tx: any = {
     $queryRaw: jest.fn(async () => [{ id: 'request' }]),
     partnerParticipant: { findFirst: jest.fn(async () => ({ id: 'participant', userId: 'customer', kind: 'BLOGGER', status: 'ACTIVE', displayName: 'Автор', code: 'P1', user: { email: 'author@example.invalid' } })) },
     user: {
       findMany: jest.fn(async () => [signer]),
       findUnique: jest.fn(async ({ where }) => where.id === signer.id ? signer : actor),
+      update: jest.fn(async () => ({})),
     },
     partnerShipmentRequest: {
       create: jest.fn(async ({ data }) => { state.request = { ...data, status: 'PENDING_SIGNATURE', orderId: null }; return state.request; }),
@@ -24,6 +27,8 @@ function fixture() {
     },
     crmNotificationEvent: { create: jest.fn(async ({ data }) => { state.notifications.push(data); }) },
     partnerEvent: { create: jest.fn(async ({ data }) => { state.events.push(data); }) },
+    partnerAttachment: { create: jest.fn(async ({ data }) => { const row = { id: 'attachment-1', ...data }; state.attachments.push(row); return row; }) },
+    partnerGeneratedDocument: { update: jest.fn(async ({ data }) => { Object.assign(state.document, data); return state.document; }) },
     auditLog: { create: jest.fn(async () => ({})) },
     crmTaskComment: { create: jest.fn(async () => ({})) },
   };
@@ -34,7 +39,8 @@ function fixture() {
     partnerEvent: { findMany: jest.fn(async () => []) },
     task: { findMany: jest.fn(async () => []) },
     partnerShipmentRequest: { findUnique: jest.fn(async () => state.request), findMany: jest.fn(async () => []) },
-    partnerGeneratedDocument: { findMany: jest.fn(async () => []) },
+    partnerGeneratedDocument: { findMany: jest.fn(async () => []), findUnique: jest.fn(async () => state.document) },
+    partnerAttachment: { findMany: jest.fn(async () => state.attachments), findUnique: jest.fn(async ({ where }) => state.attachments.find(row => row.id === where.id) || null) },
     user: tx.user,
     partnerLegalEntity: { findMany: jest.fn(async () => []) },
     partnerLegalProfile: { findUnique: jest.fn(async () => null) },
@@ -44,7 +50,7 @@ function fixture() {
     createIn: jest.fn(async (_tx, _actor, dto) => { expect(dto.requestKey).toBe(state.request.id); return { id: 'order', orderNumber: 'GIFT-1', repeated: false }; }),
     workspace: jest.fn(async () => ({ products: [], shipments: [] })),
   };
-  const service = new PartnerWorkspaceService(prisma, gifts);
+  const service = new PartnerWorkspaceService(prisma, gifts, { get: (key: string) => key === 'CRM_DRIVE_STORAGE_DIR' ? resolve(process.cwd(), '.test-uploads') : undefined } as any);
   const dto: any = { requestKey: '11111111-1111-4111-8111-111111111111', title: 'Набор для съёмки', recipientName: 'Автор', recipientPhone: '+70000000000', deliveryAddress: 'Москва, Тестовая улица, 1', deliveryService: 'СДЭК', items: [{ variantId: '22222222-2222-4222-8222-222222222222', quantity: 1 }] };
   return { state, tx, prisma, gifts, service, dto };
 }
@@ -98,5 +104,43 @@ describe('Partner memo approval process', () => {
     f.prisma.$transaction.mockClear();
     const repeated = await f.service.createMemo(actor.id, 'participant', f.dto);
     expect(repeated).toMatchObject({ id: first.id, repeated: true }); expect(f.prisma.$transaction).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('Participant attachments', () => {
+  afterEach(async () => { await rm(resolve(process.cwd(), '.test-uploads'), { recursive: true, force: true }); });
+
+  it('stores a signed contract privately and reads the same bytes back', async () => {
+    const f = fixture();
+    const bytes = Buffer.from('%PDF-1.7\nSigned contract');
+    const saved = await f.service.uploadAttachment(actor.id, 'participant', 'SIGNED_CONTRACT', undefined, { originalname: 'contract.pdf', buffer: bytes });
+    expect(saved).toMatchObject({ id: 'attachment-1', participantId: 'participant', category: 'SIGNED_CONTRACT', fileName: 'contract.pdf', mime: 'application/pdf' });
+    const content = await f.service.attachmentContent(saved.id);
+    expect(content.buffer.equals(bytes)).toBe(true);
+    expect(f.state.events.at(-1)).toMatchObject({ type: 'ATTACHMENT_ADDED', actorId: actor.id });
+  });
+
+  it('rejects a file whose content does not match its PDF extension', async () => {
+    const f = fixture();
+    await expect(f.service.uploadAttachment(actor.id, 'participant', 'SIGNED_CONTRACT', undefined, { originalname: 'fake.pdf', buffer: Buffer.from('not a pdf') })).rejects.toMatchObject({ status: 400 });
+    expect(f.state.attachments).toEqual([]);
+  });
+});
+
+describe('Act review', () => {
+  it('accepts an act only while it awaits legal review', async () => {
+    const f = fixture();
+    const result = await f.service.reviewDocument(actor.id, 'act-1', { decision: 'APPROVED', note: '' });
+    expect(result.status).toBe('APPROVED');
+    expect(f.state.events.at(-1)).toMatchObject({ type: 'ACT_REVIEWED', actorId: actor.id });
+  });
+
+  it('rejects a repeated decision without writing another event', async () => {
+    const f = fixture();
+    f.state.document.status = 'APPROVED';
+    await expect(f.service.reviewDocument(actor.id, 'act-1', { decision: 'REJECTED', note: 'Повторное решение' })).rejects.toMatchObject({ status: 409 });
+    expect(f.tx.partnerGeneratedDocument.update).not.toHaveBeenCalled();
+    expect(f.state.events).toEqual([]);
   });
 });

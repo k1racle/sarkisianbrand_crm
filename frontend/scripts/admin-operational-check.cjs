@@ -55,6 +55,7 @@ function harness(file, query = {}, props = {}) {
     useCatalogDialog: () => ({ panel: Vue.ref(null), keyboard: () => {} }),
     useWorkspaceAccess: () => ({ can: () => true, ready: Vue.ref(true) }),
     useCrmCardDrag: () => ({ finish: () => {} }),
+    useCrmDrive: () => ({ uploadAttachment: async () => { throw new Error('Unexpected mock upload'); }, size: () => '' }),
     useWorkspaceSession: () => ({ token: Vue.ref('mock-not-a-jwt'), user: Vue.ref({ id: 'qa-operator', role: 'ADMIN', email: 'operator@example.invalid' }) }),
     useContextMenu: () => ({ openContextMenu: (...args) => menus.push(args), copyText: () => {} }),
     navigateTo: async (target, options) => { navigations.push({ target: clone(target), options: options && clone(options) }); },

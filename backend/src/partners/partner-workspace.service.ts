@@ -1,10 +1,14 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
+import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
+import { resolve } from 'path';
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
+import { driveMime, driveName } from '../crm/drive.service';
 import { PartnerGiftsService } from './partner-gifts.service';
-import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerMemoCreateDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
-import { COLLABORATION_LABELS, chooseAccountant, chooseMemoSigner, collaborationCapabilities, memoLabel, participantLabel, staffName } from './partner-workspace.rules';
+import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerMemoCreateDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
+import { COLLABORATION_LABELS, chooseAccountant, chooseMemoSigner, collaborationCapabilities, instagramChannel, memoLabel, participantLabel, staffName } from './partner-workspace.rules';
 
 const DEFAULT_PIPELINE = '00000000-0000-4000-8000-000000000001';
 const staffWhere: Prisma.UserWhereInput = { isActive: true, role: { notIn: ['CUSTOMER_B2C', 'CUSTOMER_B2B'] } };
@@ -14,7 +18,7 @@ const money = (value: unknown) => `${Number(value || 0).toLocaleString('ru-RU', 
 
 @Injectable()
 export class PartnerWorkspaceService {
-  constructor(private readonly prisma: PrismaService, private readonly gifts: PartnerGiftsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly gifts: PartnerGiftsService, private readonly config: ConfigService) {}
 
   private async participant(id: string, db: Prisma.TransactionClient | PrismaService = this.prisma) {
     const row = await db.partnerParticipant.findFirst({ where: { id, kind: { in: ['BLOGGER', 'REFERRAL'] } }, include: { user: { select: { email: true, phone: true, firstName: true, lastName: true } } } });
@@ -31,12 +35,13 @@ export class PartnerWorkspaceService {
 
   async detail(id: string) {
     const participant = await this.participant(id);
-    const [content, events, tasks, requests, documents, team, entities, legalProfile, giftWorkspace, signer] = await Promise.all([
+    const [content, events, tasks, requests, documents, attachments, team, entities, legalProfile, giftWorkspace, signer] = await Promise.all([
       this.prisma.partnerContentItem.findMany({ where: { participantId: id }, orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }] }),
       this.prisma.partnerEvent.findMany({ where: { participantId: id }, orderBy: { createdAt: 'desc' }, take: 100 }),
       this.prisma.task.findMany({ where: { labels: { has: participantLabel(id) }, status: { not: 'CANCELLED' } }, select: { id: true, title: true, description: true, status: true, priority: true, dueDate: true, labels: true, createdAt: true, assignedToId: true, assignedTo: { select: staffSelect } }, orderBy: { createdAt: 'desc' }, take: 100 }),
       this.prisma.partnerShipmentRequest.findMany({ where: { participantId: id }, orderBy: { createdAt: 'desc' } }),
       this.prisma.partnerGeneratedDocument.findMany({ where: { participantId: id }, select: { id: true, documentType: true, title: true, fileName: true, status: true, templateVersion: true, createdAt: true, entity: { select: { id: true, legalName: true, entityType: true } } }, orderBy: { createdAt: 'desc' }, take: 100 }),
+      this.prisma.partnerAttachment.findMany({ where: { participantId: id }, orderBy: { createdAt: 'desc' }, take: 200 }),
       this.prisma.user.findMany({ where: staffWhere, select: staffSelect, orderBy: [{ firstName: 'asc' }, { lastName: 'asc' }] }),
       this.prisma.partnerLegalEntity.findMany({ where: { isActive: true }, select: { id: true, legalName: true, entityType: true, inn: true }, orderBy: { legalName: 'asc' } }),
       this.prisma.partnerLegalProfile.findUnique({ where: { userId: participant.userId } }),
@@ -52,7 +57,7 @@ export class PartnerWorkspaceService {
       capabilities: collaborationCapabilities(participant.collaborationType),
       collaborationLabel: participant.collaborationType ? COLLABORATION_LABELS[participant.collaborationType] : 'Формат не указан',
       collaborationTypes: COLLABORATION_LABELS,
-      content, documents, tasks, requests: requestViews, entities, legalProfile, team,
+      content, documents, attachments, tasks, requests: requestViews, entities, legalProfile, team,
       products: giftWorkspace.products,
       shipments: giftWorkspace.shipments.filter((row: any) => row.participantId === id),
       comments: events.filter(event => event.type === 'COMMENT').map(event => ({ ...event, actorName: actorNames.get(event.actorId || '') || 'Сотрудник' })),
@@ -62,9 +67,20 @@ export class PartnerWorkspaceService {
 
   async updateProfile(actorId: string, id: string, dto: PartnerWorkspaceProfileDto) {
     const before = await this.participant(id);
-    const result = await this.prisma.partnerParticipant.update({ where: { id }, data: { displayName: dto.displayName.trim(), collaborationType: dto.collaborationType || null, birthDate: dto.birthDate ? new Date(`${dto.birthDate.slice(0, 10)}T00:00:00.000Z`) : null, shippingAddress: dto.shippingAddress?.trim() || '', description: dto.description?.trim() || '' } });
-    await this.prisma.partnerEvent.create({ data: { participantId: id, actorId, type: 'PROFILE_UPDATED', payload: { before: { displayName: before.displayName, collaborationType: before.collaborationType }, after: { displayName: result.displayName, collaborationType: result.collaborationType } } } });
-    return result;
+    const email = dto.email.trim().toLowerCase(), phone = dto.phone?.trim() || null, instagram = instagramChannel(dto.instagram);
+    if (!instagram) throw new BadRequestException('Укажите Instagram как @username или ссылку на профиль');
+    const [emailOwner, phoneOwner] = await Promise.all([
+      this.prisma.user.findUnique({ where: { email }, select: { id: true } }),
+      phone ? this.prisma.user.findUnique({ where: { phone }, select: { id: true } }) : null,
+    ]);
+    if (emailOwner && emailOwner.id !== before.userId) throw new ConflictException('Этот email уже используется другим аккаунтом');
+    if (phoneOwner && phoneOwner.id !== before.userId) throw new ConflictException('Этот телефон уже используется другим аккаунтом');
+    return this.prisma.$transaction(async tx => {
+      const result = await tx.partnerParticipant.update({ where: { id }, data: { displayName: dto.displayName.trim(), collaborationType: dto.collaborationType || null, birthDate: dto.birthDate ? new Date(`${dto.birthDate.slice(0, 10)}T00:00:00.000Z`) : null, shippingAddress: dto.shippingAddress?.trim() || '', description: dto.description?.trim() || '', instagram: instagram.handle, channels: instagram.channels as unknown as Prisma.InputJsonValue } });
+      await tx.user.update({ where: { id: before.userId }, data: { email, phone, birthDate: result.birthDate } });
+      await tx.partnerEvent.create({ data: { participantId: id, actorId, type: 'PROFILE_UPDATED', payload: { before: { displayName: before.displayName, collaborationType: before.collaborationType }, after: { displayName: result.displayName, collaborationType: result.collaborationType } } } });
+      return result;
+    });
   }
 
   async createContent(actorId: string, participantId: string, dto: PartnerContentCreateDto) {
@@ -203,19 +219,74 @@ export class PartnerWorkspaceService {
     if (dto.documentType === 'SERVICE_ACT' && (!content.length || content.some(row => !['SUBMITTED', 'PUBLISHED'].includes(row.status)))) throw new ConflictException('Акт доступен после выполнения всех пунктов календаря за выбранный месяц');
     return this.prisma.$transaction(async tx => {
       const users = await tx.user.findMany({ where: staffWhere, select: staffSelect });
-      const accountant = dto.documentType === 'INVOICE' ? chooseAccountant(users, process.env.PARTNER_ACCOUNTING_USER_ID || '') : null;
-      if (dto.documentType === 'INVOICE' && !accountant) throw new ServiceUnavailableException('Не удалось однозначно определить бухгалтера. Укажите PARTNER_ACCOUNTING_USER_ID в настройках сервера.');
+      const accountant = chooseAccountant(users, process.env.PARTNER_ACCOUNTING_USER_ID || '');
+      if (!accountant) throw new ServiceUnavailableException('Не удалось однозначно определить бухгалтера. Укажите PARTNER_ACCOUNTING_USER_ID в настройках сервера.');
       const id = randomUUID();
       const title = dto.documentType === 'SERVICE_ACT' ? `Акт оказанных услуг · ${dto.month}` : `Счёт на оплату · ${dto.month}`;
       const list = content.map(row => `<li>${esc(row.dueDate.toLocaleDateString('ru-RU'))} — ${esc(row.title)} (${row.status === 'PUBLISHED' ? 'опубликовано' : 'материал прислан'})</li>`).join('') || '<li>Состав работ уточняется по согласованному заданию.</li>';
       const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:12pt "Times New Roman",serif;margin:22mm;line-height:1.5}.draft{border:2px solid #b3261e;color:#b3261e;padding:10px;font:bold 10pt Arial}</style></head><body><p class="draft">ПРОЕКТ ДЛЯ ПРАВОВОЙ ПРОВЕРКИ</p><h1>${esc(title)}</h1><p>Заказчик: ${esc(entity.legalName)}, ИНН ${esc(entity.inn)}.<br>Исполнитель: ${esc(profile.fullName)}, ИНН ${esc(profile.inn)}.</p><p>Участник: ${esc(participant.displayName)}. Период: ${esc(dto.month)}.</p><ul>${list}</ul>${dto.documentType === 'INVOICE' ? `<p><b>Сумма к оплате: ${money(dto.amount)}</b></p>` : ''}<p>Документ сформирован по данным CRM. Перед подписанием необходима проверка реквизитов, суммы и фактически оказанных услуг.</p></body></html>`;
       const document = await tx.partnerGeneratedDocument.create({ data: { id, participantId, entityId: entity.id, documentType: dto.documentType, title, fileName: `${dto.documentType === 'INVOICE' ? 'invoice' : 'service-act'}-${participant.code}-${dto.month}.doc`, status: 'DRAFT_LEGAL_REVIEW', templateVersion: 'partner-closing-2026-12-v1-draft', contentHtml: html } });
       if (accountant) {
-        const task = await tx.task.create({ data: { title: `Проверить счёт: ${participant.displayName} · ${dto.month}`.slice(0, 200), description: `${title}\nСумма: ${money(dto.amount)}\nДокумент ${id} доступен в карточке участника.`, priority: 'HIGH', assignedToId: accountant.id, createdById: actorId, labels: [participantLabel(participantId), `PARTNER_INVOICE:${id}`] } });
-        await tx.crmNotificationEvent.create({ data: { sourceKey: `PARTNER_INVOICE:${id}`, kind: 'TASK_ASSIGNED', category: 'TASK', actorId, recipientId: accountant.id, taskId: task.id } });
+        const isInvoice = dto.documentType === 'INVOICE';
+        const task = await tx.task.create({ data: { title: `${isInvoice ? 'Проверить счёт' : 'Проверить акт'}: ${participant.displayName} · ${dto.month}`.slice(0, 200), description: `${title}\n${isInvoice ? `Сумма: ${money(dto.amount)}\n` : ''}Документ ${id} доступен в карточке участника. После проверки менеджер примет или отклонит документ.`, priority: 'HIGH', assignedToId: accountant.id, createdById: actorId, labels: [participantLabel(participantId), `${isInvoice ? 'PARTNER_INVOICE' : 'PARTNER_ACT'}:${id}`] } });
+        await tx.crmNotificationEvent.create({ data: { sourceKey: `${isInvoice ? 'PARTNER_INVOICE' : 'PARTNER_ACT'}:${id}`, kind: 'TASK_ASSIGNED', category: 'TASK', actorId, recipientId: accountant.id, taskId: task.id } });
       }
       await tx.partnerEvent.create({ data: { participantId, actorId, type: 'CLOSING_DOCUMENT_CREATED', payload: { documentId: id, documentType: dto.documentType, month: dto.month, amount: dto.amount || null, accountant: accountant ? staffName(accountant) : null } } });
       return document;
+    });
+  }
+
+  private attachmentRoot() { return resolve(this.config.get<string>('CRM_DRIVE_STORAGE_DIR') || 'private-crm-files', 'partner-attachments'); }
+
+  async uploadAttachment(actorId: string, participantId: string, category: string, requestId: string | undefined, file: any) {
+    if (!['SIGNED_CONTRACT', 'SIGNED_MEMO', 'CDEK_RECEIPT', 'OTHER'].includes(category)) throw new BadRequestException('Неизвестный тип вложения');
+    if (!Buffer.isBuffer(file?.buffer) || !file.buffer.length) throw new BadRequestException('Выберите непустой файл');
+    if (file.buffer.length > 10 * 1024 * 1024) throw new BadRequestException('Размер файла не должен превышать 10 МБ');
+    await this.participant(participantId);
+    if (['SIGNED_MEMO', 'CDEK_RECEIPT'].includes(category)) {
+      if (!requestId) throw new BadRequestException('Не указана отправка');
+      const request = await this.prisma.partnerShipmentRequest.findFirst({ where: { id: requestId, participantId }, select: { id: true } });
+      if (!request) throw new NotFoundException('Отправка не найдена');
+    }
+    const raw = String(file.originalname || 'Документ');
+    const decoded = Buffer.from(raw, 'latin1').toString('utf8');
+    const fileName = driveName(decoded.includes('\ufffd') || /[^\x00-ÿ]/.test(raw) ? raw : decoded);
+    if (!/\.(pdf|png|jpe?g|webp|docx?)$/i.test(fileName)) throw new BadRequestException('Поддерживаются PDF, DOC, DOCX, JPG, PNG и WEBP');
+    const mime = driveMime(fileName, file.buffer.subarray(0, 12));
+    const actor = await this.prisma.user.findUnique({ where: { id: actorId }, select: staffSelect });
+    if (!actor) throw new NotFoundException('Сотрудник не найден');
+    const storageKey = randomUUID(), path = resolve(this.attachmentRoot(), storageKey);
+    await mkdir(this.attachmentRoot(), { recursive: true, mode: 0o700 });
+    await writeFile(path, file.buffer, { flag: 'wx', mode: 0o600 });
+    try {
+      return await this.prisma.$transaction(async tx => {
+        const attachment = await tx.partnerAttachment.create({ data: { participantId, requestId: requestId || null, category, fileName, storageKey, mime, size: file.buffer.length, createdById: actorId, createdByName: staffName(actor) } });
+        await tx.partnerEvent.create({ data: { participantId, actorId, type: 'ATTACHMENT_ADDED', payload: { attachmentId: attachment.id, category, requestId: requestId || null, fileName } } });
+        return attachment;
+      });
+    } catch (error) {
+      await unlink(path).catch(() => undefined);
+      throw error;
+    }
+  }
+
+  async attachmentContent(id: string) {
+    const attachment = await this.prisma.partnerAttachment.findUnique({ where: { id } });
+    if (!attachment || !/^[a-f0-9-]{36}$/.test(attachment.storageKey)) throw new NotFoundException('Вложение не найдено');
+    try { return { ...attachment, buffer: await readFile(resolve(this.attachmentRoot(), attachment.storageKey)) }; }
+    catch { throw new NotFoundException('Содержимое файла недоступно'); }
+  }
+
+  async reviewDocument(actorId: string, id: string, dto: PartnerDocumentReviewDto) {
+    if (dto.decision === 'REJECTED' && !dto.note?.trim()) throw new BadRequestException('Укажите причину отклонения');
+    const document = await this.prisma.partnerGeneratedDocument.findUnique({ where: { id } });
+    if (!document || document.documentType !== 'SERVICE_ACT') throw new NotFoundException('Акт не найден');
+    if (document.status !== 'DRAFT_LEGAL_REVIEW') throw new ConflictException('По этому акту уже принято решение');
+    const status = dto.decision === 'APPROVED' ? 'APPROVED' : 'REJECTED';
+    return this.prisma.$transaction(async tx => {
+      const result = await tx.partnerGeneratedDocument.update({ where: { id }, data: { status } });
+      await tx.partnerEvent.create({ data: { participantId: document.participantId, actorId, type: 'ACT_REVIEWED', payload: { documentId: id, status, note: dto.note?.trim() || '' } } });
+      return result;
     });
   }
 }
