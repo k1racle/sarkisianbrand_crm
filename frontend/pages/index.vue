@@ -12,7 +12,8 @@ await loadStorefrontContent();
 const home = computed(() => siteContent.value.home);
 const { blocks } = useSiteLayout('home');
 const productQuery = computed(() => home.value.bestsellers.mode === 'manual' ? { limit: 8, ids: home.value.bestsellers.productIds.join(','), sort: 'new' } : { limit: 6, sort: 'popular' });
-const { data, pending, error, refresh } = await useFetch<any>('/products', { baseURL: config.public.apiBase, query: productQuery });
+const apiBase = import.meta.server ? config.seoApiBase : config.public.apiBase;
+const { data, pending, error, refresh } = await useFetch<any>('/products', { baseURL: apiBase, query: productQuery });
 const products = computed(() => {
   const items = (data.value?.items || []).filter((item: any) => item.isActive !== false);
   if (home.value.bestsellers.mode !== 'manual') return items.slice(0, 6);

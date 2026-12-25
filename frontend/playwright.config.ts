@@ -9,6 +9,6 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: [['list'], ['html', { open: 'never' }], ['json', { outputFile: 'test-results/visual-report.json' }]],
-  use: { baseURL: 'http://127.0.0.1:3001', trace: 'retain-on-failure', screenshot: 'only-on-failure', serviceWorkers: 'block' },
+  use: { baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3001', trace: 'retain-on-failure', screenshot: 'only-on-failure', serviceWorkers: 'block' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

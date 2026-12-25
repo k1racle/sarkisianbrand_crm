@@ -76,7 +76,15 @@ function onDocumentPointerdown(event: PointerEvent) {
   if (clubMenuOpen.value && !(event.target instanceof Node && (event.target as Element).closest('.sb-club-menu'))) clubMenuOpen.value = false;
 }
 
+async function syncRoutePanels() {
+  closeAll();
+  clubMenuOpen.value = false;
+  await nextTick();
+  if (route.path === '/business' && route.query.registration === 'open') openBusinessRegistration();
+}
+
 onMounted(async () => {
+  void syncRoutePanels();
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('keydown', onKeydown);
   document.addEventListener('pointerdown', onDocumentPointerdown);
@@ -104,8 +112,7 @@ watch(panelOpen, (open) => {
   scrollLocked = true;
 });
 
-watch(() => route.fullPath, closeAll);
-watch(() => route.fullPath, () => { clubMenuOpen.value = false; });
+watch(() => route.fullPath, () => { void syncRoutePanels(); });
 </script>
 
 <template>

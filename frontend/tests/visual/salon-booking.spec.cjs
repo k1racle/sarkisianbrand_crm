@@ -1,4 +1,5 @@
 /* Every API request is fulfilled locally. No real logins, records or providers. */
+const origin=new URL(process.env.PLAYWRIGHT_BASE_URL||'http://127.0.0.1:3001').origin;
 const {test,expect}=require('@playwright/test');
 const {auditTypography}=require('../../scripts/workspace-typography-audit.cjs');
 const company='10000000-0000-4000-8000-000000000001',master='20000000-0000-4000-8000-000000000001',client='30000000-0000-4000-8000-000000000001',serviceId='40000000-0000-4000-8000-000000000001';
@@ -85,7 +86,7 @@ async function isolated(browser,width,{publicClosed=false,conflict=false,busines
  fixtures.set('/b2b/team',{members:fixtures.get('/b2b/profile').members.map(item=>({...item,version:1,isActive:true})),invitations:[],canManage:businessRole==='OWNER',currentMemberId:master});
  await context.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url()),path=url.pathname.replace(/^\/api\/v1/,'');
-  const headers={'Access-Control-Allow-Origin':'http://127.0.0.1:3001','Access-Control-Allow-Methods':'GET, POST, PATCH, OPTIONS','Access-Control-Allow-Headers':'authorization,content-type'};
+  const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, PATCH, OPTIONS','Access-Control-Allow-Headers':'authorization,content-type'};
   if(url.pathname.startsWith('/api/v1/')){
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
    if(req.method()==='GET'){
@@ -115,7 +116,7 @@ async function isolated(browser,width,{publicClosed=false,conflict=false,busines
    }
    unexpected.push(`${req.method()} ${path}`);return route.fulfill({status:403,headers,json:{message:'Unexpected fixture request'}});
   }
-  if(url.origin==='http://127.0.0.1:3001'&&(req.resourceType()==='document'||/^\/(_nuxt|fonts)\//.test(url.pathname)||['/sarkisian-logo.png','/favicon.ico'].includes(url.pathname)))return route.continue();
+  if(url.origin===origin&&(req.resourceType()==='document'||/^\/(_nuxt|fonts)\//.test(url.pathname)||['/sarkisian-logo.png','/favicon.ico'].includes(url.pathname)))return route.continue();
   unexpected.push(req.url());return route.abort();
  });
  const page=await context.newPage();await page.clock.install({time:new Date('2026-09-18T03:00:00Z')});page.on('pageerror',e=>errors.push(e.message));
@@ -277,7 +278,7 @@ for(const width of [1440,390])test(`Salon month grid, month navigation, Monday w
 
 test('A visit crossing midnight remains visible on the following day',async({browser})=>{
  const f=await isolated(browser,390);try{
-  await f.context.route('**/api/v1/b2b/bookings?*',route=>route.fulfill({headers:{'Access-Control-Allow-Origin':'http://127.0.0.1:3001'},json:[{...initial,id:'qa-night',startTime:'2026-09-18T20:00:00.000Z',endTime:'2026-09-18T22:00:00.000Z'}]}));
+  await f.context.route('**/api/v1/b2b/bookings?*',route=>route.fulfill({headers:{'Access-Control-Allow-Origin':origin},json:[{...initial,id:'qa-night',startTime:'2026-09-18T20:00:00.000Z',endTime:'2026-09-18T22:00:00.000Z'}]}));
   await f.page.goto('/b2b?section=calendar');await expect(f.page.locator('.salon-calendar')).toBeVisible();await f.page.getByLabel('Дата календаря',{exact:true}).fill('2026-09-19');
   const card=f.page.locator('[data-booking-id="qa-night"]');await expect(card).toBeVisible();expect(await card.evaluate(el=>({top:parseFloat(getComputedStyle(el).top),height:el.getBoundingClientRect().height}))).toEqual({top:0,height:93});expect(f.writes).toEqual([]);expect(f.errors).toEqual([]);
  }finally{await f.context.close();}

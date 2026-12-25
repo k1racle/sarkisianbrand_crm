@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
+const development = process.env.NODE_ENV === 'development';
+
 export default defineNuxtConfig({
   // Keep the existing application paths and reactive data while upgrading Nuxt.
   srcDir: '.',
@@ -27,9 +29,9 @@ export default defineNuxtConfig({
     '/crm/manifest.webmanifest': { headers: { 'Content-Type': 'application/manifest+json' } },
   },
   runtimeConfig: {
-    apiProxyBase: process.env.NUXT_API_PROXY_BASE || '',
+    apiProxyBase: process.env.NUXT_API_PROXY_BASE || (development ? 'http://localhost:3000/api/v1' : ''),
     seoApiBase: process.env.NUXT_SEO_API_BASE || process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:3000/api/v1',
-    public: { apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:3000/api/v1', apiProxyEnabled: process.env.NUXT_PUBLIC_API_PROXY_ENABLED || 'false', apiRealtimePort: process.env.NUXT_PUBLIC_API_REALTIME_PORT || '', siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3001', seoIndexingEnabled: process.env.NUXT_PUBLIC_SEO_INDEXING_ENABLED || 'false', lmsMediaOrigin: process.env.NUXT_PUBLIC_LMS_MEDIA_ORIGIN || '' },
+    public: { apiBase: process.env.NUXT_PUBLIC_API_BASE || (development ? '/api/v1' : 'http://localhost:3000/api/v1'), apiProxyEnabled: process.env.NUXT_PUBLIC_API_PROXY_ENABLED || (development ? 'true' : 'false'), apiRealtimePort: process.env.NUXT_PUBLIC_API_REALTIME_PORT || '', siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3001', seoIndexingEnabled: process.env.NUXT_PUBLIC_SEO_INDEXING_ENABLED || 'false', lmsMediaOrigin: process.env.NUXT_PUBLIC_LMS_MEDIA_ORIGIN || '' },
   },
   app: {
     head: {

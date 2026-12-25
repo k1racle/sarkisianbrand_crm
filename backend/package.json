@@ -69,7 +69,12 @@
       "unzipper": "0.12.5"
     },
     "bullmq": {
-      "uuid": "11.1.1"
+      "uuid": "11.1.1",
+      "cron-parser": "5.10.7",
+      "semver": "7.8.6"
+    },
+    "jsonwebtoken": {
+      "semver": "7.8.6"
     },
     "body-parser@^1.0.0": "1.20.9",
     "multer": "2.5.0",
