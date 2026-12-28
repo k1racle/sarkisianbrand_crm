@@ -71,6 +71,7 @@ async function main() {
       await f.context.addCookies([{name:'sarkisian-crm-theme',value:dark?'dark':'light',url:origin}]);
       const shot=async name=>{await presentationTop(p);await checkLayout(p,name);await p.screenshot({path:path.join(output,`${width}-${dark?'dark':'light'}-${name}.png`),fullPage:true});};
       try {
+        await f.context.grantPermissions(['clipboard-read','clipboard-write'],{origin});
         await p.goto(origin+'/crm/bloggers/participants',{waitUntil:'networkidle'});
         await p.getByRole('heading',{name:'Блогеры',exact:true}).waitFor();
         assert.equal(await p.locator('.partner-onboarding-help').count(),0,'Author help hint is removed');
@@ -81,9 +82,13 @@ async function main() {
         await p.locator('.participant-card__grid').waitFor();
         assert.equal(await p.locator('.participant-card__identity h2').innerText(),'Мария Александрова','Blogger list opens the participant workspace');
         await p.getByLabel('Оплата',{exact:true}).waitFor();assert.ok((await p.locator('.participant-payment__available').innerText()).replace(/\s/g,'').includes('3750'));
+        await p.getByRole('button',{name:'Ссылка для блогера',exact:true}).click();
+        assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),origin+'/bloggers','Manager can copy the lightweight blogger office link');
         await p.getByRole('link',{name:'Telegram · @maria_tg',exact:true}).waitFor();await p.getByRole('link',{name:'Instagram · @maria.author',exact:true}).waitFor();
         assert.equal(await p.locator('.participant-profile__heading .crm-badge').count(),0,'Profile status badge is removed');
-        assert.ok(await p.locator('.participant-process').evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('.participant-payment'))&Node.DOCUMENT_POSITION_FOLLOWING)),'Payment is the last overview block');
+        assert.equal(await p.locator('.participant-process').count(),0,'Informational shipment block is removed');
+        assert.ok(await p.locator('.participant-payment').evaluate(el=>el===el.parentElement?.lastElementChild),'Payment is the last overview block');
+        if(width>1320){const positions=await p.evaluate(()=>({side:getComputedStyle(document.querySelector('.participant-side')).position,profile:getComputedStyle(document.querySelector('.participant-profile')).position,sideTop:getComputedStyle(document.querySelector('.participant-side')).top,profileTop:getComputedStyle(document.querySelector('.participant-profile')).top}));assert.deepEqual(positions,{side:'sticky',profile:'sticky',sideTop:'96px',profileTop:'96px'},'Both side panels stay pinned together');}
         for(const copy of await p.locator('.participant-summary__copy').all())assert.equal(await copy.evaluate(el=>getComputedStyle(el).textAlign),'left','Summary actions are left aligned');
         assert.equal(Math.round(await p.locator('.participant-profile__avatar').evaluate(el=>el.getBoundingClientRect().width)),104,'Participant avatar has a large click target');
         await p.locator('.participant-profile__avatar-block input[type=file]').setInputFiles({name:'avatar.png',mimeType:'image/png',buffer:Buffer.from([137,80,78,71,13,10,26,10,1,2,3])});

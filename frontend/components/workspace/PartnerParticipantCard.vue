@@ -93,6 +93,10 @@ async function uploadAvatar(event: Event) {
   await run(() => api(`participants/${props.participantId}/avatar`, { method: 'POST', body }), 'Фотография обновлена');
 }
 async function removeAvatar() { await run(() => api(`participants/${props.participantId}/avatar`, { method: 'DELETE' }), 'Фотография удалена'); }
+async function copyBloggerOfficeLink() {
+  try { await navigator.clipboard.writeText(`${location.origin}/bloggers`); error.value = ''; notice.value = 'Ссылка на кабинет блогера скопирована'; }
+  catch { error.value = 'Не удалось скопировать ссылку автоматически. Откройте /bloggers и скопируйте адрес из строки браузера.'; }
+}
 async function addContent() {
   const ok = await run(() => api(`participants/${props.participantId}/content`, { method: 'POST', body: contentDraft }), 'Дата добавлена в контентный календарь');
   if (ok) { contentDraft.title = ''; selectedContentId.value = ''; }
@@ -270,7 +274,7 @@ onMounted(load);
           <template v-if="tab === 'general'">
             <section class="participant-section-heading">
               <div><p>Обзор сотрудничества</p><h3>Главное по автору</h3><span>Оплата, контент и документы в одном рабочем окне.</span></div>
-              <button v-if="canWrite" class="crm-button crm-button--primary" type="button" :disabled="!data.memoSigner" @click="openMemo"><FileCheck2 :size="17" />Сформировать служебку</button>
+              <div class="participant-section-heading__actions"><button class="crm-button" type="button" @click="copyBloggerOfficeLink"><Link2 :size="16" />Ссылка для блогера</button><button v-if="canWrite" class="crm-button crm-button--primary" type="button" :disabled="!data.memoSigner" @click="openMemo"><FileCheck2 :size="17" />Сформировать служебку</button></div>
             </section>
             <div class="participant-summary">
               <button class="crm-button crm-card-action participant-summary__card" type="button" @click="tab = 'calendar'"><span class="participant-summary__icon"><CalendarDays :size="19" /></span><span class="participant-summary__copy"><strong>Календарь</strong><small>{{ nextContent.length }} {{ nextContent.length % 10 === 1 && nextContent.length % 100 !== 11 ? 'требует' : 'требуют' }} внимания</small></span><span class="participant-summary__value">{{ data.content.length }}</span><ChevronRight class="participant-summary__arrow" :size="17" /></button>
@@ -282,7 +286,6 @@ onMounted(load);
               <div v-if="!nextContent.length" class="participant-empty participant-empty--action"><CalendarDays :size="22" /><strong>Материалов пока нет</strong><span>Запланируйте первую дату в контентном календаре.</span><button class="crm-button" type="button" @click="tab = 'calendar'"><Plus :size="15" />Добавить дату</button></div>
               <article v-for="row in nextContent" :key="row.id" class="participant-content-compact"><time>{{ date(row.dueDate) }}</time><div><strong>{{ row.title }}</strong><small v-if="row.movedFromDate">Перенесено с {{ date(row.movedFromDate) }}</small></div><span class="participant-status" :data-status="row.status">{{ statusLabels[row.status] }}</span></article>
             </section>
-            <section class="participant-block participant-process"><ShieldAlert :size="21" /><div><h3>Отправка начинается после подписи</h3><p v-if="data.memoSigner">Служебка сразу появится у {{ signerName }} в задачах. Подпись создаст заказ на 0 ₽, зарезервирует товары и передаст отправку на склад.</p><p v-else>Подписант ещё не настроен. Администратору нужно указать PARTNER_MEMO_SIGNER_ID в настройках сервера; до этого создание служебной записки недоступно.</p></div></section>
             <section class="participant-payment" aria-label="Оплата">
               <header>
                 <div class="participant-payment__title"><span><Wallet :size="20" /></span><div><p>Доступно к выплате</p><h3>{{ money(payment.payable) }} ₽</h3></div></div>

@@ -4205,27 +4205,27 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-bloggers-participants",
 		path: "/crm/bloggers/participants",
-		component: memoizeRouteComponent(() => import('../build/participants-Du8JzLJN.mjs'))
+		component: memoizeRouteComponent(() => import('../build/participants-D7IUcGzU.mjs'))
 	},
 	{
 		name: "crm-bloggers-payouts",
 		path: "/crm/bloggers/payouts",
-		component: memoizeRouteComponent(() => import('../build/payouts-CxF8ENi5.mjs'))
+		component: memoizeRouteComponent(() => import('../build/payouts-E5cpUzs5.mjs'))
 	},
 	{
 		name: "crm-bloggers-registrations",
 		path: "/crm/bloggers/registrations",
-		component: memoizeRouteComponent(() => import('../build/registrations-B4HzfNIj.mjs'))
+		component: memoizeRouteComponent(() => import('../build/registrations-Cw0bBWrE.mjs'))
 	},
 	{
 		name: "crm-bloggers-rewards",
 		path: "/crm/bloggers/rewards",
-		component: memoizeRouteComponent(() => import('../build/rewards-BwOjBX7p.mjs'))
+		component: memoizeRouteComponent(() => import('../build/rewards-CwVKM28L.mjs'))
 	},
 	{
 		name: "crm-bloggers-settings",
 		path: "/crm/bloggers/settings",
-		component: memoizeRouteComponent(() => import('../build/settings-CKzkFmGW.mjs'))
+		component: memoizeRouteComponent(() => import('../build/settings-BXRuOMsJ.mjs'))
 	},
 	{
 		name: "crm-loyalty-members",
@@ -4260,17 +4260,17 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-referrals-participants",
 		path: "/crm/referrals/participants",
-		component: memoizeRouteComponent(() => import('../build/participants-B07v19Ts.mjs'))
+		component: memoizeRouteComponent(() => import('../build/participants-DE1tPskX.mjs'))
 	},
 	{
 		name: "crm-referrals-rewards",
 		path: "/crm/referrals/rewards",
-		component: memoizeRouteComponent(() => import('../build/rewards-LFCJT6Dt.mjs'))
+		component: memoizeRouteComponent(() => import('../build/rewards-ByafMI_O.mjs'))
 	},
 	{
 		name: "crm-referrals-settings",
 		path: "/crm/referrals/settings",
-		component: memoizeRouteComponent(() => import('../build/settings-rZ7b0UvC.mjs'))
+		component: memoizeRouteComponent(() => import('../build/settings-DREtzYyR.mjs'))
 	},
 	{
 		name: "crm-reports-customers",
@@ -4376,32 +4376,32 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "admin-workspace-bloggers-overview",
 		path: "/admin-workspace/bloggers-overview",
-		component: memoizeRouteComponent(() => import('../build/bloggers-overview-BigTr6Kf.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bloggers-overview-tb33HaGN.mjs'))
 	},
 	{
 		name: "admin-workspace-bloggers-participants",
 		path: "/admin-workspace/bloggers-participants",
-		component: memoizeRouteComponent(() => import('../build/bloggers-participants-EE7f7Gt2.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bloggers-participants-BZYL2NOr.mjs'))
 	},
 	{
 		name: "admin-workspace-bloggers-payouts",
 		path: "/admin-workspace/bloggers-payouts",
-		component: memoizeRouteComponent(() => import('../build/bloggers-payouts-BTrpE4Uk.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bloggers-payouts-DC2VAWjc.mjs'))
 	},
 	{
 		name: "admin-workspace-bloggers-registrations",
 		path: "/admin-workspace/bloggers-registrations",
-		component: memoizeRouteComponent(() => import('../build/bloggers-registrations-LVQKprwG.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bloggers-registrations-D8vDQ3lj.mjs'))
 	},
 	{
 		name: "admin-workspace-bloggers-rewards",
 		path: "/admin-workspace/bloggers-rewards",
-		component: memoizeRouteComponent(() => import('../build/bloggers-rewards-CUjY2JZX.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bloggers-rewards-cLflRdsf.mjs'))
 	},
 	{
 		name: "admin-workspace-bloggers-settings",
 		path: "/admin-workspace/bloggers-settings",
-		component: memoizeRouteComponent(() => import('../build/bloggers-settings-CXUQWW1k.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bloggers-settings-BAOz-Kaa.mjs'))
 	},
 	{
 		name: "admin-workspace-catalog-menu",
@@ -4482,17 +4482,17 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "admin-workspace-referral-participants",
 		path: "/admin-workspace/referral-participants",
-		component: memoizeRouteComponent(() => import('../build/referral-participants-Dye3umf0.mjs'))
+		component: memoizeRouteComponent(() => import('../build/referral-participants-CPflZY2f.mjs'))
 	},
 	{
 		name: "admin-workspace-referral-rewards",
 		path: "/admin-workspace/referral-rewards",
-		component: memoizeRouteComponent(() => import('../build/referral-rewards-DXPI4F_j.mjs'))
+		component: memoizeRouteComponent(() => import('../build/referral-rewards-Cqrb7-NW.mjs'))
 	},
 	{
 		name: "admin-workspace-referral-settings",
 		path: "/admin-workspace/referral-settings",
-		component: memoizeRouteComponent(() => import('../build/referral-settings-B2hIFKGu.mjs'))
+		component: memoizeRouteComponent(() => import('../build/referral-settings-BZlyoRDt.mjs'))
 	},
 	{
 		name: "admin-workspace-site-content",
@@ -4793,6 +4793,11 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 		name: "b2b-login",
 		path: "/b2b-login",
 		component: memoizeRouteComponent(() => import('../build/b2b-login-CK3oZMeg.mjs'))
+	},
+	{
+		name: "bloggers",
+		path: "/bloggers",
+		component: memoizeRouteComponent(() => import('../build/bloggers-Y98w_tp0.mjs'))
 	},
 	{
 		name: "booking",

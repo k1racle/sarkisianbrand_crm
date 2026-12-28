@@ -6,9 +6,10 @@ const signer = { id: 'vladimir', firstName: 'Владимир', lastName: '', em
 const actor = { id: 'manager', firstName: 'Менеджер', lastName: '', email: 'manager@example.invalid', role: 'ADMIN', isActive: true };
 
 function fixture() {
-  const state: any = { request: null, task: null, notifications: [], events: [], attachments: [], document: { id: 'act-1', participantId: 'participant', documentType: 'SERVICE_ACT', status: 'DRAFT_LEGAL_REVIEW' } };
+  const state: any = { request: null, task: null, notifications: [], events: [], attachments: [], content: [], document: { id: 'act-1', participantId: 'participant', documentType: 'SERVICE_ACT', status: 'DRAFT_LEGAL_REVIEW' } };
   const tx: any = {
     $queryRaw: jest.fn(async () => [{ id: 'request' }]),
+    partnerContentItem: { create: jest.fn(async ({ data }) => { const row = { id: `content-${state.content.length + 1}`, ...data }; state.content.push(row); return row; }) },
     partnerParticipant: { findFirst: jest.fn(async () => ({ id: 'participant', userId: 'customer', kind: 'BLOGGER', status: 'ACTIVE', displayName: 'Автор', code: 'P1', user: { email: 'author@example.invalid' } })) },
     user: {
       findMany: jest.fn(async () => [signer]),
@@ -35,12 +36,12 @@ function fixture() {
   const prisma: any = {
     $transaction: jest.fn(async callback => callback(tx)),
     partnerParticipant: tx.partnerParticipant,
-    partnerContentItem: { findMany: jest.fn(async () => []) },
+    partnerContentItem: { findMany: jest.fn(async () => state.content), findFirst: jest.fn(async ({ where }) => state.content.find(row => row.participantId === where.participantId && row.title.toLowerCase() === where.title.equals.toLowerCase() && row.dueDate.getTime() === where.dueDate.getTime()) || null), create: jest.fn(async ({ data }) => { const row = { id: `content-${state.content.length + 1}`, ...data }; state.content.push(row); return row; }) },
     partnerEvent: { findMany: jest.fn(async () => []) },
     task: { findMany: jest.fn(async () => []) },
     partnerShipmentRequest: { findUnique: jest.fn(async () => state.request), findMany: jest.fn(async () => []) },
     partnerGeneratedDocument: { findMany: jest.fn(async () => []), findUnique: jest.fn(async () => state.document) },
-    partnerAttachment: { findMany: jest.fn(async () => state.attachments), findUnique: jest.fn(async ({ where }) => state.attachments.find(row => row.id === where.id) || null) },
+    partnerAttachment: { findMany: jest.fn(async () => state.attachments), findUnique: jest.fn(async ({ where }) => state.attachments.find(row => row.id === where.id) || null), findFirst: jest.fn(async ({ where }) => state.attachments.find(row => row.id === where.id) || null) },
     user: tx.user,
     partnerLegalEntity: { findMany: jest.fn(async () => []) },
     partnerLegalProfile: { findUnique: jest.fn(async () => null) },
@@ -172,6 +173,34 @@ describe('Participant avatar', () => {
     await f.service.removeAvatar(actor.id, 'participant');
     expect(f.tx.user.update).toHaveBeenCalledWith({ where: { id: 'customer' }, data: { avatarStorageKey: null } });
     expect(f.state.events.at(-1)).toMatchObject({ type: 'AVATAR_REMOVED', actorId: actor.id });
+  });
+});
+
+describe('Blogger self-service', () => {
+  afterEach(async () => { await rm(resolve(process.cwd(), '.test-uploads'), { recursive: true, force: true }); });
+
+  it('creates own content once and records the author action', async () => {
+    const f = fixture(), dto = { title: 'Обзор коллекции', dueDate: '2027-01-15' };
+    const first = await f.service.createOwnContent('customer', dto);
+    const repeated = await f.service.createOwnContent('customer', { title: 'обзор коллекции', dueDate: '2027-01-15' });
+    expect(repeated.id).toBe(first.id);
+    expect(f.state.content).toHaveLength(1);
+    expect(f.state.events.at(-1)).toMatchObject({ type: 'CONTENT_CREATED_BY_AUTHOR', actorId: 'customer' });
+  });
+
+  it('rejects content creation for a non-active participant', async () => {
+    const f = fixture();
+    f.tx.partnerParticipant.findFirst.mockResolvedValueOnce({ id: 'participant', userId: 'customer', status: 'PENDING' });
+    await expect(f.service.createOwnContent('customer', { title: 'Видео', dueDate: '2027-01-15' })).rejects.toMatchObject({ status: 403 });
+    expect(f.state.content).toEqual([]);
+  });
+
+  it('returns an owned attachment and rejects another user', async () => {
+    const f = fixture(), bytes = Buffer.from('%PDF-1.7\nSigned');
+    const saved = await f.service.uploadAttachment(actor.id, 'participant', 'SIGNED_CONTRACT', undefined, { originalname: 'contract.pdf', buffer: bytes });
+    expect((await f.service.ownAttachmentContent('customer', saved.id)).buffer.equals(bytes)).toBe(true);
+    f.prisma.partnerAttachment.findFirst.mockResolvedValueOnce(null);
+    await expect(f.service.ownAttachmentContent('other-user', saved.id)).rejects.toMatchObject({ status: 404 });
   });
 });
 

@@ -132,6 +132,19 @@ export class PartnerWorkspaceService {
     return this.prisma.partnerContentItem.create({ data: { participantId, title: dto.title.trim(), dueDate: new Date(`${dto.dueDate.slice(0, 10)}T00:00:00.000Z`) } });
   }
 
+  async createOwnContent(userId: string, dto: PartnerContentCreateDto) {
+    const participant = await this.prisma.partnerParticipant.findFirst({ where: { userId, kind: 'BLOGGER' } });
+    if (!participant || participant.status !== 'ACTIVE') throw new ForbiddenException('Календарь доступен только активному участнику программы');
+    const title = dto.title.trim(), dueDate = new Date(`${dto.dueDate.slice(0, 10)}T00:00:00.000Z`);
+    const existing = await this.prisma.partnerContentItem.findFirst({ where: { participantId: participant.id, dueDate, title: { equals: title, mode: 'insensitive' } } });
+    if (existing) return existing;
+    return this.prisma.$transaction(async tx => {
+      const item = await tx.partnerContentItem.create({ data: { participantId: participant.id, title, dueDate } });
+      await tx.partnerEvent.create({ data: { participantId: participant.id, actorId: userId, type: 'CONTENT_CREATED_BY_AUTHOR', payload: { contentId: item.id, title, dueDate } } });
+      return item;
+    });
+  }
+
   async updateContent(actorId: string, id: string, dto: PartnerContentUpdateDto) {
     const before = await this.prisma.partnerContentItem.findUnique({ where: { id } });
     if (!before) throw new NotFoundException('Пункт контентного календаря не найден');
@@ -338,6 +351,12 @@ export class PartnerWorkspaceService {
       await unlink(path).catch(() => undefined);
       throw error;
     }
+  }
+
+  async ownAttachmentContent(userId: string, id: string) {
+    const owned = await this.prisma.partnerAttachment.findFirst({ where: { id, participant: { userId } }, select: { id: true } });
+    if (!owned) throw new NotFoundException('Вложение не найдено');
+    return this.attachmentContent(id);
   }
 
   async attachmentContent(id: string) {

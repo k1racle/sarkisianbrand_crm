@@ -35,9 +35,11 @@ export class PartnersController {
  @Post('documents/:id/sign') signDocument(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerDocumentSignRequestDto){return this.docs.requestSigning(req.user.sub,id,dto.requestKey);}
  @Post('documents/:id/verify') verifyDocument(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerDocumentVerifyDto){return this.docs.verifySigning(req.user.sub,id,dto.code);}
  @Get('documents/download/:id') async download(@Req() req:any,@Param('id') id:string,@Res() res:Response){const doc=await this.docs.download(req.user.sub,id);res.setHeader('Content-Type','application/msword; charset=utf-8');res.setHeader('Content-Disposition',`attachment; filename="${doc.fileName}"`);res.send('﻿'+doc.contentHtml);}
+ @Get('attachments/:id/download') async attachment(@Req() req:any,@Param('id') id:string,@Res() res:Response){const file=await this.workspaceService.ownAttachmentContent(req.user.sub,id);res.setHeader('Content-Type',file.mime||'application/octet-stream');res.setHeader('Content-Disposition',`attachment; filename*=UTF-8''${encodeURIComponent(file.fileName)}`);res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"sandbox; default-src 'none'");res.send(file.buffer);}
  @Post('join') join(@Req() req:any,@Body() dto:PartnerJoinDto){return this.service.join(req.user.sub,dto);}
  @Post('payouts') payout(@Req() req:any,@Body() dto:PartnerPayoutRequestDto){return this.service.requestPayout(req.user.sub,dto);}
  @Post('payouts/:id/cancel') cancel(@Req() req:any,@Param('id') id:string){return this.service.cancelPayout(req.user.sub,id);}
+ @Post('content') createOwnContent(@Req() req:any,@Body() dto:PartnerContentCreateDto){return this.workspaceService.createOwnContent(req.user.sub,dto);}
  @Post('content/:id/submit') submitContent(@Req() req:any,@Param('id') id:string){return this.workspaceService.submitContent(req.user.sub,id);}
 }
 
