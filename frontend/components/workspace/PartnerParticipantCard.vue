@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight, CircleAlert, Clock3, Download, FileCheck2, FileText, Gift, AtSign, Link2, Mail, MapPin, MessageSquare, Package, Paperclip, Plus, RefreshCw, Save, Send, ShieldAlert, Truck, Upload, UserRound, X } from '@lucide/vue';
+import { ArrowLeft, ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight, CircleAlert, Clock3, Download, FileCheck2, FileText, Gift, AtSign, Link2, Mail, MapPin, MessageSquare, Package, Paperclip, Plus, RefreshCw, Save, Send, ShieldAlert, Truck, Upload, UserRound, Wallet, X } from '@lucide/vue';
 
 const props = defineProps<{ participantId: string; kind: 'BLOGGER' | 'REFERRAL'; canWrite: boolean }>();
 const emit = defineEmits<{ close: [] }>();
@@ -44,7 +44,12 @@ const money = (value: any) => Number(value || 0).toLocaleString('ru-RU', { maxim
 const payment = computed(() => data.value?.payment || { earned: 0, pending: 0, reserved: 0, payable: 0 });
 const telegramLink = computed(() => data.value?.participant?.telegram ? `https://t.me/${data.value.participant.telegram.replace(/^@/, '')}` : '');
 const instagramLink = computed(() => data.value?.participant?.instagram ? `https://instagram.com/${data.value.participant.instagram.replace(/^@/, '')}` : '');
-const otherChannels = computed(() => (data.value?.participant?.channels || []).filter((channel: any) => !/instagram\.com|(?:t|telegram)\.me/i.test(channel.url || '')));
+const otherChannels = computed(() => (data.value?.participant?.channels || []).filter((channel: any) => {
+  const label = String(channel.label || '');
+  if (telegramLink.value && /telegram/i.test(label)) return false;
+  if (instagramLink.value && /instagram/i.test(label)) return false;
+  return !/instagram\.com|(?:t|telegram)\.me/i.test(channel.url || '');
+}));
 function api(path: string, options: any = {}) { return $fetch<any>(`/partners/admin/workspace/${path}`, { baseURL: config.public.apiBase, headers: { Authorization: `Bearer ${token.value}` }, timeout: 30000, ...options }); }
 function message(e: any) { return Array.isArray(e?.data?.message) ? e.data.message.join(' · ') : e?.data?.message || 'Не удалось выполнить действие. Повторите запрос.'; }
 async function load() {
@@ -151,9 +156,18 @@ onMounted(load);
 <template>
   <section class="participant-card" :aria-busy="loading || busy">
     <header class="participant-card__header">
-      <button class="crm-button" type="button" @click="emit('close')"><ArrowLeft :size="17" />К списку</button>
-      <div class="participant-card__identity"><span class="participant-card__avatar"><UserRound :size="22" /></span><div><h2>{{ data?.participant?.displayName || 'Карточка участника' }}</h2><p>{{ data?.participant?.code }} · {{ kind === 'BLOGGER' ? 'Автор и блогер' : 'Партнёр' }}<template v-if="data?.participant?.nickname"> · {{ data.participant.nickname }}</template></p></div></div>
-      <span v-if="data" class="participant-card__format">{{ data.collaborationLabel }}</span>
+      <button class="crm-button participant-card__back" type="button" aria-label="К списку" @click="emit('close')"><ArrowLeft :size="17" /><span>К списку</span></button>
+      <div class="participant-card__identity">
+        <span class="participant-card__avatar"><UserRound :size="22" /></span>
+        <div>
+          <h2>{{ data?.participant?.displayName || 'Карточка участника' }}</h2>
+          <p>{{ kind === 'BLOGGER' ? 'Автор и блогер' : 'Партнёр' }}<template v-if="data?.participant?.nickname"> · {{ data.participant.nickname }}</template></p>
+        </div>
+      </div>
+      <div v-if="data" class="participant-card__header-meta">
+        <span class="participant-card__format">{{ data.collaborationLabel }}</span>
+        <small>{{ data.participant.code }}</small>
+      </div>
       <button class="crm-button crm-button--icon" type="button" aria-label="Обновить карточку" :disabled="loading || busy" @click="load"><RefreshCw :size="18" /></button>
     </header>
     <p v-if="error" class="participant-card__alert" role="alert"><CircleAlert :size="17" />{{ error }}</p>
@@ -162,40 +176,86 @@ onMounted(load);
     <div v-else-if="!data" class="participant-card__empty"><button class="crm-button" @click="load">Повторить загрузку</button></div>
     <div v-else class="participant-card__grid">
       <aside class="participant-profile crm-surface">
-        <div class="participant-profile__heading"><span>Профиль</span><span class="crm-badge" :data-status="data.participant.status">{{ data.participant.status === 'ACTIVE' ? 'Активен' : data.participant.status }}</span></div>
-        <div class="participant-profile__actions"><button v-if="canWrite" class="crm-button participant-wide" type="button" :disabled="!data.memoSigner" @click="openMemo"><Plus :size="16"/>Собрать заказ</button><button class="crm-button participant-wide" type="button" @click="tab='closing'"><FileCheck2 :size="16"/>Акты и счета</button></div>
-        <div class="participant-profile__contact"><a :href="`mailto:${data.participant.user.email}`"><Mail :size="16" />{{ data.participant.user.email }}</a><p v-if="data.participant.nickname"><AtSign :size="16" />{{ data.participant.nickname }}</p><a v-if="telegramLink" :href="telegramLink" target="_blank" rel="noopener noreferrer"><Send :size="16" />Telegram · {{ data.participant.telegram }}<ArrowUpRight :size="13" /></a><a v-if="instagramLink" :href="instagramLink" target="_blank" rel="noopener noreferrer"><AtSign :size="16" />Instagram · {{ data.participant.instagram }}<ArrowUpRight :size="13" /></a><a v-for="channel in otherChannels" :key="channel.url" :href="channel.url" target="_blank" rel="noopener noreferrer"><Link2 :size="16" />{{ channel.label }}<ArrowUpRight :size="13" /></a><p v-if="data.participant.shippingAddress"><MapPin :size="16" />{{ data.participant.shippingAddress }}</p></div>
+        <div class="participant-profile__heading">
+          <div><strong>Профиль</strong><small>Контакты и личные данные</small></div>
+          <span class="crm-badge" :data-status="data.participant.status">{{ data.participant.status === 'ACTIVE' ? 'Активен' : data.participant.status }}</span>
+        </div>
+        <div class="participant-profile__contact">
+          <a class="participant-profile__email" :href="`mailto:${data.participant.user.email}`" :title="data.participant.user.email"><Mail :size="16" /><span>{{ data.participant.user.email }}</span></a>
+          <div v-if="telegramLink || instagramLink || otherChannels.length" class="participant-profile__socials">
+            <a v-if="telegramLink" :href="telegramLink" target="_blank" rel="noopener noreferrer"><Send :size="16" /><span>Telegram · {{ data.participant.telegram }}</span><ArrowUpRight :size="13" /></a>
+            <a v-if="instagramLink" :href="instagramLink" target="_blank" rel="noopener noreferrer"><AtSign :size="16" /><span>Instagram · {{ data.participant.instagram }}</span><ArrowUpRight :size="13" /></a>
+            <a v-for="channel in otherChannels" :key="channel.url" :href="channel.url" target="_blank" rel="noopener noreferrer"><Link2 :size="16" /><span>{{ channel.label }}</span><ArrowUpRight :size="13" /></a>
+          </div>
+          <p v-if="data.participant.shippingAddress" class="participant-profile__address"><MapPin :size="17" /><span><strong>Адрес доставки</strong>{{ data.participant.shippingAddress }}</span></p>
+        </div>
         <form class="participant-profile__form" @submit.prevent="saveProfile">
           <fieldset :disabled="!canWrite || busy">
-            <label>Имя и фамилия<input v-model="profile.displayName" class="crm-input" required maxlength="120" /></label>
-            <label>Никнейм<input v-model="profile.nickname" class="crm-input" maxlength="120" placeholder="Публичный ник" /></label>
-            <label>Email<input v-model="profile.email" class="crm-input" type="email" required maxlength="254" /></label>
-            <label>Телефон<input v-model="profile.phone" class="crm-input" maxlength="40" placeholder="+7…" /></label>
-            <label>Telegram<input v-model="profile.telegram" class="crm-input" maxlength="200" placeholder="@username" /></label>
-            <label>Instagram<input v-model="profile.instagram" class="crm-input" maxlength="200" placeholder="@username" /></label>
-            <label>Формат сотрудничества<select v-model="profile.collaborationType" class="crm-input"><option value="">Не указан</option><option v-for="(label, key) in data.collaborationTypes" :key="key" :value="key">{{ label }}</option></select></label>
-            <label>Дата рождения<input v-model="profile.birthDate" class="crm-input" type="date" /></label>
-            <label>Адрес доставки<textarea v-model="profile.shippingAddress" class="crm-input" rows="3" maxlength="500" placeholder="Город, улица, дом, пункт выдачи" /></label>
-            <label>О участнике<textarea v-model="profile.description" class="crm-input" rows="4" maxlength="2000" /></label>
-            <button v-if="canWrite" class="crm-button crm-button--primary participant-wide" type="submit" :disabled="busy"><Save :size="16" />Сохранить профиль</button>
+            <section class="participant-form-section">
+              <h3>Основная информация</h3>
+              <label>Имя и фамилия<input v-model="profile.displayName" class="crm-input" required maxlength="120" /></label>
+              <label>Никнейм<input v-model="profile.nickname" class="crm-input" maxlength="120" placeholder="Публичный ник" /></label>
+              <label>Email<input v-model="profile.email" class="crm-input" type="email" required maxlength="254" /></label>
+              <label>Телефон<input v-model="profile.phone" class="crm-input" maxlength="40" placeholder="+7…" /></label>
+            </section>
+            <section class="participant-form-section">
+              <h3>Соцсети и сотрудничество</h3>
+              <label>Telegram<input v-model="profile.telegram" class="crm-input" maxlength="200" placeholder="@username" /></label>
+              <label>Instagram<input v-model="profile.instagram" class="crm-input" maxlength="200" placeholder="@username" /></label>
+              <label>Формат сотрудничества<select v-model="profile.collaborationType" class="crm-input"><option value="">Не указан</option><option v-for="(label, key) in data.collaborationTypes" :key="key" :value="key">{{ label }}</option></select></label>
+            </section>
+            <section class="participant-form-section">
+              <h3>Дополнительно</h3>
+              <label>Дата рождения<input v-model="profile.birthDate" class="crm-input" type="date" /></label>
+              <label>Адрес доставки<textarea v-model="profile.shippingAddress" class="crm-input" rows="3" maxlength="500" placeholder="Город, улица, дом, пункт выдачи" /></label>
+              <label>О участнике<textarea v-model="profile.description" class="crm-input" rows="4" maxlength="2000" /></label>
+            </section>
+            <footer class="participant-profile__footer">
+              <button v-if="canWrite" class="crm-button crm-button--primary participant-wide" type="submit" :disabled="busy"><Save :size="16" />Сохранить изменения</button>
+              <small>В программе с {{ date(data.participant.createdAt) }}</small>
+            </footer>
           </fieldset>
         </form>
-        <dl class="participant-profile__facts"><div><dt>Email</dt><dd>{{ data.participant.user.email }}</dd></div><div><dt>Телефон</dt><dd>{{ data.participant.user.phone || 'Не указан' }}</dd></div><div><dt>Дата рождения</dt><dd>{{ date(data.participant.birthDate) }}</dd></div><div><dt>В программе с</dt><dd>{{ date(data.participant.createdAt) }}</dd></div></dl>
       </aside>
 
       <section class="participant-main crm-surface">
         <nav class="participant-tabs" aria-label="Разделы карточки"><button v-for="item in tabs" :key="item.id" class="crm-button participant-tab" type="button" :class="{ active: tab === item.id }" :aria-pressed="tab === item.id" @click="tab = item.id">{{ item.label }}<span v-if="item.id === 'calendar'">{{ data.content.length }}</span><span v-if="item.id === 'shipments'">{{ data.requests.length + data.shipments.length }}</span></button></nav>
         <div class="participant-main__body">
           <template v-if="tab === 'general'">
-            <section class="participant-section-heading"><div><p>Рабочий центр</p><h3>Сотрудничество в одном окне</h3></div><button v-if="canWrite" class="crm-button crm-button--primary" :disabled="!data.memoSigner" @click="openMemo"><FileCheck2 :size="17" />Сформировать служебку</button></section>
-            <section class="participant-payment" aria-label="Оплата">
-              <header><div><p>Оплата</p><h3>К выплате: {{ money(payment.payable) }} ₽</h3></div><small>Расчёт по начислениям и выплатам участника</small></header>
-              <div class="participant-payment__grid"><span>Начислено<strong>{{ money(payment.earned) }} ₽</strong></span><span>В ожидании<strong>{{ money(payment.pending) }} ₽</strong></span><span>Заявки и выплаты<strong>{{ money(payment.reserved) }} ₽</strong></span><span class="participant-payment__available" :data-negative="payment.payable < 0">Доступно<strong>{{ money(payment.payable) }} ₽</strong></span></div>
-              <div class="participant-reward-history"><h4>Начисления за покупки</h4><p v-if="!data.rewards?.length" class="participant-empty">Начислений пока нет.</p><article v-for="row in (data.rewards || []).slice(0, 4)" :key="row.id"><span><strong>{{ row.order?.orderNumber || row.registration?.organization?.name || 'Начисление' }}</strong><small>{{ date(row.createdAt) }} · {{ statusLabels[row.status] || row.status }}</small></span><b>{{ money(row.amount) }} {{ row.unit === 'BONUS' ? 'бонусов' : '₽' }}</b></article></div>
+            <section class="participant-section-heading">
+              <div><p>Обзор сотрудничества</p><h3>Главное по автору</h3><span>Оплата, контент и документы в одном рабочем окне.</span></div>
+              <button v-if="canWrite" class="crm-button crm-button--primary" type="button" :disabled="!data.memoSigner" @click="openMemo"><FileCheck2 :size="17" />Сформировать служебку</button>
             </section>
-            <div class="participant-summary"><button class="crm-button participant-summary__card" type="button" @click="tab = 'calendar'"><CalendarDays :size="19" /><span>Календарь<strong>{{ data.content.length }}</strong><small>{{ nextContent.length }} требуют внимания</small></span><ChevronRight :size="17" /></button><button class="crm-button participant-summary__card" type="button" @click="tab = 'shipments'"><Truck :size="19" /><span>Отправки<strong>{{ data.requests.length + data.shipments.length }}</strong><small>{{ data.requests.filter((row:any) => row.status === 'PENDING_SIGNATURE').length }} ждут подписи</small></span><ChevronRight :size="17" /></button><button class="crm-button participant-summary__card" type="button" @click="tab = 'closing'"><FileText :size="19" /><span>Акты и счета<strong>{{ closingDocuments.length }}</strong><small>Документы по периодам</small></span><ChevronRight :size="17" /></button></div>
-            <section class="participant-block"><header><div><h3>Ближайший контент</h3><p>Даты, сдача материалов и публикации</p></div><button class="crm-button" @click="tab = 'calendar'">Весь календарь</button></header><div v-if="!nextContent.length" class="participant-empty">Добавьте первую дату в контентный календарь.</div><article v-for="row in nextContent" :key="row.id" class="participant-content-compact"><time>{{ date(row.dueDate) }}</time><div><strong>{{ row.title }}</strong><small v-if="row.movedFromDate">Перенесено с {{ date(row.movedFromDate) }}</small></div><span class="participant-status" :data-status="row.status">{{ statusLabels[row.status] }}</span></article></section>
-            <section class="participant-block participant-process"><ShieldAlert :size="21" /><div><h3>Как работает служебная записка</h3><p v-if="data.memoSigner">Она сразу появляется у {{ signerName }} в задачах с критическим приоритетом. Только его подпись создаёт заказ на 0 ₽, резервирует товары и передаёт отправку на склад.</p><p v-else>Подписант ещё не настроен. Администратору нужно указать PARTNER_MEMO_SIGNER_ID в настройках сервера; до этого создание служебной записки недоступно.</p></div></section>
+            <section class="participant-payment" aria-label="Оплата">
+              <header>
+                <div class="participant-payment__title"><span><Wallet :size="22" /></span><div><p>Доступно к выплате</p><h3>{{ money(payment.payable) }} ₽</h3></div></div>
+                <small>Расчёт по начислениям и выплатам участника</small>
+              </header>
+              <div class="participant-payment__grid">
+                <div><span>Начислено</span><strong>{{ money(payment.earned) }} ₽</strong></div>
+                <div><span>В ожидании</span><strong>{{ money(payment.pending) }} ₽</strong></div>
+                <div><span>Заявки и выплаты</span><strong>{{ money(payment.reserved) }} ₽</strong></div>
+                <div class="participant-payment__available" :data-negative="payment.payable < 0"><span>Доступно</span><strong>{{ money(payment.payable) }} ₽</strong></div>
+              </div>
+              <details class="participant-reward-history" :open="Boolean(data.rewards?.length)">
+                <summary><span>Начисления за покупки</span><small>{{ data.rewards?.length || 0 }}</small><ChevronRight :size="16" /></summary>
+                <div class="participant-reward-history__body">
+                  <p v-if="!data.rewards?.length" class="participant-empty">Начислений пока нет.</p>
+                  <article v-for="row in (data.rewards || []).slice(0, 4)" :key="row.id"><span><strong>{{ row.order?.orderNumber || row.registration?.organization?.name || 'Начисление' }}</strong><small>{{ date(row.createdAt) }} · {{ statusLabels[row.status] || row.status }}</small></span><b>{{ money(row.amount) }} {{ row.unit === 'BONUS' ? 'бонусов' : '₽' }}</b></article>
+                </div>
+              </details>
+            </section>
+            <div class="participant-summary">
+              <button class="crm-button participant-summary__card" type="button" @click="tab = 'calendar'"><span class="participant-summary__icon"><CalendarDays :size="19" /></span><span class="participant-summary__copy"><strong>Календарь</strong><small>{{ nextContent.length }} {{ nextContent.length % 10 === 1 && nextContent.length % 100 !== 11 ? 'требует' : 'требуют' }} внимания</small></span><span class="participant-summary__value">{{ data.content.length }}</span><ChevronRight class="participant-summary__arrow" :size="17" /></button>
+              <button class="crm-button participant-summary__card" type="button" @click="tab = 'shipments'"><span class="participant-summary__icon"><Truck :size="19" /></span><span class="participant-summary__copy"><strong>Отправки</strong><small>{{ data.requests.filter((row:any) => row.status === 'PENDING_SIGNATURE').length }} ждут подписи</small></span><span class="participant-summary__value">{{ data.requests.length + data.shipments.length }}</span><ChevronRight class="participant-summary__arrow" :size="17" /></button>
+              <button class="crm-button participant-summary__card" type="button" @click="tab = 'closing'"><span class="participant-summary__icon"><FileText :size="19" /></span><span class="participant-summary__copy"><strong>Акты и счета</strong><small>Документы по периодам</small></span><span class="participant-summary__value">{{ closingDocuments.length }}</span><ChevronRight class="participant-summary__arrow" :size="17" /></button>
+            </div>
+            <section class="participant-block">
+              <header><div><h3>Ближайший контент</h3><p>Даты, сдача материалов и публикации</p></div><button class="crm-button" type="button" @click="tab = 'calendar'">Весь календарь</button></header>
+              <div v-if="!nextContent.length" class="participant-empty participant-empty--action"><CalendarDays :size="22" /><strong>Материалов пока нет</strong><span>Запланируйте первую дату в контентном календаре.</span><button class="crm-button" type="button" @click="tab = 'calendar'"><Plus :size="15" />Добавить дату</button></div>
+              <article v-for="row in nextContent" :key="row.id" class="participant-content-compact"><time>{{ date(row.dueDate) }}</time><div><strong>{{ row.title }}</strong><small v-if="row.movedFromDate">Перенесено с {{ date(row.movedFromDate) }}</small></div><span class="participant-status" :data-status="row.status">{{ statusLabels[row.status] }}</span></article>
+            </section>
+            <section class="participant-block participant-process"><ShieldAlert :size="21" /><div><h3>Отправка начинается после подписи</h3><p v-if="data.memoSigner">Служебка сразу появится у {{ signerName }} в задачах. Подпись создаст заказ на 0 ₽, зарезервирует товары и передаст отправку на склад.</p><p v-else>Подписант ещё не настроен. Администратору нужно указать PARTNER_MEMO_SIGNER_ID в настройках сервера; до этого создание служебной записки недоступно.</p></div></section>
           </template>
 
           <template v-else-if="tab === 'calendar'">
@@ -247,8 +307,32 @@ onMounted(load);
       </section>
 
       <aside class="participant-side">
-        <section class="participant-comments crm-surface"><header><MessageSquare :size="18" /><div><h3>Комментарии</h3><p>Рабочая история участника</p></div></header><div class="participant-comments__list"><p v-if="!data.comments.length" class="participant-empty">Комментариев пока нет.</p><article v-for="entry in data.comments" :key="entry.id"><strong>{{ entry.actorName }}</strong><time>{{ dateTime(entry.createdAt) }}</time><p>{{ entry.payload.body }}</p></article></div><form v-if="canWrite" @submit.prevent="addComment"><textarea v-model="comment" class="crm-input" rows="3" maxlength="3000" required aria-label="Комментарий участнику" placeholder="Добавить комментарий…" /><button class="crm-button participant-wide" type="submit" :disabled="busy || !comment.trim()"><Send :size="15" />Отправить</button></form></section>
-        <section class="participant-tasks crm-surface"><header><Clock3 :size="18" /><div><h3>Задачи</h3><p>По этому участнику</p></div></header><div class="participant-tasks__list"><p v-if="!data.tasks.length" class="participant-empty">Связанных задач пока нет.</p><NuxtLink v-for="task in data.tasks" :key="task.id" :to="`/crm/tasks?task=${task.id}`"><span class="participant-status" :data-status="task.status">{{ statusLabels[task.status] || task.status }}</span><strong>{{ task.title }}</strong><small>{{ person(task.assignedTo) }}<template v-if="task.dueDate"> · до {{ date(task.dueDate) }}</template></small></NuxtLink></div><form v-if="canWrite" class="participant-task-form" @submit.prevent="addTask"><input v-model="taskDraft.title" class="crm-input" required minlength="2" maxlength="200" aria-label="Название новой задачи" placeholder="Новая задача" /><textarea v-model="taskDraft.description" class="crm-input" rows="2" maxlength="5000" aria-label="Описание новой задачи" placeholder="Что нужно сделать" /><select v-model="taskDraft.assignedToId" class="crm-input" required aria-label="Ответственный"><option v-for="member in data.team" :key="member.id" :value="member.id">{{ person(member) }}</option></select><div><input v-model="taskDraft.dueDate" class="crm-input" type="date" aria-label="Срок" /><select v-model="taskDraft.priority" class="crm-input" aria-label="Приоритет"><option value="LOW">Низкий</option><option value="MEDIUM">Обычный</option><option value="HIGH">Высокий</option><option value="CRITICAL">Критический</option></select></div><button class="crm-button crm-button--primary participant-wide" type="submit" :disabled="busy"><Plus :size="15" />Создать задачу</button></form></section>
+        <section class="participant-comments crm-surface">
+          <header><span class="participant-side__icon"><MessageSquare :size="18" /></span><div><h3>Комментарии</h3><p>Рабочая история участника</p></div><span class="participant-side__count">{{ data.comments.length }}</span></header>
+          <div class="participant-comments__list">
+            <div v-if="!data.comments.length" class="participant-side__empty"><MessageSquare :size="20" /><strong>Комментариев пока нет</strong><span>Здесь появится рабочая переписка.</span></div>
+            <article v-for="entry in data.comments" :key="entry.id"><strong>{{ entry.actorName }}</strong><time>{{ dateTime(entry.createdAt) }}</time><p>{{ entry.payload.body }}</p></article>
+          </div>
+          <form v-if="canWrite" class="participant-comment-form" @submit.prevent="addComment">
+            <label>Новый комментарий<textarea v-model="comment" class="crm-input" rows="3" maxlength="3000" required aria-label="Комментарий участнику" placeholder="Напишите заметку по участнику…" /></label>
+            <footer><small>{{ comment.length }} / 3000</small><button class="crm-button" type="submit" :disabled="busy || !comment.trim()"><Send :size="15" />Отправить</button></footer>
+          </form>
+        </section>
+        <section class="participant-tasks crm-surface">
+          <header><span class="participant-side__icon"><Clock3 :size="18" /></span><div><h3>Задачи</h3><p>По этому участнику</p></div><span class="participant-side__count">{{ data.tasks.length }}</span></header>
+          <div class="participant-tasks__list">
+            <div v-if="!data.tasks.length" class="participant-side__empty"><Clock3 :size="20" /><strong>Связанных задач нет</strong><span>Создайте первую задачу ниже.</span></div>
+            <NuxtLink v-for="task in data.tasks" :key="task.id" :to="`/crm/tasks?task=${task.id}`"><span class="participant-status" :data-status="task.status">{{ statusLabels[task.status] || task.status }}</span><strong>{{ task.title }}</strong><small>{{ person(task.assignedTo) }}<template v-if="task.dueDate"> · до {{ date(task.dueDate) }}</template></small></NuxtLink>
+          </div>
+          <form v-if="canWrite" class="participant-task-form" @submit.prevent="addTask">
+            <div class="participant-task-form__heading"><strong>Новая задача</strong><Plus :size="16" /></div>
+            <label>Название<input v-model="taskDraft.title" class="crm-input" required minlength="2" maxlength="200" aria-label="Название новой задачи" placeholder="Что нужно сделать?" /></label>
+            <label>Описание<textarea v-model="taskDraft.description" class="crm-input" rows="2" maxlength="5000" aria-label="Описание новой задачи" placeholder="Детали, ссылки или ожидаемый результат" /></label>
+            <label>Ответственный<select v-model="taskDraft.assignedToId" class="crm-input" required aria-label="Ответственный"><option v-for="member in data.team" :key="member.id" :value="member.id">{{ person(member) }}</option></select></label>
+            <div class="participant-task-form__row"><label>Срок<input v-model="taskDraft.dueDate" class="crm-input" type="date" aria-label="Срок" /></label><label>Приоритет<select v-model="taskDraft.priority" class="crm-input" aria-label="Приоритет"><option value="LOW">Низкий</option><option value="MEDIUM">Обычный</option><option value="HIGH">Высокий</option><option value="CRITICAL">Критический</option></select></label></div>
+            <button class="crm-button crm-button--primary participant-wide" type="submit" :disabled="busy"><Plus :size="15" />Создать задачу</button>
+          </form>
+        </section>
       </aside>
     </div>
   </section>
