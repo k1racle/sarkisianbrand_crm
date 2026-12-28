@@ -1,4 +1,4 @@
-globalThis.__timing__.logStart('Load chunks/_/customer-warehouse-status');const labels = {
+const labels = {
   RECEIVED: "\u0417\u0430\u043A\u0430\u0437 \u043F\u043E\u043B\u0443\u0447\u0435\u043D \u0441\u043A\u043B\u0430\u0434\u043E\u043C",
   RESERVING: "\u0420\u0435\u0437\u0435\u0440\u0432\u0438\u0440\u0443\u0435\u043C \u0442\u043E\u0432\u0430\u0440\u044B",
   RESERVED: "\u0422\u043E\u0432\u0430\u0440\u044B \u0437\u0430\u0440\u0435\u0437\u0435\u0440\u0432\u0438\u0440\u043E\u0432\u0430\u043D\u044B",
@@ -30,5 +30,5 @@ function customerWarehouseApplies(order) {
   return !Array.isArray(order == null ? void 0 : order.items) || !order.items.length || !order.items.every((item) => item.productType === "GIFT_CARD");
 }
 
-export { customerWarehouseLabel as a, customerWarehouseAsOf as b, customerWarehouseApplies as c };;globalThis.__timing__.logEnd('Load chunks/_/customer-warehouse-status');
+export { customerWarehouseLabel as a, customerWarehouseAsOf as b, customerWarehouseApplies as c };
 //# sourceMappingURL=customer-warehouse-status.mjs.map

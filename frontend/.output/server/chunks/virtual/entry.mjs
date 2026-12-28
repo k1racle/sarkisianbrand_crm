@@ -1,12 +1,12 @@
-globalThis.__timing__.logStart('Load chunks/virtual/entry');import { defineProdDiagnostics } from 'nostics';
+import { defineProdDiagnostics } from 'nostics';
 import { ansiFormatter } from 'nostics/formatters/ansi';
-import { c as createHooks, p as publicAssetsURL, b as baseURL, a as createDebugger } from '../routes/renderer.mjs';
-import { e as createError$1, L as klona, M as parse, O as parseSetCookie, P as getRequestHeader, Q as splitCookiesString, R as getResponseHeader, S as isEqual, C as joinURL, T as getCookie, U as parseURL, V as stringifyParsedURL, W as sanitizeStatusCode, X as decodePath, Y as isScriptProtocol, Z as serialize, _ as hasProtocol, $ as withTrailingSlash, a0 as withoutTrailingSlash, a1 as $fetch$2, a2 as setCookie, a3 as deleteCookie, a4 as defu } from '../_/nitro.mjs';
-import { RouterView, parseQuery as parseQuery$1, stringifyQuery as stringifyQuery$1, START_LOCATION, createMemoryHistory, createRouter, isNavigationFailure, NavigationFailureType } from 'vue-router';
+import { c as createHooks, p as publicAssetsURL, b as baseURL } from '../routes/renderer.mjs';
+import { e as createError$1, L as klona, M as parse, O as parseSetCookie, P as getRequestHeader, Q as splitCookiesString, R as getResponseHeader, S as isEqual, T as getCookie, C as joinURL, U as parseURL, V as decodePath, W as isScriptProtocol, X as serialize, Y as hasProtocol, Z as stringifyParsedURL, _ as sanitizeStatusCode, $ as withTrailingSlash, a0 as withoutTrailingSlash, a1 as $fetch$2, a2 as setCookie, a3 as deleteCookie, a4 as defu } from '../_/nitro.mjs';
+import { RouterView, parseQuery as parseQuery$1, START_LOCATION, stringifyQuery as stringifyQuery$1, createMemoryHistory, createRouter, isNavigationFailure, NavigationFailureType } from 'vue-router';
 import { FlatMetaPlugin } from 'unhead/plugins';
 import { walkResolver, hasOwn } from 'unhead/utils';
-import { RotateCcw, ArrowRight, Bell, LoaderCircle, ArrowUp, Menu, ChevronDown, Heart, Grid2X2, Phone, Mail, MapPin, ShoppingBag, X, Search, ChevronRight, ChevronLeft, EyeOff, Eye, BriefcaseBusiness, Trash2, Check, Minus, Plus, ArrowLeft, ArrowUpRight } from '@lucide/vue';
-import { c as createApp, p as provide, o as onErrorCaptured, d as onServerPrefetch, f as ssrRenderSuspense, u as unref, g as ssrRenderComponent, h as renderVNode, j as createVNode, k as resolveDynamicComponent, s as shallowReactive, b as reactive, l as effectScope, m as hasInjectionContext, n as inject, q as defineComponent, w as withCtx, v as ssrInterpolate, x as toDisplayString, y as openBlock, z as createBlock, A as createTextVNode, B as createCommentVNode, C as computed, D as getCurrentScope, E as getCurrentInstance, F as toRef, G as cloneVNode, H as h, I as createElementBlock, J as shallowRef, K as ref, L as watchEffect, M as onScopeDispose, N as withAsyncContext, O as ssrRenderAttrs, P as mergeProps, Q as ssrRenderSlot, R as ssrRenderAttr, S as isRef, T as customRef, U as isVNode, V as ssrRenderTeleport, W as watch, X as ssrRenderClass, Y as ssrRenderStyle, Z as Fragment, _ as ssrRenderList$1, $ as renderList$1, a0 as resolveComponent, a1 as includeBooleanAttr, a2 as ssrRenderDynamicModel, a3 as ssrLooseContain, a4 as camelize, e as escapeHtml, a5 as nextTick, a6 as isReadonly, a7 as useSSRContext, a8 as Suspense, a as isShallow, i as isReactive, t as toRaw } from '../_/vue.mjs';
+import { RotateCcw, ArrowRight, Bell, LoaderCircle, ArrowUp, ShoppingBag, Heart, X, Search, ChevronRight, ChevronLeft, EyeOff, Eye, BriefcaseBusiness, Trash2, Check, Minus, Plus, ArrowLeft, Menu } from '@lucide/vue';
+import { c as createApp, p as provide, o as onErrorCaptured, d as onServerPrefetch, f as ssrRenderSuspense, u as unref, g as ssrRenderComponent, h as renderVNode, j as createVNode, k as resolveDynamicComponent, s as shallowReactive, b as reactive, l as effectScope, m as hasInjectionContext, n as inject, q as defineComponent, w as withCtx, v as ssrInterpolate, x as toDisplayString, y as openBlock, z as createBlock, A as createTextVNode, B as createCommentVNode, C as computed, D as getCurrentScope, E as getCurrentInstance, F as toRef, G as cloneVNode, H as h, I as createElementBlock, J as shallowRef, K as ref, L as watchEffect, M as onScopeDispose, N as withAsyncContext, O as ssrRenderAttrs, P as mergeProps, Q as ssrRenderSlot, R as ssrRenderAttr, S as isRef, T as customRef, U as isVNode, V as ssrRenderTeleport, W as watch, X as nextTick, Y as Fragment, Z as ssrRenderList$1, _ as renderList$1, $ as resolveComponent, a0 as ssrRenderClass, a1 as includeBooleanAttr, a2 as ssrRenderDynamicModel, a3 as ssrLooseContain, a4 as camelize, e as escapeHtml, a5 as ssrRenderStyle, a6 as isReadonly, a7 as useSSRContext, a8 as Suspense, a as isShallow, i as isReactive, t as toRaw } from '../_/vue.mjs';
 
 function _getAsyncLocalStorage() {
 	return globalThis.AsyncLocalStorage || globalThis.process?.getBuiltinModule?.("node:async_hooks")?.AsyncLocalStorage;
@@ -118,71 +118,77 @@ function executeAsync(function_) {
 	return [awaitable, restore];
 }
 
-const CRM_GROUPS = ["\u041C\u043E\u0439 \u0434\u0435\u043D\u044C", "\u041A\u043B\u0438\u0435\u043D\u0442\u044B \u0438 \u043F\u0440\u043E\u0434\u0430\u0436\u0438", "\u0417\u0430\u043A\u0430\u0437\u044B \u0438 \u0438\u0441\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435", "\u0424\u0438\u043D\u0430\u043D\u0441\u044B", "\u041A\u043E\u043C\u0430\u043D\u0434\u0430", "\u041E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", "\u041F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "\u0410\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 CRM"];
+const CRM_GROUPS = ["\u041C\u043E\u0439 \u0434\u0435\u043D\u044C", "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", "\u041A\u043E\u043C\u0430\u043D\u0434\u0430", "\u041A\u043E\u043D\u0442\u0435\u043D\u0442 \u0438 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", "\u0421\u0435\u0440\u0432\u0438\u0441 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", "\u0421\u0438\u0441\u0442\u0435\u043C\u0430"];
 const CRM_MODULES = [
-  { id: "marketplaces", label: "\u041C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u044B", group: "\u0417\u0430\u043A\u0430\u0437\u044B \u0438 \u0438\u0441\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435", icon: "Store" },
-  { id: "loyalty", label: "\u041A\u043B\u0443\u0431 \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0435\u0439", group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", icon: "BadgeCheck" },
-  { id: "referrals", label: "\u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438", group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", icon: "Network" },
-  { id: "bloggers", label: "\u0410\u0432\u0442\u043E\u0440\u044B \u0438 \u0431\u043B\u043E\u0433\u0435\u0440\u044B", group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", icon: "Video" },
-  { id: "connections", label: "\u0418\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438", group: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 CRM", icon: "PlugZap" }
+  { id: "marketplaces", label: "\u041C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u044B", group: "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "Store" },
+  { id: "loyalty", label: "\u041A\u043B\u0443\u0431 \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0435\u0439", group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", icon: "BadgeCheck" },
+  { id: "referrals", label: "\u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438", group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", icon: "Network" },
+  { id: "bloggers", label: "\u0411\u043B\u043E\u0433\u0435\u0440\u044B", group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", icon: "Video" },
+  { id: "training", label: "\u041E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", group: "\u041A\u043E\u043D\u0442\u0435\u043D\u0442 \u0438 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", icon: "GraduationCap" },
+  { id: "support", label: "\u041F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", group: "\u0421\u0435\u0440\u0432\u0438\u0441 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", icon: "LifeBuoy" },
+  { id: "reports", label: "\u041E\u0442\u0447\u0451\u0442\u044B", group: "\u0421\u0435\u0440\u0432\u0438\u0441 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", icon: "ChartNoAxesCombined" },
+  { id: "system", label: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u0438\u0441\u0442\u0435\u043C\u044B", group: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430", icon: "Settings2" },
+  { id: "connections", label: "\u0418\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438", group: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430", icon: "PlugZap" }
 ];
 const CRM_DESTINATIONS = [
-  { id: "studio-rewards", path: "/crm/studio-rewards", label: "\u041D\u0430\u0433\u0440\u0430\u0434\u044B \u0438\u0433\u0440\u044B", group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", icon: "TicketPercent" },
-  { id: "courses", path: "/crm/courses", label: "\u041A\u0443\u0440\u0441\u044B", group: "\u041E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", icon: "GraduationCap" },
-  { id: "course-students", path: "/crm/course-students", label: "\u0423\u0447\u0435\u043D\u0438\u043A\u0438", group: "\u041E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", icon: "BookUser" },
-  { id: "course-settings", path: "/crm/course-settings", label: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438", group: "\u041E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", icon: "Cog" },
-  { id: "course-live", path: "/crm/course-live", label: "\u041E\u043D\u043B\u0430\u0439\u043D-\u0442\u0440\u0430\u043D\u0441\u043B\u044F\u0446\u0438\u0438", group: "\u041E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", icon: "Radio" },
+  { id: "studio-rewards", path: "/crm/studio-rewards", label: "\u041D\u0430\u0433\u0440\u0430\u0434\u044B \u0438\u0433\u0440\u044B", group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", icon: "TicketPercent" },
+  { id: "courses", path: "/crm/courses", label: "\u041A\u0443\u0440\u0441\u044B", group: "\u041A\u043E\u043D\u0442\u0435\u043D\u0442 \u0438 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", parent: "training", icon: "GraduationCap" },
+  { id: "course-students", path: "/crm/course-students", label: "\u0423\u0447\u0435\u043D\u0438\u043A\u0438", group: "\u041A\u043E\u043D\u0442\u0435\u043D\u0442 \u0438 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", parent: "training", icon: "BookUser" },
+  { id: "course-settings", path: "/crm/course-settings", label: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438", group: "\u041A\u043E\u043D\u0442\u0435\u043D\u0442 \u0438 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", parent: "training", icon: "Cog" },
+  { id: "course-live", path: "/crm/course-live", label: "\u041E\u043D\u043B\u0430\u0439\u043D-\u0442\u0440\u0430\u043D\u0441\u043B\u044F\u0446\u0438\u0438", group: "\u041A\u043E\u043D\u0442\u0435\u043D\u0442 \u0438 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", parent: "training", icon: "Radio" },
   { id: "crm-dashboard", path: "/crm/", label: "\u041C\u043E\u0439 \u0434\u0435\u043D\u044C", group: "\u041C\u043E\u0439 \u0434\u0435\u043D\u044C", icon: "CalendarDays" },
-  { id: "pipeline", path: "/crm/deals", label: "\u0412\u043E\u0440\u043E\u043D\u043A\u0430 \u043F\u0440\u043E\u0434\u0430\u0436", group: "\u041A\u043B\u0438\u0435\u043D\u0442\u044B \u0438 \u043F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "Kanban" },
-  { id: "customers", path: "/crm/customers", label: "\u041A\u043B\u0438\u0435\u043D\u0442\u044B", group: "\u041A\u043B\u0438\u0435\u043D\u0442\u044B \u0438 \u043F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "ContactRound" },
-  { id: "organizations", path: "/crm/organizations", label: "\u041E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438", group: "\u041A\u043B\u0438\u0435\u043D\u0442\u044B \u0438 \u043F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "Building2" },
+  { id: "pipeline", path: "/crm/deals", label: "\u0412\u043E\u0440\u043E\u043D\u043A\u0430 \u043F\u0440\u043E\u0434\u0430\u0436", group: "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "Kanban" },
+  { id: "customers", path: "/crm/customers", label: "\u041A\u043B\u0438\u0435\u043D\u0442\u044B", group: "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "ContactRound" },
+  { id: "organizations", path: "/crm/organizations", label: "\u041E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438", group: "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "Building2" },
   // Keep this legacy screen addressable without promising a storefront-only filter it does not implement.
-  { id: "web-customers", path: "/crm/buyers", label: "\u041F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0438", group: "\u041A\u043B\u0438\u0435\u043D\u0442\u044B \u0438 \u043F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "UserRound", sidebarFallbackFor: "customers", screen: "store", section: "customers" },
-  { id: "web-orders", path: "/crm/orders", label: "\u0417\u0430\u043A\u0430\u0437\u044B \u0441\u0430\u0439\u0442\u0430", group: "\u0417\u0430\u043A\u0430\u0437\u044B \u0438 \u0438\u0441\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435", icon: "ShoppingBag", screen: "store", section: "orders" },
-  { id: "b2b-orders", path: "/crm/b2b-orders", label: "\u0417\u0430\u043A\u0430\u0437\u044B B2B", group: "\u0417\u0430\u043A\u0430\u0437\u044B \u0438 \u0438\u0441\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435", icon: "PackageCheck" },
-  { id: "order-fulfillment", path: "/crm/fulfillment", label: "\u0421\u0431\u043E\u0440\u043A\u0430 \u0438 \u043E\u0442\u0433\u0440\u0443\u0437\u043A\u0430", group: "\u0417\u0430\u043A\u0430\u0437\u044B \u0438 \u0438\u0441\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435", icon: "Truck" },
-  { id: "inventory", path: "/crm/inventory", label: "\u0422\u043E\u0432\u0430\u0440\u044B \u0438 \u043E\u0441\u0442\u0430\u0442\u043A\u0438", group: "\u0417\u0430\u043A\u0430\u0437\u044B \u0438 \u0438\u0441\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435", icon: "Boxes" },
-  { id: "channel-dashboard", path: "/crm/marketplaces/overview", label: "\u041E\u0431\u0437\u043E\u0440 \u043C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u043E\u0432", group: "\u0417\u0430\u043A\u0430\u0437\u044B \u0438 \u0438\u0441\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435", parent: "marketplaces", icon: "Store", screen: "channels", section: "overview" },
-  { id: "channel-orders", path: "/crm/marketplaces/orders", label: "\u0417\u0430\u043A\u0430\u0437\u044B \u043C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u043E\u0432", group: "\u0417\u0430\u043A\u0430\u0437\u044B \u0438 \u0438\u0441\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435", parent: "marketplaces", icon: "ReceiptText", screen: "channels", section: "orders" },
-  { id: "payment-calendar", path: "/crm/payment-calendar", label: "\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C \u043F\u043B\u0430\u0442\u0435\u0436\u0435\u0439", group: "\u0424\u0438\u043D\u0430\u043D\u0441\u044B", icon: "CalendarCheck2" },
+  { id: "web-customers", path: "/crm/buyers", label: "\u041F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0438", group: "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "UserRound", sidebarFallbackFor: "customers", screen: "store", section: "customers" },
+  { id: "web-orders", path: "/crm/orders", label: "\u0417\u0430\u043A\u0430\u0437\u044B \u0441\u0430\u0439\u0442\u0430", group: "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "ShoppingBag", screen: "store", section: "orders" },
+  { id: "b2b-orders", path: "/crm/b2b-orders", label: "\u0417\u0430\u043A\u0430\u0437\u044B B2B", group: "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "PackageCheck" },
+  { id: "order-fulfillment", path: "/crm/fulfillment", label: "\u0421\u0431\u043E\u0440\u043A\u0430 \u0438 \u043E\u0442\u0433\u0440\u0443\u0437\u043A\u0430", group: "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "Truck" },
+  { id: "inventory", path: "/crm/inventory", label: "\u0422\u043E\u0432\u0430\u0440\u044B \u0438 \u043E\u0441\u0442\u0430\u0442\u043A\u0438", group: "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "Boxes" },
+  { id: "channel-dashboard", path: "/crm/marketplaces/overview", label: "\u041E\u0431\u0437\u043E\u0440 \u043C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u043E\u0432", group: "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", parent: "marketplaces", icon: "Store", screen: "channels", section: "overview" },
+  { id: "channel-orders", path: "/crm/marketplaces/orders", label: "\u0417\u0430\u043A\u0430\u0437\u044B \u043C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u043E\u0432", group: "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", parent: "marketplaces", icon: "ReceiptText", screen: "channels", section: "orders" },
+  { id: "payment-calendar", path: "/crm/payment-calendar", label: "\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C \u043F\u043B\u0430\u0442\u0435\u0436\u0435\u0439", group: "\u041F\u0440\u043E\u0434\u0430\u0436\u0438", icon: "CalendarCheck2" },
   { id: "tasks", path: "/crm/tasks", label: "\u0417\u0430\u0434\u0430\u0447\u0438", group: "\u041A\u043E\u043C\u0430\u043D\u0434\u0430", icon: "ListTodo" },
   { id: "crm-files", path: "/crm/files", label: "\u0424\u0430\u0439\u043B\u044B", group: "\u041A\u043E\u043C\u0430\u043D\u0434\u0430", icon: "FolderOpen" },
   { id: "work-schedule", path: "/crm/work-schedule", label: "\u0413\u0440\u0430\u0444\u0438\u043A\u0438 \u0440\u0430\u0431\u043E\u0442\u044B", group: "\u041A\u043E\u043C\u0430\u043D\u0434\u0430", icon: "CalendarFold" },
   { id: "work-time", path: "/crm/work-time", label: "\u0420\u0430\u0431\u043E\u0447\u0435\u0435 \u0432\u0440\u0435\u043C\u044F", group: "\u041A\u043E\u043C\u0430\u043D\u0434\u0430", icon: "Clock3" },
   { id: "crm-meetings", path: "/crm/meetings", label: "\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C \u0441\u043E\u0431\u044B\u0442\u0438\u0439", group: "\u041A\u043E\u043C\u0430\u043D\u0434\u0430", icon: "CalendarClock" },
   { id: "crm-chat", path: "/crm/chat", label: "\u0427\u0430\u0442 \u043A\u043E\u043C\u0430\u043D\u0434\u044B", group: "\u041A\u043E\u043C\u0430\u043D\u0434\u0430", icon: "MessageSquareText" },
-  { id: "content-plan", path: "/crm/content-plan", label: "\u041A\u043E\u043D\u0442\u0435\u043D\u0442-\u043F\u043B\u0430\u043D", group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", icon: "Clapperboard" },
-  { id: "loyalty-members", path: "/crm/loyalty/members", label: "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043A\u043B\u0443\u0431\u0430", group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", parent: "loyalty", icon: "BadgeCheck", screen: "store", section: "loyalty-members" },
-  { id: "loyalty-settings", path: "/crm/loyalty/settings", label: "\u041F\u0440\u0430\u0432\u0438\u043B\u0430 \u043A\u043B\u0443\u0431\u0430", group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", parent: "loyalty", icon: "NotebookPen", screen: "store", section: "loyalty-settings" },
-  ...["participants", "rewards", "settings"].map((section) => ({ id: `referral-${section}`, path: `/crm/referrals/${section}`, label: { participants: "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439", rewards: "\u041D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u044F \u0437\u0430 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438", settings: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439" }[section], group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", parent: "referrals", icon: { participants: "Network", rewards: "Coins", settings: "SlidersHorizontal" }[section], screen: "partner", section, kind: "REFERRAL" })),
-  ...["overview", "participants", "registrations", "rewards", "payouts", "settings"].map((section) => ({ id: `bloggers-${section}`, path: `/crm/bloggers/${section}`, label: { overview: "\u041E\u0431\u0437\u043E\u0440 \u0430\u0432\u0442\u043E\u0440\u043E\u0432", participants: "\u0417\u0430\u044F\u0432\u043A\u0438 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", registrations: "\u041F\u0440\u0438\u0432\u043B\u0435\u0447\u0451\u043D\u043D\u044B\u0435 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438", rewards: "\u041D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u044F \u0430\u0432\u0442\u043E\u0440\u0430\u043C", payouts: "\u0412\u044B\u043F\u043B\u0430\u0442\u044B \u0430\u0432\u0442\u043E\u0440\u0430\u043C", settings: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0430\u0432\u0442\u043E\u0440\u043E\u0432" }[section], group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", parent: "bloggers", icon: { overview: "Video", participants: "UsersRound", registrations: "Handshake", rewards: "BadgeDollarSign", payouts: "Wallet", settings: "Settings2" }[section], screen: "partner", section, kind: "BLOGGER" })),
-  { id: "bloggers-gifts", path: "/crm/bloggers/gifts", label: "\u041F\u043E\u0434\u0430\u0440\u043A\u0438 \u0430\u0432\u0442\u043E\u0440\u0430\u043C", group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", parent: "bloggers", icon: "PackagePlus", screen: "partner-gifts" },
-  { id: "partner-documents-settings", path: "/crm/partners/documents", label: "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u044B \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u043E\u0432", group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", icon: "FileSignature", screen: "partner-documents-settings", section: "documents" },
-  { id: "promotions", path: "/crm/promotions", label: "\u041F\u0440\u043E\u043C\u043E\u043A\u043E\u0434\u044B", group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", icon: "Megaphone", screen: "store", section: "promotions" },
-  { id: "gift-cards", path: "/crm/gift-cards", label: "\u041F\u043E\u0434\u0430\u0440\u043E\u0447\u043D\u044B\u0435 \u043A\u0430\u0440\u0442\u044B", group: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", icon: "Gift", screen: "store", section: "gift-cards" },
-  { id: "contact-messages", path: "/crm/messages", label: "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0441 \u0441\u0430\u0439\u0442\u0430", group: "\u041F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", icon: "Inbox", screen: "messages" },
-  { id: "helpdesk", path: "/crm/support/overview", label: "\u0426\u0435\u043D\u0442\u0440 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", group: "\u041F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", icon: "LifeBuoy", screen: "support", section: "overview" },
-  { id: "tickets", path: "/crm/support/tickets", label: "\u0412\u0441\u0435 \u0437\u0430\u044F\u0432\u043A\u0438", group: "\u041F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", icon: "Headset", screen: "support", section: "tickets" },
-  { id: "queues", path: "/crm/support/queues", label: "\u041E\u0447\u0435\u0440\u0435\u0434\u0438 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", group: "\u041F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", icon: "ListOrdered", screen: "support", section: "queues" },
-  { id: "knowledge", path: "/crm/support/knowledge", label: "\u0411\u0430\u0437\u0430 \u0437\u043D\u0430\u043D\u0438\u0439", group: "\u041F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", icon: "BookOpen", screen: "support", section: "knowledge" },
-  { id: "leadership", path: "/crm/reports/overview", label: "\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438", group: "\u0410\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", icon: "ChartNoAxesCombined", screen: "reports", section: "overview" },
-  { id: "sales-report", path: "/crm/reports/sales", label: "\u041E\u0442\u0447\u0451\u0442 \u043F\u043E \u043F\u0440\u043E\u0434\u0430\u0436\u0430\u043C", group: "\u0410\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", icon: "TrendingUp", screen: "reports", section: "sales" },
-  { id: "customers-report", path: "/crm/reports/customers", label: "\u041E\u0442\u0447\u0451\u0442 \u043F\u043E \u043A\u043B\u0438\u0435\u043D\u0442\u0430\u043C", group: "\u0410\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", icon: "ChartPie", screen: "reports", section: "customers" },
+  { id: "content-plan", path: "/crm/content-plan", label: "\u041A\u043E\u043D\u0442\u0435\u043D\u0442-\u043F\u043B\u0430\u043D", group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", icon: "Clapperboard" },
+  { id: "loyalty-members", path: "/crm/loyalty/members", label: "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043A\u043B\u0443\u0431\u0430", group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", parent: "loyalty", icon: "BadgeCheck", screen: "store", section: "loyalty-members" },
+  { id: "loyalty-settings", path: "/crm/loyalty/settings", label: "\u041F\u0440\u0430\u0432\u0438\u043B\u0430 \u043A\u043B\u0443\u0431\u0430", group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", parent: "loyalty", icon: "NotebookPen", screen: "store", section: "loyalty-settings" },
+  ...["participants", "rewards", "settings"].map((section) => ({ id: `referral-${section}`, path: `/crm/referrals/${section}`, label: { participants: "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439", rewards: "\u041D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u044F \u0437\u0430 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438", settings: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439" }[section], group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", parent: "referrals", icon: { participants: "Network", rewards: "Coins", settings: "SlidersHorizontal" }[section], screen: "partner", section, kind: "REFERRAL" })),
+  ...["participants", "registrations", "rewards", "payouts", "settings"].map((section) => ({ id: `bloggers-${section}`, path: `/crm/bloggers/${section}`, label: { participants: "\u0411\u043B\u043E\u0433\u0435\u0440\u044B", registrations: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B", rewards: "\u041D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u044F \u0430\u0432\u0442\u043E\u0440\u0430\u043C", payouts: "\u0412\u044B\u043F\u043B\u0430\u0442\u044B \u0430\u0432\u0442\u043E\u0440\u0430\u043C", settings: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0430\u0432\u0442\u043E\u0440\u043E\u0432" }[section], group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", parent: "bloggers", icon: { participants: "UsersRound", registrations: "Handshake", rewards: "BadgeDollarSign", payouts: "Wallet", settings: "Settings2" }[section], screen: "partner", section, kind: "BLOGGER" })),
+  { id: "bloggers-gifts", path: "/crm/bloggers/gifts", label: "\u041E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", parent: "bloggers", icon: "PackagePlus", screen: "partner-gifts" },
+  { id: "partner-documents-settings", path: "/crm/partners/documents", label: "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u044B \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u043E\u0432", group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", icon: "FileSignature", screen: "partner-documents-settings", section: "documents" },
+  { id: "promotions", path: "/crm/promotions", label: "\u041F\u0440\u043E\u043C\u043E\u043A\u043E\u0434\u044B", group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", icon: "Megaphone", screen: "store", section: "promotions" },
+  { id: "gift-cards", path: "/crm/gift-cards", label: "\u041F\u043E\u0434\u0430\u0440\u043E\u0447\u043D\u044B\u0435 \u043A\u0430\u0440\u0442\u044B", group: "\u041F\u0430\u0440\u0442\u043D\u0451\u0440\u044B \u0438 \u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433", icon: "Gift", screen: "store", section: "gift-cards" },
+  { id: "contact-messages", path: "/crm/messages", label: "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0441 \u0441\u0430\u0439\u0442\u0430", group: "\u0421\u0435\u0440\u0432\u0438\u0441 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", icon: "Inbox", screen: "messages" },
+  { id: "helpdesk", path: "/crm/support/overview", label: "\u0426\u0435\u043D\u0442\u0440 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", group: "\u0421\u0435\u0440\u0432\u0438\u0441 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", parent: "support", icon: "LifeBuoy", screen: "support", section: "overview" },
+  { id: "tickets", path: "/crm/support/tickets", label: "\u0412\u0441\u0435 \u0437\u0430\u044F\u0432\u043A\u0438", group: "\u0421\u0435\u0440\u0432\u0438\u0441 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", parent: "support", icon: "Headset", screen: "support", section: "tickets" },
+  { id: "queues", path: "/crm/support/queues", label: "\u041E\u0447\u0435\u0440\u0435\u0434\u0438 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", group: "\u0421\u0435\u0440\u0432\u0438\u0441 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", parent: "support", icon: "ListOrdered", screen: "support", section: "queues" },
+  { id: "knowledge", path: "/crm/support/knowledge", label: "\u0411\u0430\u0437\u0430 \u0437\u043D\u0430\u043D\u0438\u0439", group: "\u0421\u0435\u0440\u0432\u0438\u0441 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", parent: "support", icon: "BookOpen", screen: "support", section: "knowledge" },
+  { id: "leadership", path: "/crm/reports/overview", label: "\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438", group: "\u0421\u0435\u0440\u0432\u0438\u0441 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", parent: "reports", icon: "ChartNoAxesCombined", screen: "reports", section: "overview" },
+  { id: "sales-report", path: "/crm/reports/sales", label: "\u041E\u0442\u0447\u0451\u0442 \u043F\u043E \u043F\u0440\u043E\u0434\u0430\u0436\u0430\u043C", group: "\u0421\u0435\u0440\u0432\u0438\u0441 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", parent: "reports", icon: "TrendingUp", screen: "reports", section: "sales" },
+  { id: "customers-report", path: "/crm/reports/customers", label: "\u041E\u0442\u0447\u0451\u0442 \u043F\u043E \u043A\u043B\u0438\u0435\u043D\u0442\u0430\u043C", group: "\u0421\u0435\u0440\u0432\u0438\u0441 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430", parent: "reports", icon: "ChartPie", screen: "reports", section: "customers" },
   ...["overview", "staff", "departments", "access", "accounts"].map((section) => ({
     id: section === "overview" ? "system-overview" : section,
     path: `/crm/settings/${section}`,
-    group: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 CRM",
+    group: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+    parent: "system",
     label: { overview: "\u041E\u0431\u0437\u043E\u0440 \u0441\u0438\u0441\u0442\u0435\u043C\u044B", staff: "\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u0438", departments: "\u041E\u0442\u0434\u0435\u043B\u044B", access: "\u0420\u043E\u043B\u0438 \u0438 \u043F\u0440\u0430\u0432\u0430", accounts: "\u0423\u0447\u0451\u0442\u043D\u044B\u0435 \u0437\u0430\u043F\u0438\u0441\u0438" }[section],
     icon: { overview: "MonitorCog", staff: "Contact", departments: "Workflow", access: "ShieldCheck", accounts: "UserCog" }[section],
     screen: "system",
     section
   })),
-  { id: "integrations", path: "/crm/settings/integrations", label: "\u0418\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438 \u0441\u0438\u0441\u0442\u0435\u043C\u044B", group: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 CRM", parent: "connections", icon: "PlugZap", screen: "system", section: "integrations" },
-  { id: "channel-integrations", path: "/crm/marketplaces/integrations", label: "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F \u043C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u043E\u0432", group: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 CRM", parent: "connections", icon: "Cable", screen: "channels", section: "integrations" },
+  { id: "integrations", path: "/crm/settings/integrations", label: "\u0418\u043D\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438 \u0441\u0438\u0441\u0442\u0435\u043C\u044B", group: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430", parent: "connections", icon: "PlugZap", screen: "system", section: "integrations" },
+  { id: "channel-integrations", path: "/crm/marketplaces/integrations", label: "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F \u043C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u043E\u0432", group: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430", parent: "connections", icon: "Cable", screen: "channels", section: "integrations" },
   ...["bot-commands", "salon-subscription", "audit", "logs", "trash"].map((section) => ({
     id: section,
     path: `/crm/settings/${section}`,
-    group: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 CRM",
+    group: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430",
+    parent: "system",
     label: { "bot-commands": "\u041A\u043E\u043C\u0430\u043D\u0434\u044B \u0431\u043E\u0442\u043E\u0432", "salon-subscription": "\u041F\u043E\u0434\u043F\u0438\u0441\u043A\u0430 \u0441\u0430\u043B\u043E\u043D\u043E\u0432", audit: "\u0416\u0443\u0440\u043D\u0430\u043B \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0439", logs: "\u0422\u0435\u0445\u043D\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0436\u0443\u0440\u043D\u0430\u043B\u044B", trash: "\u041A\u043E\u0440\u0437\u0438\u043D\u0430 \u0434\u0430\u043D\u043D\u044B\u0445" }[section],
     icon: { "bot-commands": "Bot", "salon-subscription": "CalendarRange", audit: "History", logs: "Terminal", trash: "Trash2" }[section],
     screen: "system",
@@ -226,6 +232,21 @@ const CRM_LEGACY_ROUTES = {
   "/crm-tasks": "/crm/tasks",
   "/crm-chat": "/crm/chat"
 };
+const CRM_ROLE_HOME = {
+  MARKETPLACE_MANAGER: ["channel-dashboard", "channel-orders", "order-fulfillment"],
+  WAREHOUSE: ["order-fulfillment", "web-orders", "inventory"],
+  CONTENT_MANAGER: ["content-plan", "courses"],
+  IT_SUPPORT: ["helpdesk", "tickets"]
+};
+function crmHomePath(role, allowedIds) {
+  var _a;
+  const allowed = new Set(allowedIds);
+  for (const id of CRM_ROLE_HOME[role || ""] || []) {
+    const destination = CRM_DESTINATIONS.find((item) => item.id === id);
+    if (destination && allowed.has(id)) return destination.path;
+  }
+  return ((_a = CRM_DESTINATIONS.find((item) => item.id !== "crm-chat" && allowed.has(item.id))) == null ? void 0 : _a.path) || "/crm/";
+}
 const isCrmPath = (path) => path === "/crm" || path.startsWith("/crm/");
 const crmDestination = (path) => CRM_DESTINATIONS.find((item) => item.path.replace(/\/$/, "") === path.replace(/\/$/, ""));
 function crmLegacyPath(path, section) {
@@ -324,609 +345,6 @@ function browserSession(app, name, keys, get, adopt) {
   }
   if (!sessions.has(name)) sessions.set(name, makeBrowserSession(name, keys, get, adopt));
   return sessions.get(name);
-}
-
-const homeSectionKeys = ["hero", "categories", "bestsellers", "business", "club", "referral", "bloggers", "manifesto", "story", "benefits"];
-const legacyHomeSections = homeSectionKeys.filter((key) => !["business", "referral", "bloggers"].includes(key));
-const defaultBusinessPreview = {
-  salonTitle: "\u041C\u043E\u0439 \u0441\u0430\u043B\u043E\u043D",
-  purchasesTitle: "\u0417\u0430\u043A\u0443\u043F\u043A\u0438 SARKISIAN",
-  scheduleTitle: "\u0420\u0430\u0431\u043E\u0447\u0438\u0439 \u0434\u0435\u043D\u044C",
-  appointmentTitle: "\u041C\u0430\u043D\u0438\u043A\u044E\u0440 \u0441 \u043F\u043E\u043A\u0440\u044B\u0442\u0438\u0435\u043C",
-  appointmentDetail: "\u0417\u0430\u043F\u0438\u0441\u044C \u043A\u043B\u0438\u0435\u043D\u0442\u0430 \xB7 90 \u043C\u0438\u043D\u0443\u0442",
-  secondAppointmentTitle: "\u0423\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u0435 \u0438 \u043A\u043E\u0440\u0440\u0435\u043A\u0446\u0438\u044F",
-  secondAppointmentDetail: "\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0430\u044F \u0437\u0430\u043F\u0438\u0441\u044C \xB7 60 \u043C\u0438\u043D\u0443\u0442",
-  breakTitle: "\u041F\u0435\u0440\u0435\u0440\u044B\u0432",
-  widgetTitle: "\u041E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C \u0434\u043B\u044F \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432",
-  widgetAction: "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0432\u0440\u0435\u043C\u044F",
-  productTitle: "\u0413\u0435\u043B\u044C-\u043C\u0443\u0441\u0441 \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u0438\u0440\u0443\u044E\u0449\u0438\u0439",
-  productDetail: "\u041A\u0430\u043C\u0443\u0444\u043B\u0438\u0440\u0443\u044E\u0449\u0438\u0439 \u2116 23 \xB7 15 \u0433",
-  productCaption: "\u041F\u0440\u0438\u043C\u0435\u0440 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0439 \u0446\u0435\u043D\u044B",
-  productImageUrl: "/storefront/products/gel-mousse-23.jpg",
-  productPrice: 663,
-  orderTitle: "\u0412\u0430\u0448 \u0437\u0430\u043A\u0430\u0437",
-  orderBody: "\u0417\u0430\u043A\u0430\u0437 \u2192 \u0421\u043A\u043B\u0430\u0434 \u2192 \u0414\u043E\u0441\u0442\u0430\u0432\u043A\u0430",
-  demoLabel: "\u041F\u0440\u0438\u043C\u0435\u0440 \u0434\u0430\u043D\u043D\u044B\u0445"
-};
-const link = (id, label, url, action = "none") => ({ id, label, url, action, newTab: false });
-const defaultSiteContent = {
-  layouts: {},
-  contacts: { phone: "8 (918) 449-63-94", email: "info@sarkisianbrand.ru", country: "\u0420\u043E\u0441\u0441\u0438\u044F" },
-  brand: { name: "SARKISIAN BRAND", logoUrl: "/sarkisian-logo.png", footerText: "\u041F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430. \u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2014 \u043C\u0430\u0441\u0442\u0435\u0440\u0430\u043C." },
-  home: {
-    order: [...homeSectionKeys],
-    hidden: [],
-    business: { eyebrow: "SARKISIAN \u0414\u041B\u042F \u0411\u0418\u0417\u041D\u0415\u0421\u0410", title: "\u0421\u0438\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B.", accent: "\u0423\u0434\u043E\u0431\u043D\u044B\u0439 \u0431\u0438\u0437\u043D\u0435\u0441.", body: "\u0417\u0430\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0437\u0430\u043F\u0438\u0441\u044C\u044E \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u0432 \u043E\u0434\u043D\u043E\u043C \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435. \u0414\u0432\u0430 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430 \u2014 \u0434\u043B\u044F \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u044B \u0441\u0430\u043B\u043E\u043D\u0430 \u0438 \u043F\u043E\u0441\u0442\u0430\u0432\u043E\u043A SARKISIAN.", buttonLabel: "\u0420\u0435\u0448\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", url: "/business", visualLabel: "\u0412\u0410\u0428 \u0420\u0410\u0411\u041E\u0427\u0418\u0419 \u041A\u0410\u0411\u0418\u041D\u0415\u0422", visualTitle: "\u0412\u0441\u0451 \u0432\u0430\u0436\u043D\u043E\u0435 \u2014 \u043F\u043E\u0434 \u0440\u0443\u043A\u043E\u0439", visualImageUrl: "", visualVideoUrl: "", visualLines: ["\u0417\u0430\u043A\u0443\u043F\u043A\u0438 \u0438 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0443\u0441\u043B\u043E\u0432\u0438\u044F", "\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C, \u043A\u043E\u043C\u0430\u043D\u0434\u0430 \u0438 \u043A\u043B\u0438\u0435\u043D\u0442\u044B", "\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u0438 \u0432\u0438\u0434\u0436\u0435\u0442 \u043E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u0438"], theme: "light", preview: defaultBusinessPreview },
-    referral: { eyebrow: "\u0420\u0415\u0424\u0415\u0420\u0410\u041B\u042C\u041D\u0410\u042F \u041F\u0420\u041E\u0413\u0420\u0410\u041C\u041C\u0410", title: "\u0414\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u043B\u044E\u0431\u0438\u043C\u044B\u043C.", accent: "\u041F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043D\u0443\u0441\u044B.", body: "\u0420\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u0434\u0440\u0443\u0437\u044C\u044F\u043C \u043E SARKISIAN \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0439 \u0441\u0441\u044B\u043B\u043A\u0435. \u0417\u0430 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0435 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0451\u043D\u043D\u044B\u0445 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043D\u0443\u0441\u044B \u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432 \u043D\u0430 \u0441\u0430\u0439\u0442\u0435.", buttonLabel: "\u041A\u0430\u043A \u044D\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442", url: "/club/referrals", visualLabel: "\u041E\u0422 \u041C\u0410\u0421\u0422\u0415\u0420\u0410 \u2014 \u0414\u0420\u0423\u0417\u042C\u042F\u041C", visualTitle: "\u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u044F \u0441 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435\u043C", visualImageUrl: "", visualVideoUrl: "", visualLines: ["\u0412\u0430\u0448\u0430 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430", "\u041F\u043E\u043A\u0443\u043F\u043A\u0430 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0451\u043D\u043D\u043E\u0433\u043E \u043A\u043B\u0438\u0435\u043D\u0442\u0430", "\u0411\u043E\u043D\u0443\u0441\u044B \u0434\u043B\u044F \u043B\u044E\u0431\u0438\u043C\u044B\u0445 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432"], theme: "light" },
-    bloggers: { eyebrow: "\u0411\u041B\u041E\u0413\u0415\u0420\u0410\u041C \u0418 \u0410\u0412\u0422\u041E\u0420\u0410\u041C", title: "\u0421\u043E\u0437\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u043A\u043E\u043D\u0442\u0435\u043D\u0442.", accent: "\u0420\u0430\u0441\u0442\u0438\u0442\u0435 \u0441 \u0431\u0440\u0435\u043D\u0434\u043E\u043C.", body: "\u0414\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u043E\u043F\u044B\u0442\u043E\u043C \u0441 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0435\u0439, \u0441\u043B\u0435\u0434\u0438\u0442\u0435 \u0437\u0430 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u0430\u043C\u0438 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439 \u0438 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0434\u0435\u043D\u0435\u0436\u043D\u043E\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435. \u0417\u0430 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435 \u043D\u043E\u0432\u043E\u0433\u043E \u0441\u0430\u043B\u043E\u043D\u0430 \u0438\u043B\u0438 \u0431\u0438\u0437\u043D\u0435\u0441\u0430 \u043F\u0440\u0435\u0434\u0443\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u0430 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u0444\u0438\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430.", buttonLabel: "\u041E\u0431\u0441\u0443\u0434\u0438\u0442\u044C \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E", url: "/partnerships#bloggers", visualLabel: "\u041F\u0410\u0420\u0422\u041D\u0401\u0420\u042B SARKISIAN", visualTitle: "\u0412\u0430\u0448 \u043E\u043F\u044B\u0442 \u0438\u043C\u0435\u0435\u0442 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435", visualImageUrl: "/storefront/svetlana-creator-youtube.jpg", visualVideoUrl: "/storefront/svetlana-creator-video.mp4", visualLines: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439", "\u0412\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435 \u0437\u0430 B2C-\u043F\u043E\u043A\u0443\u043F\u043A\u0438", "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430 \u0437\u0430 \u043D\u043E\u0432\u044B\u0439 \u0431\u0438\u0437\u043D\u0435\u0441"], theme: "dark" },
-    categories: { eyebrow: "\u0412\u042B\u0411\u0418\u0420\u0410\u0419\u0422\u0415 \u041F\u041E \u0417\u0410\u0414\u0410\u0427\u0415", title: "\u0412\u0441\u0451 \u043D\u0435\u043E\u0431\u0445\u043E\u0434\u0438\u043C\u043E\u0435\n\u0434\u043B\u044F \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u044B", buttonLabel: "\u0412\u0435\u0441\u044C \u043A\u0430\u0442\u0430\u043B\u043E\u0433" },
-    bestsellers: { eyebrow: "\u0412\u042B\u0411\u041E\u0420 \u041C\u0410\u0421\u0422\u0415\u0420\u041E\u0412", title: "\u0411\u0435\u0441\u0442\u0441\u0435\u043B\u043B\u0435\u0440\u044B", buttonLabel: "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0441\u0435", mode: "popular", productIds: [] },
-    club: { label: "SARKISIAN CLUB", title: "\u041F\u043E\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043B\u044E\u0431\u0438\u043C\u043E\u0435.", accent: "\u041F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043B\u044C\u0448\u0435.", benefits: [
-      { id: "rewards", icon: "award", text: "\u0411\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432" },
-      { id: "levels", icon: "gift", text: "\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u0443\u0447\u0430\u0441\u0442\u0438\u044F \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435" },
-      { id: "balance", icon: "shield", text: "\u0411\u0430\u043B\u0430\u043D\u0441 \u0438 \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u043D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u0439 \u0432\u0441\u0435\u0433\u0434\u0430 \u043F\u043E\u0434 \u0440\u0443\u043A\u043E\u0439" }
-    ], joinLabel: "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C \u0432 \u043A\u043B\u0443\u0431", aboutLabel: "\u041E \u043A\u043B\u0443\u0431\u0435", previewLabel: "\u041F\u0440\u0438\u043C\u0435\u0440 \u0431\u043E\u043D\u0443\u0441\u043D\u043E\u0433\u043E \u0431\u0430\u043B\u0430\u043D\u0441\u0430", previewBalance: 1250 },
-    manifesto: { text: "SARKISIAN \u2014 \u043F\u0440\u0435\u043C\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0440\u0435\u043D\u0434 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043F\u043E\u043D\u0438\u043C\u0430\u0435\u0442 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438." },
-    story: { eyebrow: "SARKISIAN BRAND", title: "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u043C\u043E\u0433\u0430\u044E\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C", accent: "\u0431\u044B\u0441\u0442\u0440\u0435\u0435 \u0438 \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u0435\u0435", body: "\u041C\u044B \u043D\u0435 \u043F\u0440\u043E\u0441\u0442\u043E \u043F\u0440\u043E\u0434\u0430\u0451\u043C \u2014 \u043C\u044B \u043F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0438\u043C \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u043F\u043E\u0434 \u043B\u0438\u0447\u043D\u044B\u043C \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C \u0421\u0432\u0435\u0442\u043B\u0430\u043D\u044B \u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D. \u0422\u043E\u043B\u044C\u043A\u043E \u0440\u0435\u0448\u0435\u043D\u0438\u044F, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u0443\u0434\u043E\u0431\u043D\u044B \u0432 \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u0435.", buttonLabel: "\u041F\u043E\u0437\u043D\u0430\u043A\u043E\u043C\u0438\u0442\u044C\u0441\u044F \u0441 \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u0430\u043C\u0438", portraitUrl: "/storefront/svetlana-portrait.png" },
-    benefits: [
-      { id: "delivery", icon: "package", eyebrow: "01 / \u0414\u041E\u0421\u0422\u0410\u0412\u041A\u0410", title: "\u0411\u044B\u0441\u0442\u0440\u0430\u044F \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0430", body: "\u041F\u0435\u0440\u0435\u0434\u0430\u0451\u043C \u0437\u0430\u043A\u0430\u0437 \u0432 \u0441\u0431\u043E\u0440\u043A\u0443 \u0441\u0440\u0430\u0437\u0443 \u043F\u043E\u0441\u043B\u0435 \u043E\u043F\u043B\u0430\u0442\u044B \u0438 \u0441\u043E\u043E\u0431\u0449\u0430\u0435\u043C \u043E \u043A\u0430\u0436\u0434\u043E\u043C \u044D\u0442\u0430\u043F\u0435." },
-      { id: "quality", icon: "shield", eyebrow: "02 / \u041A\u0410\u0427\u0415\u0421\u0422\u0412\u041E", title: "\u041E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u0440\u043E\u0434\u0443\u043A\u0446\u0438\u044F", body: "\u041D\u0430\u043F\u0440\u044F\u043C\u0443\u044E \u043E\u0442 SARKISIAN BRAND \u2014 \u0441 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C \u043A\u0430\u0436\u0434\u043E\u0439 \u043F\u0430\u0440\u0442\u0438\u0438." },
-      { id: "club", icon: "award", eyebrow: "03 / SARKISIAN CLUB", title: "\u0411\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438", body: "\u0412\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u043C \u0447\u0430\u0441\u0442\u044C \u0437\u0430\u043A\u0430\u0437\u0430 \u0431\u0430\u043B\u043B\u0430\u043C\u0438 \u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u043F\u043E\u043A\u0443\u043F\u043E\u043A." },
-      { id: "expertise", icon: "sparkles", eyebrow: "04 / \u042D\u041A\u0421\u041F\u0415\u0420\u0422\u0418\u0417\u0410", title: "\u0421\u043E\u0437\u0434\u0430\u043D\u043E \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432", body: "\u041F\u0440\u043E\u0434\u0443\u043A\u0442\u044B \u043F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u044B \u0421\u0432\u0435\u0442\u043B\u0430\u043D\u043E\u0439 \u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D \u0432 \u0440\u0435\u0430\u043B\u044C\u043D\u043E\u0439 \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u0435." }
-    ]
-  },
-  footer: { columns: [
-    { id: "buyers", title: "\u041F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u044F\u043C", items: [link("catalog", "\u041A\u0430\u0442\u0430\u043B\u043E\u0433", "/catalog"), link("account", "\u041B\u0438\u0447\u043D\u044B\u0439 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", "/account", "account"), link("favorites", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "/favorites", "favorites"), link("cart", "\u041A\u043E\u0440\u0437\u0438\u043D\u0430", "/cart", "cart")] },
-    { id: "company", title: "\u041A\u043E\u043C\u043F\u0430\u043D\u0438\u044F", items: [link("about", "\u041E \u0431\u0440\u0435\u043D\u0434\u0435", "/about"), link("delivery", "\u0414\u043E\u0441\u0442\u0430\u0432\u043A\u0430 \u0438 \u043E\u043F\u043B\u0430\u0442\u0430", "/delivery"), link("club", "\u041E \u043A\u043B\u0443\u0431\u0435", "/club"), link("studio", "\u0418\u0433\u0440\u0430 \xAB\u0421\u0442\u0443\u0434\u0438\u044F\xBB", "/studio"), link("business", "\u0414\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", "/business"), link("partnerships", "\u0414\u043B\u044F \u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432", "/partnerships"), link("contacts", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "/contacts"), link("b2b", "\u041A\u0430\u0431\u0438\u043D\u0435\u0442 B2B", "/b2b-login")] }
-  ], legalLinks: [
-    { id: "privacy", label: "\u041F\u043E\u043B\u0438\u0442\u0438\u043A\u0430 \u043A\u043E\u043D\u0444\u0438\u0434\u0435\u043D\u0446\u0438\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u0438", url: "/privacy", newTab: false },
-    { id: "oferta", label: "\u041F\u0443\u0431\u043B\u0438\u0447\u043D\u0430\u044F \u043E\u0444\u0435\u0440\u0442\u0430", url: "/oferta", newTab: false },
-    { id: "returns", label: "\u041F\u0440\u0430\u0432\u0438\u043B\u0430 \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0430", url: "/returns", newTab: false }
-  ] }
-};
-const object = (value) => !!value && typeof value === "object" && !Array.isArray(value);
-function safeSiteContentUrl(value, image = false) {
-  if (typeof value !== "string" || !value || value.length > 500 || /[\s\\\u0000-\u001f\u007f]/.test(value)) return false;
-  let decoded = value;
-  try {
-    for (let i = 0; i < 3; i++) {
-      const next = decodeURIComponent(decoded);
-      if (next === decoded) break;
-      decoded = next;
-    }
-  } catch {
-    return false;
-  }
-  if (/[\\\u0000-\u001f\u007f]/.test(decoded) || decoded.split(/[/?#]/).includes("..") || decoded.startsWith("//")) return false;
-  if (value.startsWith("/")) return !image || value === "/sarkisian-logo.png" || /^\/(?:storefront\/|api\/v1\/media\/files\/)/.test(value);
-  try {
-    const url = new URL(value), host = url.hostname.toLowerCase();
-    return url.protocol === "https:" && !url.username && !url.password && host.includes(".") && !/^(?:localhost|127\.|0\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(host) && !/\.(?:localhost|local|internal|test|invalid)$/.test(host) && !host.includes(":") && !/^\d+(?:\.\d+){3}$/.test(host);
-  } catch {
-    return false;
-  }
-}
-function siteContentPhoneHref(phone) {
-  const digits = phone.replace(/\D/g, "");
-  return `tel:${digits.length === 11 && digits.startsWith("8") ? `+7${digits.slice(1)}` : phone.startsWith("+") ? `+${digits}` : digits.length === 10 ? `+7${digits}` : `+${digits || "79184496394"}`}`;
-}
-const limits = { phone: 30, email: 254, country: 80, name: 80, logoUrl: 500, footerText: 500, eyebrow: 100, title: 200, visualLabel: 100, visualTitle: 200, visualImageUrl: 500, visualVideoUrl: 500, buttonLabel: 80, label: 80, accent: 200, text: 250, joinLabel: 80, aboutLabel: 80, previewLabel: 100, body: 1e3, portraitUrl: 500, id: 80, url: 500 };
-const templates = {
-  "home.club.benefits": { id: "", icon: "award", text: "" },
-  "home.benefits": { id: "", icon: "package", eyebrow: "", title: "", body: "" },
-  "footer.columns": { id: "", title: "", items: [] },
-  "footer.columns.items": { id: "", label: "", url: "/catalog", action: "none", newTab: false },
-  "footer.legalLinks": { id: "", label: "", url: "/privacy", newTab: false }
-};
-const arrayLimits = { "home.club.benefits": 6, "home.benefits": 8, "footer.columns": 4, "footer.columns.items": 12, "footer.legalLinks": 8 };
-function mergeValue(base, input, path) {
-  if (Array.isArray(base)) {
-    if (!Array.isArray(input)) return base.map((item) => mergeValue(item, void 0, path));
-    if (path === "home.order" || path === "home.hidden") {
-      const valid = input.every((item) => homeSectionKeys.includes(item)) && new Set(input).size === input.length;
-      if (!valid) return [...base];
-      if (path === "home.hidden") return [...input];
-      if (input.length === homeSectionKeys.length) return [...input];
-      if (input.length === legacyHomeSections.length && legacyHomeSections.every((key2) => input.includes(key2))) {
-        const clubIndex = input.indexOf("club");
-        return [...input.slice(0, clubIndex), "business", "club", "referral", "bloggers", ...input.slice(clubIndex + 1)];
-      }
-      return [...base];
-    }
-    if (path.endsWith(".visualLines")) return input.length <= 4 && input.every((item) => typeof item === "string" && item.length <= 150) ? [...input] : [...base];
-    if (path === "home.bestsellers.productIds") return input.length <= 8 && input.every((item) => typeof item === "string" && !!item.trim() && item.length <= 80) && new Set(input).size === input.length ? [...input] : [...base];
-    const template = templates[path];
-    if (!template || input.length > arrayLimits[path]) return base.map((item) => mergeValue(item, void 0, path));
-    if (!input.every((item) => object(item) && (item.id === void 0 || typeof item.id === "string" && !!item.id.trim() && item.id.length <= 80))) return base.map((item) => mergeValue(item, void 0, path));
-    const rows = input.map((item, index) => {
-      const fallback = (item.id === void 0 ? base[index] : base.find((row) => row.id === item.id)) || { ...template, id: `${path.replace(/\./g, "-")}-${index + 1}` };
-      return mergeValue(fallback, item, path);
-    });
-    return new Set(rows.map((item) => item.id)).size === rows.length ? rows : base.map((item) => mergeValue(item, void 0, path));
-  }
-  if (object(base)) return Object.fromEntries(Object.keys(base).map((key2) => [key2, mergeValue(base[key2], object(input) && Object.prototype.hasOwnProperty.call(input, key2) ? input[key2] : void 0, path ? `${path}.${key2}` : key2)]));
-  if (typeof base === "boolean") return typeof input === "boolean" ? input : base;
-  if (typeof base === "number") return Number.isInteger(input) && input >= 0 && input <= 1e6 ? input : base;
-  if (typeof input !== "string") return base;
-  const key = path.split(".").pop();
-  const max = key === "productImageUrl" ? 500 : path === "home.manifesto.text" ? 500 : path === "home.story.body" ? 2e3 : path === "footer.columns.title" ? 100 : limits[key] || 80;
-  if (input.length > max) return base;
-  if (key === "visualImageUrl" || key === "visualVideoUrl") return input === "" || safeSiteContentUrl(input, true) ? input : base;
-  if (key === "logoUrl" || key === "portraitUrl" || key === "productImageUrl") return safeSiteContentUrl(input, true) ? input : base;
-  if (key === "url") return safeSiteContentUrl(input) ? input : base;
-  if (key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input)) return base;
-  if (key === "phone" && !/^\+?[\d ()-]+$/.test(input)) return base;
-  const allowed = key === "theme" ? ["dark", "light", "rose"] : key === "mode" ? ["popular", "manual"] : key === "action" ? ["none", "account", "favorites", "cart"] : key === "icon" ? path.startsWith("home.club.") ? ["award", "gift", "shield"] : ["package", "shield", "award", "sparkles"] : void 0;
-  return allowed && !allowed.includes(input) ? base : input;
-}
-function mergeSiteContent(input) {
-  const result = mergeValue(defaultSiteContent, input, "");
-  result.layouts = normalizeSiteLayouts(object(input) ? input.layouts : void 0);
-  return result;
-}
-const layoutKeyValid = (key) => /^[a-z][a-z0-9-]{0,63}$/.test(key) && !["constructor", "prototype"].includes(key);
-function normalizeSiteLayouts(value) {
-  if (!object(value)) return {};
-  const keys = (items) => Array.isArray(items) ? [...new Set(items.filter((key) => typeof key === "string" && layoutKeyValid(key)))].slice(0, 40) : void 0;
-  function fields(input, image = false) {
-    if (!object(input)) return {};
-    const valid = Object.entries(input).filter((entry) => {
-      const [key, text] = entry;
-      return layoutKeyValid(key) && typeof text === "string" && (image ? text === "" || safeSiteContentUrl(text, true) : text.length <= 3e3);
-    });
-    return Object.fromEntries(valid.slice(0, image ? 20 : 40));
-  }
-  return Object.fromEntries(Object.entries(value).filter(([key, page]) => layoutKeyValid(key) && object(page)).slice(0, 24).map(([key, page]) => {
-    const saved = page;
-    const blocks = object(saved.blocks) ? Object.fromEntries(Object.entries(saved.blocks).filter(([id, block]) => layoutKeyValid(id) && object(block)).slice(0, 40).map(([id, block]) => [id, { text: fields(block.text), images: fields(block.images, true) }])) : void 0;
-    return [key, { order: keys(saved.order), hidden: keys(saved.hidden), blocks }];
-  }));
-}
-
-const desktopAsset = (name) => "/storefront/desktop/" + name;
-const asset = desktopAsset;
-const block = (id, label, text, images = { photo: ["\u0424\u043E\u0442\u043E", ""] }, hidden = false) => ({ id, label, text, images, hidden });
-const heading = (title, body = "") => ({ title: ["\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A", title], body: ["\u0422\u0435\u043A\u0441\u0442", body] });
-const numberedFields = (key, label, count) => Object.fromEntries(Array.from({ length: count }, (_, index) => [key + (index + 1), [label + " " + (index + 1), ""]]));
-const brandSocialNetworks = {
-  vk: "\u0412\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u0435",
-  telegram: "Telegram",
-  max: "MAX",
-  youtube: "YouTube",
-  dzen: "\u0414\u0437\u0435\u043D",
-  instagram: "Instagram",
-  tiktok: "TikTok"
-};
-const hero = (title = "SARKISIAN") => block("hero", "\u041F\u0435\u0440\u0432\u044B\u0439 \u044D\u043A\u0440\u0430\u043D", {
-  ...heading(title, "\u041F\u0440\u0435\u043C\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0440\u0435\u043D\u0434 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043F\u043E\u043D\u0438\u043C\u0430\u0435\u0442 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438\n\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u043C\u043E\u0433\u0430\u044E\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0435\u0435 \u0438 \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u0435\u0435"),
-  slogan: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0441\u043F\u0440\u0430\u0432\u0430", "\u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2014 \u043A \u043C\u0430\u0441\u0442\u0435\u0440\u0430\u043C"]
-});
-const splitClub = (id, label) => block(id, label, {
-  first: ["\u041F\u0435\u0440\u0432\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430", "SARK"],
-  second: ["\u0412\u0442\u043E\u0440\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430", "ISIAN"],
-  third: ["\u0422\u0440\u0435\u0442\u044C\u044F \u0441\u0442\u0440\u043E\u043A\u0430", "CLUB"],
-  body: ["\u0422\u0435\u043A\u0441\u0442 \u0441\u0432\u0435\u0440\u0445\u0443", "\u041F\u043E\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043B\u044E\u0431\u0438\u043C\u043E\u0435"],
-  note: ["\u0422\u0435\u043A\u0441\u0442 \u0441\u043D\u0438\u0437\u0443", "\u041F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043B\u044C\u0448\u0435"],
-  action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438", "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C \u0432 \u043A\u043B\u0443\u0431"],
-  secondary: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043A\u043B\u0443\u0431", "\u041E \u043A\u043B\u0443\u0431\u0435"]
-});
-const founder = block("story", "\u0421\u0432\u0435\u0442\u043B\u0430\u043D\u0430 \u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D", {
-  first: ["\u0418\u043C\u044F", "\u0421\u0432\u0435\u0442\u043B\u0430\u043D\u0430"],
-  last: ["\u0424\u0430\u043C\u0438\u043B\u0438\u044F", "\u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D"],
-  body: ["\u0412\u0441\u0442\u0443\u043F\u043B\u0435\u043D\u0438\u0435", "\u0412 \u0435\u0451 \u0440\u0430\u0431\u043E\u0442\u0435 \u0432\u0441\u0442\u0440\u0435\u0447\u0430\u044E\u0442\u0441\u044F \u0434\u0432\u0430 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F: \u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u0438 \u0441\u043E\u0437\u0434\u0430\u043D\u0438\u0435\n\u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0445 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432 \u0434\u043B\u044F \u043D\u043E\u0433\u0442\u0435\u0432\u043E\u0433\u043E \u0441\u0435\u0440\u0432\u0438\u0441\u0430."],
-  role: ["\u041F\u0435\u0440\u0432\u0430\u044F \u0440\u043E\u043B\u044C", "\u041E\u0441\u043D\u043E\u0432\u0430\u0442\u0435\u043B\u044C\n\u0431\u0440\u0435\u043D\u0434\u0430"],
-  blogger: ["\u0412\u0442\u043E\u0440\u0430\u044F \u0440\u043E\u043B\u044C", "\u0411\u043B\u043E\u0433\u0435\u0440"],
-  master: ["\u0422\u0440\u0435\u0442\u044C\u044F \u0440\u043E\u043B\u044C", "\u041C\u0430\u0441\u0442\u0435\u0440\n\u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430"],
-  title: ["\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0438\u0441\u0442\u043E\u0440\u0438\u0438", "\u041F\u043E\u043D\u0438\u043C\u0430\u0435\u043C \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438"],
-  story: ["\u0418\u0441\u0442\u043E\u0440\u0438\u044F", "\u041E\u043F\u044B\u0442 \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u044B \u0441\u0442\u0430\u043B \u043E\u0441\u043D\u043E\u0432\u043E\u0439 \u0431\u0440\u0435\u043D\u0434\u0430.\nSARKISIAN \u0432\u044B\u043F\u0443\u0441\u043A\u0430\u0435\u0442 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0434\u043B\u044F \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430 \u043F\u043E\u0434\n\u043B\u0438\u0447\u043D\u044B\u043C \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C \u0421\u0432\u0435\u0442\u043B\u0430\u043D\u044B \u2014 \u0441 \u0432\u043D\u0438\u043C\u0430\u043D\u0438\u0435\u043C \u043A \u0442\u043E\u043C\u0443,\n\u043A\u0430\u043A \u043F\u0440\u043E\u0434\u0443\u043A\u0442 \u0432\u0435\u0434\u0451\u0442 \u0441\u0435\u0431\u044F \u0432 \u0440\u0443\u043A\u0430\u0445 \u043C\u0430\u0441\u0442\u0435\u0440\u0430."],
-  note: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C", "\u0411\u0440\u0435\u043D\u0434 \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u0435\u0442 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B\n\u0438 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432, \u043A\u043E\u0442\u043E\u0440\u044B\u0435\n\u0446\u0435\u043D\u044F\u0442 \u043F\u043E\u043D\u044F\u0442\u043D\u044B\u0439 \u0432\u044B\u0431\u043E\u0440 \u0438 \u0432\u043D\u0438\u043C\u0430\u0442\u0435\u043B\u044C\u043D\u043E\u0435\n\u043E\u0442\u043D\u043E\u0448\u0435\u043D\u0438\u0435 \u043A \u0441\u0432\u043E\u0435\u0439 \u0440\u0430\u0431\u043E\u0442\u0435."]
-}, { portrait: ["\u041F\u043E\u0440\u0442\u0440\u0435\u0442", asset("founder-portrait.webp")] });
-const homeBenefits = [
-  ["\u0411\u044B\u0441\u0442\u0440\u0430\u044F \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0430", "\u041F\u0435\u0440\u0435\u0434\u0430\u0451\u043C \u0437\u0430\u043A\u0430\u0437 \u0432 \u0441\u0431\u043E\u0440\u043A\u0443 \u0441\u0440\u0430\u0437\u0443 \u043F\u043E\u0441\u043B\u0435\n\u043E\u043F\u043B\u0430\u0442\u044B \u0438 \u0441\u043E\u043E\u0431\u0449\u0430\u0435\u043C \u043E \u043A\u0430\u0436\u0434\u043E\u043C \u044D\u0442\u0430\u043F\u0435"],
-  ["\u041A\u0430\u0447\u0435\u0441\u0442\u0432\u043E", "\u041E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u0440\u043E\u0434\u0443\u043A\u0446\u0438\u044F \u043D\u0430\u043F\u0440\u044F\u043C\u0443\u044E \u043E\u0442\nSARKISIAN BRAND \u2014 \u0441 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C \u043A\u0430\u0436\u0434\u043E\u0439 \u043F\u0430\u0440\u0442\u0438\u0438"],
-  ["Sarkisian Club", "\u0411\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438. \u0412\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u043C \u0447\u0430\u0441\u0442\u044C\n\u0437\u0430\u043A\u0430\u0437\u0430 \u0431\u0430\u043B\u043B\u0430\u043C\u0438 \u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u043F\u043E\u043A\u0443\u043F\u043E\u043A"],
-  ["\u042D\u043A\u0441\u043F\u0435\u0440\u0442\u0438\u0437\u0430", "\u041F\u0440\u043E\u0434\u0443\u043A\u0442\u044B \u043F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u044B \u0421\u0432\u0435\u0442\u043B\u0430\u043D\u043E\u0439 \u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D \u0432 \u0440\u0435\u0430\u043B\u044C\u043D\u043E\u0439\n\u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u0435 \u0438 \u0441\u043E\u0437\u0434\u0430\u043D\u044B \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432"]
-];
-const referralStory = block("referral", "\u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2014 \u0434\u0440\u0443\u0437\u044C\u044F\u043C", {
-  ...heading("\u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2014 \u0434\u0440\u0443\u0437\u044C\u044F\u043C", defaultSiteContent.home.referral.body),
-  action: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043A\u043D\u043E\u043F\u043A\u0438", "\u041A\u0430\u043A \u044D\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442?"]
-}, {
-  left: ["\u0424\u043E\u0442\u043E \u0441\u043B\u0435\u0432\u0430", asset("referral-materials.webp")],
-  right: ["\u0424\u043E\u0442\u043E \u0441\u043F\u0440\u0430\u0432\u0430", asset("referral-tools.webp")]
-});
-const headerMenu = block("menu", "\u041F\u0443\u043D\u043A\u0442\u044B \u043C\u0435\u043D\u044E", {
-  referrals: ["\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430", "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044C\u043D\u0430\u044F\n\u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430"],
-  about: ["\u041E \u0431\u0440\u0435\u043D\u0434\u0435", "\u041E \u0431\u0440\u0435\u043D\u0434\u0435"],
-  catalog: ["\u041A\u0430\u0442\u0430\u043B\u043E\u0433", "\u041A\u0430\u0442\u0430\u043B\u043E\u0433"],
-  partners: ["\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E", "\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E\n\u0441 \u043D\u0430\u043C\u0438"],
-  courses: ["\u041A\u0443\u0440\u0441\u044B", "\u041A\u0443\u0440\u0441\u044B"],
-  account: ["\u0412\u0445\u043E\u0434 \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", "\u041B\u0438\u0447\u043D\u044B\u0439\n\u043A\u0430\u0431\u0438\u043D\u0435\u0442"]
-});
-const siteLayoutPages = {
-  home: { label: "\u0413\u043B\u0430\u0432\u043D\u0430\u044F", path: "/", blocks: [
-    hero(),
-    block("manifesto", "\u041E \u0431\u0440\u0435\u043D\u0434\u0435", {
-      ...heading("\u041E \u0431\u0440\u0435\u043D\u0434\u0435", "\u041F\u0440\u0435\u043C\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0440\u0435\u043D\u0434 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432\n\u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043F\u043E\u043D\u0438\u043C\u0430\u0435\u0442\n\u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438.\n\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u043C\u043E\u0433\u0430\u044E\u0442\n\u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0435\u0435\n\u0438 \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u0435\u0435."),
-      mark: ["\u0412\u0435\u0440\u0442\u0438\u043A\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u043E\u0434\u043F\u0438\u0441\u044C", "SARKISIAN"],
-      note: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u043E\u0434 \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u0435\u0439", "\u041C\u044B \u043D\u0435 \u043F\u0440\u043E\u0441\u0442\u043E \u043F\u0440\u043E\u0434\u0430\u0451\u043C\n\u2014 \u043C\u044B \u043F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0438\u043C \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435\n\u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u043F\u043E\u0434 \u043B\u0438\u0447\u043D\u044B\u043C \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C\n\u0421\u0432\u0435\u0442\u043B\u0430\u043D\u044B \u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D. \u0422\u043E\u043B\u044C\u043A\u043E \u0440\u0435\u0448\u0435\u043D\u0438\u044F,\n\u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u0443\u0434\u043E\u0431\u043D\u044B\n\u0432 \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u0435."]
-    }, {
-      portrait: ["\u041F\u0435\u0440\u0432\u043E\u0435 \u0444\u043E\u0442\u043E", asset("brand-gallery-1.jpg")],
-      second: ["\u0412\u0442\u043E\u0440\u043E\u0435 \u0444\u043E\u0442\u043E", asset("brand-gallery-2.jpg")],
-      third: ["\u0422\u0440\u0435\u0442\u044C\u0435 \u0444\u043E\u0442\u043E", asset("brand-gallery-3.jpg")]
-    }),
-    founder,
-    block("bestsellers", "\u041F\u0440\u043E\u0434\u0443\u043A\u0442\u044B", {
-      ...heading("\u041F\u0440\u043E\u0434\u0443\u043A\u0442\u044B", "\u0412 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0435 \u043F\u0440\u0435\u0434\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u044B \u0433\u0435\u043B\u0438, \u0433\u0435\u043B\u044C-\u043B\u0430\u043A\u0438, \u0431\u0430\u0437\u044B, \u0442\u043E\u043F\u044B, \u0444\u0440\u0435\u0437\u044B \u0438 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B.\n\u0412 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0445 \u0442\u043E\u0432\u0430\u0440\u043E\u0432 \u043C\u043E\u0436\u043D\u043E \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u0438, \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435, \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C \u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0435 \u0432\u0430\u0440\u0438\u0430\u043D\u0442\u044B."),
-      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430", "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0441\u0435"],
-      note: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u043E\u0434 \u043F\u043E\u0434\u0431\u043E\u0440\u043A\u043E\u0439", "\u0412\u044B\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u044B \u043F\u043E\u0434 \u043F\u0440\u0438\u0432\u044B\u0447\u043D\u0443\u044E \u0442\u0435\u0445\u043D\u0438\u043A\u0443 \u0438 \u0437\u0430\u0434\u0430\u0447\u0438.\n\u0415\u0441\u043B\u0438 \u0441\u043E\u043C\u043D\u0435\u0432\u0430\u0435\u0442\u0435\u0441\u044C, \u043D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043D\u0430\u043C: \u043F\u043E\u043C\u043E\u0436\u0435\u043C \u0440\u0430\u0437\u043E\u0431\u0440\u0430\u0442\u044C\u0441\u044F\n\u0432 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0435, \u043D\u0435 \u043E\u0431\u0435\u0449\u0430\u044F \u0443\u043D\u0438\u0432\u0435\u0440\u0441\u0430\u043B\u044C\u043D\u043E\u0433\u043E \u0440\u0435\u0448\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0432\u0441\u0435\u0445."]
-    }),
-    block("benefits", "\u041F\u043E\u0447\u0435\u043C\u0443 \u043D\u0430\u0441 \u0432\u044B\u0431\u0438\u0440\u0430\u044E\u0442", {
-      title: ["\u041F\u0435\u0440\u0432\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430", "\u041F\u043E\u0447\u0435\u043C\u0443"],
-      second: ["\u0412\u0442\u043E\u0440\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430", "\u043D\u0430\u0441? \u0432\u044B\u0431\u0438\u0440\u0430\u044E\u0442"],
-      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430", "\u0417\u0430\u043A\u0430\u0437\u0430\u0442\u044C"],
-      ...Object.fromEntries(homeBenefits.flatMap(([title, body], index) => [
-        ["title-" + index, ["\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A " + (index + 1), title]],
-        ["body-" + index, ["\u0422\u0435\u043A\u0441\u0442 " + (index + 1), body]]
-      ]))
-    }),
-    block("jar", "\u0411\u0430\u043D\u043E\u0447\u043A\u0430 \u0433\u0435\u043B\u044F", {
-      hint: ["\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u0431\u0430\u043D\u043A\u0443"],
-      replay: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043F\u043E\u0432\u0442\u043E\u0440\u0430", "\u0417\u0430\u0449\u0438\u0442\u043D\u044B\u0439 \u0441\u043B\u043E\u0439"],
-      lid: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0440\u044B\u0448\u043A\u0438", "\u041A\u0440\u044B\u0448\u043A\u0430"],
-      label: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0438\u0437\u0434\u0435\u043B\u0438\u044F", "\u0411\u0430\u043D\u043A\u0430 \u0433\u0435\u043B\u044F Sarkisian"]
-    }, { poster: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0432\u043C\u0435\u0441\u0442\u043E 3D", ""] }),
-    block("tools", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442", {
-      ...heading("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442", "\u041F\u043E\u043F\u0443\u043B\u044F\u0440\u043D\u043E\u0435 \u0443 \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432"),
-      gel: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0433\u0435\u043B\u044F", "\u0413\u0435\u043B\u044C"],
-      geltext: ["\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0433\u0435\u043B\u044F", "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B \u0434\u043B\u044F \u043C\u043E\u0434\u0435\u043B\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F \u0438 \u0443\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F \u043D\u043E\u0433\u0442\u0435\u0439."],
-      burr: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0444\u0440\u0435\u0437\u044B", "\u0424\u0440\u0435\u0437\u0430"],
-      burrtext: ["\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0444\u0440\u0435\u0437\u044B", "\u0414\u043B\u044F \u0430\u043A\u043A\u0443\u0440\u0430\u0442\u043D\u043E\u0439 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u0438 \u0432 \u0430\u043F\u043F\u0430\u0440\u0430\u0442\u043D\u043E\u0439 \u0442\u0435\u0445\u043D\u0438\u043A\u0435."],
-      scissors: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043D\u043E\u0436\u043D\u0438\u0446", "\u041D\u043E\u0436\u043D\u0438\u0446\u044B"],
-      scissorstext: ["\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u043D\u043E\u0436\u043D\u0438\u0446", "\u0414\u043B\u044F \u0442\u043E\u0447\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u044B \u0441 \u043A\u0443\u0442\u0438\u043A\u0443\u043B\u043E\u0439."],
-      details: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0438 \u0442\u043E\u0432\u0430\u0440\u0430", "\u041F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435"],
-      add: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438", "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0443"],
-      added: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043F\u043E\u0441\u043B\u0435 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u044F", "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0435"],
-      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430", "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0435"]
-    }, {
-      gel: ["\u0413\u0435\u043B\u044C \u0432 \u043E\u0442\u043A\u0440\u044B\u0442\u043E\u0439 \u0431\u0430\u043D\u043E\u0447\u043A\u0435", asset("tool-gel.webp")],
-      lid: ["\u041A\u0440\u044B\u0448\u043A\u0430", asset("tool-lid.webp")],
-      closed: ["\u0417\u0430\u043A\u0440\u044B\u0442\u0430\u044F \u0431\u0430\u043D\u043E\u0447\u043A\u0430", asset("tool-closed.webp")],
-      empty: ["\u041F\u0443\u0441\u0442\u0430\u044F \u0431\u0430\u043D\u043E\u0447\u043A\u0430", asset("tool-empty.webp")],
-      burr: ["\u0424\u0440\u0435\u0437\u0430", asset("tool-burr.webp")],
-      scissors: ["\u041D\u043E\u0436\u043D\u0438\u0446\u044B", asset("tool-scissors.webp")]
-    }),
-    block("game", "\u0418\u0433\u0440\u0430", {
-      ...heading("\u041F\u043E\u0439\u043C\u0430\u0439\n\u043F\u0440\u043E\u043C\u043E\u043A\u043E\u0434", "\u0414\u0432\u0438\u0433\u0430\u0439\u0442\u0435 \u0431\u0430\u043D\u043E\u0447\u043A\u0443 \u043C\u044B\u0448\u043A\u043E\u0439 \u0438\u043B\u0438 \u043F\u0430\u043B\u044C\u0446\u0435\u043C \u0438 \u0441\u043E\u0431\u0435\u0440\u0438\u0442\u0435 10 \u043A\u0430\u043F\u0435\u043B\u044C \u0433\u0435\u043B\u044F. \u0412 \u0441\u0442\u0443\u0434\u0438\u0438 \u043C\u043E\u0436\u043D\u043E \u043D\u0430\u043A\u043E\u043F\u0438\u0442\u044C \u043C\u043E\u043D\u0435\u0442\u044B \u043D\u0430 \u0441\u043A\u0438\u0434\u043A\u0443."),
-      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0438\u0433\u0440\u044B", "\u0418\u0433\u0440\u0430\u0442\u044C"],
-      hint: ["\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430", "\u0423\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u043C\u044B\u0448\u043A\u043E\u0439, \u043F\u0430\u043B\u044C\u0446\u0435\u043C \u0438\u043B\u0438 \u0441\u0442\u0440\u0435\u043B\u043A\u0430\u043C\u0438"],
-      caught: ["\u0421\u0447\u0451\u0442\u0447\u0438\u043A \u043A\u0430\u043F\u0435\u043B\u044C", "\u041F\u043E\u0439\u043C\u0430\u043D\u043E"],
-      missed: ["\u0421\u0447\u0451\u0442\u0447\u0438\u043A \u043F\u0440\u043E\u043C\u0430\u0445\u043E\u0432", "\u041F\u0440\u043E\u043C\u0430\u0445\u0438"],
-      win: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u043E\u0441\u043B\u0435 \u043F\u043E\u0431\u0435\u0434\u044B", "\u0412\u0441\u0435 \u043A\u0430\u043F\u043B\u0438 \u043F\u043E\u0439\u043C\u0430\u043D\u044B!"],
-      loss: ["\u0422\u0435\u043A\u0441\u0442 \u043E\u043A\u043E\u043D\u0447\u0430\u043D\u0438\u044F \u0438\u0433\u0440\u044B", "\u041A\u0430\u043F\u043B\u0438 \u0437\u0430\u043A\u043E\u043D\u0447\u0438\u043B\u0438\u0441\u044C"],
-      retry: ["\u041F\u043E\u0432\u0442\u043E\u0440 \u0438\u0433\u0440\u044B", "\u0418\u0433\u0440\u0430\u0442\u044C \u0441\u043D\u043E\u0432\u0430"],
-      studio: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0441\u0442\u0443\u0434\u0438\u0438", "\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u0432 \u0441\u0442\u0443\u0434\u0438\u044E \u0437\u0430 \u043D\u0430\u0433\u0440\u0430\u0434\u0430\u043C\u0438"]
-    }, { jar: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0438\u0433\u0440\u043E\u0432\u043E\u0439 \u0431\u0430\u043D\u043E\u0447\u043A\u0438", ""] }),
-    block("business", "\u0414\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", {
-      ...heading("\u0414\u043B\u044F\n\u0431\u0438\u0437\u043D\u0435\u0441\u0430", "\u0417\u0430\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435\n\u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0437\u0430\u043F\u0438\u0441\u044C\u044E\n\u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u0432 \u043E\u0434\u043D\u043E\u043C \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435"),
-      note: ["\u0412\u0442\u043E\u0440\u0430\u044F \u043F\u043E\u0434\u043F\u0438\u0441\u044C", "\u0421\u0438\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B. \u0423\u0434\u043E\u0431\u043D\u044B\u0439\n\u0431\u0438\u0437\u043D\u0435\u0441."],
-      salon: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043A\u0430\u0431\u0438\u043D\u0435\u0442 \u0441\u0430\u043B\u043E\u043D\u0430", "\u041C\u043E\u0439\n\u0441\u0430\u043B\u043E\u043D"],
-      purchases: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u0437\u0430\u043A\u0443\u043F\u043A\u0438", "\u0417\u0430\u043A\u0443\u043F\u043A\u0438\nSARKISIAN"],
-      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F", "\u041E\u0442\u043A\u0440\u044B\u0442\u044C"]
-    }, {
-      gel: ["\u041C\u0438\u043D\u0438\u0430\u0442\u044E\u0440\u0430 1", asset("business-gel.webp")],
-      base: ["\u041C\u0438\u043D\u0438\u0430\u0442\u044E\u0440\u0430 2", asset("business-base.webp")],
-      tools: ["\u041C\u0438\u043D\u0438\u0430\u0442\u044E\u0440\u0430 3", asset("business-tools.webp")],
-      main: ["\u0411\u043E\u043B\u044C\u0448\u043E\u0435 \u0444\u043E\u0442\u043E", asset("business-scene.webp")]
-    }),
-    block("club", "SARKISIAN CLUB", {
-      ...splitClub("club", "SARKISIAN CLUB").text,
-      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438", "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C\u0441\u044F"],
-      balance: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0441\u043B\u0435\u0432\u0430", "\u0411\u0430\u043B\u0430\u043D\u0441 \u0438 \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u043D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u0439\n\u0432\u0441\u0435\u0433\u0434\u0430 \u043F\u043E\u0434 \u0440\u0443\u043A\u043E\u0439"],
-      level: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0432 \u0446\u0435\u043D\u0442\u0440\u0435", "\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u0443\u0447\u0430\u0441\u0442\u0438\u044F \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F\n\u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435"],
-      bonus: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0441\u043F\u0440\u0430\u0432\u0430", "\u0411\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438\n\u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432"]
-    }),
-    { ...referralStory, text: {
-      ...referralStory.text,
-      ...heading("\u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2013 \u0434\u0440\u0443\u0437\u044C\u044F\u043C", "\u0420\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u0434\u0440\u0443\u0437\u044C\u044F\u043C \u043E SARKISIAN \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0439 \u0441\u0441\u044B\u043B\u043A\u0435.\n\u0417\u0430 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0435 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0451\u043D\u043D\u044B\u0445 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043D\u0443\u0441\u044B\n\u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432 \u043D\u0430 \u0441\u0430\u0439\u0442\u0435.")
-    } },
-    block("bloggers", "\u0414\u043B\u044F \u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432", {
-      ...heading("\u0414\u043B\u044F\n\u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432", "\u0417\u0430 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435 \u043D\u043E\u0432\u043E\u0433\u043E \u0441\u0430\u043B\u043E\u043D\u0430 \u0438\u043B\u0438 \u0431\u0438\u0437\u043D\u0435\u0441\u0430\n\u043F\u0440\u0435\u0434\u0443\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u0430 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u0444\u0438\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430"),
-      action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0423\u0437\u043D\u0430\u0442\u044C \u043F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435"],
-      salon: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043E \u0441\u0430\u043B\u043E\u043D\u0430\u0445", "\u0417\u0430 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435\n\u043D\u043E\u0432\u043E\u0433\u043E \u0441\u0430\u043B\u043E\u043D\u0430"],
-      reward: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043E \u043D\u0430\u0433\u0440\u0430\u0434\u0435", "\u0424\u0438\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F\n\u043D\u0430\u0433\u0440\u0430\u0434\u0430"],
-      earn: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043E \u0432\u044B\u043F\u043B\u0430\u0442\u0430\u0445", "\u041F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0434\u0435\u043D\u0435\u0436\u043D\u043E\u0435\n\u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435"],
-      track: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043E \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u044F\u0445", "\u0421\u043B\u0435\u0434\u0438\u0442\u0435 \u0437\u0430\n\u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u044F\u043C\u0438"],
-      share: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043E\u0431 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0438", "\u0414\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u043E\u043F\u044B\u0442\u043E\u043C\n\u0441 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0435\u0439"]
-    }, { poster: ["\u0424\u043E\u0442\u043E \u0438\u043B\u0438 \u043F\u043E\u0441\u0442\u0435\u0440", ""] }),
-    block("world", "\u041F\u043E \u0432\u0441\u0435\u043C\u0443 \u043C\u0438\u0440\u0443", {
-      ...heading("SARKISIAN\n\u043F\u043E \u0432\u0441\u0435\u043C\u0443\n\u043C\u0438\u0440\u0443"),
-      count: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0447\u0438\u0441\u043B\u0430", "\u0441\u0442\u0440\u0430\u043D \u0438 \u0440\u0435\u0433\u0438\u043E\u043D\u043E\u0432"],
-      rotate: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043F\u043E\u043B\u0437\u0443\u043D\u043A\u0430", "\u041F\u0440\u043E\u0432\u0435\u0434\u0438\u0442\u0435"],
-      slider: ["\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0435 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043F\u043E\u043B\u0437\u0443\u043D\u043A\u0430", "\u041F\u043E\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0433\u043B\u043E\u0431\u0443\u0441"],
-      places: ["\u0413\u043E\u0440\u043E\u0434\u0430 \u0438 \u0441\u0442\u0440\u0430\u043D\u044B, \u043F\u043E \u043E\u0434\u043D\u043E\u043C\u0443 \u0432 \u0441\u0442\u0440\u043E\u043A\u0435", "\u041A\u0440\u0430\u0441\u043D\u043E\u0434\u0430\u0440\n\u041C\u043E\u0441\u043A\u0432\u0430\n\u0421\u0430\u043D\u043A\u0442-\u041F\u0435\u0442\u0435\u0440\u0431\u0443\u0440\u0433\n\u0410\u0440\u043C\u0435\u043D\u0438\u044F\n\u0414\u0443\u0431\u0430\u0439, \u041E\u0410\u042D\n\u0418\u0441\u043F\u0430\u043D\u0438\u044F\n\u0424\u0440\u0430\u043D\u0446\u0438\u044F\n\u0413\u0435\u0440\u043C\u0430\u043D\u0438\u044F\n\u041F\u043E\u043B\u044C\u0448\u0430\n\u0418\u0442\u0430\u043B\u0438\u044F\n\u041D\u044C\u044E-\u0419\u043E\u0440\u043A\n\u041C\u0430\u0439\u0430\u043C\u0438\n\u041B\u043E\u0441-\u0410\u043D\u0434\u0436\u0435\u043B\u0435\u0441"]
-    }, { globe: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0432\u043C\u0435\u0441\u0442\u043E \u0438\u043D\u0442\u0435\u0440\u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439 \u043F\u043B\u0430\u043D\u0435\u0442\u044B", ""] }),
-    block("faq", "\u0412\u043E\u043F\u0440\u043E\u0441\u044B \u0438 \u043E\u0442\u0432\u0435\u0442\u044B", {
-      ...heading("FAQ", "\u0412\u043E\u043F\u0440\u043E\u0441\u044B"),
-      first: ["\u0412\u043E\u043F\u0440\u043E\u0441 1", "\u0413\u0434\u0435 \u043C\u043E\u0436\u043D\u043E \u043A\u0443\u043F\u0438\u0442\u044C \u0442\u043E\u0432\u0430\u0440?"],
-      firstanswer: ["\u041E\u0442\u0432\u0435\u0442 1", "\u041E\u0444\u043E\u0440\u043C\u0438\u0442\u0435 \u0437\u0430\u043A\u0430\u0437 \u0432 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0435 SARKISIAN. \u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0442\u0430\u043A\u0436\u0435 \u043F\u0440\u0435\u0434\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u044B \u043D\u0430 Ozon \u0438 Wildberries."],
-      second: ["\u0412\u043E\u043F\u0440\u043E\u0441 2", "\u041A\u0430\u043A \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u0433\u0435\u043B\u044C, \u0435\u0441\u043B\u0438 \u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043D\u0430\u0447\u0438\u043D\u0430\u044E?"],
-      secondanswer: ["\u041E\u0442\u0432\u0435\u0442 2", "\u0412\u044B\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u0433\u0435\u043B\u044C \u043F\u043E \u043D\u0430\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044E. \u0412 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0445 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430 \u0443\u043A\u0430\u0437\u0430\u043D\u044B \u0442\u0435\u0445\u043D\u0438\u043A\u0430 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0435 \u043E\u0431\u044A\u0451\u043C\u044B. \u0415\u0441\u043B\u0438 \u0441\u043E\u043C\u043D\u0435\u0432\u0430\u0435\u0442\u0435\u0441\u044C, \u043D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043D\u0430\u043C."],
-      third: ["\u0412\u043E\u043F\u0440\u043E\u0441 3", "\u041C\u043E\u0436\u043D\u043E \u043B\u0438 \u0432\u0435\u0440\u043D\u0443\u0442\u044C \u043D\u0435\u043E\u0442\u043A\u0440\u044B\u0442\u044B\u0439 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B?"],
-      thirdanswer: ["\u041E\u0442\u0432\u0435\u0442 3", "\u0423\u0441\u043B\u043E\u0432\u0438\u044F \u0438 \u043F\u043E\u0440\u044F\u0434\u043E\u043A \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F \u0443\u043A\u0430\u0437\u0430\u043D\u044B \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u041F\u0440\u0430\u0432\u0438\u043B\u0430 \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0430\xBB. \u0415\u0441\u043B\u0438 \u0432\u044B \u0445\u043E\u0442\u0438\u0442\u0435 \u043E\u0444\u043E\u0440\u043C\u0438\u0442\u044C \u0432\u043E\u0437\u0432\u0440\u0430\u0442, \u0441\u0432\u044F\u0436\u0438\u0442\u0435\u0441\u044C \u0441 \u043D\u0430\u043C\u0438."],
-      fourth: ["\u0412\u043E\u043F\u0440\u043E\u0441 4", "\u041A\u0430\u043A \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u0446\u0435\u043D\u0443 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u0438 \u0441\u0430\u043B\u043E\u043D\u043E\u0432?"],
-      fourthanswer: ["\u041E\u0442\u0432\u0435\u0442 4", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435\u0441\u044C \u043A \u043A\u043B\u0443\u0431\u0443 \u0438\u043B\u0438 \u043E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u0437\u0430\u044F\u0432\u043A\u0443 \u0434\u043B\u044F \u0441\u0430\u043B\u043E\u043D\u0430 \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0430."],
-      fifth: ["\u0412\u043E\u043F\u0440\u043E\u0441 5", "\u041A\u043E\u0433\u0434\u0430 \u0432\u044B \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0435 \u0437\u0430\u043A\u0430\u0437?"],
-      fifthanswer: ["\u041E\u0442\u0432\u0435\u0442 5", "\u0421\u0440\u043E\u043A \u0437\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043F\u043E\u0441\u043E\u0431\u0430 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u0438\u044F \u0438 \u043D\u0430\u043B\u0438\u0447\u0438\u044F \u0442\u043E\u0432\u0430\u0440\u043E\u0432. \u041F\u043E\u0441\u043B\u0435 \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u043B\u0435\u0434\u0438\u0442\u0435 \u0437\u0430 \u0441\u0442\u0430\u0442\u0443\u0441\u043E\u043C \u0437\u0430\u043A\u0430\u0437\u0430 \u0432 \u043B\u0438\u0447\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435."]
-    }),
-    block("categories", "\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u0438", { ...heading("\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u0438"), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0412\u0435\u0441\u044C \u043A\u0430\u0442\u0430\u043B\u043E\u0433"] }, void 0, true)
-  ] },
-  catalog: { label: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433", path: "/catalog", blocks: [
-    hero(),
-    block("filters", "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0438 \u0444\u0438\u043B\u044C\u0442\u0440\u044B", heading("\u041A\u0430\u0442\u0430\u043B\u043E\u0433")),
-    block("products", "\u0421\u0435\u0442\u043A\u0430 \u0442\u043E\u0432\u0430\u0440\u043E\u0432", { ...heading("\u0422\u043E\u0432\u0430\u0440\u044B"), empty: ["\u041F\u0443\u0441\u0442\u043E\u0439 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442", "\u0422\u043E\u0432\u0430\u0440\u044B \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B"], hint: ["\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430 \u043F\u0440\u0438 \u043F\u0443\u0441\u0442\u043E\u043C \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u0435", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u0435 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u0438\u043B\u0438 \u0441\u0431\u0440\u043E\u0441\u044C\u0442\u0435 \u0444\u0438\u043B\u044C\u0442\u0440\u044B."] })
-  ] },
-  product: { label: "\u041A\u0430\u0440\u0442\u043E\u0447\u043A\u0430 \u0442\u043E\u0432\u0430\u0440\u0430", path: "", blocks: [
-    block("hero", "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u0438 \u0438 \u043F\u043E\u043A\u0443\u043F\u043A\u0430", { ...heading("SARKISIAN BRAND"), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438", "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432 \u043A\u043E\u0440\u0437\u0438\u043D\u0443"] }),
-    block("details", "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0438 \u0445\u0430\u0440\u0430\u043A\u0442\u0435\u0440\u0438\u0441\u0442\u0438\u043A\u0438", heading("\u041E \u0442\u043E\u0432\u0430\u0440\u0435")),
-    block("story", "\u0424\u043E\u0442\u043E \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432", heading("", ""), { left: ["\u041F\u0435\u0440\u0432\u043E\u0435 \u0444\u043E\u0442\u043E", asset("product-brush.webp")], right: ["\u0412\u0442\u043E\u0440\u043E\u0435 \u0444\u043E\u0442\u043E", asset("product-swatch.webp")] }),
-    block("recommendations", "\u041F\u043E\u0445\u043E\u0436\u0438\u0435 \u0442\u043E\u0432\u0430\u0440\u044B", heading("\u0421\u043C\u043E\u0442\u0440\u0438\u0442\u0435 \u0442\u0430\u043A\u0436\u0435"))
-  ] },
-  about: { label: "\u041E \u0431\u0440\u0435\u043D\u0434\u0435", path: "/about", blocks: [
-    hero(),
-    block("manifesto", "\u0421\u043E\u0437\u0434\u0430\u043D\u043E \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u043C", heading("\u0421\u043E\u0437\u0434\u0430\u043D\u043E \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u043C \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432", defaultSiteContent.home.story.body), { portrait: ["\u0424\u043E\u0442\u043E", asset("about-portrait.webp")] }),
-    { ...founder, images: { portrait: ["\u041F\u043E\u0440\u0442\u0440\u0435\u0442", asset("founder-cutout.webp")] } },
-    block("socials", "\u0421\u043E\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u0435 \u0441\u0435\u0442\u0438", {
-      ...heading("\u0421\u043E\u0446\u0441\u0435\u0442\u0438 \u0431\u0440\u0435\u043D\u0434\u0430"),
-      ...Object.fromEntries(Object.entries(brandSocialNetworks).map(([key, label]) => [key, ["\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 " + label, ""]]))
-    }),
-    block("values", "\u0422\u0435\u043A\u0441\u0442\u044B \u043E \u0431\u0440\u0435\u043D\u0434\u0435", heading("\u041F\u043E\u043D\u0438\u043C\u0430\u0435\u043C \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438")),
-    block("production", "\u041F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0441\u0442\u0432\u043E", heading("\u041F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0441\u0442\u0432\u043E", "\u041E\u0442 \u0432\u044B\u0431\u043E\u0440\u0430 \u0441\u044B\u0440\u044C\u044F \u0438 \u0441\u043C\u0435\u0448\u0438\u0432\u0430\u043D\u0438\u044F \u0434\u043E \u0440\u043E\u0437\u043B\u0438\u0432\u0430, \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u044F \u0446\u0432\u0435\u0442\u0430, \u0443\u043F\u0430\u043A\u043E\u0432\u043A\u0438 \u0438 \u043E\u0442\u0433\u0440\u0443\u0437\u043A\u0438."))
-  ] },
-  referrals: { label: "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430", path: "/club/referrals", blocks: [
-    block("hero", "SARKISIAN CLUB", {
-      ...splitClub("hero", "").text,
-      body: ["\u0422\u0435\u043A\u0441\u0442 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0414\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0439 \u0441\u0441\u044B\u043B\u043A\u043E\u0439 \u0441 \u043A\u043E\u043B\u043B\u0435\u0433\u0430\u043C\u0438 \u0438 \u043A\u043B\u0438\u0435\u043D\u0442\u0430\u043C\u0438. \u0417\u0430 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0435 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043D\u0430\u0447\u0438\u0441\u043B\u044F\u044E\u0442\u0441\u044F \u0431\u043E\u043D\u0443\u0441\u044B."],
-      note: ["\u0422\u0435\u043A\u0441\u0442 \u0441\u043B\u0435\u0432\u0430", "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u0435 \u043B\u0438\u0447\u043D\u044B\u0439 \u043A\u043E\u0434 \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435 \u0438 \u043E\u0442\u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u0435\u0433\u043E \u043A\u043E\u043B\u043B\u0435\u0433\u0435 \u0438\u043B\u0438 \u043A\u043B\u0438\u0435\u043D\u0442\u0443."],
-      subtext: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u043E\u0434 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u043E\u043C", "\u041C\u0430\u0441\u0442\u0435\u0440\u0430 \u043A\u043E\u043F\u044F\u0442 \u0431\u0430\u043B\u043B\u044B \u043D\u0430 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0435 \u0437\u0430\u043A\u0430\u0437\u044B, \u0430\u0432\u0442\u043E\u0440\u044B \u043F\u043E\u043B\u0443\u0447\u0430\u044E\u0442 \u0434\u0435\u043D\u0435\u0436\u043D\u043E\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435, \u0441\u0430\u043B\u043E\u043D\u044B \u2014 \u043E\u043F\u0442\u043E\u0432\u044B\u0435 \u0443\u0441\u043B\u043E\u0432\u0438\u044F."]
-    }),
-    block("manifesto", "\u041E\u0434\u0438\u043D \u043A\u043B\u0443\u0431", {
-      ...heading("\u041E\u0434\u0438\u043D \u043A\u043B\u0443\u0431", "\u0414\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432, \u0441\u0430\u043B\u043E\u043D\u043E\u0432 \u0438 \u0430\u0432\u0442\u043E\u0440\u043E\u0432: \u0431\u043E\u043D\u0443\u0441\u044B, \u0443\u0434\u043E\u0431\u043D\u044B\u0435 \u0437\u0430\u043A\u0443\u043F\u043A\u0438 \u0438 \u043F\u043E\u043D\u044F\u0442\u043D\u043E\u0435 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u0441\u0442\u0432\u043E \u0432 \u043E\u0434\u043D\u043E\u043C \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0435."),
-      left: ["\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0441\u043B\u0435\u0432\u0430", "\u0412\u044B\u0431\u0435\u0440\u0438"],
-      right: ["\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0441\u043F\u0440\u0430\u0432\u0430", "\u0441\u0432\u043E\u0439 \u0444\u043E\u0440\u043C\u0430\u0442"],
-      action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C\u0441\u044F"],
-      secondary: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", "\u041C\u043E\u0439 \u043A\u0430\u0431\u0438\u043D\u0435\u0442"],
-      balance: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0441\u043B\u0435\u0432\u0430", "\u0411\u0430\u043B\u0430\u043D\u0441 \u0438 \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u043D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u0439 \u0432\u0441\u0435\u0433\u0434\u0430 \u043F\u043E\u0434 \u0440\u0443\u043A\u043E\u0439"],
-      level: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0432 \u0446\u0435\u043D\u0442\u0440\u0435", "\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u0443\u0447\u0430\u0441\u0442\u0438\u044F \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435"],
-      bonus: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0441\u043F\u0440\u0430\u0432\u0430", "\u0411\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432"]
-    }),
-    splitClub("club", "\u0412\u0441\u0442\u0443\u043F\u043B\u0435\u043D\u0438\u0435 \u0432 \u043A\u043B\u0443\u0431"),
-    referralStory,
-    block("formats", "\u0424\u043E\u0440\u043C\u0430\u0442\u044B \u0443\u0447\u0430\u0441\u0442\u0438\u044F", {
-      ...heading("\u041A\u043B\u0443\u0431\n\u043F\u043E\u0434\u0441\u0442\u0440\u0430\u0438\u0432\u0430\u0435\u0442\u0441\u044F\n\u043F\u043E\u0434 \u0432\u0430\u0448\u0443 \u0440\u0430\u0431\u043E\u0442\u0443", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435 \u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E\u0441\u0442\u0438, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0442 \u0438\u043C\u0435\u043D\u043D\u043E \u0432\u0430\u043C."),
-      buyers: ["\u041F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u044F\u043C", "\u0414\u043B\u044F \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0435\u0439"],
-      salons: ["\u0411\u0438\u0437\u043D\u0435\u0441\u0443", "\u0414\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430"],
-      authors: ["\u0410\u0432\u0442\u043E\u0440\u0430\u043C", "\u0414\u043B\u044F \u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432"],
-      action: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043A\u043D\u043E\u043F\u043A\u0438", "\u041E \u043A\u043B\u0443\u0431\u0435"]
-    }, { buyers: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0435\u0439", asset("referral-materials.webp")], salons: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", asset("business-scene.webp")], authors: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432", "/storefront/svetlana-creator-youtube.jpg"] }),
-    block("action", "\u0417\u0430\u043A\u043B\u044E\u0447\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0431\u043B\u043E\u043A", { ...heading("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435, \u0430 \u0434\u0430\u043B\u044C\u0448\u0435 \u043C\u044B \u043F\u043E\u043C\u043E\u0436\u0435\u043C", "\u0415\u0441\u043B\u0438 \u043E\u0441\u0442\u0430\u043B\u0438\u0441\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u044B, \u043A\u043E\u043C\u0430\u043D\u0434\u0430 SARKISIAN \u043F\u043E\u0434\u0441\u043A\u0430\u0436\u0435\u0442 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0439 \u0444\u043E\u0440\u043C\u0430\u0442."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0430", "\u041C\u043E\u044F \u0441\u0441\u044B\u043B\u043A\u0430 \u0438 \u0431\u043E\u043D\u0443\u0441\u044B"], secondary: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "\u0417\u0430\u0434\u0430\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441"] })
-  ] },
-  club: { label: "\u041E \u043A\u043B\u0443\u0431\u0435", path: "/club", blocks: [
-    block("hero", "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0432 \u043A\u043B\u0443\u0431", { ...heading("SARKISIAN CLUB", "\u0414\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432, \u0441\u0430\u043B\u043E\u043D\u043E\u0432 \u0438 \u0430\u0432\u0442\u043E\u0440\u043E\u0432: \u0431\u043E\u043D\u0443\u0441\u044B, \u0443\u0434\u043E\u0431\u043D\u044B\u0435 \u0437\u0430\u043A\u0443\u043F\u043A\u0438 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u0441\u0442\u0432\u043E \u0432 \u043E\u0434\u043D\u043E\u043C \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0435."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438", "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C \u0432 \u043A\u043B\u0443\u0431"], secondary: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", "\u041C\u043E\u0439 \u043A\u0430\u0431\u0438\u043D\u0435\u0442"] }),
-    block("directions", "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F \u043A\u043B\u0443\u0431\u0430", heading("\u041A\u043B\u0443\u0431 \u043F\u043E\u0434\u0441\u0442\u0440\u0430\u0438\u0432\u0430\u0435\u0442\u0441\u044F \u043F\u043E\u0434 \u0432\u0430\u0448\u0443 \u0440\u0430\u0431\u043E\u0442\u0443"), {
-      buyers: ["\u0414\u043B\u044F \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0435\u0439", asset("referral-materials.webp")],
-      business: ["\u0414\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", asset("business-scene.webp")],
-      bloggers: ["\u0414\u043B\u044F \u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432", "/storefront/svetlana-creator-youtube.jpg"]
-    }),
-    block("contact", "\u041F\u043E\u043C\u043E\u0449\u044C", { ...heading("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435, \u0430 \u0434\u0430\u043B\u044C\u0448\u0435 \u043C\u044B \u043F\u043E\u043C\u043E\u0436\u0435\u043C"), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0417\u0430\u0434\u0430\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441"] })
-  ] },
-  partners: { label: "\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E", path: "/partnerships", blocks: [
-    block("hero", "\u041F\u0435\u0440\u0432\u044B\u0439 \u044D\u043A\u0440\u0430\u043D", heading("\u0421\u0442\u0430\u043D\u044C\u0442\u0435\n\u0447\u0430\u0441\u0442\u044C\u044E \u0431\u0440\u0435\u043D\u0434\u0430", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0444\u043E\u0440\u043C\u0430\u0442 \u0440\u0430\u0431\u043E\u0442\u044B \u0441 SARKISIAN.")),
-    block("formats", "\u0424\u043E\u0440\u043C\u0430\u0442\u044B \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0430", {
-      ...heading("\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0441 SARKISIAN"),
-      authors: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u043E\u0432", "\u0411\u043B\u043E\u0433\u0435\u0440\u0430\u043C \u0438 \u0430\u0432\u0442\u043E\u0440\u0430\u043C"],
-      authorbody: ["\u0422\u0435\u043A\u0441\u0442 \u0434\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u043E\u0432", "\u0421\u043E\u0437\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u043A\u043E\u043D\u0442\u0435\u043D\u0442 \u0438 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435 \u0437\u0430 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438."],
-      club: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043B\u044F \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0435\u0439", "\u041F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u044F\u043C"],
-      clubbody: ["\u0422\u0435\u043A\u0441\u0442 \u0434\u043B\u044F \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0435\u0439", "\u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0439\u0442\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u0434\u0440\u0443\u0437\u0435\u0439."],
-      business: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", "\u0421\u0430\u043B\u043E\u043D\u0430\u043C \u0438 \u0431\u0438\u0437\u043D\u0435\u0441\u0443"],
-      businessbody: ["\u0422\u0435\u043A\u0441\u0442 \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", "\u0417\u0430\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u043C \u0446\u0435\u043D\u0430\u043C \u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0441\u0430\u043B\u043E\u043D\u043E\u043C \u0432 \u043E\u0434\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435."],
-      market: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043B\u044F \u043C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u043E\u0432", "\u041C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u044B"],
-      marketbody: ["\u0422\u0435\u043A\u0441\u0442 \u0434\u043B\u044F \u043C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u043E\u0432", "\u0412\u044B\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u0443\u0434\u043E\u0431\u043D\u044B\u0439 \u0441\u043F\u043E\u0441\u043E\u0431 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432."],
-      action: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043A\u043D\u043E\u043F\u043A\u0438", "\u041F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435"]
-    }, { authors: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u043E\u0432", "/storefront/svetlana-creator-youtube.jpg"], club: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0435\u0439", asset("referral-materials.webp")], business: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", asset("business-scene.webp")], market: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u043C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u043E\u0432", asset("referral-tools.webp")] }),
-    block("abroad", "\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0437\u0430 \u0440\u0443\u0431\u0435\u0436\u043E\u043C", { ...heading("\u0421\u043A\u043E\u0440\u043E \u0438 \u0437\u0430 \u043F\u0440\u0435\u0434\u0435\u043B\u0430\u043C\u0438 \u0420\u043E\u0441\u0441\u0438\u0438", "\u041F\u043E \u0432\u043E\u043F\u0440\u043E\u0441\u0430\u043C \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0430 \u043D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043A\u043E\u043C\u0430\u043D\u0434\u0435 SARKISIAN."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F"] })
-  ] },
-  contacts: { label: "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", path: "/contacts", blocks: [
-    block("hero", "\u041F\u0435\u0440\u0432\u044B\u0439 \u044D\u043A\u0440\u0430\u043D", { ...heading("\u0414\u0430\u0432\u0430\u0439\u0442\u0435 \u0431\u0443\u0434\u0435\u043C\n\u043D\u0430 \u0441\u0432\u044F\u0437\u0438", "\u041F\u043E\u043C\u043E\u0436\u0435\u043C \u0441 \u0432\u044B\u0431\u043E\u0440\u043E\u043C \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u0430, \u0437\u0430\u043A\u0430\u0437\u043E\u043C \u0438 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E\u043C. \u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0443\u0434\u043E\u0431\u043D\u044B\u0439 \u0441\u043F\u043E\u0441\u043E\u0431 \u0441\u0432\u044F\u0437\u0438."), phone: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430", "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C \u043D\u0430\u043C"], email: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043F\u043E\u0447\u0442\u044B", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u043D\u0430 \u043F\u043E\u0447\u0442\u0443"] }),
-    block("form", "\u0424\u043E\u0440\u043C\u0430 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F", { ...heading("\u041D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043D\u0430\u043C"), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435"] }),
-    block("details", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u043D\u0430\u044F \u0438\u043D\u0444\u043E\u0440\u043C\u0430\u0446\u0438\u044F", heading("\u0415\u0441\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441?\n\u041F\u043E\u043C\u043E\u0436\u0435\u043C."))
-  ] },
-  courses: { label: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043A\u0443\u0440\u0441\u043E\u0432", path: "/courses", blocks: [
-    block("hero", "\u041F\u0435\u0440\u0432\u044B\u0439 \u044D\u043A\u0440\u0430\u043D", {
-      ...heading("\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C", "\u0421\u0430\u043C\u044B\u0439 \u0431\u043E\u043B\u044C\u0448\u043E\u0439 \u043A\u0443\u0440\u0441 SARKISIAN."),
-      note: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0441\u043B\u0435\u0432\u0430", "\u0418\u0434\u0435\u0430\u043B\u044C\u043D\u044B\u0435 \u043D\u043E\u0433\u0442\u0438 \u0437\u0430 \u0447\u0430\u0441."],
-      first: ["\u041F\u0435\u0440\u0432\u044B\u0439 \u0442\u0435\u043A\u0441\u0442 \u0441\u043F\u0440\u0430\u0432\u0430", "\u041E\u0442 \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u0438 \u0434\u043E \u043F\u043E\u043A\u0440\u044B\u0442\u0438\u044F"],
-      second: ["\u0412\u0442\u043E\u0440\u043E\u0439 \u0442\u0435\u043A\u0441\u0442 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u043D\u0430\u044F \u0442\u0435\u0445\u043D\u0438\u043A\u0430 \u0432 \u0440\u0430\u0431\u043E\u0442\u0435 \u043C\u0430\u0441\u0442\u0435\u0440\u0430"],
-      third: ["\u0422\u0440\u0435\u0442\u0438\u0439 \u0442\u0435\u043A\u0441\u0442 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0423\u0440\u043E\u043A\u0438 \u0438 \u043F\u0440\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0437\u0430\u0434\u0430\u043D\u0438\u044F"],
-      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0437\u0430\u044F\u0432\u043A\u0438", "\u041F\u043E\u0434\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443"],
-      student: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u0434\u043B\u044F \u0443\u0447\u0435\u043D\u0438\u0446", "\u041C\u043E\u0451 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435"],
-      start: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0434\u0430\u0442\u044B", "\u0421\u0442\u0430\u0440\u0442 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u044F"],
-      back: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u0432 \u043C\u0430\u0433\u0430\u0437\u0438\u043D", "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u0432 \u043C\u0430\u0433\u0430\u0437\u0438\u043D"]
-    }, { left: ["\u0424\u043E\u0442\u043E \u0441\u043B\u0435\u0432\u0430", ""], right: ["\u0411\u043E\u043B\u044C\u0448\u043E\u0435 \u0444\u043E\u0442\u043E \u0441\u043F\u0440\u0430\u0432\u0430", ""] }),
-    block("countdown", "\u0414\u0430\u0442\u0430 \u0438 \u043E\u0442\u0441\u0447\u0451\u0442 \u0434\u043E \u0441\u0442\u0430\u0440\u0442\u0430", {
-      ...heading("\u041F\u0440\u0435\u0434\u0432\u0430\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u043D\u0430\u0431\u043E\u0440", "\u0414\u043E \u0441\u0442\u0430\u0440\u0442\u0430 \u043F\u043E\u0442\u043E\u043A\u0430 \u043E\u0441\u0442\u0430\u043B\u043E\u0441\u044C"),
-      date: ["\u0414\u0430\u0442\u0430 \u0441\u0442\u0430\u0440\u0442\u0430 \u0432 \u0444\u043E\u0440\u043C\u0430\u0442\u0435 \u0413\u0413\u0413\u0413-\u041C\u041C-\u0414\u0414", ""],
-      days: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0434\u043D\u0435\u0439", "\u0434\u043D\u0435\u0439"],
-      hours: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0447\u0430\u0441\u043E\u0432", "\u0447\u0430\u0441\u043E\u0432"],
-      minutes: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043C\u0438\u043D\u0443\u0442", "\u043C\u0438\u043D\u0443\u0442"]
-    }),
-    block("works", "\u041E\u0442\u0440\u0430\u0431\u043E\u0442\u043A\u0438 \u0443\u0447\u0435\u043D\u0438\u0446", {
-      ...heading("\u041E\u0442\u0440\u0430\u0431\u043E\u0442\u043A\u0438"),
-      second: ["\u0412\u0442\u043E\u0440\u0430\u044F \u0447\u0430\u0441\u0442\u044C \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430", "\u0443\u0447\u0435\u043D\u0438\u0446"]
-    }, numberedFields("work", "\u0424\u043E\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u044B", 16)),
-    block("reviews", "\u041E\u0442\u0437\u044B\u0432\u044B", {
-      ...heading("\u041E\u0442\u0437\u044B\u0432\u044B", "\u0420\u0430\u0431\u043E\u0442\u044B \u0438 \u0432\u043F\u0435\u0447\u0430\u0442\u043B\u0435\u043D\u0438\u044F \u0443\u0447\u0435\u043D\u0438\u0446 \u043F\u043E\u0441\u043B\u0435 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u044F."),
-      photo: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0444\u043E\u0442\u043E", "\u0424\u043E\u0442\u043E\u043E\u0442\u0437\u044B\u0432"],
-      video: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0432\u0438\u0434\u0435\u043E", "\u0412\u0438\u0434\u0435\u043E\u043E\u0442\u0437\u044B\u0432"],
-      ...numberedFields("video", "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u0432\u0438\u0434\u0435\u043E MP4 \u0438\u043B\u0438 WebM", 4)
-    }, { ...numberedFields("photo", "\u0424\u043E\u0442\u043E\u043E\u0442\u0437\u044B\u0432", 4), ...numberedFields("poster", "\u041E\u0431\u043B\u043E\u0436\u043A\u0430 \u0432\u0438\u0434\u0435\u043E", 4) }),
-    block("courses", "\u0421\u043F\u0438\u0441\u043E\u043A \u043A\u0443\u0440\u0441\u043E\u0432", heading("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u0443\u0440\u0441", "\u041F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u044B \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u2014 \u0432 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0435 \u043A\u0443\u0440\u0441\u0430.")),
-    block("tariffs", "\u0422\u0430\u0440\u0438\u0444\u044B", {
-      ...heading("\u0422\u0430\u0440\u0438\u0444\u044B", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0441\u0440\u043E\u043A \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u0438 \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435 \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0443 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u044F."),
-      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0442\u0430\u0440\u0438\u0444\u0430", "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0442\u0430\u0440\u0438\u0444"],
-      empty: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u0440\u0438 \u043F\u0443\u0441\u0442\u043E\u043C \u0441\u043F\u0438\u0441\u043A\u0435", "\u0422\u0430\u0440\u0438\u0444\u044B \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u043F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0438 \u043A\u0443\u0440\u0441\u0430."]
-    }),
-    block("comparison", "\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435 \u0442\u0430\u0440\u0438\u0444\u043E\u0432", {
-      ...heading("\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435 \u0442\u0430\u0440\u0438\u0444\u043E\u0432"),
-      price: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0446\u0435\u043D\u044B", "\u0421\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C"],
-      access: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0441\u0440\u043E\u043A\u0430", "\u0421\u0440\u043E\u043A \u0434\u043E\u0441\u0442\u0443\u043F\u0430"]
-    }),
-    block("faq", "\u0412\u043E\u043F\u0440\u043E\u0441\u044B \u043E\u0431 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0438", {
-      ...heading("\u0412\u043E\u043F\u0440\u043E\u0441\u044B"),
-      first: ["\u0412\u043E\u043F\u0440\u043E\u0441 1", "\u041A\u0430\u043A \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0443\u0440\u043E\u043A\u0438?"],
-      firstanswer: ["\u041E\u0442\u0432\u0435\u0442 1", "\u041F\u043E\u0441\u043B\u0435 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F \u043E\u043F\u043B\u0430\u0442\u044B \u043A\u0443\u0440\u0441 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u041C\u043E\u0451 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435\xBB."],
-      second: ["\u0412\u043E\u043F\u0440\u043E\u0441 2", "\u0413\u0434\u0435 \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0443?"],
-      secondanswer: ["\u041E\u0442\u0432\u0435\u0442 2", "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0443 \u043A\u0443\u0440\u0441\u0430. \u0412 \u043D\u0435\u0439 \u043F\u0435\u0440\u0435\u0447\u0438\u0441\u043B\u0435\u043D\u044B \u043C\u043E\u0434\u0443\u043B\u0438, \u0443\u0440\u043E\u043A\u0438 \u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0435 \u0442\u0430\u0440\u0438\u0444\u044B."],
-      third: ["\u0412\u043E\u043F\u0440\u043E\u0441 3", "\u041A\u0430\u043A \u0434\u043E\u043B\u0433\u043E \u0431\u0443\u0434\u0443\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0443\u0440\u043E\u043A\u0438?"],
-      thirdanswer: ["\u041E\u0442\u0432\u0435\u0442 3", "\u0421\u0440\u043E\u043A \u0443\u043A\u0430\u0437\u0430\u043D \u0432 \u0443\u0441\u043B\u043E\u0432\u0438\u044F\u0445 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E \u0442\u0430\u0440\u0438\u0444\u0430."],
-      fourth: ["\u0412\u043E\u043F\u0440\u043E\u0441 4", "\u041A\u0430\u043A \u0437\u0430\u0434\u0430\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441 \u043A\u043E\u043C\u0430\u043D\u0434\u0435?"],
-      fourthanswer: ["\u041E\u0442\u0432\u0435\u0442 4", "\u041E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0432 \u0444\u043E\u0440\u043C\u0435 \u043D\u0438\u0436\u0435. \u041C\u044B \u043E\u0442\u0432\u0435\u0442\u0438\u043C \u043D\u0430 \u0432\u043E\u043F\u0440\u043E\u0441\u044B \u043E \u043A\u0443\u0440\u0441\u0435."]
-    }),
-    block("application", "\u0417\u0430\u044F\u0432\u043A\u0430 \u043D\u0430 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", {
-      ...heading("\u041D\u0430\u0447\u043D\u0451\u043C?"),
-      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", "\u041F\u043E\u0434\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443"],
-      subject: ["\u0422\u0435\u043C\u0430 \u0434\u043B\u044F \u043A\u043E\u043C\u0430\u043D\u0434\u044B", "\u0417\u0430\u044F\u0432\u043A\u0430 \u043D\u0430 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435 SARKISIAN"]
-    })
-  ] },
-  course: { label: "\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u043A\u0443\u0440\u0441\u0430", path: "", blocks: [
-    block("hero", "\u041E\u0431\u043B\u043E\u0436\u043A\u0430 \u0438 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435", { ...heading(""), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0443\u0447\u0435\u043D\u0438\u043A\u0430", "\u041C\u043E\u0451 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435"] }),
-    block("program", "\u041F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430", heading("\u041F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430 \u043A\u0443\u0440\u0441\u0430", "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0435 \u0443\u0440\u043E\u043A\u0438, \u0447\u0442\u043E\u0431\u044B \u043F\u043E\u0437\u043D\u0430\u043A\u043E\u043C\u0438\u0442\u044C\u0441\u044F \u0441 \u0444\u043E\u0440\u043C\u0430\u0442\u043E\u043C.")),
-    block("tariffs", "\u0422\u0430\u0440\u0438\u0444\u044B", heading("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0442\u0430\u0440\u0438\u0444", "\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u0435 \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C \u0438 \u0441\u0440\u043E\u043A \u0434\u043E\u0441\u0442\u0443\u043F\u0430."))
-  ] },
-  cart: { label: "\u041A\u043E\u0440\u0437\u0438\u043D\u0430 \u0438 \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", path: "/cart", blocks: [
-    block("hero", "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0437\u0430\u043A\u0430\u0437\u0430", { ...heading("\u041A\u043E\u0440\u0437\u0438\u043D\u0430"), note: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0437\u0430\u043A\u0430\u0437\u0430", "\u0412\u0430\u0448 \u0437\u0430\u043A\u0430\u0437"] }),
-    block("checkout", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u0437\u0430\u043A\u0430\u0437\u0430", {
-      ...heading("", ""),
-      contact: ["\u0428\u0430\u0433 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435"],
-      delivery: ["\u0428\u0430\u0433 \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0438", "\u0414\u043E\u0441\u0442\u0430\u0432\u043A\u0430"],
-      review: ["\u0428\u0430\u0433 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F", "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0438 \u043E\u043F\u043B\u0430\u0442\u0430"],
-      empty: ["\u041F\u0443\u0441\u0442\u0430\u044F \u043A\u043E\u0440\u0437\u0438\u043D\u0430", "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0435 \u043F\u043E\u043A\u0430 \u043F\u0443\u0441\u0442\u043E."],
-      emptybody: ["\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430 \u0434\u043B\u044F \u043F\u0443\u0441\u0442\u043E\u0439 \u043A\u043E\u0440\u0437\u0438\u043D\u044B", "\u0417\u0430\u0433\u043B\u044F\u043D\u0438\u0442\u0435 \u0432 \u043A\u0430\u0442\u0430\u043B\u043E\u0433, \u0442\u0430\u043C \u0435\u0441\u0442\u044C \u0441 \u0447\u0435\u0433\u043E \u043D\u0430\u0447\u0430\u0442\u044C."],
-      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430", "\u0412 \u043A\u0430\u0442\u0430\u043B\u043E\u0433"]
-    }),
-    block("recommendations", "\u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438 \u0442\u043E\u0432\u0430\u0440\u043E\u0432", heading("\u0421 \u044D\u0442\u0438\u043C \u0442\u043E\u0432\u0430\u0440\u043E\u043C \u0437\u0430\u043A\u0430\u0437\u044B\u0432\u0430\u044E\u0442")),
-    block("help", "\u041F\u043E\u043C\u043E\u0449\u044C \u0441 \u0437\u0430\u043A\u0430\u0437\u043E\u043C", { ...heading("\u041F\u043E\u043C\u043E\u0436\u0435\u043C \u0441 \u0437\u0430\u043A\u0430\u0437\u043E\u043C", "\u0415\u0441\u043B\u0438 \u0435\u0441\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u044B \u043E \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0435 \u0438\u043B\u0438 \u043E\u043F\u043B\u0430\u0442\u0435, \u043D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043D\u0430\u043C."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432", "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F"] }, void 0, true)
-  ] },
-  account: { label: "\u041B\u0438\u0447\u043D\u044B\u0439 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", path: "/account", blocks: [
-    block("hero", "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0430", { ...heading("\u041B\u0438\u0447\u043D\u044B\u0439 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", "\u0417\u0430\u043A\u0430\u0437\u044B, \u0430\u0434\u0440\u0435\u0441\u0430 \u0438 \u0432\u0430\u0448\u0438 \u0434\u0430\u043D\u043D\u044B\u0435 \u2014 \u0432 \u043E\u0434\u043D\u043E\u043C \u043C\u0435\u0441\u0442\u0435."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430", "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C \u043F\u043E\u043A\u0443\u043F\u043A\u0438"] }),
-    block("account", "\u041E\u0431\u0437\u043E\u0440 \u0438 \u0440\u0430\u0437\u0434\u0435\u043B\u044B \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0430", {
-      ...heading("\u0420\u0430\u0434\u044B \u0432\u0438\u0434\u0435\u0442\u044C \u0432\u0430\u0441", "\u0412\u043E\u0439\u0434\u0438\u0442\u0435, \u0447\u0442\u043E\u0431\u044B \u0432\u0438\u0434\u0435\u0442\u044C \u0441\u0432\u043E\u0438 \u0437\u0430\u043A\u0430\u0437\u044B, \u0431\u043E\u043D\u0443\u0441\u044B \u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u044B\u0435 \u0430\u0434\u0440\u0435\u0441\u0430."),
-      login: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0432\u0445\u043E\u0434\u0430", "\u0412\u043E\u0439\u0442\u0438"],
-      register: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438", "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C\u0441\u044F"],
-      overview: ["\u0420\u0430\u0437\u0434\u0435\u043B \xAB\u041E\u0431\u0437\u043E\u0440\xBB", "\u041E\u0431\u0437\u043E\u0440"],
-      orders: ["\u0420\u0430\u0437\u0434\u0435\u043B \u0437\u0430\u043A\u0430\u0437\u043E\u0432", "\u041C\u043E\u0438 \u0437\u0430\u043A\u0430\u0437\u044B"],
-      giftcards: ["\u0420\u0430\u0437\u0434\u0435\u043B \u043F\u043E\u0434\u0430\u0440\u043E\u0447\u043D\u044B\u0445 \u043A\u0430\u0440\u0442", "\u041F\u043E\u0434\u0430\u0440\u043E\u0447\u043D\u044B\u0435 \u043A\u0430\u0440\u0442\u044B"],
-      loyalty: ["\u0420\u0430\u0437\u0434\u0435\u043B \u0431\u043E\u043D\u0443\u0441\u043E\u0432", "\u0411\u043E\u043D\u0443\u0441\u044B"],
-      referrals: ["\u0420\u0430\u0437\u0434\u0435\u043B \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C \u0434\u0440\u0443\u0437\u0435\u0439"],
-      bloggers: ["\u0420\u0430\u0437\u0434\u0435\u043B \u0430\u0432\u0442\u043E\u0440\u043E\u0432", "\u0411\u043B\u043E\u0433\u0435\u0440\u0430\u043C"],
-      addresses: ["\u0420\u0430\u0437\u0434\u0435\u043B \u0430\u0434\u0440\u0435\u0441\u043E\u0432", "\u0410\u0434\u0440\u0435\u0441\u0430"],
-      profile: ["\u0420\u0430\u0437\u0434\u0435\u043B \u043F\u0440\u043E\u0444\u0438\u043B\u044F", "\u041C\u043E\u0438 \u0434\u0430\u043D\u043D\u044B\u0435"],
-      notifications: ["\u0420\u0430\u0437\u0434\u0435\u043B \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F"]
-    }),
-    block("help", "\u041F\u043E\u043C\u043E\u0449\u044C", { ...heading("\u041C\u044B \u0440\u044F\u0434\u043E\u043C, \u0435\u0441\u043B\u0438 \u043D\u0443\u0436\u043D\u0430 \u043F\u043E\u043C\u043E\u0449\u044C.", ""), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432", "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F \u0441 \u043D\u0430\u043C\u0438"] })
-  ] },
-  business: { label: "\u0414\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", path: "/business", blocks: [
-    block("hero", "\u041F\u0435\u0440\u0432\u044B\u0439 \u044D\u043A\u0440\u0430\u043D", { ...heading("\u0421\u0438\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B.\n\u0423\u0434\u043E\u0431\u043D\u044B\u0439 \u0431\u0438\u0437\u043D\u0435\u0441.", "\u0417\u0430\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0441\u0430\u043B\u043E\u043D\u043E\u043C \u0432 \u043E\u0434\u043D\u043E\u043C \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435."), action: ["\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043A\u0430\u0431\u0438\u043D\u0435\u0442"], secondary: ["\u0412\u0445\u043E\u0434", "\u0423\u0436\u0435 \u0441 \u043D\u0430\u043C\u0438? \u0412\u043E\u0439\u0442\u0438"] }, { photo: ["\u0424\u043E\u0442\u043E", asset("business-scene.webp")] }),
-    block("salon", "\u041A\u0430\u0431\u0438\u043D\u0435\u0442 \u0441\u0430\u043B\u043E\u043D\u0430", { ...heading("\u0412\u0435\u0434\u0438\u0442\u0435 \u0441\u0430\u043B\u043E\u043D \u0432 \u043E\u0434\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435", "\u0423\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u0435\u043C, \u043A\u043B\u0438\u0435\u043D\u0442\u0430\u043C\u0438, \u0443\u0441\u043B\u0443\u0433\u0430\u043C\u0438 \u0438 \u043A\u043E\u043C\u0430\u043D\u0434\u043E\u0439. \u041F\u0443\u0431\u043B\u0438\u043A\u0443\u0439\u0442\u0435 \u0441\u0432\u043E\u044E \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0437\u0430\u043F\u0438\u0441\u0438 \u0438\u043B\u0438 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u0432\u0438\u0434\u0436\u0435\u0442 \u043D\u0430 \u0441\u0430\u0439\u0442."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u041C\u043E\u0439 \u0441\u0430\u043B\u043E\u043D"] }, { photo: ["\u0424\u043E\u0442\u043E", asset("business-tools.webp")] }),
-    block("purchases", "\u041F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0437\u0430\u043A\u0443\u043F\u043A\u0438", { ...heading("\u0417\u0430\u043A\u0430\u0437\u044B\u0432\u0430\u0439\u0442\u0435 \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0439 \u0446\u0435\u043D\u0435", "\u0423\u0441\u043B\u043E\u0432\u0438\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430, \u0430\u043A\u0442\u0443\u0430\u043B\u044C\u043D\u044B\u0435 \u043E\u0441\u0442\u0430\u0442\u043A\u0438 \u0438 \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u0437\u0430\u043A\u0430\u0437\u043E\u0432 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0417\u0430\u043A\u0443\u043F\u043A\u0438 SARKISIAN"] }, { photo: ["\u0424\u043E\u0442\u043E", asset("business-gel.webp")] }),
-    block("signup", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435", { ...heading("\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", "\u041E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u0437\u0430\u044F\u0432\u043A\u0443 \u0434\u043B\u044F \u0441\u0430\u043B\u043E\u043D\u0430 \u0438\u043B\u0438 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0431\u0438\u0437\u043D\u0435\u0441"] })
-  ] },
-  "b2b-login": { label: "\u0412\u0445\u043E\u0434 \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", path: "/b2b-login", blocks: [
-    block("brand", "\u0418\u043D\u0444\u043E\u0440\u043C\u0430\u0446\u0438\u044F \u043E \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435", heading("\u0412\u0445\u043E\u0434 \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0443\u0447\u0451\u0442\u043D\u0443\u044E \u0437\u0430\u043F\u0438\u0441\u044C \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0430 \u0438\u043B\u0438 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u0430 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438."), { logo: ["\u041B\u043E\u0433\u043E\u0442\u0438\u043F", asset("logo.png")] }),
-    block("form", "\u0412\u0445\u043E\u0434", { ...heading("\u041E\u0434\u0438\u043D \u043A\u0430\u0431\u0438\u043D\u0435\u0442 \u0434\u043B\u044F \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0430 \u0438 \u043A\u043E\u043C\u0430\u043D\u0434\u044B", ""), email: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C email", "Email"], password: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043F\u0430\u0440\u043E\u043B\u044F", "\u041F\u0430\u0440\u043E\u043B\u044C"], action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0432\u0445\u043E\u0434\u0430", "\u0412\u043E\u0439\u0442\u0438 \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442"], register: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044E", "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0430\u043B\u043E\u043D \u0438\u043B\u0438 \u0431\u0438\u0437\u043D\u0435\u0441"] })
-  ] },
-  header: { label: "\u0428\u0430\u043F\u043A\u0430 \u0441\u0430\u0439\u0442\u0430", path: "/", blocks: [
-    block("logo", "\u041B\u043E\u0433\u043E\u0442\u0438\u043F \u0432 \u0448\u0430\u043F\u043A\u0435", { title: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043B\u043E\u0433\u043E\u0442\u0438\u043F\u0430", "SARKISIAN"] }, { logo: ["\u041B\u043E\u0433\u043E\u0442\u0438\u043F", asset("logo.png")] }),
-    headerMenu,
-    block("region", "\u0412\u044B\u0431\u043E\u0440 \u0440\u0435\u0433\u0438\u043E\u043D\u0430", { title: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C", "\u0420\u0435\u0433\u0438\u043E\u043D"] }, { flag: ["\u0424\u043B\u0430\u0433 \u0420\u043E\u0441\u0441\u0438\u0438", "/storefront/home/russian-flag.png"] })
-  ] },
-  footer: { label: "\u0424\u0443\u0442\u0435\u0440 \u0441\u0430\u0439\u0442\u0430", path: "/", blocks: [
-    block("footer-marks", "\u041B\u043E\u0433\u043E\u0442\u0438\u043F\u044B \u0432 \u0444\u0443\u0442\u0435\u0440\u0435", { title: ["\u0411\u043E\u043B\u044C\u0448\u0430\u044F \u043D\u0430\u0434\u043F\u0438\u0441\u044C", "SARKISIAN"] }, { logo: ["\u041C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439 \u043B\u043E\u0433\u043E\u0442\u0438\u043F", asset("footer-logo.png")] }),
-    block("footer-links", "\u0421\u0441\u044B\u043B\u043A\u0438 \u0432 \u0444\u0443\u0442\u0435\u0440\u0435", { ...headerMenu.text, partners: ["\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E", "\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E"], contact: ["\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F"] }),
-    block("footer-legal", "\u042E\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0441\u0441\u044B\u043B\u043A\u0438", { title: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438", "SARKISIAN BRAND"] })
-  ] },
-  appearance: { label: "\u0424\u043E\u043D \u0438 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436", path: "/", blocks: [
-    block("background", "\u0424\u043E\u043D \u0441\u0430\u0439\u0442\u0430", {}, { texture: ["\u0424\u0430\u043A\u0442\u0443\u0440\u0430", asset("concrete.jpg")] }),
-    block("mascot", "\u0421\u0432\u0435\u0442\u043B\u0430\u043D\u0430 \u043D\u0430 \u0441\u0430\u0439\u0442\u0435", { title: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043A\u043D\u043E\u043F\u043A\u0438", "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F \u0441 SARKISIAN"] }, { character: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0430", asset("founder-mascot.webp")] })
-  ] }
-};
-function layoutValues(fields, saved, legacy, images) {
-  return Object.fromEntries(Object.entries(fields).map(([key, [, initial]]) => {
-    var _a;
-    const value = saved == null ? void 0 : saved[key];
-    return [key, typeof value === "string" && (images ? value === "" || safeSiteContentUrl(value, true) : value.length <= 3e3) ? value : (_a = legacy[key]) != null ? _a : initial];
-  }));
-}
-function legacyHomeFields(id, content) {
-  const home = content.home;
-  switch (id) {
-    case "manifesto":
-      return {
-        ...home.manifesto.text !== defaultSiteContent.home.manifesto.text ? { body: home.manifesto.text } : {},
-        ...home.story.body !== defaultSiteContent.home.story.body ? { note: home.story.body } : {}
-      };
-    case "story":
-      return home.story.portraitUrl === defaultSiteContent.home.story.portraitUrl ? {} : { portrait: home.story.portraitUrl };
-    case "bestsellers":
-      return { action: home.bestsellers.buttonLabel, ...home.bestsellers.title === defaultSiteContent.home.bestsellers.title ? {} : { title: home.bestsellers.title } };
-    case "business":
-      return home.business.body === defaultSiteContent.home.business.body && !home.business.visualImageUrl ? {} : { body: home.business.body, ...home.business.visualImageUrl ? { main: home.business.visualImageUrl } : {} };
-    case "club":
-      return { body: home.club.title, note: home.club.accent, action: home.club.joinLabel, secondary: home.club.aboutLabel };
-    case "referral":
-      return { body: home.referral.body, ...home.referral.visualImageUrl ? { left: home.referral.visualImageUrl } : {} };
-    case "bloggers":
-      return {
-        ...home.bloggers.body !== defaultSiteContent.home.bloggers.body ? { body: home.bloggers.body } : {},
-        ...home.bloggers.visualImageUrl && home.bloggers.visualImageUrl !== defaultSiteContent.home.bloggers.visualImageUrl ? { poster: home.bloggers.visualImageUrl } : {}
-      };
-    case "benefits":
-      return Object.fromEntries(home.benefits.slice(0, 4).flatMap((item, i) => ["title", "body"].flatMap((key) => {
-        var _a;
-        return item[key] !== ((_a = defaultSiteContent.home.benefits[i]) == null ? void 0 : _a[key]) ? [[key + "-" + i, item[key]]] : [];
-      })));
-    case "categories":
-      return { title: home.categories.title, action: home.categories.buttonLabel };
-    default:
-      return {};
-  }
-}
-function resolveSiteLayout(page, content, layouts = content.layouts) {
-  const definitions = siteLayoutPages[page].blocks;
-  const saved = layouts[page];
-  const legacyOrder = page === "home" && content.home.order.join() !== defaultSiteContent.home.order.join() ? content.home.order : [];
-  const legacyHidden = page === "home" ? content.home.hidden : [];
-  const order = [...(saved == null ? void 0 : saved.order) || legacyOrder];
-  if (page === "home" && !order.includes("jar") && order.includes("tools")) {
-    order.splice(order.indexOf("tools"), 0, "jar");
-  }
-  const ids = [.../* @__PURE__ */ new Set([...order, ...definitions.map((item) => item.id)])];
-  return ids.flatMap((id) => {
-    var _a;
-    const def = definitions.find((item) => item.id === id);
-    if (!def) return [];
-    const legacy = page === "home" ? legacyHomeFields(id, content) : {};
-    const config = (_a = saved == null ? void 0 : saved.blocks) == null ? void 0 : _a[id];
-    const defaultHidden = def.hidden && !legacyOrder.includes(id);
-    return [{
-      id,
-      label: def.label,
-      visible: (saved == null ? void 0 : saved.hidden) ? !saved.hidden.includes(id) : !defaultHidden && !legacyHidden.includes(id),
-      fields: def.text,
-      media: def.images,
-      text: layoutValues(def.text, config == null ? void 0 : config.text, legacy, false),
-      images: layoutValues(def.images, config == null ? void 0 : config.images, legacy, true)
-    }];
-  });
 }
 
 const homeEnglish = {
@@ -1181,8 +599,998 @@ const homeEnglish = {
   "\u041A\u0430\u043A \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u0446\u0435\u043D\u0443 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u0438 \u0441\u0430\u043B\u043E\u043D\u043E\u0432?": "How do I get professional or salon pricing?",
   "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435\u0441\u044C \u043A \u043A\u043B\u0443\u0431\u0443 \u0438\u043B\u0438 \u043E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u0437\u0430\u044F\u0432\u043A\u0443 \u0434\u043B\u044F \u0441\u0430\u043B\u043E\u043D\u0430 \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0430.": "Join the club or apply for a salon account on the partnerships page.",
   "\u041A\u043E\u0433\u0434\u0430 \u0432\u044B \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0435 \u0437\u0430\u043A\u0430\u0437?": "When will you dispatch my order?",
-  "\u0421\u0440\u043E\u043A \u0437\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043F\u043E\u0441\u043E\u0431\u0430 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u0438\u044F \u0438 \u043D\u0430\u043B\u0438\u0447\u0438\u044F \u0442\u043E\u0432\u0430\u0440\u043E\u0432. \u041F\u043E\u0441\u043B\u0435 \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u043B\u0435\u0434\u0438\u0442\u0435 \u0437\u0430 \u0441\u0442\u0430\u0442\u0443\u0441\u043E\u043C \u0437\u0430\u043A\u0430\u0437\u0430 \u0432 \u043B\u0438\u0447\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435.": "Timing depends on availability and how you receive the order. Track your order in your account."
+  "\u0421\u0440\u043E\u043A \u0437\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043F\u043E\u0441\u043E\u0431\u0430 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u0438\u044F \u0438 \u043D\u0430\u043B\u0438\u0447\u0438\u044F \u0442\u043E\u0432\u0430\u0440\u043E\u0432. \u041F\u043E\u0441\u043B\u0435 \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u043B\u0435\u0434\u0438\u0442\u0435 \u0437\u0430 \u0441\u0442\u0430\u0442\u0443\u0441\u043E\u043C \u0437\u0430\u043A\u0430\u0437\u0430 \u0432 \u043B\u0438\u0447\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435.": "Timing depends on availability and how you receive the order. Track your order in your account.",
+  "\u041F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435\n\u0422\u0423\u0422": "TUT\nApp"
 };
+const homeArabic = {
+  "\u041D\u0430 \u0433\u043B\u0430\u0432\u043D\u0443\u044E": "\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629",
+  "\u041D\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u044F \u043F\u043E \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0443": "\u0627\u0644\u062A\u0646\u0642\u0644 \u0641\u064A \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C",
+  "\u0413\u043B\u0430\u0432\u043D\u0430\u044F": "\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629",
+  "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044C\u043D\u0430\u044F": "\u0628\u0631\u0646\u0627\u0645\u062C",
+  "\u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430": "\u0627\u0644\u0625\u062D\u0627\u0644\u0629",
+  "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430": "\u0628\u0631\u0646\u0627\u0645\u062C \u0627\u0644\u0625\u062D\u0627\u0644\u0629",
+  "\u041E \u0431\u0440\u0435\u043D\u0434\u0435": "\u0639\u0646 \u0627\u0644\u0639\u0644\u0627\u0645\u0629",
+  "\u041E": "\u0639\u0646",
+  "\u0431\u0440\u0435\u043D\u0434\u0435": "\u0627\u0644\u0639\u0644\u0627\u0645\u0629",
+  "\u041A\u0430\u0442\u0430\u043B\u043E\u0433": "\u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C",
+  "\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E": "\u0627\u0644\u0634\u0631\u0627\u0643\u0627\u062A",
+  "\u041E\u043D\u043B\u0430\u0439\u043D": "\u0627\u0644\u062D\u062C\u0632",
+  "\u0437\u0430\u043F\u0438\u0441\u044C": "\u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A",
+  "\u041A\u0443\u0440\u0441\u044B": "\u0627\u0644\u062F\u0648\u0631\u0627\u062A",
+  "\u041B\u0438\u0447\u043D\u044B\u0439": "\u062D\u0633\u0627\u0628\u064A",
+  "\u043A\u0430\u0431\u0438\u043D\u0435\u0442": "\u0627\u0644\u062E\u0627\u0635",
+  "\u041B\u0438\u0447\u043D\u044B\u0439 \u043A\u0430\u0431\u0438\u043D\u0435\u0442": "\u062D\u0633\u0627\u0628\u064A",
+  "\u041A\u043E\u0440\u0437\u0438\u043D\u0430": "\u0627\u0644\u0633\u0644\u0629",
+  "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043C\u0435\u043D\u044E": "\u0641\u062A\u062D \u0627\u0644\u0642\u0627\u0626\u0645\u0629",
+  "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u043C\u0435\u043D\u044E": "\u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u0642\u0627\u0626\u0645\u0629",
+  "\u042F\u0437\u044B\u043A \u0438 \u0432\u0430\u043B\u044E\u0442\u0430": "\u0627\u0644\u0644\u063A\u0629 \u0648\u0627\u0644\u0639\u0645\u0644\u0629",
+  "\u041A\u0443\u0440\u0441\u044B \u0432\u0430\u043B\u044E\u0442 \u043F\u0440\u0438\u043C\u0435\u0440\u043D\u044B\u0435": "\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0635\u0631\u0641 \u062A\u0642\u0631\u064A\u0628\u064A\u0629",
+  "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F": "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627",
+  "\u041F\u043E\u043B\u0438\u0442\u0438\u043A\u0430 \u043A\u043E\u043D\u0444\u0438\u0434\u0435\u043D\u0446\u0438\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u0438": "\u0633\u064A\u0627\u0633\u0629 \u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629",
+  "\u041F\u0443\u0431\u043B\u0438\u0447\u043D\u0430\u044F \u043E\u0444\u0435\u0440\u0442\u0430": "\u0634\u0631\u0648\u0637 \u0627\u0644\u0628\u064A\u0639",
+  "\u041F\u0440\u0430\u0432\u0438\u043B\u0430 \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0430": "\u0633\u064A\u0627\u0633\u0629 \u0627\u0644\u0625\u0631\u062C\u0627\u0639",
+  "\u041F\u0440\u0435\u043C\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0440\u0435\u043D\u0434 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043F\u043E\u043D\u0438\u043C\u0430\u0435\u0442 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438.": "\u0639\u0644\u0627\u0645\u0629 \u0641\u0627\u062E\u0631\u0629 \u0644\u0645\u062D\u062A\u0631\u0641\u064A \u0627\u0644\u0645\u0627\u0646\u064A\u0643\u064A\u0631\u060C \u0635\u064F\u0645\u0645\u062A \u0628\u0641\u0647\u0645 \u0639\u0645\u064A\u0642 \u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0645\u0647\u0646\u0629.",
+  "\u041F\u0440\u0435\u043C\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0440\u0435\u043D\u0434 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043F\u043E\u043D\u0438\u043C\u0430\u0435\u0442 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438": "\u0639\u0644\u0627\u0645\u0629 \u0641\u0627\u062E\u0631\u0629 \u0644\u0645\u062D\u062A\u0631\u0641\u064A \u0627\u0644\u0645\u0627\u0646\u064A\u0643\u064A\u0631\u060C \u0635\u064F\u0645\u0645\u062A \u0628\u0641\u0647\u0645 \u0639\u0645\u064A\u0642 \u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0645\u0647\u0646\u0629",
+  "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u043C\u043E\u0433\u0430\u044E\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0435\u0435 \u0438 \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u0435\u0435": "\u0645\u0648\u0627\u062F \u062A\u0633\u0627\u0639\u062F\u0643 \u0639\u0644\u0649 \u0627\u0644\u0639\u0645\u0644 \u0628\u0633\u0631\u0639\u0629 \u0648\u062B\u0642\u0629 \u0623\u0643\u0628\u0631",
+  "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u043C\u043E\u0433\u0430\u044E\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0435\u0435 \u0438 \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u0435\u0435.": "\u0645\u0648\u0627\u062F \u062A\u0633\u0627\u0639\u062F\u0643 \u0639\u0644\u0649 \u0627\u0644\u0639\u0645\u0644 \u0628\u0633\u0631\u0639\u0629 \u0648\u062B\u0642\u0629 \u0623\u0643\u0628\u0631.",
+  "\u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2014 \u043A \u043C\u0430\u0441\u0442\u0435\u0440\u0430\u043C": "\u0645\u0646 \u0645\u062D\u062A\u0631\u0641 \u0625\u0644\u0649 \u0645\u062D\u062A\u0631\u0641\u064A\u0646",
+  "\u0421\u0432\u0435\u0442\u043B\u0430\u043D\u0430": "\u0633\u0641\u064A\u062A\u0644\u0627\u0646\u0627",
+  "\u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D": "\u0633\u0627\u0631\u0643\u064A\u0633\u064A\u0627\u0646",
+  "\u0421\u043E\u0437\u0434\u0430\u043D\u043E \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u043C": "\u0635\u064F\u0645\u0645 \u0628\u0648\u0627\u0633\u0637\u0629 \u0645\u062D\u062A\u0631\u0641",
+  "\u0421\u043E\u0437\u0434\u0430\u043D\u043E \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u043C \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432": "\u0635\u064F\u0645\u0645 \u0628\u0648\u0627\u0633\u0637\u0629 \u0645\u062D\u062A\u0631\u0641 \u0644\u0645\u062D\u062A\u0631\u0641\u064A \u0627\u0644\u0645\u0647\u0646\u0629",
+  "\u0412 \u0435\u0451 \u0440\u0430\u0431\u043E\u0442\u0435 \u0432\u0441\u0442\u0440\u0435\u0447\u0430\u044E\u0442\u0441\u044F \u0434\u0432\u0430 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F: \u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u0438 \u0441\u043E\u0437\u0434\u0430\u043D\u0438\u0435 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0445 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432 \u0434\u043B\u044F \u043D\u043E\u0433\u0442\u0435\u0432\u043E\u0433\u043E \u0441\u0435\u0440\u0432\u0438\u0441\u0430.": "\u064A\u062C\u0645\u0639 \u0639\u0645\u0644\u0647\u0627 \u0628\u064A\u0646 \u0645\u0645\u0627\u0631\u0633\u0629 \u0627\u0644\u0645\u0647\u0646\u0629 \u0648\u062A\u0637\u0648\u064A\u0631 \u0645\u0648\u0627\u062F \u0627\u062D\u062A\u0631\u0627\u0641\u064A\u0629 \u0644\u062E\u062F\u0645\u0629 \u0627\u0644\u0623\u0638\u0627\u0641\u0631.",
+  "\u041E\u0441\u043D\u043E\u0432\u0430\u0442\u0435\u043B\u044C": "\u0645\u0624\u0633\u0650\u0651\u0633\u0629",
+  "\u0431\u0440\u0435\u043D\u0434\u0430": "\u0627\u0644\u0639\u0644\u0627\u0645\u0629",
+  "\u041E\u0441\u043D\u043E\u0432\u0430\u0442\u0435\u043B\u044C\n\u0431\u0440\u0435\u043D\u0434\u0430": "\u0645\u0624\u0633\u0650\u0651\u0633\u0629\n\u0627\u0644\u0639\u0644\u0627\u0645\u0629",
+  "\u0411\u043B\u043E\u0433\u0435\u0440": "\u0635\u0627\u0646\u0639\u0629 \u0645\u062D\u062A\u0648\u0649",
+  "\u041C\u0430\u0441\u0442\u0435\u0440": "\u0645\u062D\u062A\u0631\u0641\u0629",
+  "\u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430": "\u0627\u0644\u0645\u0627\u0646\u064A\u0643\u064A\u0631",
+  "\u041C\u0430\u0441\u0442\u0435\u0440\n\u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430": "\u0645\u062D\u062A\u0631\u0641\u0629\n\u0627\u0644\u0645\u0627\u0646\u064A\u0643\u064A\u0631",
+  "\u041C\u0430\u0441\u0442\u0435\u0440 \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430": "\u0645\u062D\u062A\u0631\u0641\u0629 \u0645\u0627\u0646\u064A\u0643\u064A\u0631",
+  "\u041F\u043E\u043D\u0438\u043C\u0430\u0435\u043C \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438": "\u0646\u0641\u0647\u0645 \u0627\u0644\u0645\u0647\u0646\u0629 \u0645\u0646 \u0627\u0644\u062F\u0627\u062E\u0644",
+  "\u041E\u043F\u044B\u0442 \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u044B \u0441\u0442\u0430\u043B \u043E\u0441\u043D\u043E\u0432\u043E\u0439 \u0431\u0440\u0435\u043D\u0434\u0430. SARKISIAN \u0432\u044B\u043F\u0443\u0441\u043A\u0430\u0435\u0442 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0434\u043B\u044F \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430 \u043F\u043E\u0434 \u043B\u0438\u0447\u043D\u044B\u043C \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C \u0421\u0432\u0435\u0442\u043B\u0430\u043D\u044B \u2014 \u0441 \u0432\u043D\u0438\u043C\u0430\u043D\u0438\u0435\u043C \u043A \u0442\u043E\u043C\u0443, \u043A\u0430\u043A \u043F\u0440\u043E\u0434\u0443\u043A\u0442 \u0432\u0435\u0434\u0451\u0442 \u0441\u0435\u0431\u044F \u0432 \u0440\u0443\u043A\u0430\u0445 \u043C\u0430\u0441\u0442\u0435\u0440\u0430.": "\u0648\u0644\u062F\u062A \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0645\u0646 \u0627\u0644\u062E\u0628\u0631\u0629 \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u062A\u0634\u0631\u0641 \u0633\u0641\u064A\u062A\u0644\u0627\u0646\u0627 \u0634\u062E\u0635\u064A\u0627\u064B \u0639\u0644\u0649 \u0645\u0648\u0627\u062F SARKISIAN \u0648\u062A\u0648\u0644\u064A \u0627\u0647\u062A\u0645\u0627\u0645\u0627\u064B \u062E\u0627\u0635\u0627\u064B \u0644\u0623\u062F\u0627\u0626\u0647\u0627 \u0641\u064A \u064A\u062F \u0627\u0644\u0645\u062D\u062A\u0631\u0641.",
+  "\u041E\u043F\u044B\u0442 \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u044B \u0441\u0442\u0430\u043B \u043E\u0441\u043D\u043E\u0432\u043E\u0439 \u0431\u0440\u0435\u043D\u0434\u0430.\nSARKISIAN \u0432\u044B\u043F\u0443\u0441\u043A\u0430\u0435\u0442 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0434\u043B\u044F \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430 \u043F\u043E\u0434\n\u043B\u0438\u0447\u043D\u044B\u043C \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C \u0421\u0432\u0435\u0442\u043B\u0430\u043D\u044B \u2014 \u0441 \u0432\u043D\u0438\u043C\u0430\u043D\u0438\u0435\u043C \u043A \u0442\u043E\u043C\u0443,\n\u043A\u0430\u043A \u043F\u0440\u043E\u0434\u0443\u043A\u0442 \u0432\u0435\u0434\u0451\u0442 \u0441\u0435\u0431\u044F \u0432 \u0440\u0443\u043A\u0430\u0445 \u043C\u0430\u0441\u0442\u0435\u0440\u0430.": "\u0648\u0644\u062F\u062A \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0645\u0646 \u0627\u0644\u062E\u0628\u0631\u0629 \u0627\u0644\u064A\u0648\u0645\u064A\u0629.\n\u062A\u0634\u0631\u0641 \u0633\u0641\u064A\u062A\u0644\u0627\u0646\u0627 \u0634\u062E\u0635\u064A\u0627\u064B \u0639\u0644\u0649 \u0645\u0648\u0627\u062F SARKISIAN\n\u0648\u062A\u0648\u0644\u064A \u0627\u0647\u062A\u0645\u0627\u0645\u0627\u064B \u062E\u0627\u0635\u0627\u064B \u0644\u0623\u062F\u0627\u0626\u0647\u0627 \u0641\u064A \u064A\u062F \u0627\u0644\u0645\u062D\u062A\u0631\u0641.",
+  "\u0411\u0440\u0435\u043D\u0434 \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u0435\u0442 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u0446\u0435\u043D\u044F\u0442 \u043F\u043E\u043D\u044F\u0442\u043D\u044B\u0439 \u0432\u044B\u0431\u043E\u0440 \u0438 \u0432\u043D\u0438\u043C\u0430\u0442\u0435\u043B\u044C\u043D\u043E\u0435 \u043E\u0442\u043D\u043E\u0448\u0435\u043D\u0438\u0435 \u043A \u0441\u0432\u043E\u0435\u0439 \u0440\u0430\u0431\u043E\u0442\u0435.": "\u062A\u062C\u0645\u0639 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0645\u0648\u0627\u062F \u0648\u0623\u062F\u0648\u0627\u062A \u0644\u0644\u0645\u062D\u062A\u0631\u0641\u064A\u0646 \u0627\u0644\u0630\u064A\u0646 \u064A\u0642\u062F\u0651\u0631\u0648\u0646 \u0648\u0636\u0648\u062D \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631 \u0648\u0627\u0644\u0627\u0647\u062A\u0645\u0627\u0645 \u0628\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0639\u0645\u0644.",
+  "\u0411\u0440\u0435\u043D\u0434 \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u0435\u0442 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B\n\u0438 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432, \u043A\u043E\u0442\u043E\u0440\u044B\u0435\n\u0446\u0435\u043D\u044F\u0442 \u043F\u043E\u043D\u044F\u0442\u043D\u044B\u0439 \u0432\u044B\u0431\u043E\u0440 \u0438 \u0432\u043D\u0438\u043C\u0430\u0442\u0435\u043B\u044C\u043D\u043E\u0435\n\u043E\u0442\u043D\u043E\u0448\u0435\u043D\u0438\u0435 \u043A \u0441\u0432\u043E\u0435\u0439 \u0440\u0430\u0431\u043E\u0442\u0435.": "\u062A\u062C\u0645\u0639 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0645\u0648\u0627\u062F \u0648\u0623\u062F\u0648\u0627\u062A \u0644\u0644\u0645\u062D\u062A\u0631\u0641\u064A\u0646\n\u0627\u0644\u0630\u064A\u0646 \u064A\u0642\u062F\u0651\u0631\u0648\u0646 \u0648\u0636\u0648\u062D \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631\n\u0648\u0627\u0644\u0627\u0647\u062A\u0645\u0627\u0645 \u0628\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0639\u0645\u0644.",
+  "\u041F\u0440\u043E\u0434\u0443\u043A\u0442\u044B": "\u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A",
+  "\u041F\u0440\u043E\u0434\u0443\u043A\u0442": "\u0627\u0644\u0645\u0646\u062A\u062C",
+  "\u0412\u0435\u0441\u044C \u043A\u0430\u0442\u0430\u043B\u043E\u0433": "\u0643\u0644 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A",
+  "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0441\u0435": "\u0639\u0631\u0636 \u0627\u0644\u0643\u0644",
+  "\u0417\u0430\u043A\u0430\u0437\u0430\u0442\u044C": "\u0627\u0637\u0644\u0628 \u0627\u0644\u0622\u0646",
+  "\u0412 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0435 \u043F\u0440\u0435\u0434\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u044B \u0433\u0435\u043B\u0438, \u0433\u0435\u043B\u044C-\u043B\u0430\u043A\u0438, \u0431\u0430\u0437\u044B, \u0442\u043E\u043F\u044B, \u0444\u0440\u0435\u0437\u044B \u0438 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B.\n\u0412 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0445 \u0442\u043E\u0432\u0430\u0440\u043E\u0432 \u043C\u043E\u0436\u043D\u043E \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u0438, \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435, \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C \u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0435 \u0432\u0430\u0440\u0438\u0430\u043D\u0442\u044B.": "\u064A\u0636\u0645 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0645\u0648\u0627\u062F \u0627\u0644\u062C\u0644 \u0648\u0627\u0644\u062C\u0644 \u0644\u0627\u0643 \u0648\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0648\u0627\u0644\u062A\u0648\u0628 \u0648\u0627\u0644\u0645\u062B\u0627\u0642\u0628 \u0648\u0627\u0644\u0623\u062F\u0648\u0627\u062A.\n\u0641\u064A \u0635\u0641\u062D\u0629 \u0643\u0644 \u0645\u0646\u062A\u062C \u0633\u062A\u062C\u062F \u0627\u0644\u0635\u0648\u0631 \u0648\u0627\u0644\u0648\u0635\u0641 \u0648\u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062E\u064A\u0627\u0631\u0627\u062A \u0627\u0644\u0645\u062A\u0627\u062D\u0629.",
+  "\u0412\u044B\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u044B \u043F\u043E\u0434 \u043F\u0440\u0438\u0432\u044B\u0447\u043D\u0443\u044E \u0442\u0435\u0445\u043D\u0438\u043A\u0443 \u0438 \u0437\u0430\u0434\u0430\u0447\u0438.\n\u0415\u0441\u043B\u0438 \u0441\u043E\u043C\u043D\u0435\u0432\u0430\u0435\u0442\u0435\u0441\u044C, \u043D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043D\u0430\u043C: \u043F\u043E\u043C\u043E\u0436\u0435\u043C \u0440\u0430\u0437\u043E\u0431\u0440\u0430\u0442\u044C\u0441\u044F\n\u0432 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0435, \u043D\u0435 \u043E\u0431\u0435\u0449\u0430\u044F \u0443\u043D\u0438\u0432\u0435\u0440\u0441\u0430\u043B\u044C\u043D\u043E\u0433\u043E \u0440\u0435\u0448\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0432\u0441\u0435\u0445.": "\u0627\u062E\u062A\u0631 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u062A\u0642\u0646\u064A\u062A\u0643 \u0648\u0645\u0647\u0627\u0645\u0643.\n\u0625\u0630\u0627 \u0627\u062D\u062A\u0631\u062A\u060C \u0631\u0627\u0633\u0644\u0646\u0627 \u0648\u0633\u0646\u0633\u0627\u0639\u062F\u0643 \u0641\u064A \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0623\u0646\u0633\u0628 \u0644\u0639\u0645\u0644\u0643.",
+  "\u041F\u043E\u0447\u0435\u043C\u0443": "\u0644\u0645\u0627\u0630\u0627",
+  "\u043D\u0430\u0441? \u0432\u044B\u0431\u0438\u0440\u0430\u044E\u0442": "\u064A\u062E\u062A\u0627\u0631\u0648\u0646\u0646\u0627\u061F",
+  "\u0411\u044B\u0441\u0442\u0440\u0430\u044F \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0430": "\u062A\u0648\u0635\u064A\u0644 \u0633\u0631\u064A\u0639",
+  "\u041A\u0430\u0447\u0435\u0441\u0442\u0432\u043E": "\u0627\u0644\u062C\u0648\u062F\u0629",
+  "\u042D\u043A\u0441\u043F\u0435\u0440\u0442\u0438\u0437\u0430": "\u0627\u0644\u062E\u0628\u0631\u0629",
+  "\u041F\u0435\u0440\u0435\u0434\u0430\u0451\u043C \u0437\u0430\u043A\u0430\u0437 \u0432 \u0441\u0431\u043E\u0440\u043A\u0443 \u0441\u0440\u0430\u0437\u0443 \u043F\u043E\u0441\u043B\u0435\n\u043E\u043F\u043B\u0430\u0442\u044B \u0438 \u0441\u043E\u043E\u0431\u0449\u0430\u0435\u043C \u043E \u043A\u0430\u0436\u0434\u043E\u043C \u044D\u0442\u0430\u043F\u0435": "\u0646\u0628\u062F\u0623 \u062A\u062C\u0647\u064A\u0632 \u0637\u0644\u0628\u0643 \u0641\u0648\u0631 \u0627\u0644\u062F\u0641\u0639\n\u0648\u0646\u0628\u0642\u064A\u0643 \u0639\u0644\u0649 \u0627\u0637\u0644\u0627\u0639 \u0628\u0643\u0644 \u0645\u0631\u062D\u0644\u0629",
+  "\u041E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u0440\u043E\u0434\u0443\u043A\u0446\u0438\u044F \u043D\u0430\u043F\u0440\u044F\u043C\u0443\u044E \u043E\u0442\nSARKISIAN BRAND \u2014 \u0441 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C \u043A\u0430\u0436\u0434\u043E\u0439 \u043F\u0430\u0440\u0442\u0438\u0438": "\u0645\u0646\u062A\u062C\u0627\u062A \u0623\u0635\u0644\u064A\u0629 \u0645\u0628\u0627\u0634\u0631\u0629 \u0645\u0646 SARKISIAN BRAND\n\u0645\u0639 \u0641\u062D\u0635 \u0643\u0644 \u062F\u0641\u0639\u0629 \u0625\u0646\u062A\u0627\u062C",
+  "\u0411\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438. \u0412\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u043C \u0447\u0430\u0441\u0442\u044C\n\u0437\u0430\u043A\u0430\u0437\u0430 \u0431\u0430\u043B\u043B\u0430\u043C\u0438 \u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u043F\u043E\u043A\u0443\u043F\u043E\u043A": "\u0645\u0643\u0627\u0641\u0622\u062A \u0639\u0644\u0649 \u0645\u0634\u062A\u0631\u064A\u0627\u062A\u0643.\n\u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0646\u0642\u0627\u0637 \u0641\u064A \u0637\u0644\u0628\u0627\u062A\u0643 \u0627\u0644\u0642\u0627\u062F\u0645\u0629",
+  "\u041F\u0440\u043E\u0434\u0443\u043A\u0442\u044B \u043F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u044B \u0421\u0432\u0435\u0442\u043B\u0430\u043D\u043E\u0439 \u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D \u0432 \u0440\u0435\u0430\u043B\u044C\u043D\u043E\u0439\n\u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u0435 \u0438 \u0441\u043E\u0437\u0434\u0430\u043D\u044B \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432": "\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u062E\u062A\u0628\u0631\u062A\u0647\u0627 \u0633\u0641\u064A\u062A\u0644\u0627\u0646\u0627 \u0633\u0627\u0631\u0643\u064A\u0633\u064A\u0627\u0646\n\u0641\u064A \u0627\u0644\u0639\u0645\u0644 \u0627\u0644\u064A\u0648\u0645\u064A \u0648\u0635\u064F\u0645\u0645\u062A \u0644\u0644\u0645\u062D\u062A\u0631\u0641\u064A\u0646",
+  "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442": "\u0627\u062E\u062A\u0631 \u0627\u0644\u0623\u062F\u0627\u0629",
+  "\u041F\u043E\u0439\u043C\u0430\u0439\n\u043F\u0440\u043E\u043C\u043E\u043A\u043E\u0434": "\u0627\u062D\u0635\u0644 \u0639\u0644\u0649\n\u0631\u0645\u0632 \u0627\u0644\u062E\u0635\u0645",
+  "\u0418\u0433\u0440\u0430\u0442\u044C": "\u0627\u0644\u0639\u0628",
+  "\u0414\u043B\u044F": "\u0644\u0640",
+  "\u0431\u0438\u0437\u043D\u0435\u0441\u0430": "\u0627\u0644\u0623\u0639\u0645\u0627\u0644",
+  "\u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432": "\u0635\u0646\u0627\u0639 \u0627\u0644\u0645\u062D\u062A\u0648\u0649",
+  "\u0414\u043B\u044F\n\u0431\u0438\u0437\u043D\u0435\u0441\u0430": "\u0644\u0640\n\u0627\u0644\u0623\u0639\u0645\u0627\u0644",
+  "\u0414\u043B\u044F\n\u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432": "\u0644\u0640\n\u0635\u0646\u0627\u0639 \u0627\u0644\u0645\u062D\u062A\u0648\u0649",
+  "\u0421\u0438\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B.": "\u0645\u0648\u0627\u062F \u0642\u0648\u064A\u0629.",
+  "\u0423\u0434\u043E\u0431\u043D\u044B\u0439 \u0431\u0438\u0437\u043D\u0435\u0441.": "\u0623\u0639\u0645\u0627\u0644 \u0623\u0633\u0647\u0644.",
+  "\u0421\u0438\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B. \u0423\u0434\u043E\u0431\u043D\u044B\u0439\n\u0431\u0438\u0437\u043D\u0435\u0441.": "\u0645\u0648\u0627\u062F \u0642\u0648\u064A\u0629.\n\u0623\u0639\u0645\u0627\u0644 \u0623\u0633\u0647\u0644.",
+  "\u0421\u0438\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B.\n\u0423\u0434\u043E\u0431\u043D\u044B\u0439 \u0431\u0438\u0437\u043D\u0435\u0441.": "\u0645\u0648\u0627\u062F \u0642\u0648\u064A\u0629.\n\u0623\u0639\u0645\u0627\u0644 \u0623\u0633\u0647\u0644.",
+  "\u0417\u0430\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435\n\u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0437\u0430\u043F\u0438\u0441\u044C\u044E\n\u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u0432 \u043E\u0434\u043D\u043E\u043C \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435": "\u0627\u0634\u062A\u0631\u0650 \u0645\u0648\u0627\u062F \u0627\u062D\u062A\u0631\u0627\u0641\u064A\u0629\n\u0648\u0623\u062F\u0631 \u062D\u062C\u0648\u0632\u0627\u062A \u0627\u0644\u0639\u0645\u0644\u0627\u0621\n\u0645\u0646 \u062D\u0633\u0627\u0628 \u0648\u0627\u062D\u062F",
+  "\u041C\u043E\u0439": "\u0635\u0627\u0644\u0648\u0646\u064A",
+  "\u0441\u0430\u043B\u043E\u043D": "",
+  "\u041C\u043E\u0439\n\u0441\u0430\u043B\u043E\u043D": "\u0635\u0627\u0644\u0648\u0646\u064A",
+  "\u0417\u0430\u043A\u0443\u043F\u043A\u0438": "\u0645\u0634\u062A\u0631\u064A\u0627\u062A",
+  "\u0417\u0430\u043A\u0443\u043F\u043A\u0438\nSARKISIAN": "\u0645\u0634\u062A\u0631\u064A\u0627\u062A\nSARKISIAN",
+  "\u041E\u0442\u043A\u0440\u044B\u0442\u044C": "\u0627\u0633\u062A\u0643\u0634\u0641",
+  "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043A\u0430\u0431\u0438\u043D\u0435\u0442": "\u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u062D\u0633\u0627\u0628",
+  "\u0423\u0436\u0435 \u0441 \u043D\u0430\u043C\u0438? \u0412\u043E\u0439\u0442\u0438": "\u0644\u062F\u064A\u0643 \u062D\u0633\u0627\u0628\u061F \u0633\u062C\u0651\u0644 \u0627\u0644\u062F\u062E\u0648\u0644",
+  "\u041C\u0435\u043D\u044C\u0448\u0435 \u0440\u0443\u0442\u0438\u043D\u044B.\n\u0411\u043E\u043B\u044C\u0448\u0435 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432.": "\u0631\u0648\u062A\u064A\u0646 \u0623\u0642\u0644.\n\u0639\u0645\u0644\u0627\u0621 \u0623\u0643\u062B\u0631.",
+  "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u0437\u0430\u043A\u0443\u043F\u043A\u0438 \u0438 \u0437\u0430\u043F\u0438\u0441\u044C \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u0441\u043E\u0431\u0440\u0430\u043D\u044B \u0432 \u043E\u0434\u043D\u043E\u043C \u0440\u0430\u0431\u043E\u0447\u0435\u043C \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0435.": "\u0627\u0644\u0645\u0648\u0627\u062F \u0648\u0627\u0644\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0648\u062D\u062C\u0648\u0632\u0627\u062A \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0641\u064A \u0645\u0633\u0627\u062D\u0629 \u0639\u0645\u0644 \u0648\u0627\u062D\u062F\u0629.",
+  "\u0417\u0430\u043A\u0443\u043F\u043A\u0438 \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u043C \u0446\u0435\u043D\u0430\u043C": "\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0628\u0623\u0633\u0639\u0627\u0631 \u062E\u0627\u0635\u0629",
+  "\u041F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u0434\u043B\u044F \u0432\u0430\u0448\u0435\u0439 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438.": "\u0645\u0648\u0627\u062F \u0627\u062D\u062A\u0631\u0627\u0641\u064A\u0629 \u0648\u0634\u0631\u0648\u0637 \u062E\u0627\u0635\u0629 \u0644\u0634\u0631\u0643\u062A\u0643.",
+  "\u041A\u0430\u0431\u0438\u043D\u0435\u0442 \xAB\u041C\u043E\u0439 \u0441\u0430\u043B\u043E\u043D\xBB": "\u062D\u0633\u0627\u0628 \xAB\u0635\u0627\u0644\u0648\u0646\u064A\xBB",
+  "\u0420\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u0435, \u043A\u043B\u0438\u0435\u043D\u0442\u044B, \u0443\u0441\u043B\u0443\u0433\u0438 \u0438 \u043A\u043E\u043C\u0430\u043D\u0434\u0430 \u0432 \u043E\u0434\u043D\u043E\u043C \u043C\u0435\u0441\u0442\u0435.": "\u0627\u0644\u062C\u062F\u0648\u0644 \u0648\u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u062E\u062F\u0645\u0627\u062A \u0648\u0627\u0644\u0641\u0631\u064A\u0642 \u0641\u064A \u0645\u0643\u0627\u0646 \u0648\u0627\u062D\u062F.",
+  "\u041E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C": "\u0627\u0644\u062D\u062C\u0632 \u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A",
+  "\u041A\u043B\u0438\u0435\u043D\u0442\u044B \u0432\u044B\u0431\u0438\u0440\u0430\u044E\u0442 \u0443\u0434\u043E\u0431\u043D\u043E\u0435 \u0432\u0440\u0435\u043C\u044F \u043D\u0430 \u0432\u0430\u0448\u0435\u0439 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435 \u0438\u043B\u0438 \u0432 \u0432\u0438\u0434\u0436\u0435\u0442\u0435.": "\u064A\u062E\u062A\u0627\u0631 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0645\u0646\u0627\u0633\u0628 \u0645\u0646 \u0635\u0641\u062D\u062A\u0643 \u0623\u0648 \u0623\u062F\u0627\u0629 \u0627\u0644\u062D\u062C\u0632.",
+  "\u0414\u0432\u0430 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430.\n\u041E\u0434\u0438\u043D \u0430\u043A\u043A\u0430\u0443\u043D\u0442.": "\u0645\u0633\u0627\u062D\u062A\u0627\u0646 \u0644\u0644\u0639\u0645\u0644.\n\u062D\u0633\u0627\u0628 \u0648\u0627\u062D\u062F.",
+  "\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0439\u0442\u0435\u0441\u044C \u043C\u0435\u0436\u0434\u0443 \u0437\u0430\u043A\u0443\u043F\u043A\u0430\u043C\u0438 SARKISIAN \u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435\u043C \u0441\u0432\u043E\u0438\u043C \u0441\u0430\u043B\u043E\u043D\u043E\u043C \u0431\u0435\u0437 \u0432\u0442\u043E\u0440\u043E\u0433\u043E \u0432\u0445\u043E\u0434\u0430.": "\u0627\u0646\u062A\u0642\u0644 \u0628\u064A\u0646 \u0645\u0634\u062A\u0631\u064A\u0627\u062A SARKISIAN \u0648\u0625\u062F\u0627\u0631\u0629 \u0635\u0627\u0644\u0648\u0646\u0643 \u0645\u0646 \u062F\u0648\u0646 \u062A\u0633\u062C\u064A\u0644 \u062F\u062E\u0648\u0644 \u0622\u062E\u0631.",
+  "\u0412\u0435\u0434\u0438\u0442\u0435 \u0441\u0430\u043B\u043E\u043D \u0432 \u043E\u0434\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435": "\u0623\u062F\u0631 \u0635\u0627\u0644\u0648\u0646\u0643 \u0645\u0646 \u062D\u0633\u0627\u0628 \u0648\u0627\u062D\u062F",
+  "\u0423\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u0435\u043C, \u043A\u043B\u0438\u0435\u043D\u0442\u0430\u043C\u0438, \u0443\u0441\u043B\u0443\u0433\u0430\u043C\u0438 \u0438 \u043A\u043E\u043C\u0430\u043D\u0434\u043E\u0439. \u041F\u0443\u0431\u043B\u0438\u043A\u0443\u0439\u0442\u0435 \u0441\u0432\u043E\u044E \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0437\u0430\u043F\u0438\u0441\u0438 \u0438\u043B\u0438 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u0432\u0438\u0434\u0436\u0435\u0442 \u043D\u0430 \u0441\u0430\u0439\u0442.": "\u0623\u062F\u0631 \u0627\u0644\u062C\u062F\u0648\u0644 \u0648\u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0627\u0644\u062E\u062F\u0645\u0627\u062A \u0648\u0627\u0644\u0641\u0631\u064A\u0642. \u0627\u0646\u0634\u0631 \u0635\u0641\u062D\u0629 \u0627\u0644\u062D\u062C\u0632 \u0627\u0644\u062E\u0627\u0635\u0629 \u0628\u0643 \u0623\u0648 \u0623\u0636\u0641 \u0623\u062F\u0627\u0629 \u0627\u0644\u062D\u062C\u0632 \u0625\u0644\u0649 \u0645\u0648\u0642\u0639\u0643.",
+  "\u041C\u043E\u0439 \u0441\u0430\u043B\u043E\u043D": "\u0635\u0627\u0644\u0648\u0646\u064A",
+  "\u0417\u0430\u043A\u0443\u043F\u043A\u0438 SARKISIAN": "\u0645\u0634\u062A\u0631\u064A\u0627\u062A SARKISIAN",
+  "\u0417\u0430\u043A\u0430\u0437\u044B\u0432\u0430\u0439\u0442\u0435 \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0439 \u0446\u0435\u043D\u0435": "\u0627\u0637\u0644\u0628 \u0628\u0623\u0633\u0639\u0627\u0631 \u062E\u0627\u0635\u0629",
+  "\u0423\u0441\u043B\u043E\u0432\u0438\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430, \u0430\u043A\u0442\u0443\u0430\u043B\u044C\u043D\u044B\u0435 \u043E\u0441\u0442\u0430\u0442\u043A\u0438 \u0438 \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u0437\u0430\u043A\u0430\u0437\u043E\u0432 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435.": "\u0634\u0631\u0648\u0637 \u0627\u0644\u0639\u0645\u0644 \u0648\u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u0627\u0644\u0645\u062D\u062F\u062B \u0648\u0633\u062C\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0645\u062A\u0627\u062D\u0629 \u0641\u064A \u062D\u0633\u0627\u0628\u0643.",
+  "\u0412\u0430\u0448\u0430 \u0437\u0430\u043F\u0438\u0441\u044C.\n\u0412\u0430\u0448 \u0431\u0440\u0435\u043D\u0434.": "\u062D\u062C\u0632\u0643.\n\u0639\u0644\u0627\u0645\u062A\u0643.",
+  "\u041F\u0443\u0431\u043B\u0438\u043A\u0443\u0439\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0437\u0430\u043F\u0438\u0441\u0438 \u0441 \u0432\u0430\u0448\u0438\u043C\u0438 \u0443\u0441\u043B\u0443\u0433\u0430\u043C\u0438, \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u0435\u043C \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u0430\u043C\u0438 \u0438\u043B\u0438 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u0432\u0438\u0434\u0436\u0435\u0442 \u043D\u0430 \u0441\u0430\u0439\u0442.": "\u0627\u0646\u0634\u0631 \u0635\u0641\u062D\u0629 \u062D\u062C\u0632 \u0628\u062E\u062F\u0645\u0627\u062A\u0643 \u0648\u062C\u062F\u0648\u0644\u0643 \u0648\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u0648\u0627\u0635\u0644 \u0623\u0648 \u0623\u0636\u0641 \u0623\u062F\u0627\u0629 \u0627\u0644\u062D\u062C\u0632 \u0625\u0644\u0649 \u0645\u0648\u0642\u0639\u0643.",
+  "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C": "\u0625\u0639\u062F\u0627\u062F \u0627\u0644\u062D\u062C\u0632 \u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A",
+  "\u041F\u043E\u0441\u0442\u0430\u0432\u043A\u0438 \u043D\u0430 \u0441\u043E\u0433\u043B\u0430\u0441\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u0443\u0441\u043B\u043E\u0432\u0438\u044F\u0445": "\u062A\u0648\u0631\u064A\u062F \u0628\u0634\u0631\u0648\u0637 \u0645\u062A\u0641\u0642 \u0639\u0644\u064A\u0647\u0627",
+  "\u0417\u0430\u043A\u0430\u0437\u044B\u0432\u0430\u0439\u0442\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u043C \u0446\u0435\u043D\u0430\u043C, \u043E\u0442\u0441\u043B\u0435\u0436\u0438\u0432\u0430\u0439\u0442\u0435 \u0441\u0442\u0430\u0442\u0443\u0441 \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u044F\u0439\u0442\u0435 \u0437\u0430\u043A\u0430\u0437\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435.": "\u0627\u0637\u0644\u0628 \u0627\u0644\u0645\u0648\u0627\u062F \u0628\u0623\u0633\u0639\u0627\u0631 \u062E\u0627\u0635\u0629 \u0648\u062A\u062A\u0628\u0639 \u0627\u0644\u062D\u0627\u0644\u0629 \u0648\u0643\u0631\u0631 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0645\u0646 \u062D\u0633\u0627\u0628\u0643.",
+  "\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043A \u0437\u0430\u043A\u0443\u043F\u043A\u0430\u043C": "\u0627\u0644\u0627\u0646\u062A\u0642\u0627\u0644 \u0625\u0644\u0649 \u0627\u0644\u0645\u0634\u062A\u0631\u064A\u0627\u062A",
+  "\u041D\u0430\u0447\u0430\u0442\u044C \u043F\u0440\u043E\u0441\u0442\u043E": "\u0627\u0628\u062F\u0623 \u0628\u0633\u0647\u0648\u0644\u0629",
+  "\u0422\u0440\u0438 \u0448\u0430\u0433\u0430 \u0434\u043E \u0440\u0430\u0431\u043E\u0447\u0435\u0433\u043E \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0430 \u0432\u0430\u0448\u0435\u0439 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438.": "\u062B\u0644\u0627\u062B \u062E\u0637\u0648\u0627\u062A \u0644\u0625\u0646\u0634\u0627\u0621 \u062D\u0633\u0627\u0628 \u0627\u0644\u0639\u0645\u0644 \u0644\u0634\u0631\u0643\u062A\u0643.",
+  "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u0443\u0439\u0442\u0435 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u044E \u0438 \u0440\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u043E \u0441\u0432\u043E\u0435\u0439 \u0440\u0430\u0431\u043E\u0442\u0435.": "\u0633\u062C\u0651\u0644 \u0634\u0631\u0643\u062A\u0643 \u0648\u0623\u062E\u0628\u0631\u0646\u0627 \u0639\u0646 \u0637\u0628\u064A\u0639\u0629 \u0639\u0645\u0644\u0643.",
+  "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u0442\u0435 \u0443\u0441\u043B\u0443\u0433\u0438, \u043A\u043E\u043C\u0430\u043D\u0434\u0443 \u0438 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u0437\u0430\u043A\u0443\u043F\u043E\u043A.": "\u0623\u0639\u062F\u062F \u0627\u0644\u062E\u062F\u0645\u0627\u062A \u0648\u0627\u0644\u0641\u0631\u064A\u0642 \u0648\u0645\u0644\u0641 \u0627\u0644\u0645\u0634\u062A\u0631\u064A\u0627\u062A.",
+  "\u041F\u0440\u0438\u043D\u0438\u043C\u0430\u0439\u0442\u0435 \u0437\u0430\u043A\u0430\u0437\u044B \u0438 \u0437\u0430\u043F\u0438\u0441\u044B\u0432\u0430\u0439\u0442\u0435 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u043E\u043D\u043B\u0430\u0439\u043D.": "\u0627\u0633\u062A\u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0648\u062D\u062C\u0648\u0632\u0627\u062A \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A.",
+  "\u041E\u0441\u0442\u0430\u043B\u0438\u0441\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u044B?": "\u0644\u062F\u064A\u0643 \u0623\u0633\u0626\u0644\u0629\u061F",
+  "\u041D\u0443\u0436\u043D\u0430 \u043B\u0438 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u0443\u0447\u0451\u0442\u043D\u0430\u044F \u0437\u0430\u043F\u0438\u0441\u044C \u0434\u043B\u044F \u0437\u0430\u043A\u0443\u043F\u043E\u043A?": "\u0647\u0644 \u0623\u062D\u062A\u0627\u062C \u0625\u0644\u0649 \u062D\u0633\u0627\u0628 \u0645\u0646\u0641\u0635\u0644 \u0644\u0644\u0645\u0634\u062A\u0631\u064A\u0627\u062A\u061F",
+  "\u041D\u0435\u0442. \u0417\u0430\u043A\u0443\u043F\u043A\u0438 \u0438 \u043A\u0430\u0431\u0438\u043D\u0435\u0442 \u0441\u0430\u043B\u043E\u043D\u0430 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0432 \u043E\u0434\u043D\u043E\u043C \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438.": "\u0644\u0627. \u0627\u0644\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0648\u062D\u0633\u0627\u0628 \u0627\u0644\u0635\u0627\u0644\u0648\u0646 \u0645\u062A\u0627\u062D\u0627\u0646 \u0641\u064A \u062D\u0633\u0627\u0628 \u0648\u0627\u062D\u062F \u0644\u0644\u0645\u0646\u0634\u0623\u0629.",
+  "\u041C\u043E\u0436\u043D\u043E \u043B\u0438 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C \u043D\u0430 \u0441\u0432\u043E\u0451\u043C \u0441\u0430\u0439\u0442\u0435?": "\u0647\u0644 \u064A\u0645\u0643\u0646 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u062D\u062C\u0632 \u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0625\u0644\u0649 \u0645\u0648\u0642\u0639\u064A\u061F",
+  "\u0414\u0430. \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0443\u044E \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0437\u0430\u043F\u0438\u0441\u0438 \u0438\u043B\u0438 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u0432\u0438\u0434\u0436\u0435\u0442.": "\u0646\u0639\u0645. \u0627\u0633\u062A\u062E\u062F\u0645 \u0635\u0641\u062D\u0629 \u062D\u062C\u0632 \u0645\u0633\u062A\u0642\u0644\u0629 \u0623\u0648 \u0623\u0636\u0641 \u0623\u062F\u0627\u0629 \u0627\u0644\u062D\u062C\u0632.",
+  "\u041C\u043E\u0436\u043D\u043E \u043B\u0438 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u0432?": "\u0647\u0644 \u064A\u0645\u0643\u0646 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0645\u0648\u0638\u0641\u064A\u0646\u061F",
+  "\u0414\u0430. \u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u0435\u0442 \u043A\u043E\u043C\u0430\u043D\u0434\u0443 \u0438 \u043D\u0430\u0441\u0442\u0440\u0430\u0438\u0432\u0430\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435.": "\u0646\u0639\u0645. \u064A\u062F\u0639\u0648 \u0627\u0644\u0645\u0627\u0644\u0643 \u0641\u0631\u064A\u0642\u0647 \u0648\u064A\u062D\u062F\u062F \u0627\u0644\u0635\u0644\u0627\u062D\u064A\u0627\u062A \u0645\u0646 \u0627\u0644\u062D\u0633\u0627\u0628.",
+  "\u0414\u0430\u0432\u0430\u0439\u0442\u0435 \u043F\u043E\u0437\u043D\u0430\u043A\u043E\u043C\u0438\u043C\u0441\u044F": "\u0644\u0646\u062A\u0639\u0631\u0641 \u0639\u0644\u0649 \u0628\u0639\u0636\u0646\u0627",
+  "\u0420\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u043E \u0441\u0432\u043E\u0451\u043C \u0441\u0430\u043B\u043E\u043D\u0435 \u0438\u043B\u0438 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438 \u2014 \u043F\u043E\u043C\u043E\u0436\u0435\u043C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0430\u043A\u0443\u043F\u043A\u0438 \u0438 \u043E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C.": "\u0623\u062E\u0628\u0631\u0646\u0627 \u0639\u0646 \u0635\u0627\u0644\u0648\u0646\u0643 \u0623\u0648 \u0634\u0631\u0643\u062A\u0643 \u0648\u0633\u0646\u0633\u0627\u0639\u062F\u0643 \u0641\u064A \u0625\u0639\u062F\u0627\u062F \u0627\u0644\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u062D\u062C\u0632 \u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A.",
+  "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0431\u0438\u0437\u043D\u0435\u0441": "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u0646\u0634\u0627\u0637 \u0627\u0644\u062A\u062C\u0627\u0631\u064A",
+  "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C\u0441\u044F": "\u0625\u0646\u0634\u0627\u0621 \u062D\u0633\u0627\u0628",
+  "\u0421\u0442\u0430\u043D\u044C\u0442\u0435\n\u0447\u0430\u0441\u0442\u044C\u044E \u0431\u0440\u0435\u043D\u0434\u0430": "\u0643\u0646 \u062C\u0632\u0621\u0627\u064B\n\u0645\u0646 \u0627\u0644\u0639\u0644\u0627\u0645\u0629",
+  "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0444\u043E\u0440\u043C\u0430\u0442 \u0440\u0430\u0431\u043E\u0442\u044B \u0441 SARKISIAN.": "\u0627\u062E\u062A\u0631 \u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062A\u0639\u0627\u0648\u0646 \u0645\u0639 SARKISIAN.",
+  "\u0421\u043E\u0437\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u043A\u043E\u043D\u0442\u0435\u043D\u0442.\n\u0420\u0430\u0441\u0442\u0438\u0442\u0435 \u0441 \u0431\u0440\u0435\u043D\u0434\u043E\u043C.": "\u0623\u0646\u0634\u0626 \u0627\u0644\u0645\u062D\u062A\u0648\u0649.\n\u0648\u0627\u0646\u0645\u064F \u0645\u0639 \u0627\u0644\u0639\u0644\u0627\u0645\u0629.",
+  "\u0414\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u043E\u043F\u044B\u0442\u043E\u043C \u0441 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0435\u0439 \u0438 \u0440\u0430\u0437\u0432\u0438\u0432\u0430\u0439\u0442\u0435 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438 \u0432\u043C\u0435\u0441\u0442\u0435 \u0441 SARKISIAN.": "\u0634\u0627\u0631\u0643 \u062E\u0628\u0631\u062A\u0643 \u0645\u0639 \u062C\u0645\u0647\u0648\u0631\u0643 \u0648\u0637\u0648\u0651\u0631 \u062A\u0648\u0635\u064A\u0627\u062A\u0643 \u0628\u0627\u0644\u062A\u0639\u0627\u0648\u0646 \u0645\u0639 SARKISIAN.",
+  "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430": "\u0631\u0627\u0628\u0637 \u0634\u062E\u0635\u064A",
+  "\u0412\u0430\u0448\u0430 \u0441\u0441\u044B\u043B\u043A\u0430 \u0438 \u043F\u0440\u043E\u043C\u043E\u043A\u043E\u0434 \u0434\u043B\u044F \u043F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0439 \u0438 \u043B\u0438\u0447\u043D\u044B\u0445 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439.": "\u0631\u0627\u0628\u0637\u0643 \u0648\u0631\u0645\u0632 \u0627\u0644\u062E\u0635\u0645 \u0627\u0644\u062E\u0627\u0635 \u0628\u0643 \u0644\u0644\u0645\u0646\u0634\u0648\u0631\u0627\u062A \u0648\u0627\u0644\u062A\u0648\u0635\u064A\u0627\u062A \u0627\u0644\u0634\u062E\u0635\u064A\u0629.",
+  "\u0414\u0435\u043D\u0435\u0436\u043D\u043E\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435": "\u0645\u0643\u0627\u0641\u0623\u0629 \u0645\u0627\u0644\u064A\u0629",
+  "\u0412\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435 \u0437\u0430 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0435 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043F\u043E \u0432\u0430\u0448\u0438\u043C \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u044F\u043C.": "\u0645\u0643\u0627\u0641\u0623\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0627\u0644\u0645\u0624\u0647\u0644\u0629 \u0627\u0644\u062A\u064A \u062A\u062A\u0645 \u0645\u0646 \u062E\u0644\u0627\u0644 \u062A\u0648\u0635\u064A\u0627\u062A\u0643.",
+  "\u0410\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439": "\u062A\u062D\u0644\u064A\u0644\u0627\u062A \u0627\u0644\u062A\u0648\u0635\u064A\u0627\u062A",
+  "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438, \u0437\u0430\u043A\u0430\u0437\u044B \u0438 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u0432 \u043B\u0438\u0447\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435.": "\u0627\u0644\u062A\u0633\u062C\u064A\u0644\u0627\u062A \u0648\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0648\u0627\u0644\u0646\u062A\u0627\u0626\u062C \u0641\u064A \u062D\u0633\u0627\u0628\u0643.",
+  "\u0411\u043E\u043D\u0443\u0441 \u0437\u0430 \u043D\u043E\u0432\u044B\u0439 \u0431\u0438\u0437\u043D\u0435\u0441": "\u0645\u0643\u0627\u0641\u0623\u0629 \u0644\u0639\u0645\u064A\u0644 \u062A\u062C\u0627\u0631\u064A \u062C\u062F\u064A\u062F",
+  "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u0444\u0438\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430 \u0437\u0430 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435 \u043D\u043E\u0432\u043E\u0433\u043E \u0441\u0430\u043B\u043E\u043D\u0430 \u0438\u043B\u0438 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438.": "\u0645\u0643\u0627\u0641\u0623\u0629 \u062B\u0627\u0628\u062A\u0629 \u0645\u0646\u0641\u0635\u0644\u0629 \u0639\u0646\u062F \u062C\u0630\u0628 \u0635\u0627\u0644\u0648\u0646 \u0623\u0648 \u0634\u0631\u0643\u0629 \u062C\u062F\u064A\u062F\u0629.",
+  "\u0421\u0442\u0430\u0442\u044C \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u043E\u043C": "\u0643\u0646 \u0634\u0631\u064A\u0643\u0627\u064B",
+  "\u0414\u0432\u0430 \u0441\u043F\u043E\u0441\u043E\u0431\u0430 \u0437\u0430\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0442\u044C \u0432\u043C\u0435\u0441\u0442\u0435 \u0441 SARKISIAN": "\u0637\u0631\u064A\u0642\u062A\u0627\u0646 \u0644\u0644\u0631\u0628\u062D \u0628\u0627\u0644\u062A\u0639\u0627\u0648\u0646 \u0645\u0639 SARKISIAN",
+  "\u041F\u043E\u043A\u0443\u043F\u043A\u0438 \u043F\u043E \u0432\u0430\u0448\u0435\u0439 \u0441\u0441\u044B\u043B\u043A\u0435": "\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0639\u0628\u0631 \u0631\u0627\u0628\u0637\u0643",
+  "\u041F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435 \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u0435\u0440\u0435\u0448\u043B\u0438 \u043F\u043E \u0432\u0430\u0448\u0435\u0439 \u0441\u0441\u044B\u043B\u043A\u0435.": "\u0627\u062D\u0635\u0644 \u0639\u0644\u0649 \u0645\u0643\u0627\u0641\u0623\u0629 \u0645\u0642\u0627\u0628\u0644 \u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0630\u064A\u0646 \u064A\u0633\u062A\u062E\u062F\u0645\u0648\u0646 \u0631\u0627\u0628\u0637\u0643.",
+  "\u041D\u043E\u0432\u044B\u0439 \u0441\u0430\u043B\u043E\u043D \u0438\u043B\u0438 \u0431\u0438\u0437\u043D\u0435\u0441": "\u0635\u0627\u0644\u0648\u0646 \u0623\u0648 \u0634\u0631\u0643\u0629 \u062C\u062F\u064A\u062F\u0629",
+  "\u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0439\u0442\u0435 SARKISIAN \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u044F\u043C \u0438 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0443\u044E \u043D\u0430\u0433\u0440\u0430\u0434\u0443 \u0437\u0430 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435.": "\u0631\u0634\u0651\u062D SARKISIAN \u0644\u0644\u0634\u0631\u0643\u0627\u062A \u0648\u0627\u062D\u0635\u0644 \u0639\u0644\u0649 \u0645\u0643\u0627\u0641\u0623\u0629 \u0645\u0646\u0641\u0635\u0644\u0629 \u0639\u0646\u062F \u0627\u0646\u0636\u0645\u0627\u0645\u0647\u0627.",
+  "\u0411\u043B\u043E\u0433\u0435\u0440\u0430\u043C \u0438 \u0430\u0432\u0442\u043E\u0440\u0430\u043C": "\u0644\u0635\u0646\u0627\u0639 \u0627\u0644\u0645\u062D\u062A\u0648\u0649 \u0648\u0627\u0644\u0645\u062F\u0648\u0646\u064A\u0646",
+  "\u0421\u043E\u0437\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u043A\u043E\u043D\u0442\u0435\u043D\u0442 \u0438 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435 \u0437\u0430 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438.": "\u0623\u0646\u0634\u0626 \u0627\u0644\u0645\u062D\u062A\u0648\u0649 \u0648\u0627\u062D\u0635\u0644 \u0639\u0644\u0649 \u0645\u0643\u0627\u0641\u0622\u062A \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u062A\u0648\u0635\u064A\u0627\u062A.",
+  "\u041F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u044F\u043C": "\u0644\u0644\u0645\u0634\u062A\u0631\u064A\u0646",
+  "\u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0439\u0442\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u0434\u0440\u0443\u0437\u0435\u0439.": "\u0631\u0634\u0651\u062D \u0627\u0644\u0645\u0648\u0627\u062F \u0648\u0627\u062D\u0635\u0644 \u0639\u0644\u0649 \u0646\u0642\u0627\u0637 \u0645\u0642\u0627\u0628\u0644 \u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0623\u0635\u062F\u0642\u0627\u0626\u0643.",
+  "\u0421\u0430\u043B\u043E\u043D\u0430\u043C \u0438 \u0431\u0438\u0437\u043D\u0435\u0441\u0443": "\u0644\u0644\u0635\u0627\u0644\u0648\u0646\u0627\u062A \u0648\u0627\u0644\u0634\u0631\u0643\u0627\u062A",
+  "\u0417\u0430\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u043C \u0446\u0435\u043D\u0430\u043C \u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0441\u0430\u043B\u043E\u043D\u043E\u043C \u0432 \u043E\u0434\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435.": "\u0627\u0634\u062A\u0631\u0650 \u0627\u0644\u0645\u0648\u0627\u062F \u0628\u0623\u0633\u0639\u0627\u0631 \u062E\u0627\u0635\u0629 \u0648\u0623\u062F\u0631 \u0635\u0627\u0644\u0648\u0646\u0643 \u0645\u0646 \u062D\u0633\u0627\u0628 \u0648\u0627\u062D\u062F.",
+  "\u041C\u0430\u0440\u043A\u0435\u0442\u043F\u043B\u0435\u0439\u0441\u044B": "\u0645\u0646\u0635\u0627\u062A \u0627\u0644\u0628\u064A\u0639",
+  "\u0412\u044B\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u0443\u0434\u043E\u0431\u043D\u044B\u0439 \u0441\u043F\u043E\u0441\u043E\u0431 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432.": "\u0627\u062E\u062A\u0631 \u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0634\u0631\u0627\u0621 \u0627\u0644\u0645\u0648\u0627\u062F.",
+  "\u041F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435": "\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644",
+  "\u041E\u0442 \u0437\u043D\u0430\u043A\u043E\u043C\u0441\u0442\u0432\u0430 \u043A \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u0441\u0442\u0432\u0443": "\u0645\u0646 \u0627\u0644\u062A\u0639\u0627\u0631\u0641 \u0625\u0644\u0649 \u0627\u0644\u0634\u0631\u0627\u0643\u0629",
+  "\u041F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0435 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u0438 \u043F\u043E\u043D\u044F\u0442\u043D\u044B\u0439 \u0441\u0442\u0430\u0440\u0442 \u0434\u043B\u044F \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u0430\u0432\u0442\u043E\u0440\u0430.": "\u0634\u0631\u0648\u0637 \u0648\u0627\u0636\u062D\u0629 \u0648\u0628\u062F\u0627\u064A\u0629 \u0633\u0647\u0644\u0629 \u0644\u0643\u0644 \u0635\u0627\u0646\u0639 \u0645\u062D\u062A\u0648\u0649.",
+  "\u0420\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u043E \u0441\u0435\u0431\u0435 \u0438 \u0441\u0432\u043E\u0435\u0439 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0438.": "\u0623\u062E\u0628\u0631\u0646\u0627 \u0639\u0646 \u0646\u0641\u0633\u0643 \u0648\u062C\u0645\u0647\u0648\u0631\u0643.",
+  "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u0435 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0443\u044E \u0441\u0441\u044B\u043B\u043A\u0443 \u0438 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0431\u0440\u0435\u043D\u0434\u0430.": "\u0627\u062D\u0635\u0644 \u0639\u0644\u0649 \u0631\u0627\u0628\u0637\u0643 \u0627\u0644\u0634\u062E\u0635\u064A \u0648\u0645\u0648\u0627\u062F \u0627\u0644\u0639\u0644\u0627\u0645\u0629.",
+  "\u041F\u0443\u0431\u043B\u0438\u043A\u0443\u0439\u0442\u0435 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438 \u0438 \u043E\u0442\u0441\u043B\u0435\u0436\u0438\u0432\u0430\u0439\u0442\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435.": "\u0627\u0646\u0634\u0631 \u0627\u0644\u062A\u0648\u0635\u064A\u0627\u062A \u0648\u062A\u062A\u0628\u0639 \u0645\u0643\u0627\u0641\u0622\u062A\u0643.",
+  "\u0412\u043E\u043F\u0440\u043E\u0441\u044B \u0438 \u043E\u0442\u0432\u0435\u0442\u044B": "\u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0648\u0627\u0644\u0623\u062C\u0648\u0628\u0629",
+  "\u041A\u0442\u043E \u043C\u043E\u0436\u0435\u0442 \u0441\u0442\u0430\u0442\u044C \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u043E\u043C?": "\u0645\u0646 \u064A\u0645\u0643\u0646\u0647 \u0623\u0646 \u064A\u0635\u0628\u062D \u0634\u0631\u064A\u0643\u0627\u064B\u061F",
+  "\u041C\u0430\u0441\u0442\u0435\u0440\u0430, \u0430\u0432\u0442\u043E\u0440\u044B \u043A\u043E\u043D\u0442\u0435\u043D\u0442\u0430, \u0441\u0430\u043B\u043E\u043D\u044B \u0438 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438, \u043A\u043E\u0442\u043E\u0440\u044B\u043C \u0431\u043B\u0438\u0437\u043A\u0438 \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u044B SARKISIAN.": "\u0627\u0644\u0645\u062D\u062A\u0631\u0641\u0648\u0646 \u0648\u0635\u0646\u0627\u0639 \u0627\u0644\u0645\u062D\u062A\u0648\u0649 \u0648\u0627\u0644\u0635\u0627\u0644\u0648\u0646\u0627\u062A \u0648\u0627\u0644\u0634\u0631\u0643\u0627\u062A \u0627\u0644\u0645\u0647\u062A\u0645\u0648\u0646 \u0628\u0645\u0646\u062A\u062C\u0627\u062A SARKISIAN.",
+  "\u0413\u0434\u0435 \u0432\u0438\u0434\u043D\u044B \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439?": "\u0623\u064A\u0646 \u0623\u062C\u062F \u0646\u062A\u0627\u0626\u062C \u0627\u0644\u062A\u0648\u0635\u064A\u0627\u062A\u061F",
+  "\u0412 \u043B\u0438\u0447\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u0430: \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438, \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u0438 \u043D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u044F.": "\u0641\u064A \u062D\u0633\u0627\u0628 \u0627\u0644\u0634\u0631\u064A\u0643: \u0627\u0644\u062A\u0633\u062C\u064A\u0644\u0627\u062A \u0648\u0627\u0644\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u0645\u0643\u0627\u0641\u0622\u062A.",
+  "\u0415\u0441\u0442\u044C \u043B\u0438 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430 \u0437\u0430 \u0431\u0438\u0437\u043D\u0435\u0441?": "\u0647\u0644 \u062A\u0648\u062C\u062F \u0645\u0643\u0627\u0641\u0623\u0629 \u0645\u0646\u0641\u0635\u0644\u0629 \u0644\u062C\u0630\u0628 \u0634\u0631\u0643\u0629\u061F",
+  "\u0414\u0430. \u0417\u0430 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435 \u043D\u043E\u0432\u043E\u0433\u043E \u0441\u0430\u043B\u043E\u043D\u0430 \u0438\u043B\u0438 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438 \u043F\u0440\u0435\u0434\u0443\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u0430 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u0444\u0438\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430.": "\u0646\u0639\u0645. \u062A\u0648\u062C\u062F \u0645\u0643\u0627\u0641\u0623\u0629 \u062B\u0627\u0628\u062A\u0629 \u0645\u0646\u0641\u0635\u0644\u0629 \u0639\u0646\u062F \u062C\u0630\u0628 \u0635\u0627\u0644\u0648\u0646 \u0623\u0648 \u0634\u0631\u0643\u0629 \u062C\u062F\u064A\u062F\u0629.",
+  "\u0414\u0430\u0432\u0430\u0439\u0442\u0435 \u0441\u043E\u0437\u0434\u0430\u0432\u0430\u0442\u044C \u0432\u043C\u0435\u0441\u0442\u0435": "\u0644\u0646\u0628\u062F\u0639 \u0645\u0639\u0627\u064B",
+  "\u0420\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u043E \u0441\u0432\u043E\u0435\u0439 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0438 \u0438 \u043F\u0440\u0435\u0434\u043F\u043E\u0447\u0438\u0442\u0430\u0435\u043C\u043E\u043C \u0444\u043E\u0440\u043C\u0430\u0442\u0435 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0430.": "\u0623\u062E\u0628\u0631\u0646\u0627 \u0639\u0646 \u062C\u0645\u0647\u0648\u0631\u0643 \u0648\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062A\u0639\u0627\u0648\u0646 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0643.",
+  "\u041E\u0431\u0441\u0443\u0434\u0438\u0442\u044C \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E": "\u0645\u0646\u0627\u0642\u0634\u0629 \u0627\u0644\u0634\u0631\u0627\u0643\u0629",
+  "\u0421\u043A\u043E\u0440\u043E \u0438 \u0437\u0430 \u043F\u0440\u0435\u0434\u0435\u043B\u0430\u043C\u0438 \u0420\u043E\u0441\u0441\u0438\u0438": "\u0642\u0631\u064A\u0628\u0627\u064B \u062E\u0627\u0631\u062C \u0631\u0648\u0633\u064A\u0627",
+  "\u041F\u043E \u0432\u043E\u043F\u0440\u043E\u0441\u0430\u043C \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0430 \u043D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043A\u043E\u043C\u0430\u043D\u0434\u0435 SARKISIAN.": "\u0644\u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u062A\u0639\u0627\u0648\u0646\u060C \u0631\u0627\u0633\u0644 \u0641\u0631\u064A\u0642 SARKISIAN.",
+  "\u041F\u043E\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043B\u044E\u0431\u0438\u043C\u043E\u0435.": "\u0627\u0634\u062A\u0631\u0650 \u0645\u0627 \u062A\u062D\u0628.",
+  "\u041F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043B\u044C\u0448\u0435.": "\u0627\u062D\u0635\u0644 \u0639\u0644\u0649 \u0627\u0644\u0645\u0632\u064A\u062F.",
+  "\u041F\u043E\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043B\u044E\u0431\u0438\u043C\u043E\u0435": "\u0627\u0634\u062A\u0631\u0650 \u0645\u0627 \u062A\u062D\u0628",
+  "\u041F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043B\u044C\u0448\u0435": "\u0627\u062D\u0635\u0644 \u0639\u0644\u0649 \u0627\u0644\u0645\u0632\u064A\u062F",
+  "\u041E \u043A\u043B\u0443\u0431\u0435": "\u0639\u0646 \u0627\u0644\u0646\u0627\u062F\u064A",
+  "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C \u0432 \u043A\u043B\u0443\u0431": "\u0627\u0646\u0636\u0645 \u0625\u0644\u0649 \u0627\u0644\u0646\u0627\u062F\u064A",
+  "\u041C\u043E\u0439 \u043A\u0430\u0431\u0438\u043D\u0435\u0442": "\u062D\u0633\u0627\u0628\u064A",
+  "\u0411\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432": "\u0646\u0642\u0627\u0637 \u0639\u0644\u0649 \u0645\u0634\u062A\u0631\u064A\u0627\u062A\u0643 \u0644\u0637\u0644\u0628\u0627\u062A\u0643 \u0627\u0644\u0642\u0627\u062F\u0645\u0629",
+  "\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u0443\u0447\u0430\u0441\u0442\u0438\u044F \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435": "\u0645\u0633\u062A\u0648\u0649 \u0627\u0644\u0639\u0636\u0648\u064A\u0629 \u0648\u0634\u0631\u0648\u0637 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u0641\u064A \u062D\u0633\u0627\u0628\u0643",
+  "\u0411\u0430\u043B\u0430\u043D\u0441 \u0438 \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u043D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u0439 \u0432\u0441\u0435\u0433\u0434\u0430 \u043F\u043E\u0434 \u0440\u0443\u043A\u043E\u0439": "\u0631\u0635\u064A\u062F\u0643 \u0648\u0633\u062C\u0644 \u0627\u0644\u0645\u0643\u0627\u0641\u0622\u062A \u0641\u064A \u0645\u062A\u0646\u0627\u0648\u0644\u0643",
+  "\u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2013 \u0434\u0440\u0443\u0437\u044C\u044F\u043C": "\u0645\u0646 \u0645\u062D\u062A\u0631\u0641 \u0625\u0644\u0649 \u0627\u0644\u0623\u0635\u062F\u0642\u0627\u0621",
+  "\u0420\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u0434\u0440\u0443\u0437\u044C\u044F\u043C \u043E SARKISIAN \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0439 \u0441\u0441\u044B\u043B\u043A\u0435.\n\u0417\u0430 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0435 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0451\u043D\u043D\u044B\u0445 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043D\u0443\u0441\u044B\n\u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432 \u043D\u0430 \u0441\u0430\u0439\u0442\u0435.": "\u0634\u0627\u0631\u0643 SARKISIAN \u0645\u0639 \u0623\u0635\u062F\u0642\u0627\u0626\u0643 \u0639\u0628\u0631 \u0631\u0627\u0628\u0637\u0643 \u0627\u0644\u0634\u062E\u0635\u064A.\n\u0627\u062D\u0635\u0644 \u0639\u0644\u0649 \u0646\u0642\u0627\u0637 \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0627\u0644\u0645\u0624\u0647\u0644\u0629 \u0644\u0645\u0646 \u062F\u0639\u0648\u062A\u0647\u0645\n\u0648\u0627\u0633\u062A\u062E\u062F\u0645\u0647\u0627 \u0641\u064A \u0637\u0644\u0628\u0627\u062A\u0643 \u0627\u0644\u0642\u0627\u062F\u0645\u0629.",
+  "\u041A\u0430\u043A \u044D\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442?": "\u0643\u064A\u0641 \u064A\u0639\u0645\u0644\u061F",
+  "\u0423\u0437\u043D\u0430\u0442\u044C \u043F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435": "\u0627\u0639\u0631\u0641 \u0627\u0644\u0645\u0632\u064A\u062F",
+  "\u041F\u043E\u043F\u0443\u043B\u044F\u0440\u043D\u043E\u0435 \u0443 \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432": "\u0627\u0644\u0623\u0643\u062B\u0631 \u0627\u062E\u062A\u064A\u0627\u0631\u0627\u064B \u0645\u0646 \u0627\u0644\u0645\u062D\u062A\u0631\u0641\u064A\u0646",
+  "SARKISIAN\n\u043F\u043E \u0432\u0441\u0435\u043C\u0443\n\u043C\u0438\u0440\u0443": "SARKISIAN\n\u062D\u0648\u0644\n\u0627\u0644\u0639\u0627\u0644\u0645",
+  "\u0441\u0442\u0440\u0430\u043D \u0438 \u0440\u0435\u0433\u0438\u043E\u043D\u043E\u0432": "\u062F\u0648\u0644\u0629 \u0648\u0645\u0646\u0637\u0642\u0629",
+  "\u041F\u0440\u043E\u0432\u0435\u0434\u0438\u0442\u0435": "\u0627\u0633\u062D\u0628",
+  "\u041F\u043E\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0433\u043B\u043E\u0431\u0443\u0441": "\u062A\u062F\u0648\u064A\u0631 \u0627\u0644\u0643\u0631\u0629 \u0627\u0644\u0623\u0631\u0636\u064A\u0629",
+  "\u0412\u043E\u043F\u0440\u043E\u0441\u044B": "\u0627\u0644\u0623\u0633\u0626\u0644\u0629",
+  "\u0413\u0434\u0435 \u043C\u043E\u0436\u043D\u043E \u043A\u0443\u043F\u0438\u0442\u044C \u0442\u043E\u0432\u0430\u0440?": "\u0623\u064A\u0646 \u064A\u0645\u0643\u0646\u0646\u064A \u0634\u0631\u0627\u0621 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A\u061F",
+  "\u041E\u0444\u043E\u0440\u043C\u0438\u0442\u0435 \u0437\u0430\u043A\u0430\u0437 \u0432 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0435 SARKISIAN. \u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0442\u0430\u043A\u0436\u0435 \u043F\u0440\u0435\u0434\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u044B \u043D\u0430 Ozon \u0438 Wildberries.": "\u0627\u0637\u0644\u0628 \u0645\u0646 \u0643\u062A\u0627\u0644\u0648\u062C SARKISIAN. \u062A\u062A\u0648\u0641\u0631 \u0627\u0644\u0645\u0648\u0627\u062F \u0623\u064A\u0636\u0627\u064B \u0639\u0644\u0649 Ozon \u0648Wildberries.",
+  "\u041A\u0430\u043A \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u0433\u0435\u043B\u044C, \u0435\u0441\u043B\u0438 \u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043D\u0430\u0447\u0438\u043D\u0430\u044E?": "\u0643\u064A\u0641 \u0623\u062E\u062A\u0627\u0631 \u0627\u0644\u062C\u0644 \u0648\u0623\u0646\u0627 \u0645\u0628\u062A\u062F\u0626\u061F",
+  "\u0412\u044B\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u0433\u0435\u043B\u044C \u043F\u043E \u043D\u0430\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044E. \u0412 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0445 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430 \u0443\u043A\u0430\u0437\u0430\u043D\u044B \u0442\u0435\u0445\u043D\u0438\u043A\u0430 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0435 \u043E\u0431\u044A\u0451\u043C\u044B. \u0415\u0441\u043B\u0438 \u0441\u043E\u043C\u043D\u0435\u0432\u0430\u0435\u0442\u0435\u0441\u044C, \u043D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043D\u0430\u043C.": "\u0627\u062E\u062A\u0631 \u0627\u0644\u062C\u0644 \u062D\u0633\u0628 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645. \u062A\u062C\u062F \u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0648\u0627\u0644\u0623\u062D\u062C\u0627\u0645 \u0641\u064A \u0635\u0641\u062D\u0627\u062A \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A\u060C \u0623\u0648 \u0631\u0627\u0633\u0644\u0646\u0627 \u0644\u0644\u0645\u0633\u0627\u0639\u062F\u0629.",
+  "\u041C\u043E\u0436\u043D\u043E \u043B\u0438 \u0432\u0435\u0440\u043D\u0443\u0442\u044C \u043D\u0435\u043E\u0442\u043A\u0440\u044B\u0442\u044B\u0439 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B?": "\u0647\u0644 \u064A\u0645\u0643\u0646 \u0625\u0631\u062C\u0627\u0639 \u0645\u0646\u062A\u062C \u0644\u0645 \u064A\u064F\u0641\u062A\u062D\u061F",
+  "\u0423\u0441\u043B\u043E\u0432\u0438\u044F \u0438 \u043F\u043E\u0440\u044F\u0434\u043E\u043A \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F \u0443\u043A\u0430\u0437\u0430\u043D\u044B \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u041F\u0440\u0430\u0432\u0438\u043B\u0430 \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0430\xBB. \u0415\u0441\u043B\u0438 \u0432\u044B \u0445\u043E\u0442\u0438\u0442\u0435 \u043E\u0444\u043E\u0440\u043C\u0438\u0442\u044C \u0432\u043E\u0437\u0432\u0440\u0430\u0442, \u0441\u0432\u044F\u0436\u0438\u0442\u0435\u0441\u044C \u0441 \u043D\u0430\u043C\u0438.": "\u0634\u0631\u0648\u0637 \u0648\u062E\u0637\u0648\u0627\u062A \u0627\u0644\u0625\u0631\u062C\u0627\u0639 \u0645\u0648\u0636\u062D\u0629 \u0641\u064A \u0635\u0641\u062D\u0629 \xAB\u0633\u064A\u0627\u0633\u0629 \u0627\u0644\u0625\u0631\u062C\u0627\u0639\xBB. \u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627 \u0644\u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0625\u0631\u062C\u0627\u0639.",
+  "\u041A\u0430\u043A \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u0446\u0435\u043D\u0443 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u0438 \u0441\u0430\u043B\u043E\u043D\u043E\u0432?": "\u0643\u064A\u0641 \u0623\u062D\u0635\u0644 \u0639\u0644\u0649 \u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0645\u062D\u062A\u0631\u0641\u064A\u0646 \u0648\u0627\u0644\u0635\u0627\u0644\u0648\u0646\u0627\u062A\u061F",
+  "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435\u0441\u044C \u043A \u043A\u043B\u0443\u0431\u0443 \u0438\u043B\u0438 \u043E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u0437\u0430\u044F\u0432\u043A\u0443 \u0434\u043B\u044F \u0441\u0430\u043B\u043E\u043D\u0430 \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0430.": "\u0627\u0646\u0636\u0645 \u0625\u0644\u0649 \u0627\u0644\u0646\u0627\u062F\u064A \u0623\u0648 \u0623\u0631\u0633\u0644 \u0637\u0644\u0628 \u0635\u0627\u0644\u0648\u0646 \u0645\u0646 \u0635\u0641\u062D\u0629 \u0627\u0644\u0634\u0631\u0627\u0643\u0627\u062A.",
+  "\u041A\u043E\u0433\u0434\u0430 \u0432\u044B \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0435 \u0437\u0430\u043A\u0430\u0437?": "\u0645\u062A\u0649 \u0633\u062A\u0631\u0633\u0644\u0648\u0646 \u0637\u0644\u0628\u064A\u061F",
+  "\u0421\u0440\u043E\u043A \u0437\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043F\u043E\u0441\u043E\u0431\u0430 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u0438\u044F \u0438 \u043D\u0430\u043B\u0438\u0447\u0438\u044F \u0442\u043E\u0432\u0430\u0440\u043E\u0432. \u041F\u043E\u0441\u043B\u0435 \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u043B\u0435\u0434\u0438\u0442\u0435 \u0437\u0430 \u0441\u0442\u0430\u0442\u0443\u0441\u043E\u043C \u0437\u0430\u043A\u0430\u0437\u0430 \u0432 \u043B\u0438\u0447\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435.": "\u064A\u0639\u062A\u0645\u062F \u0627\u0644\u0645\u0648\u0639\u062F \u0639\u0644\u0649 \u0627\u0644\u062A\u0648\u0641\u0631 \u0648\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645. \u062A\u0627\u0628\u0639 \u062D\u0627\u0644\u0629 \u0637\u0644\u0628\u0643 \u0645\u0646 \u062D\u0633\u0627\u0628\u0643.",
+  "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u0438 \u0442\u043E\u0432\u0430\u0440\u0430": "\u0635\u0648\u0631 \u0627\u0644\u0645\u0646\u062A\u062C",
+  "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F": "\u0635\u0648\u0631\u0629",
+  "\u0410\u0440\u0442\u0438\u043A\u0443\u043B": "\u0631\u0645\u0632 \u0627\u0644\u0645\u0646\u062A\u062C",
+  "\u0412\u0430\u0440\u0438\u0430\u043D\u0442 \u0442\u043E\u0432\u0430\u0440\u0430": "\u062E\u064A\u0627\u0631 \u0627\u0644\u0645\u0646\u062A\u062C",
+  "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432 \u043A\u043E\u0440\u0437\u0438\u043D\u0443": "\u0623\u0636\u0641 \u0625\u0644\u0649 \u0627\u0644\u0633\u0644\u0629",
+  "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0443": "\u0623\u0636\u0641 \u0625\u0644\u0649 \u0627\u0644\u0633\u0644\u0629",
+  "\u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u043E \u0432 \u043A\u043E\u0440\u0437\u0438\u043D\u0443": "\u062A\u0645\u062A \u0627\u0644\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0633\u0644\u0629",
+  "\u0414\u043E\u0431\u0430\u0432\u043B\u044F\u0435\u043C\u2026": "\u062C\u0627\u0631\u064D \u0627\u0644\u0625\u0636\u0627\u0641\u0629\u2026",
+  "\u0426\u0435\u043D\u0430": "\u0627\u0644\u0633\u0639\u0631",
+  "\u043E\u0442": "\u0645\u0646",
+  "\u0434\u043E": "\u0625\u0644\u0649",
+  "\u041E\u0431\u044A\u0451\u043C": "\u0627\u0644\u062D\u062C\u0645",
+  "\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u044F": "\u0627\u0644\u0641\u0626\u0629",
+  "\u0412\u0441\u0435 \u0442\u043E\u0432\u0430\u0440\u044B": "\u0643\u0644 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A",
+  "\u0424\u0438\u043B\u044C\u0442\u0440\u044B \u0438 \u0441\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u043A\u0430": "\u0627\u0644\u062A\u0635\u0641\u064A\u0629 \u0648\u0627\u0644\u062A\u0631\u062A\u064A\u0628",
+  "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C": "\u062A\u0637\u0628\u064A\u0642",
+  "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C": "\u0625\u0639\u0627\u062F\u0629 \u0636\u0628\u0637",
+  "\u041F\u043E\u0438\u0441\u043A": "\u0628\u062D\u062B",
+  "\u0421\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u043A\u0430": "\u0627\u0644\u062A\u0631\u062A\u064A\u0628",
+  "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043D\u043E\u0432\u0438\u043D\u043A\u0438": "\u0627\u0644\u0623\u062D\u062F\u062B \u0623\u0648\u0644\u0627\u064B",
+  "\u041F\u043E \u043F\u043E\u043F\u0443\u043B\u044F\u0440\u043D\u043E\u0441\u0442\u0438": "\u0627\u0644\u0623\u0643\u062B\u0631 \u0634\u0639\u0628\u064A\u0629",
+  "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0434\u0435\u0448\u0435\u0432\u043B\u0435": "\u0627\u0644\u0633\u0639\u0631: \u0645\u0646 \u0627\u0644\u0623\u0642\u0644",
+  "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0434\u043E\u0440\u043E\u0436\u0435": "\u0627\u0644\u0633\u0639\u0631: \u0645\u0646 \u0627\u0644\u0623\u0639\u0644\u0649",
+  "\u041F\u043E \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u044E": "\u062D\u0633\u0628 \u0627\u0644\u0627\u0633\u0645",
+  "\u0422\u043E\u043B\u044C\u043A\u043E \u0432 \u043D\u0430\u043B\u0438\u0447\u0438\u0438": "\u0627\u0644\u0645\u062A\u0648\u0641\u0631 \u0641\u0642\u0637",
+  "\u0412 \u043D\u0430\u043B\u0438\u0447\u0438\u0438": "\u0645\u062A\u0648\u0641\u0631",
+  "\u041D\u0435\u0442 \u0432 \u043D\u0430\u043B\u0438\u0447\u0438\u0438": "\u063A\u064A\u0631 \u0645\u062A\u0648\u0641\u0631",
+  "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E": "\u0625\u0632\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629",
+  "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435": "\u0623\u0636\u0641 \u0625\u0644\u0649 \u0627\u0644\u0645\u0641\u0636\u0644\u0629",
+  "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435": "\u0627\u0644\u0645\u0641\u0636\u0644\u0629",
+  "\u0422\u043E\u0432\u0430\u0440\u044B \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B": "\u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u0649 \u0645\u0646\u062A\u062C\u0627\u062A",
+  "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u0435 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u0438\u043B\u0438 \u0441\u0431\u0440\u043E\u0441\u044C\u0442\u0435 \u0444\u0438\u043B\u044C\u0442\u0440\u044B.": "\u063A\u064A\u0651\u0631 \u0627\u0644\u062E\u064A\u0627\u0631\u0627\u062A \u0623\u0648 \u0623\u0639\u062F \u0636\u0628\u0637 \u0627\u0644\u062A\u0635\u0641\u064A\u0629.",
+  "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0444\u0438\u043B\u044C\u0442\u0440\u044B": "\u0625\u0639\u0627\u062F\u0629 \u0636\u0628\u0637 \u0627\u0644\u062A\u0635\u0641\u064A\u0629",
+  "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C": "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629",
+  "\u041F\u043E\u043F\u0440\u043E\u0431\u043E\u0432\u0430\u0442\u044C \u0435\u0449\u0451 \u0440\u0430\u0437": "\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649",
+  "\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u0442\u043E\u0432\u0430\u0440\u044B\u2026": "\u062C\u0627\u0631\u064D \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A\u2026",
+  "\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u2026": "\u062C\u0627\u0631\u064D \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C\u2026",
+  "\u041F\u0440\u0438\u0431\u043B\u0438\u0437\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u043F\u0435\u0440\u0435\u0441\u0447\u0451\u0442. \u041E\u043F\u043B\u0430\u0442\u0430 \u0432 \u0440\u0443\u0431\u043B\u044F\u0445.": "\u062A\u062D\u0648\u064A\u0644 \u062A\u0642\u0631\u064A\u0628\u064A. \u0627\u0644\u062F\u0641\u0639 \u064A\u062A\u0645 \u0628\u0627\u0644\u0631\u0648\u0628\u0644.",
+  "\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u043A\u0443\u0440\u0441\u044B. \u041F\u043E\u043A\u0430 \u0446\u0435\u043D\u044B \u0432 \u0440\u0443\u0431\u043B\u044F\u0445.": "\u062C\u0627\u0631\u064D \u062A\u062D\u0645\u064A\u0644 \u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0635\u0631\u0641. \u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u062D\u0627\u0644\u064A\u0627\u064B \u0628\u0627\u0644\u0631\u0648\u0628\u0644.",
+  "\u041A\u0443\u0440\u0441\u044B \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u2014 \u0446\u0435\u043D\u044B \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u044B \u0432 \u0440\u0443\u0431\u043B\u044F\u0445.": "\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0635\u0631\u0641 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D\u0629 \u2014 \u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0645\u0639\u0631\u0648\u0636\u0629 \u0628\u0627\u0644\u0631\u0648\u0628\u0644.",
+  "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u043A\u0443\u0440\u0441\u044B": "\u0625\u0639\u0627\u062F\u0629 \u062A\u062D\u0645\u064A\u0644 \u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0635\u0631\u0641",
+  "\u041A\u0443\u0440\u0441 \u0426\u0411 \u043E\u0442": "\u0633\u0639\u0631 \u0627\u0644\u0645\u0635\u0631\u0641 \u0627\u0644\u0645\u0631\u0643\u0632\u064A \u0628\u062A\u0627\u0631\u064A\u062E",
+  "\u041A\u0443\u0440\u0441\u044B SARKISIAN": "\u062F\u0648\u0631\u0627\u062A SARKISIAN",
+  "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C": "\u0627\u0644\u0633\u0631\u0639\u0629",
+  "\u0421\u0430\u043C\u044B\u0439 \u0431\u043E\u043B\u044C\u0448\u043E\u0439 \u043A\u0443\u0440\u0441 SARKISIAN.": "\u0623\u0643\u0628\u0631 \u062F\u0648\u0631\u0629 \u0645\u0646 SARKISIAN.",
+  "\u0418\u0434\u0435\u0430\u043B\u044C\u043D\u044B\u0435 \u043D\u043E\u0433\u0442\u0438 \u0437\u0430 \u0447\u0430\u0441.": "\u0623\u0638\u0627\u0641\u0631 \u0645\u062B\u0627\u0644\u064A\u0629 \u0641\u064A \u0633\u0627\u0639\u0629.",
+  "\u041F\u043E\u0434\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443": "\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628",
+  "\u041C\u043E\u0451 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435": "\u062A\u0639\u0644\u0651\u0645\u064A",
+  "\u041E\u0442\u0440\u0430\u0431\u043E\u0442\u043A\u0438": "\u0623\u0639\u0645\u0627\u0644",
+  "\u0443\u0447\u0435\u043D\u0438\u0446": "\u0627\u0644\u0637\u0627\u0644\u0628\u0627\u062A",
+  "\u041E\u0442\u0437\u044B\u0432\u044B": "\u0622\u0631\u0627\u0621 \u0627\u0644\u0637\u0627\u0644\u0628\u0627\u062A",
+  "\u0422\u0430\u0440\u0438\u0444\u044B": "\u0627\u0644\u0628\u0627\u0642\u0627\u062A",
+  "\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435 \u0442\u0430\u0440\u0438\u0444\u043E\u0432": "\u0645\u0642\u0627\u0631\u0646\u0629 \u0627\u0644\u0628\u0627\u0642\u0627\u062A",
+  "\u041D\u0430\u0447\u043D\u0451\u043C?": "\u0644\u0646\u0628\u062F\u0623\u061F",
+  "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u0443\u0440\u0441": "\u0627\u062E\u062A\u0631 \u0627\u0644\u062F\u0648\u0631\u0629",
+  "\u041C\u044B \u0440\u044F\u0434\u043E\u043C, \u0447\u0442\u043E\u0431\u044B \u043F\u043E\u043C\u043E\u0447\u044C.": "\u0646\u062D\u0646 \u0647\u0646\u0627 \u0644\u0645\u0633\u0627\u0639\u062F\u062A\u0643.",
+  "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044C\u043D\u0430\u044F\n\u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430": "\u0628\u0631\u0646\u0627\u0645\u062C\n\u0627\u0644\u0625\u062D\u0627\u0644\u0629",
+  "\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E\n\u0441 \u043D\u0430\u043C\u0438": "\u0627\u0644\u0634\u0631\u0627\u0643\u0629\n\u0645\u0639\u0646\u0627",
+  "\u041B\u0438\u0447\u043D\u044B\u0439\n\u043A\u0430\u0431\u0438\u043D\u0435\u0442": "\u062D\u0633\u0627\u0628\u064A",
+  "\u041F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435\n\u0422\u0423\u0422": "\u062A\u0637\u0628\u064A\u0642\nTUT",
+  "\u041F\u0440\u0435\u043C\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0440\u0435\u043D\u0434 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043F\u043E\u043D\u0438\u043C\u0430\u0435\u0442 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438\n\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u043C\u043E\u0433\u0430\u044E\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0435\u0435 \u0438 \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u0435\u0435": "\u0639\u0644\u0627\u0645\u0629 \u0641\u0627\u062E\u0631\u0629 \u0644\u0645\u062D\u062A\u0631\u0641\u064A \u0627\u0644\u0645\u0627\u0646\u064A\u0643\u064A\u0631\u060C \u0635\u064F\u0645\u0645\u062A \u0628\u0641\u0647\u0645 \u0639\u0645\u064A\u0642 \u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0645\u0647\u0646\u0629\n\u0645\u0648\u0627\u062F \u062A\u0633\u0627\u0639\u062F\u0643 \u0639\u0644\u0649 \u0627\u0644\u0639\u0645\u0644 \u0628\u0633\u0631\u0639\u0629 \u0648\u062B\u0642\u0629 \u0623\u0643\u0628\u0631",
+  "\u041F\u0440\u0435\u043C\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0440\u0435\u043D\u0434 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432\n\u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043F\u043E\u043D\u0438\u043C\u0430\u0435\u0442\n\u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438.\n\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u043C\u043E\u0433\u0430\u044E\u0442\n\u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0435\u0435\n\u0438 \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u0435\u0435.": "\u0639\u0644\u0627\u0645\u0629 \u0641\u0627\u062E\u0631\u0629 \u0644\u0645\u062D\u062A\u0631\u0641\u064A \u0627\u0644\u0645\u0627\u0646\u064A\u0643\u064A\u0631\n\u0635\u064F\u0645\u0645\u062A \u0628\u0641\u0647\u0645 \u0639\u0645\u064A\u0642 \u0644\u0644\u0645\u0647\u0646\u0629.\n\u0645\u0648\u0627\u062F \u062A\u0633\u0627\u0639\u062F\u0643 \u0639\u0644\u0649 \u0627\u0644\u0639\u0645\u0644\n\u0628\u0633\u0631\u0639\u0629 \u0648\u062B\u0642\u0629 \u0623\u0643\u0628\u0631.",
+  "\u041C\u044B \u043D\u0435 \u043F\u0440\u043E\u0441\u0442\u043E \u043F\u0440\u043E\u0434\u0430\u0451\u043C\n\u2014 \u043C\u044B \u043F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0438\u043C \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435\n\u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u043F\u043E\u0434 \u043B\u0438\u0447\u043D\u044B\u043C \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C\n\u0421\u0432\u0435\u0442\u043B\u0430\u043D\u044B \u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D. \u0422\u043E\u043B\u044C\u043A\u043E \u0440\u0435\u0448\u0435\u043D\u0438\u044F,\n\u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u0443\u0434\u043E\u0431\u043D\u044B\n\u0432 \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u0435.": "\u0646\u062D\u0646 \u0644\u0627 \u0646\u0628\u064A\u0639 \u0641\u0642\u0637\u060C \u0628\u0644 \u0646\u0637\u0648\u0631 \u0645\u0648\u0627\u062F \u0627\u062D\u062A\u0631\u0627\u0641\u064A\u0629\n\u062A\u062D\u062A \u0627\u0644\u0625\u0634\u0631\u0627\u0641 \u0627\u0644\u0634\u062E\u0635\u064A \u0644\u0633\u0641\u064A\u062A\u0644\u0627\u0646\u0627 \u0633\u0627\u0631\u0643\u064A\u0633\u064A\u0627\u0646.\n\u0646\u062E\u062A\u0627\u0631 \u0627\u0644\u062D\u0644\u0648\u0644 \u0627\u0644\u0639\u0645\u0644\u064A\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629\n\u0644\u0644\u0639\u0645\u0644 \u0627\u0644\u064A\u0648\u0645\u064A.",
+  "\u0421\u0438\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B. \u0423\u0434\u043E\u0431\u043D\u044B\u0439 \u0431\u0438\u0437\u043D\u0435\u0441.": "\u0645\u0648\u0627\u062F \u0642\u0648\u064A\u0629. \u0623\u0639\u0645\u0627\u0644 \u0623\u0633\u0647\u0644.",
+  "\u041C\u0435\u043D\u044C\u0448\u0435 \u0440\u0443\u0442\u0438\u043D\u044B. \u0411\u043E\u043B\u044C\u0448\u0435 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432.": "\u0631\u0648\u062A\u064A\u0646 \u0623\u0642\u0644. \u0639\u0645\u0644\u0627\u0621 \u0623\u0643\u062B\u0631.",
+  "\u0414\u0432\u0430 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430. \u041E\u0434\u0438\u043D \u0430\u043A\u043A\u0430\u0443\u043D\u0442.": "\u0645\u0633\u0627\u062D\u062A\u0627\u0646 \u0644\u0644\u0639\u0645\u0644. \u062D\u0633\u0627\u0628 \u0648\u0627\u062D\u062F.",
+  "\u0412\u0430\u0448\u0430 \u0437\u0430\u043F\u0438\u0441\u044C. \u0412\u0430\u0448 \u0431\u0440\u0435\u043D\u0434.": "\u062D\u062C\u0632\u0643. \u0639\u0644\u0627\u0645\u062A\u0643.",
+  "\u0417\u0430\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0441\u0430\u043B\u043E\u043D\u043E\u043C \u0432 \u043E\u0434\u043D\u043E\u043C \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435.": "\u0627\u0634\u062A\u0631\u0650 \u0645\u0648\u0627\u062F \u0627\u062D\u062A\u0631\u0627\u0641\u064A\u0629 \u0648\u0623\u062F\u0631 \u0635\u0627\u0644\u0648\u0646\u0643 \u0645\u0646 \u062D\u0633\u0627\u0628 \u0648\u0627\u062D\u062F."
+};
+
+const homeSectionKeys = ["hero", "categories", "bestsellers", "business", "club", "referral", "bloggers", "manifesto", "story", "benefits"];
+const legacyHomeSections = homeSectionKeys.filter((key) => !["business", "referral", "bloggers"].includes(key));
+const defaultBusinessPreview = {
+  salonTitle: "\u041C\u043E\u0439 \u0441\u0430\u043B\u043E\u043D",
+  purchasesTitle: "\u0417\u0430\u043A\u0443\u043F\u043A\u0438 SARKISIAN",
+  scheduleTitle: "\u0420\u0430\u0431\u043E\u0447\u0438\u0439 \u0434\u0435\u043D\u044C",
+  appointmentTitle: "\u041C\u0430\u043D\u0438\u043A\u044E\u0440 \u0441 \u043F\u043E\u043A\u0440\u044B\u0442\u0438\u0435\u043C",
+  appointmentDetail: "\u0417\u0430\u043F\u0438\u0441\u044C \u043A\u043B\u0438\u0435\u043D\u0442\u0430 \xB7 90 \u043C\u0438\u043D\u0443\u0442",
+  secondAppointmentTitle: "\u0423\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u0435 \u0438 \u043A\u043E\u0440\u0440\u0435\u043A\u0446\u0438\u044F",
+  secondAppointmentDetail: "\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0430\u044F \u0437\u0430\u043F\u0438\u0441\u044C \xB7 60 \u043C\u0438\u043D\u0443\u0442",
+  breakTitle: "\u041F\u0435\u0440\u0435\u0440\u044B\u0432",
+  widgetTitle: "\u041E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C \u0434\u043B\u044F \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432",
+  widgetAction: "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0432\u0440\u0435\u043C\u044F",
+  productTitle: "\u0413\u0435\u043B\u044C-\u043C\u0443\u0441\u0441 \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u0438\u0440\u0443\u044E\u0449\u0438\u0439",
+  productDetail: "\u041A\u0430\u043C\u0443\u0444\u043B\u0438\u0440\u0443\u044E\u0449\u0438\u0439 \u2116 23 \xB7 15 \u0433",
+  productCaption: "\u041F\u0440\u0438\u043C\u0435\u0440 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0439 \u0446\u0435\u043D\u044B",
+  productImageUrl: "/storefront/products/gel-mousse-23.jpg",
+  productPrice: 663,
+  orderTitle: "\u0412\u0430\u0448 \u0437\u0430\u043A\u0430\u0437",
+  orderBody: "\u0417\u0430\u043A\u0430\u0437 \u2192 \u0421\u043A\u043B\u0430\u0434 \u2192 \u0414\u043E\u0441\u0442\u0430\u0432\u043A\u0430",
+  demoLabel: "\u041F\u0440\u0438\u043C\u0435\u0440 \u0434\u0430\u043D\u043D\u044B\u0445"
+};
+const link = (id, label, url, action = "none") => ({ id, label, url, action, newTab: false });
+const defaultSiteContent = {
+  layouts: {},
+  contacts: { phone: "8 (918) 449-63-94", email: "info@sarkisianbrand.ru", country: "\u0420\u043E\u0441\u0441\u0438\u044F" },
+  brand: { name: "SARKISIAN BRAND", logoUrl: "/sarkisian-logo.png", footerText: "\u041F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430. \u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2014 \u043C\u0430\u0441\u0442\u0435\u0440\u0430\u043C." },
+  home: {
+    order: [...homeSectionKeys],
+    hidden: [],
+    business: { eyebrow: "SARKISIAN \u0414\u041B\u042F \u0411\u0418\u0417\u041D\u0415\u0421\u0410", title: "\u0421\u0438\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B.", accent: "\u0423\u0434\u043E\u0431\u043D\u044B\u0439 \u0431\u0438\u0437\u043D\u0435\u0441.", body: "\u0417\u0430\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0437\u0430\u043F\u0438\u0441\u044C\u044E \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u0432 \u043E\u0434\u043D\u043E\u043C \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435. \u0414\u0432\u0430 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430 \u2014 \u0434\u043B\u044F \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u044B \u0441\u0430\u043B\u043E\u043D\u0430 \u0438 \u043F\u043E\u0441\u0442\u0430\u0432\u043E\u043A SARKISIAN.", buttonLabel: "\u0420\u0435\u0448\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", url: "/business", visualLabel: "\u0412\u0410\u0428 \u0420\u0410\u0411\u041E\u0427\u0418\u0419 \u041A\u0410\u0411\u0418\u041D\u0415\u0422", visualTitle: "\u0412\u0441\u0451 \u0432\u0430\u0436\u043D\u043E\u0435 \u2014 \u043F\u043E\u0434 \u0440\u0443\u043A\u043E\u0439", visualImageUrl: "", visualVideoUrl: "", visualLines: ["\u0417\u0430\u043A\u0443\u043F\u043A\u0438 \u0438 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0443\u0441\u043B\u043E\u0432\u0438\u044F", "\u041A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C, \u043A\u043E\u043C\u0430\u043D\u0434\u0430 \u0438 \u043A\u043B\u0438\u0435\u043D\u0442\u044B", "\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u0438 \u0432\u0438\u0434\u0436\u0435\u0442 \u043E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u0438"], theme: "light", preview: defaultBusinessPreview },
+    referral: { eyebrow: "\u0420\u0415\u0424\u0415\u0420\u0410\u041B\u042C\u041D\u0410\u042F \u041F\u0420\u041E\u0413\u0420\u0410\u041C\u041C\u0410", title: "\u0414\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u043B\u044E\u0431\u0438\u043C\u044B\u043C.", accent: "\u041F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043D\u0443\u0441\u044B.", body: "\u0420\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u0434\u0440\u0443\u0437\u044C\u044F\u043C \u043E SARKISIAN \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0439 \u0441\u0441\u044B\u043B\u043A\u0435. \u0417\u0430 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0435 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0451\u043D\u043D\u044B\u0445 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043D\u0443\u0441\u044B \u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432 \u043D\u0430 \u0441\u0430\u0439\u0442\u0435.", buttonLabel: "\u041A\u0430\u043A \u044D\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442", url: "/club/referrals", visualLabel: "\u041E\u0422 \u041C\u0410\u0421\u0422\u0415\u0420\u0410 \u2014 \u0414\u0420\u0423\u0417\u042C\u042F\u041C", visualTitle: "\u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u044F \u0441 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435\u043C", visualImageUrl: "", visualVideoUrl: "", visualLines: ["\u0412\u0430\u0448\u0430 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430", "\u041F\u043E\u043A\u0443\u043F\u043A\u0430 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0451\u043D\u043D\u043E\u0433\u043E \u043A\u043B\u0438\u0435\u043D\u0442\u0430", "\u0411\u043E\u043D\u0443\u0441\u044B \u0434\u043B\u044F \u043B\u044E\u0431\u0438\u043C\u044B\u0445 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432"], theme: "light" },
+    bloggers: { eyebrow: "\u0411\u041B\u041E\u0413\u0415\u0420\u0410\u041C \u0418 \u0410\u0412\u0422\u041E\u0420\u0410\u041C", title: "\u0421\u043E\u0437\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u043A\u043E\u043D\u0442\u0435\u043D\u0442.", accent: "\u0420\u0430\u0441\u0442\u0438\u0442\u0435 \u0441 \u0431\u0440\u0435\u043D\u0434\u043E\u043C.", body: "\u0414\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u043E\u043F\u044B\u0442\u043E\u043C \u0441 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0435\u0439, \u0441\u043B\u0435\u0434\u0438\u0442\u0435 \u0437\u0430 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u0430\u043C\u0438 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439 \u0438 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0434\u0435\u043D\u0435\u0436\u043D\u043E\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435. \u0417\u0430 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435 \u043D\u043E\u0432\u043E\u0433\u043E \u0441\u0430\u043B\u043E\u043D\u0430 \u0438\u043B\u0438 \u0431\u0438\u0437\u043D\u0435\u0441\u0430 \u043F\u0440\u0435\u0434\u0443\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u0430 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u0444\u0438\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430.", buttonLabel: "\u041E\u0431\u0441\u0443\u0434\u0438\u0442\u044C \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E", url: "/partnerships#bloggers", visualLabel: "\u041F\u0410\u0420\u0422\u041D\u0401\u0420\u042B SARKISIAN", visualTitle: "\u0412\u0430\u0448 \u043E\u043F\u044B\u0442 \u0438\u043C\u0435\u0435\u0442 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435", visualImageUrl: "/storefront/svetlana-creator-youtube.jpg", visualVideoUrl: "/storefront/svetlana-creator-video.mp4", visualLines: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u0438 \u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439", "\u0412\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435 \u0437\u0430 B2C-\u043F\u043E\u043A\u0443\u043F\u043A\u0438", "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430 \u0437\u0430 \u043D\u043E\u0432\u044B\u0439 \u0431\u0438\u0437\u043D\u0435\u0441"], theme: "dark" },
+    categories: { eyebrow: "\u0412\u042B\u0411\u0418\u0420\u0410\u0419\u0422\u0415 \u041F\u041E \u0417\u0410\u0414\u0410\u0427\u0415", title: "\u0412\u0441\u0451 \u043D\u0435\u043E\u0431\u0445\u043E\u0434\u0438\u043C\u043E\u0435\n\u0434\u043B\u044F \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u044B", buttonLabel: "\u0412\u0435\u0441\u044C \u043A\u0430\u0442\u0430\u043B\u043E\u0433" },
+    bestsellers: { eyebrow: "\u0412\u042B\u0411\u041E\u0420 \u041C\u0410\u0421\u0422\u0415\u0420\u041E\u0412", title: "\u0411\u0435\u0441\u0442\u0441\u0435\u043B\u043B\u0435\u0440\u044B", buttonLabel: "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0441\u0435", mode: "popular", productIds: [] },
+    club: { label: "SARKISIAN CLUB", title: "\u041F\u043E\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043B\u044E\u0431\u0438\u043C\u043E\u0435.", accent: "\u041F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043B\u044C\u0448\u0435.", benefits: [
+      { id: "rewards", icon: "award", text: "\u0411\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432" },
+      { id: "levels", icon: "gift", text: "\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u0443\u0447\u0430\u0441\u0442\u0438\u044F \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435" },
+      { id: "balance", icon: "shield", text: "\u0411\u0430\u043B\u0430\u043D\u0441 \u0438 \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u043D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u0439 \u0432\u0441\u0435\u0433\u0434\u0430 \u043F\u043E\u0434 \u0440\u0443\u043A\u043E\u0439" }
+    ], joinLabel: "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C \u0432 \u043A\u043B\u0443\u0431", aboutLabel: "\u041E \u043A\u043B\u0443\u0431\u0435", previewLabel: "\u041F\u0440\u0438\u043C\u0435\u0440 \u0431\u043E\u043D\u0443\u0441\u043D\u043E\u0433\u043E \u0431\u0430\u043B\u0430\u043D\u0441\u0430", previewBalance: 1250 },
+    manifesto: { text: "SARKISIAN \u2014 \u043F\u0440\u0435\u043C\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0440\u0435\u043D\u0434 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043F\u043E\u043D\u0438\u043C\u0430\u0435\u0442 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438." },
+    story: { eyebrow: "SARKISIAN BRAND", title: "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u043C\u043E\u0433\u0430\u044E\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C", accent: "\u0431\u044B\u0441\u0442\u0440\u0435\u0435 \u0438 \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u0435\u0435", body: "\u041C\u044B \u043D\u0435 \u043F\u0440\u043E\u0441\u0442\u043E \u043F\u0440\u043E\u0434\u0430\u0451\u043C \u2014 \u043C\u044B \u043F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0438\u043C \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u043F\u043E\u0434 \u043B\u0438\u0447\u043D\u044B\u043C \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C \u0421\u0432\u0435\u0442\u043B\u0430\u043D\u044B \u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D. \u0422\u043E\u043B\u044C\u043A\u043E \u0440\u0435\u0448\u0435\u043D\u0438\u044F, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u0443\u0434\u043E\u0431\u043D\u044B \u0432 \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u0435.", buttonLabel: "\u041F\u043E\u0437\u043D\u0430\u043A\u043E\u043C\u0438\u0442\u044C\u0441\u044F \u0441 \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u0430\u043C\u0438", portraitUrl: "/storefront/svetlana-portrait.png" },
+    benefits: [
+      { id: "delivery", icon: "package", eyebrow: "01 / \u0414\u041E\u0421\u0422\u0410\u0412\u041A\u0410", title: "\u0411\u044B\u0441\u0442\u0440\u0430\u044F \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0430", body: "\u041F\u0435\u0440\u0435\u0434\u0430\u0451\u043C \u0437\u0430\u043A\u0430\u0437 \u0432 \u0441\u0431\u043E\u0440\u043A\u0443 \u0441\u0440\u0430\u0437\u0443 \u043F\u043E\u0441\u043B\u0435 \u043E\u043F\u043B\u0430\u0442\u044B \u0438 \u0441\u043E\u043E\u0431\u0449\u0430\u0435\u043C \u043E \u043A\u0430\u0436\u0434\u043E\u043C \u044D\u0442\u0430\u043F\u0435." },
+      { id: "quality", icon: "shield", eyebrow: "02 / \u041A\u0410\u0427\u0415\u0421\u0422\u0412\u041E", title: "\u041E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u0440\u043E\u0434\u0443\u043A\u0446\u0438\u044F", body: "\u041D\u0430\u043F\u0440\u044F\u043C\u0443\u044E \u043E\u0442 SARKISIAN BRAND \u2014 \u0441 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C \u043A\u0430\u0436\u0434\u043E\u0439 \u043F\u0430\u0440\u0442\u0438\u0438." },
+      { id: "club", icon: "award", eyebrow: "03 / SARKISIAN CLUB", title: "\u0411\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438", body: "\u0412\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u043C \u0447\u0430\u0441\u0442\u044C \u0437\u0430\u043A\u0430\u0437\u0430 \u0431\u0430\u043B\u043B\u0430\u043C\u0438 \u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u043F\u043E\u043A\u0443\u043F\u043E\u043A." },
+      { id: "expertise", icon: "sparkles", eyebrow: "04 / \u042D\u041A\u0421\u041F\u0415\u0420\u0422\u0418\u0417\u0410", title: "\u0421\u043E\u0437\u0434\u0430\u043D\u043E \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432", body: "\u041F\u0440\u043E\u0434\u0443\u043A\u0442\u044B \u043F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u044B \u0421\u0432\u0435\u0442\u043B\u0430\u043D\u043E\u0439 \u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D \u0432 \u0440\u0435\u0430\u043B\u044C\u043D\u043E\u0439 \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u0435." }
+    ]
+  },
+  footer: { columns: [
+    { id: "buyers", title: "\u041F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u044F\u043C", items: [link("catalog", "\u041A\u0430\u0442\u0430\u043B\u043E\u0433", "/catalog"), link("account", "\u041B\u0438\u0447\u043D\u044B\u0439 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", "/account", "account"), link("favorites", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "/favorites", "favorites"), link("cart", "\u041A\u043E\u0440\u0437\u0438\u043D\u0430", "/cart", "cart")] },
+    { id: "company", title: "\u041A\u043E\u043C\u043F\u0430\u043D\u0438\u044F", items: [link("about", "\u041E \u0431\u0440\u0435\u043D\u0434\u0435", "/about"), link("delivery", "\u0414\u043E\u0441\u0442\u0430\u0432\u043A\u0430 \u0438 \u043E\u043F\u043B\u0430\u0442\u0430", "/delivery"), link("club", "\u041E \u043A\u043B\u0443\u0431\u0435", "/club"), link("studio", "\u0418\u0433\u0440\u0430 \xAB\u0421\u0442\u0443\u0434\u0438\u044F\xBB", "/studio"), link("business", "\u0414\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", "/business"), link("partnerships", "\u0414\u043B\u044F \u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432", "/partnerships"), link("contacts", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "/contacts"), link("b2b", "\u041A\u0430\u0431\u0438\u043D\u0435\u0442 B2B", "/b2b-login")] }
+  ], legalLinks: [
+    { id: "privacy", label: "\u041F\u043E\u043B\u0438\u0442\u0438\u043A\u0430 \u043A\u043E\u043D\u0444\u0438\u0434\u0435\u043D\u0446\u0438\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u0438", url: "/privacy", newTab: false },
+    { id: "oferta", label: "\u041F\u0443\u0431\u043B\u0438\u0447\u043D\u0430\u044F \u043E\u0444\u0435\u0440\u0442\u0430", url: "/oferta", newTab: false },
+    { id: "returns", label: "\u041F\u0440\u0430\u0432\u0438\u043B\u0430 \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0430", url: "/returns", newTab: false }
+  ] }
+};
+const object = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+function safeSiteContentUrl(value, image = false) {
+  if (typeof value !== "string" || !value || value.length > 500 || /[\s\\\u0000-\u001f\u007f]/.test(value)) return false;
+  let decoded = value;
+  try {
+    for (let i = 0; i < 3; i++) {
+      const next = decodeURIComponent(decoded);
+      if (next === decoded) break;
+      decoded = next;
+    }
+  } catch {
+    return false;
+  }
+  if (/[\\\u0000-\u001f\u007f]/.test(decoded) || decoded.split(/[/?#]/).includes("..") || decoded.startsWith("//")) return false;
+  if (value.startsWith("/")) return !image || value === "/sarkisian-logo.png" || /^\/(?:storefront\/|api\/v1\/media\/files\/)/.test(value);
+  try {
+    const url = new URL(value), host = url.hostname.toLowerCase();
+    return url.protocol === "https:" && !url.username && !url.password && host.includes(".") && !/^(?:localhost|127\.|0\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(host) && !/\.(?:localhost|local|internal|test|invalid)$/.test(host) && !host.includes(":") && !/^\d+(?:\.\d+){3}$/.test(host);
+  } catch {
+    return false;
+  }
+}
+function siteContentPhoneHref(phone) {
+  const digits = phone.replace(/\D/g, "");
+  return `tel:${digits.length === 11 && digits.startsWith("8") ? `+7${digits.slice(1)}` : phone.startsWith("+") ? `+${digits}` : digits.length === 10 ? `+7${digits}` : `+${digits || "79184496394"}`}`;
+}
+const limits = { phone: 30, email: 254, country: 80, name: 80, logoUrl: 500, footerText: 500, eyebrow: 100, title: 200, visualLabel: 100, visualTitle: 200, visualImageUrl: 500, visualVideoUrl: 500, buttonLabel: 80, label: 80, accent: 200, text: 250, joinLabel: 80, aboutLabel: 80, previewLabel: 100, body: 1e3, portraitUrl: 500, id: 80, url: 500 };
+const templates = {
+  "home.club.benefits": { id: "", icon: "award", text: "" },
+  "home.benefits": { id: "", icon: "package", eyebrow: "", title: "", body: "" },
+  "footer.columns": { id: "", title: "", items: [] },
+  "footer.columns.items": { id: "", label: "", url: "/catalog", action: "none", newTab: false },
+  "footer.legalLinks": { id: "", label: "", url: "/privacy", newTab: false }
+};
+const arrayLimits = { "home.club.benefits": 6, "home.benefits": 8, "footer.columns": 4, "footer.columns.items": 12, "footer.legalLinks": 8 };
+function mergeValue(base, input, path) {
+  if (Array.isArray(base)) {
+    if (!Array.isArray(input)) return base.map((item) => mergeValue(item, void 0, path));
+    if (path === "home.order" || path === "home.hidden") {
+      const valid = input.every((item) => homeSectionKeys.includes(item)) && new Set(input).size === input.length;
+      if (!valid) return [...base];
+      if (path === "home.hidden") return [...input];
+      if (input.length === homeSectionKeys.length) return [...input];
+      if (input.length === legacyHomeSections.length && legacyHomeSections.every((key2) => input.includes(key2))) {
+        const clubIndex = input.indexOf("club");
+        return [...input.slice(0, clubIndex), "business", "club", "referral", "bloggers", ...input.slice(clubIndex + 1)];
+      }
+      return [...base];
+    }
+    if (path.endsWith(".visualLines")) return input.length <= 4 && input.every((item) => typeof item === "string" && item.length <= 150) ? [...input] : [...base];
+    if (path === "home.bestsellers.productIds") return input.length <= 8 && input.every((item) => typeof item === "string" && !!item.trim() && item.length <= 80) && new Set(input).size === input.length ? [...input] : [...base];
+    const template = templates[path];
+    if (!template || input.length > arrayLimits[path]) return base.map((item) => mergeValue(item, void 0, path));
+    if (!input.every((item) => object(item) && (item.id === void 0 || typeof item.id === "string" && !!item.id.trim() && item.id.length <= 80))) return base.map((item) => mergeValue(item, void 0, path));
+    const rows = input.map((item, index) => {
+      const fallback = (item.id === void 0 ? base[index] : base.find((row) => row.id === item.id)) || { ...template, id: `${path.replace(/\./g, "-")}-${index + 1}` };
+      return mergeValue(fallback, item, path);
+    });
+    return new Set(rows.map((item) => item.id)).size === rows.length ? rows : base.map((item) => mergeValue(item, void 0, path));
+  }
+  if (object(base)) return Object.fromEntries(Object.keys(base).map((key2) => [key2, mergeValue(base[key2], object(input) && Object.prototype.hasOwnProperty.call(input, key2) ? input[key2] : void 0, path ? `${path}.${key2}` : key2)]));
+  if (typeof base === "boolean") return typeof input === "boolean" ? input : base;
+  if (typeof base === "number") return Number.isInteger(input) && input >= 0 && input <= 1e6 ? input : base;
+  if (typeof input !== "string") return base;
+  const key = path.split(".").pop();
+  const max = key === "productImageUrl" ? 500 : path === "home.manifesto.text" ? 500 : path === "home.story.body" ? 2e3 : path === "footer.columns.title" ? 100 : limits[key] || 80;
+  if (input.length > max) return base;
+  if (key === "visualImageUrl" || key === "visualVideoUrl") return input === "" || safeSiteContentUrl(input, true) ? input : base;
+  if (key === "logoUrl" || key === "portraitUrl" || key === "productImageUrl") return safeSiteContentUrl(input, true) ? input : base;
+  if (key === "url") return safeSiteContentUrl(input) ? input : base;
+  if (key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input)) return base;
+  if (key === "phone" && !/^\+?[\d ()-]+$/.test(input)) return base;
+  const allowed = key === "theme" ? ["dark", "light", "rose"] : key === "mode" ? ["popular", "manual"] : key === "action" ? ["none", "account", "favorites", "cart"] : key === "icon" ? path.startsWith("home.club.") ? ["award", "gift", "shield"] : ["package", "shield", "award", "sparkles"] : void 0;
+  return allowed && !allowed.includes(input) ? base : input;
+}
+function mergeSiteContent(input) {
+  const result = mergeValue(defaultSiteContent, input, "");
+  result.layouts = normalizeSiteLayouts(object(input) ? input.layouts : void 0);
+  return result;
+}
+const layoutKeyValid = (key) => /^[a-z][a-z0-9-]{0,63}$/.test(key) && !["constructor", "prototype"].includes(key);
+function normalizeSiteLayouts(value) {
+  if (!object(value)) return {};
+  const keys = (items) => Array.isArray(items) ? [...new Set(items.filter((key) => typeof key === "string" && layoutKeyValid(key)))].slice(0, 40) : void 0;
+  function fields(input, image = false) {
+    if (!object(input)) return {};
+    const valid = Object.entries(input).filter((entry) => {
+      const [key, text] = entry;
+      return layoutKeyValid(key) && typeof text === "string" && (image ? text === "" || safeSiteContentUrl(text, true) : text.length <= 3e3);
+    });
+    return Object.fromEntries(valid.slice(0, image ? 20 : 40));
+  }
+  function media(input) {
+    if (!object(input)) return {};
+    return Object.fromEntries(Object.entries(input).filter(([key, item]) => layoutKeyValid(key) && object(item)).slice(0, 20).map(([key, item]) => {
+      const saved = item, meta = {};
+      if (typeof saved.alt === "string" && saved.alt.length <= 300) meta.alt = saved.alt;
+      if (typeof saved.focusX === "number" && Number.isInteger(saved.focusX) && saved.focusX >= 0 && saved.focusX <= 100) meta.focusX = saved.focusX;
+      if (typeof saved.focusY === "number" && Number.isInteger(saved.focusY) && saved.focusY >= 0 && saved.focusY <= 100) meta.focusY = saved.focusY;
+      return [key, meta];
+    }));
+  }
+  return Object.fromEntries(Object.entries(value).filter(([key, page]) => layoutKeyValid(key) && object(page)).slice(0, 24).map(([key, page]) => {
+    const saved = page;
+    const blocks = object(saved.blocks) ? Object.fromEntries(Object.entries(saved.blocks).filter(([id, block]) => layoutKeyValid(id) && object(block)).slice(0, 40).map(([id, block]) => [id, {
+      text: fields(block.text),
+      images: fields(block.images, true),
+      mediaMeta: media(block.mediaMeta)
+    }])) : void 0;
+    return [key, { order: keys(saved.order), hidden: keys(saved.hidden), blocks }];
+  }));
+}
+
+const desktopAsset = (name) => "/storefront/desktop/" + name;
+const asset = desktopAsset;
+const block = (id, label, text, images = { photo: ["\u0424\u043E\u0442\u043E", ""] }, hidden = false) => ({ id, label, text, images, hidden });
+const heading = (title, body = "") => ({ title: ["\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A", title], body: ["\u0422\u0435\u043A\u0441\u0442", body] });
+const numberedFields = (key, label, count) => Object.fromEntries(Array.from({ length: count }, (_, index) => [key + (index + 1), [label + " " + (index + 1), ""]]));
+const numberedImages = (key, label, names) => Object.fromEntries(names.map((name, index) => [key + (index + 1), [label + " " + (index + 1), asset(name)]]));
+const brandSocialNetworks = {
+  vk: "\u0412\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u0435",
+  telegram: "Telegram",
+  max: "MAX",
+  youtube: "YouTube",
+  dzen: "\u0414\u0437\u0435\u043D",
+  instagram: "Instagram",
+  tiktok: "TikTok"
+};
+const hero = (title = "SARKISIAN") => block("hero", "\u041F\u0435\u0440\u0432\u044B\u0439 \u044D\u043A\u0440\u0430\u043D", {
+  ...heading(title, "\u041F\u0440\u0435\u043C\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0440\u0435\u043D\u0434 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043F\u043E\u043D\u0438\u043C\u0430\u0435\u0442 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438\n\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u043C\u043E\u0433\u0430\u044E\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0435\u0435 \u0438 \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u0435\u0435"),
+  slogan: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0441\u043F\u0440\u0430\u0432\u0430", "\u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2014 \u043A \u043C\u0430\u0441\u0442\u0435\u0440\u0430\u043C"]
+});
+const splitClub = (id, label) => block(id, label, {
+  first: ["\u041F\u0435\u0440\u0432\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430", "SARK"],
+  second: ["\u0412\u0442\u043E\u0440\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430", "ISIAN"],
+  third: ["\u0422\u0440\u0435\u0442\u044C\u044F \u0441\u0442\u0440\u043E\u043A\u0430", "CLUB"],
+  body: ["\u0422\u0435\u043A\u0441\u0442 \u0441\u0432\u0435\u0440\u0445\u0443", "\u041F\u043E\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043B\u044E\u0431\u0438\u043C\u043E\u0435"],
+  note: ["\u0422\u0435\u043A\u0441\u0442 \u0441\u043D\u0438\u0437\u0443", "\u041F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043B\u044C\u0448\u0435"],
+  action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438", "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C \u0432 \u043A\u043B\u0443\u0431"],
+  secondary: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043A\u043B\u0443\u0431", "\u041E \u043A\u043B\u0443\u0431\u0435"]
+});
+const founder = block("story", "\u0421\u0432\u0435\u0442\u043B\u0430\u043D\u0430 \u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D", {
+  first: ["\u0418\u043C\u044F", "\u0421\u0432\u0435\u0442\u043B\u0430\u043D\u0430"],
+  last: ["\u0424\u0430\u043C\u0438\u043B\u0438\u044F", "\u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D"],
+  body: ["\u0412\u0441\u0442\u0443\u043F\u043B\u0435\u043D\u0438\u0435", "\u0412 \u0435\u0451 \u0440\u0430\u0431\u043E\u0442\u0435 \u0432\u0441\u0442\u0440\u0435\u0447\u0430\u044E\u0442\u0441\u044F \u0434\u0432\u0430 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F: \u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u0438 \u0441\u043E\u0437\u0434\u0430\u043D\u0438\u0435\n\u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0445 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432 \u0434\u043B\u044F \u043D\u043E\u0433\u0442\u0435\u0432\u043E\u0433\u043E \u0441\u0435\u0440\u0432\u0438\u0441\u0430."],
+  role: ["\u041F\u0435\u0440\u0432\u0430\u044F \u0440\u043E\u043B\u044C", "\u041E\u0441\u043D\u043E\u0432\u0430\u0442\u0435\u043B\u044C\n\u0431\u0440\u0435\u043D\u0434\u0430"],
+  blogger: ["\u0412\u0442\u043E\u0440\u0430\u044F \u0440\u043E\u043B\u044C", "\u0411\u043B\u043E\u0433\u0435\u0440"],
+  master: ["\u0422\u0440\u0435\u0442\u044C\u044F \u0440\u043E\u043B\u044C", "\u041C\u0430\u0441\u0442\u0435\u0440\n\u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430"],
+  title: ["\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0438\u0441\u0442\u043E\u0440\u0438\u0438", "\u041F\u043E\u043D\u0438\u043C\u0430\u0435\u043C \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438"],
+  story: ["\u0418\u0441\u0442\u043E\u0440\u0438\u044F", "\u041E\u043F\u044B\u0442 \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u044B \u0441\u0442\u0430\u043B \u043E\u0441\u043D\u043E\u0432\u043E\u0439 \u0431\u0440\u0435\u043D\u0434\u0430.\nSARKISIAN \u0432\u044B\u043F\u0443\u0441\u043A\u0430\u0435\u0442 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0434\u043B\u044F \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430 \u043F\u043E\u0434\n\u043B\u0438\u0447\u043D\u044B\u043C \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C \u0421\u0432\u0435\u0442\u043B\u0430\u043D\u044B \u2014 \u0441 \u0432\u043D\u0438\u043C\u0430\u043D\u0438\u0435\u043C \u043A \u0442\u043E\u043C\u0443,\n\u043A\u0430\u043A \u043F\u0440\u043E\u0434\u0443\u043A\u0442 \u0432\u0435\u0434\u0451\u0442 \u0441\u0435\u0431\u044F \u0432 \u0440\u0443\u043A\u0430\u0445 \u043C\u0430\u0441\u0442\u0435\u0440\u0430."],
+  note: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C", "\u0411\u0440\u0435\u043D\u0434 \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u0435\u0442 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B\n\u0438 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432, \u043A\u043E\u0442\u043E\u0440\u044B\u0435\n\u0446\u0435\u043D\u044F\u0442 \u043F\u043E\u043D\u044F\u0442\u043D\u044B\u0439 \u0432\u044B\u0431\u043E\u0440 \u0438 \u0432\u043D\u0438\u043C\u0430\u0442\u0435\u043B\u044C\u043D\u043E\u0435\n\u043E\u0442\u043D\u043E\u0448\u0435\u043D\u0438\u0435 \u043A \u0441\u0432\u043E\u0435\u0439 \u0440\u0430\u0431\u043E\u0442\u0435."]
+}, { portrait: ["\u041F\u043E\u0440\u0442\u0440\u0435\u0442", asset("founder-portrait.webp")] });
+const homeBenefits = [
+  ["\u0411\u044B\u0441\u0442\u0440\u0430\u044F \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0430", "\u041F\u0435\u0440\u0435\u0434\u0430\u0451\u043C \u0437\u0430\u043A\u0430\u0437 \u0432 \u0441\u0431\u043E\u0440\u043A\u0443 \u0441\u0440\u0430\u0437\u0443 \u043F\u043E\u0441\u043B\u0435\n\u043E\u043F\u043B\u0430\u0442\u044B \u0438 \u0441\u043E\u043E\u0431\u0449\u0430\u0435\u043C \u043E \u043A\u0430\u0436\u0434\u043E\u043C \u044D\u0442\u0430\u043F\u0435"],
+  ["\u041A\u0430\u0447\u0435\u0441\u0442\u0432\u043E", "\u041E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u0440\u043E\u0434\u0443\u043A\u0446\u0438\u044F \u043D\u0430\u043F\u0440\u044F\u043C\u0443\u044E \u043E\u0442\nSARKISIAN BRAND \u2014 \u0441 \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C \u043A\u0430\u0436\u0434\u043E\u0439 \u043F\u0430\u0440\u0442\u0438\u0438"],
+  ["Sarkisian Club", "\u0411\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438. \u0412\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u043C \u0447\u0430\u0441\u0442\u044C\n\u0437\u0430\u043A\u0430\u0437\u0430 \u0431\u0430\u043B\u043B\u0430\u043C\u0438 \u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u043F\u043E\u043A\u0443\u043F\u043E\u043A"],
+  ["\u042D\u043A\u0441\u043F\u0435\u0440\u0442\u0438\u0437\u0430", "\u041F\u0440\u043E\u0434\u0443\u043A\u0442\u044B \u043F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u044B \u0421\u0432\u0435\u0442\u043B\u0430\u043D\u043E\u0439 \u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D \u0432 \u0440\u0435\u0430\u043B\u044C\u043D\u043E\u0439\n\u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u0435 \u0438 \u0441\u043E\u0437\u0434\u0430\u043D\u044B \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432"]
+];
+const referralStory = block("referral", "\u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2014 \u0434\u0440\u0443\u0437\u044C\u044F\u043C", {
+  ...heading("\u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2014 \u0434\u0440\u0443\u0437\u044C\u044F\u043C", defaultSiteContent.home.referral.body),
+  action: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043A\u043D\u043E\u043F\u043A\u0438", "\u041A\u0430\u043A \u044D\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442?"]
+}, {
+  left: ["\u0424\u043E\u0442\u043E \u0441\u043B\u0435\u0432\u0430", asset("referral-materials.webp")],
+  right: ["\u0424\u043E\u0442\u043E \u0441\u043F\u0440\u0430\u0432\u0430", asset("referral-tools.webp")]
+});
+const headerMenu = block("menu", "\u041F\u0443\u043D\u043A\u0442\u044B \u043C\u0435\u043D\u044E", {
+  referrals: ["\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430", "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044C\u043D\u0430\u044F\n\u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430"],
+  about: ["\u041E \u0431\u0440\u0435\u043D\u0434\u0435", "\u041E \u0431\u0440\u0435\u043D\u0434\u0435"],
+  booking: ["\u041F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0422\u0423\u0422", "\u041F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435\n\u0422\u0423\u0422"],
+  bookingUrl: ["\u0410\u0434\u0440\u0435\u0441 \u043E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u0438", "/booking"],
+  catalog: ["\u041A\u0430\u0442\u0430\u043B\u043E\u0433", "\u041A\u0430\u0442\u0430\u043B\u043E\u0433"],
+  partners: ["\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E", "\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E\n\u0441 \u043D\u0430\u043C\u0438"],
+  courses: ["\u041A\u0443\u0440\u0441\u044B", "\u041A\u0443\u0440\u0441\u044B"],
+  account: ["\u0412\u0445\u043E\u0434 \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", "\u041B\u0438\u0447\u043D\u044B\u0439\n\u043A\u0430\u0431\u0438\u043D\u0435\u0442"]
+});
+const siteLayoutPages = {
+  home: { label: "\u0413\u043B\u0430\u0432\u043D\u0430\u044F", path: "/", blocks: [
+    hero(),
+    block("manifesto", "\u041E \u0431\u0440\u0435\u043D\u0434\u0435", {
+      ...heading("\u041E \u0431\u0440\u0435\u043D\u0434\u0435", "\u041F\u0440\u0435\u043C\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0440\u0435\u043D\u0434 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432\n\u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043F\u043E\u043D\u0438\u043C\u0430\u0435\u0442\n\u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438.\n\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u043C\u043E\u0433\u0430\u044E\u0442\n\u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0435\u0435\n\u0438 \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u0435\u0435."),
+      mark: ["\u0412\u0435\u0440\u0442\u0438\u043A\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u043E\u0434\u043F\u0438\u0441\u044C", "SARKISIAN"],
+      note: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u043E\u0434 \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u0435\u0439", "\u041C\u044B \u043D\u0435 \u043F\u0440\u043E\u0441\u0442\u043E \u043F\u0440\u043E\u0434\u0430\u0451\u043C\n\u2014 \u043C\u044B \u043F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0438\u043C \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435\n\u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u043F\u043E\u0434 \u043B\u0438\u0447\u043D\u044B\u043C \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u0435\u043C\n\u0421\u0432\u0435\u0442\u043B\u0430\u043D\u044B \u0421\u0430\u0440\u043A\u0438\u0441\u044F\u043D. \u0422\u043E\u043B\u044C\u043A\u043E \u0440\u0435\u0448\u0435\u043D\u0438\u044F,\n\u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u0443\u0434\u043E\u0431\u043D\u044B\n\u0432 \u0435\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u0435."]
+    }, {
+      portrait: ["\u041F\u0435\u0440\u0432\u043E\u0435 \u0444\u043E\u0442\u043E", asset("brand-4845.jpg")],
+      second: ["\u0412\u0442\u043E\u0440\u043E\u0435 \u0444\u043E\u0442\u043E", asset("brand-5194.jpg")],
+      third: ["\u0422\u0440\u0435\u0442\u044C\u0435 \u0444\u043E\u0442\u043E", asset("brand-5277.jpg")]
+    }),
+    founder,
+    block("bestsellers", "\u041F\u0440\u043E\u0434\u0443\u043A\u0442\u044B", {
+      ...heading("\u041F\u0440\u043E\u0434\u0443\u043A\u0442\u044B", "\u0412 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0435 \u043F\u0440\u0435\u0434\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u044B \u0433\u0435\u043B\u0438, \u0433\u0435\u043B\u044C-\u043B\u0430\u043A\u0438, \u0431\u0430\u0437\u044B, \u0442\u043E\u043F\u044B, \u0444\u0440\u0435\u0437\u044B \u0438 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B.\n\u0412 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0445 \u0442\u043E\u0432\u0430\u0440\u043E\u0432 \u043C\u043E\u0436\u043D\u043E \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u0438, \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435, \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C \u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0435 \u0432\u0430\u0440\u0438\u0430\u043D\u0442\u044B."),
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430", "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0441\u0435"],
+      note: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u043E\u0434 \u043F\u043E\u0434\u0431\u043E\u0440\u043A\u043E\u0439", "\u0412\u044B\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u044B \u043F\u043E\u0434 \u043F\u0440\u0438\u0432\u044B\u0447\u043D\u0443\u044E \u0442\u0435\u0445\u043D\u0438\u043A\u0443 \u0438 \u0437\u0430\u0434\u0430\u0447\u0438.\n\u0415\u0441\u043B\u0438 \u0441\u043E\u043C\u043D\u0435\u0432\u0430\u0435\u0442\u0435\u0441\u044C, \u043D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043D\u0430\u043C: \u043F\u043E\u043C\u043E\u0436\u0435\u043C \u0440\u0430\u0437\u043E\u0431\u0440\u0430\u0442\u044C\u0441\u044F\n\u0432 \u0430\u0441\u0441\u043E\u0440\u0442\u0438\u043C\u0435\u043D\u0442\u0435, \u043D\u0435 \u043E\u0431\u0435\u0449\u0430\u044F \u0443\u043D\u0438\u0432\u0435\u0440\u0441\u0430\u043B\u044C\u043D\u043E\u0433\u043E \u0440\u0435\u0448\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0432\u0441\u0435\u0445."]
+    }),
+    block("benefits", "\u041F\u043E\u0447\u0435\u043C\u0443 \u043D\u0430\u0441 \u0432\u044B\u0431\u0438\u0440\u0430\u044E\u0442", {
+      title: ["\u041F\u0435\u0440\u0432\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430", "\u041F\u043E\u0447\u0435\u043C\u0443"],
+      second: ["\u0412\u0442\u043E\u0440\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430", "\u043D\u0430\u0441? \u0432\u044B\u0431\u0438\u0440\u0430\u044E\u0442"],
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430", "\u0417\u0430\u043A\u0430\u0437\u0430\u0442\u044C"],
+      ...Object.fromEntries(homeBenefits.flatMap(([title, body], index) => [
+        ["title-" + index, ["\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A " + (index + 1), title]],
+        ["body-" + index, ["\u0422\u0435\u043A\u0441\u0442 " + (index + 1), body]]
+      ]))
+    }),
+    block("jar", "\u0411\u0430\u043D\u043E\u0447\u043A\u0430 \u0433\u0435\u043B\u044F", {
+      hint: ["\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u0431\u0430\u043D\u043A\u0443"],
+      replay: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043F\u043E\u0432\u0442\u043E\u0440\u0430", "\u0417\u0430\u0449\u0438\u0442\u043D\u044B\u0439 \u0441\u043B\u043E\u0439"],
+      lid: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0440\u044B\u0448\u043A\u0438", "\u041A\u0440\u044B\u0448\u043A\u0430"],
+      label: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0438\u0437\u0434\u0435\u043B\u0438\u044F", "\u0411\u0430\u043D\u043A\u0430 \u0433\u0435\u043B\u044F Sarkisian"]
+    }, { poster: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0432\u043C\u0435\u0441\u0442\u043E 3D", ""] }),
+    block("tools", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442", {
+      ...heading("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442", "\u041F\u043E\u043F\u0443\u043B\u044F\u0440\u043D\u043E\u0435 \u0443 \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432"),
+      gel: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0433\u0435\u043B\u044F", "\u0413\u0435\u043B\u044C"],
+      geltext: ["\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0433\u0435\u043B\u044F", "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B \u0434\u043B\u044F \u043C\u043E\u0434\u0435\u043B\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F \u0438 \u0443\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F \u043D\u043E\u0433\u0442\u0435\u0439."],
+      burr: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0444\u0440\u0435\u0437\u044B", "\u0424\u0440\u0435\u0437\u0430"],
+      burrtext: ["\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0444\u0440\u0435\u0437\u044B", "\u0414\u043B\u044F \u0430\u043A\u043A\u0443\u0440\u0430\u0442\u043D\u043E\u0439 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u0438 \u0432 \u0430\u043F\u043F\u0430\u0440\u0430\u0442\u043D\u043E\u0439 \u0442\u0435\u0445\u043D\u0438\u043A\u0435."],
+      scissors: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043D\u043E\u0436\u043D\u0438\u0446", "\u041D\u043E\u0436\u043D\u0438\u0446\u044B"],
+      scissorstext: ["\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u043D\u043E\u0436\u043D\u0438\u0446", "\u0414\u043B\u044F \u0442\u043E\u0447\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u044B \u0441 \u043A\u0443\u0442\u0438\u043A\u0443\u043B\u043E\u0439."],
+      details: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0438 \u0442\u043E\u0432\u0430\u0440\u0430", "\u041F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435"],
+      add: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438", "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0443"],
+      added: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043F\u043E\u0441\u043B\u0435 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u0438\u044F", "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0435"],
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430", "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0435"]
+    }, {
+      gel: ["\u0413\u0435\u043B\u044C \u0432 \u043E\u0442\u043A\u0440\u044B\u0442\u043E\u0439 \u0431\u0430\u043D\u043E\u0447\u043A\u0435", asset("tool-gel.webp")],
+      lid: ["\u041A\u0440\u044B\u0448\u043A\u0430", asset("tool-lid.webp")],
+      closed: ["\u0417\u0430\u043A\u0440\u044B\u0442\u0430\u044F \u0431\u0430\u043D\u043E\u0447\u043A\u0430", asset("tool-closed.webp")],
+      empty: ["\u041F\u0443\u0441\u0442\u0430\u044F \u0431\u0430\u043D\u043E\u0447\u043A\u0430", asset("tool-empty.webp")],
+      burr: ["\u0424\u0440\u0435\u0437\u0430", asset("tool-burr.webp")],
+      scissors: ["\u041D\u043E\u0436\u043D\u0438\u0446\u044B", asset("tool-scissors.webp")]
+    }),
+    block("game", "\u0418\u0433\u0440\u0430", {
+      ...heading("\u041F\u043E\u0439\u043C\u0430\u0439\n\u043F\u0440\u043E\u043C\u043E\u043A\u043E\u0434", "\u0414\u0432\u0438\u0433\u0430\u0439\u0442\u0435 \u0431\u0430\u043D\u043E\u0447\u043A\u0443 \u043C\u044B\u0448\u043A\u043E\u0439 \u0438\u043B\u0438 \u043F\u0430\u043B\u044C\u0446\u0435\u043C \u0438 \u0441\u043E\u0431\u0435\u0440\u0438\u0442\u0435 10 \u043A\u0430\u043F\u0435\u043B\u044C \u0433\u0435\u043B\u044F. \u0412 \u0441\u0442\u0443\u0434\u0438\u0438 \u043C\u043E\u0436\u043D\u043E \u043D\u0430\u043A\u043E\u043F\u0438\u0442\u044C \u043C\u043E\u043D\u0435\u0442\u044B \u043D\u0430 \u0441\u043A\u0438\u0434\u043A\u0443."),
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0438\u0433\u0440\u044B", "\u0418\u0433\u0440\u0430\u0442\u044C"],
+      hint: ["\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430", "\u0423\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u043C\u044B\u0448\u043A\u043E\u0439, \u043F\u0430\u043B\u044C\u0446\u0435\u043C \u0438\u043B\u0438 \u0441\u0442\u0440\u0435\u043B\u043A\u0430\u043C\u0438"],
+      caught: ["\u0421\u0447\u0451\u0442\u0447\u0438\u043A \u043A\u0430\u043F\u0435\u043B\u044C", "\u041F\u043E\u0439\u043C\u0430\u043D\u043E"],
+      missed: ["\u0421\u0447\u0451\u0442\u0447\u0438\u043A \u043F\u0440\u043E\u043C\u0430\u0445\u043E\u0432", "\u041F\u0440\u043E\u043C\u0430\u0445\u0438"],
+      win: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u043E\u0441\u043B\u0435 \u043F\u043E\u0431\u0435\u0434\u044B", "\u0412\u0441\u0435 \u043A\u0430\u043F\u043B\u0438 \u043F\u043E\u0439\u043C\u0430\u043D\u044B!"],
+      loss: ["\u0422\u0435\u043A\u0441\u0442 \u043E\u043A\u043E\u043D\u0447\u0430\u043D\u0438\u044F \u0438\u0433\u0440\u044B", "\u041A\u0430\u043F\u043B\u0438 \u0437\u0430\u043A\u043E\u043D\u0447\u0438\u043B\u0438\u0441\u044C"],
+      retry: ["\u041F\u043E\u0432\u0442\u043E\u0440 \u0438\u0433\u0440\u044B", "\u0418\u0433\u0440\u0430\u0442\u044C \u0441\u043D\u043E\u0432\u0430"],
+      studio: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0441\u0442\u0443\u0434\u0438\u0438", "\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u0432 \u0441\u0442\u0443\u0434\u0438\u044E \u0437\u0430 \u043D\u0430\u0433\u0440\u0430\u0434\u0430\u043C\u0438"]
+    }, { jar: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0438\u0433\u0440\u043E\u0432\u043E\u0439 \u0431\u0430\u043D\u043E\u0447\u043A\u0438", ""] }),
+    block("business", "\u0414\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", {
+      ...heading("\u0414\u043B\u044F\n\u0431\u0438\u0437\u043D\u0435\u0441\u0430", "\u0417\u0430\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435\n\u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0437\u0430\u043F\u0438\u0441\u044C\u044E\n\u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u0432 \u043E\u0434\u043D\u043E\u043C \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435"),
+      note: ["\u0412\u0442\u043E\u0440\u0430\u044F \u043F\u043E\u0434\u043F\u0438\u0441\u044C", "\u0421\u0438\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B. \u0423\u0434\u043E\u0431\u043D\u044B\u0439\n\u0431\u0438\u0437\u043D\u0435\u0441."],
+      salon: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043A\u0430\u0431\u0438\u043D\u0435\u0442 \u0441\u0430\u043B\u043E\u043D\u0430", "\u041C\u043E\u0439\n\u0441\u0430\u043B\u043E\u043D"],
+      purchases: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u0437\u0430\u043A\u0443\u043F\u043A\u0438", "\u0417\u0430\u043A\u0443\u043F\u043A\u0438\nSARKISIAN"],
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F", "\u041E\u0442\u043A\u0440\u044B\u0442\u044C"]
+    }, {
+      gel: ["\u041C\u0438\u043D\u0438\u0430\u0442\u044E\u0440\u0430 1", asset("business-gel.webp")],
+      base: ["\u041C\u0438\u043D\u0438\u0430\u0442\u044E\u0440\u0430 2", asset("business-base.webp")],
+      tools: ["\u041C\u0438\u043D\u0438\u0430\u0442\u044E\u0440\u0430 3", asset("business-tools.webp")],
+      main: ["\u0411\u043E\u043B\u044C\u0448\u043E\u0435 \u0444\u043E\u0442\u043E", asset("business-scene.webp")]
+    }),
+    block("club", "SARKISIAN CLUB", {
+      ...splitClub("club", "SARKISIAN CLUB").text,
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438", "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C\u0441\u044F"],
+      balance: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0441\u043B\u0435\u0432\u0430", "\u0411\u0430\u043B\u0430\u043D\u0441 \u0438 \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u043D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u0439\n\u0432\u0441\u0435\u0433\u0434\u0430 \u043F\u043E\u0434 \u0440\u0443\u043A\u043E\u0439"],
+      level: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0432 \u0446\u0435\u043D\u0442\u0440\u0435", "\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u0443\u0447\u0430\u0441\u0442\u0438\u044F \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F\n\u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435"],
+      bonus: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0441\u043F\u0440\u0430\u0432\u0430", "\u0411\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438\n\u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432"]
+    }),
+    { ...referralStory, text: {
+      ...referralStory.text,
+      ...heading("\u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2013 \u0434\u0440\u0443\u0437\u044C\u044F\u043C", "\u0420\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u0434\u0440\u0443\u0437\u044C\u044F\u043C \u043E SARKISIAN \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0439 \u0441\u0441\u044B\u043B\u043A\u0435.\n\u0417\u0430 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0435 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0451\u043D\u043D\u044B\u0445 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0431\u043E\u043D\u0443\u0441\u044B\n\u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432 \u043D\u0430 \u0441\u0430\u0439\u0442\u0435.")
+    } },
+    block("bloggers", "\u0414\u043B\u044F \u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432", {
+      ...heading("\u0414\u043B\u044F\n\u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432", "\u0417\u0430 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435 \u043D\u043E\u0432\u043E\u0433\u043E \u0441\u0430\u043B\u043E\u043D\u0430 \u0438\u043B\u0438 \u0431\u0438\u0437\u043D\u0435\u0441\u0430\n\u043F\u0440\u0435\u0434\u0443\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u0430 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u0444\u0438\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430"),
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0423\u0437\u043D\u0430\u0442\u044C \u043F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435"],
+      salon: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043E \u0441\u0430\u043B\u043E\u043D\u0430\u0445", "\u0417\u0430 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435\n\u043D\u043E\u0432\u043E\u0433\u043E \u0441\u0430\u043B\u043E\u043D\u0430"],
+      reward: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043E \u043D\u0430\u0433\u0440\u0430\u0434\u0435", "\u0424\u0438\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F\n\u043D\u0430\u0433\u0440\u0430\u0434\u0430"],
+      earn: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043E \u0432\u044B\u043F\u043B\u0430\u0442\u0430\u0445", "\u041F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0434\u0435\u043D\u0435\u0436\u043D\u043E\u0435\n\u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435"],
+      track: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043E \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u044F\u0445", "\u0421\u043B\u0435\u0434\u0438\u0442\u0435 \u0437\u0430\n\u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u044F\u043C\u0438"],
+      share: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043E\u0431 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0438", "\u0414\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u043E\u043F\u044B\u0442\u043E\u043C\n\u0441 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0435\u0439"]
+    }, { poster: ["\u0424\u043E\u0442\u043E \u0438\u043B\u0438 \u043F\u043E\u0441\u0442\u0435\u0440", ""] }),
+    block("world", "\u041F\u043E \u0432\u0441\u0435\u043C\u0443 \u043C\u0438\u0440\u0443", {
+      ...heading("SARKISIAN\n\u043F\u043E \u0432\u0441\u0435\u043C\u0443\n\u043C\u0438\u0440\u0443"),
+      count: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0447\u0438\u0441\u043B\u0430", "\u0441\u0442\u0440\u0430\u043D \u0438 \u0440\u0435\u0433\u0438\u043E\u043D\u043E\u0432"],
+      rotate: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043F\u043E\u043B\u0437\u0443\u043D\u043A\u0430", "\u041F\u0440\u043E\u0432\u0435\u0434\u0438\u0442\u0435"],
+      slider: ["\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0435 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043F\u043E\u043B\u0437\u0443\u043D\u043A\u0430", "\u041F\u043E\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0433\u043B\u043E\u0431\u0443\u0441"],
+      places: ["\u0413\u043E\u0440\u043E\u0434\u0430 \u0438 \u0441\u0442\u0440\u0430\u043D\u044B, \u043F\u043E \u043E\u0434\u043D\u043E\u043C\u0443 \u0432 \u0441\u0442\u0440\u043E\u043A\u0435", "\u041A\u0440\u0430\u0441\u043D\u043E\u0434\u0430\u0440\n\u041C\u043E\u0441\u043A\u0432\u0430\n\u0421\u0430\u043D\u043A\u0442-\u041F\u0435\u0442\u0435\u0440\u0431\u0443\u0440\u0433\n\u0410\u0440\u043C\u0435\u043D\u0438\u044F\n\u0414\u0443\u0431\u0430\u0439, \u041E\u0410\u042D\n\u0418\u0441\u043F\u0430\u043D\u0438\u044F\n\u0424\u0440\u0430\u043D\u0446\u0438\u044F\n\u0413\u0435\u0440\u043C\u0430\u043D\u0438\u044F\n\u041F\u043E\u043B\u044C\u0448\u0430\n\u0418\u0442\u0430\u043B\u0438\u044F\n\u041D\u044C\u044E-\u0419\u043E\u0440\u043A\n\u041C\u0430\u0439\u0430\u043C\u0438\n\u041B\u043E\u0441-\u0410\u043D\u0434\u0436\u0435\u043B\u0435\u0441"]
+    }, { globe: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0432\u043C\u0435\u0441\u0442\u043E \u0438\u043D\u0442\u0435\u0440\u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0439 \u043F\u043B\u0430\u043D\u0435\u0442\u044B", ""] }),
+    block("faq", "\u0412\u043E\u043F\u0440\u043E\u0441\u044B \u0438 \u043E\u0442\u0432\u0435\u0442\u044B", {
+      ...heading("FAQ", "\u0412\u043E\u043F\u0440\u043E\u0441\u044B"),
+      first: ["\u0412\u043E\u043F\u0440\u043E\u0441 1", "\u0413\u0434\u0435 \u043C\u043E\u0436\u043D\u043E \u043A\u0443\u043F\u0438\u0442\u044C \u0442\u043E\u0432\u0430\u0440?"],
+      firstanswer: ["\u041E\u0442\u0432\u0435\u0442 1", "\u041E\u0444\u043E\u0440\u043C\u0438\u0442\u0435 \u0437\u0430\u043A\u0430\u0437 \u0432 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0435 SARKISIAN. \u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0442\u0430\u043A\u0436\u0435 \u043F\u0440\u0435\u0434\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u044B \u043D\u0430 Ozon \u0438 Wildberries."],
+      second: ["\u0412\u043E\u043F\u0440\u043E\u0441 2", "\u041A\u0430\u043A \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u0433\u0435\u043B\u044C, \u0435\u0441\u043B\u0438 \u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043D\u0430\u0447\u0438\u043D\u0430\u044E?"],
+      secondanswer: ["\u041E\u0442\u0432\u0435\u0442 2", "\u0412\u044B\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u0433\u0435\u043B\u044C \u043F\u043E \u043D\u0430\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044E. \u0412 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430\u0445 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430 \u0443\u043A\u0430\u0437\u0430\u043D\u044B \u0442\u0435\u0445\u043D\u0438\u043A\u0430 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0435 \u043E\u0431\u044A\u0451\u043C\u044B. \u0415\u0441\u043B\u0438 \u0441\u043E\u043C\u043D\u0435\u0432\u0430\u0435\u0442\u0435\u0441\u044C, \u043D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043D\u0430\u043C."],
+      third: ["\u0412\u043E\u043F\u0440\u043E\u0441 3", "\u041C\u043E\u0436\u043D\u043E \u043B\u0438 \u0432\u0435\u0440\u043D\u0443\u0442\u044C \u043D\u0435\u043E\u0442\u043A\u0440\u044B\u0442\u044B\u0439 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B?"],
+      thirdanswer: ["\u041E\u0442\u0432\u0435\u0442 3", "\u0423\u0441\u043B\u043E\u0432\u0438\u044F \u0438 \u043F\u043E\u0440\u044F\u0434\u043E\u043A \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F \u0443\u043A\u0430\u0437\u0430\u043D\u044B \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u041F\u0440\u0430\u0432\u0438\u043B\u0430 \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0430\xBB. \u0415\u0441\u043B\u0438 \u0432\u044B \u0445\u043E\u0442\u0438\u0442\u0435 \u043E\u0444\u043E\u0440\u043C\u0438\u0442\u044C \u0432\u043E\u0437\u0432\u0440\u0430\u0442, \u0441\u0432\u044F\u0436\u0438\u0442\u0435\u0441\u044C \u0441 \u043D\u0430\u043C\u0438."],
+      fourth: ["\u0412\u043E\u043F\u0440\u043E\u0441 4", "\u041A\u0430\u043A \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u0446\u0435\u043D\u0443 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u0438 \u0441\u0430\u043B\u043E\u043D\u043E\u0432?"],
+      fourthanswer: ["\u041E\u0442\u0432\u0435\u0442 4", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435\u0441\u044C \u043A \u043A\u043B\u0443\u0431\u0443 \u0438\u043B\u0438 \u043E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u0437\u0430\u044F\u0432\u043A\u0443 \u0434\u043B\u044F \u0441\u0430\u043B\u043E\u043D\u0430 \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0430."],
+      fifth: ["\u0412\u043E\u043F\u0440\u043E\u0441 5", "\u041A\u043E\u0433\u0434\u0430 \u0432\u044B \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0435 \u0437\u0430\u043A\u0430\u0437?"],
+      fifthanswer: ["\u041E\u0442\u0432\u0435\u0442 5", "\u0421\u0440\u043E\u043A \u0437\u0430\u0432\u0438\u0441\u0438\u0442 \u043E\u0442 \u0441\u043F\u043E\u0441\u043E\u0431\u0430 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u0438\u044F \u0438 \u043D\u0430\u043B\u0438\u0447\u0438\u044F \u0442\u043E\u0432\u0430\u0440\u043E\u0432. \u041F\u043E\u0441\u043B\u0435 \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u043B\u0435\u0434\u0438\u0442\u0435 \u0437\u0430 \u0441\u0442\u0430\u0442\u0443\u0441\u043E\u043C \u0437\u0430\u043A\u0430\u0437\u0430 \u0432 \u043B\u0438\u0447\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435."]
+    }),
+    block("categories", "\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u0438", { ...heading("\u041A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u0438"), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0412\u0435\u0441\u044C \u043A\u0430\u0442\u0430\u043B\u043E\u0433"] }, void 0, true)
+  ] },
+  catalog: { label: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433", path: "/catalog", blocks: [
+    block("hero", "\u041F\u0435\u0440\u0432\u044B\u0439 \u044D\u043A\u0440\u0430\u043D", {
+      ...heading("SARKISIAN", "\u041F\u0440\u0435\u043C\u0438\u0430\u043B\u044C\u043D\u044B\u0439 \u0431\u0440\u0435\u043D\u0434 \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432 \u043C\u0430\u043D\u0438\u043A\u044E\u0440\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u043F\u043E\u043D\u0438\u043C\u0430\u0435\u0442 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438\n\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u043C\u043E\u0433\u0430\u044E\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0435\u0435 \u0438 \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u0435\u0435"),
+      slogan: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0441\u043F\u0440\u0430\u0432\u0430", "\u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2014 \u043A \u043C\u0430\u0441\u0442\u0435\u0440\u0430\u043C"]
+    }),
+    block("popular", "\u041F\u043E\u043F\u0443\u043B\u044F\u0440\u043D\u044B\u0435 \u0442\u043E\u0432\u0430\u0440\u044B", { title: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0441\u0435\u043A\u0446\u0438\u0438", "\u041F\u043E\u043F\u0443\u043B\u044F\u0440\u043D\u044B\u0435"], body: ["\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0441\u0435\u043A\u0446\u0438\u0438", ""] }),
+    block("filters", "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0438 \u0444\u0438\u043B\u044C\u0442\u0440\u044B", heading("\u041A\u0430\u0442\u0430\u043B\u043E\u0433")),
+    block("products", "\u0421\u0435\u0442\u043A\u0430 \u0442\u043E\u0432\u0430\u0440\u043E\u0432", { ...heading("\u0422\u043E\u0432\u0430\u0440\u044B"), empty: ["\u041F\u0443\u0441\u0442\u043E\u0439 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442", "\u0422\u043E\u0432\u0430\u0440\u044B \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B"], hint: ["\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430 \u043F\u0440\u0438 \u043F\u0443\u0441\u0442\u043E\u043C \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u0435", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u0435 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u0438\u043B\u0438 \u0441\u0431\u0440\u043E\u0441\u044C\u0442\u0435 \u0444\u0438\u043B\u044C\u0442\u0440\u044B."] })
+  ] },
+  product: { label: "\u041A\u0430\u0440\u0442\u043E\u0447\u043A\u0430 \u0442\u043E\u0432\u0430\u0440\u0430", path: "", blocks: [
+    block("hero", "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u0438 \u0438 \u043F\u043E\u043A\u0443\u043F\u043A\u0430", { ...heading("SARKISIAN BRAND"), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438", "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432 \u043A\u043E\u0440\u0437\u0438\u043D\u0443"] }),
+    block("details", "\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0438 \u0445\u0430\u0440\u0430\u043A\u0442\u0435\u0440\u0438\u0441\u0442\u0438\u043A\u0438", heading("\u041E \u0442\u043E\u0432\u0430\u0440\u0435")),
+    block("story", "\u0424\u043E\u0442\u043E \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u043E\u0432", heading("", ""), { left: ["\u041F\u0435\u0440\u0432\u043E\u0435 \u0444\u043E\u0442\u043E", asset("product-brush.webp")], right: ["\u0412\u0442\u043E\u0440\u043E\u0435 \u0444\u043E\u0442\u043E", asset("product-swatch.webp")] }),
+    block("recommendations", "\u041F\u043E\u0445\u043E\u0436\u0438\u0435 \u0442\u043E\u0432\u0430\u0440\u044B", heading("\u0421\u043C\u043E\u0442\u0440\u0438\u0442\u0435 \u0442\u0430\u043A\u0436\u0435"))
+  ] },
+  about: { label: "\u041E \u0431\u0440\u0435\u043D\u0434\u0435", path: "/about", blocks: [
+    hero(),
+    block("manifesto", "\u0421\u043E\u0437\u0434\u0430\u043D\u043E \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u043C", heading("\u0421\u043E\u0437\u0434\u0430\u043D\u043E \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u043C \u0434\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432", defaultSiteContent.home.story.body), { portrait: ["\u0424\u043E\u0442\u043E", asset("about-portrait.webp")] }),
+    { ...founder, images: { portrait: ["\u041F\u043E\u0440\u0442\u0440\u0435\u0442", asset("founder-cutout.webp")] } },
+    block("socials", "\u0421\u043E\u0446\u0438\u0430\u043B\u044C\u043D\u044B\u0435 \u0441\u0435\u0442\u0438", {
+      ...heading("\u0421\u043E\u0446\u0441\u0435\u0442\u0438 \u0431\u0440\u0435\u043D\u0434\u0430"),
+      ...Object.fromEntries(Object.entries(brandSocialNetworks).map(([key, label]) => [key, ["\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 " + label, ""]]))
+    }),
+    block("values", "\u0422\u0435\u043A\u0441\u0442\u044B \u043E \u0431\u0440\u0435\u043D\u0434\u0435", heading("\u041F\u043E\u043D\u0438\u043C\u0430\u0435\u043C \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u044E \u0438\u0437\u043D\u0443\u0442\u0440\u0438")),
+    block("production", "\u041F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0441\u0442\u0432\u043E", heading("\u041F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0441\u0442\u0432\u043E", "\u041E\u0442 \u0432\u044B\u0431\u043E\u0440\u0430 \u0441\u044B\u0440\u044C\u044F \u0438 \u0441\u043C\u0435\u0448\u0438\u0432\u0430\u043D\u0438\u044F \u0434\u043E \u0440\u043E\u0437\u043B\u0438\u0432\u0430, \u043A\u043E\u043D\u0442\u0440\u043E\u043B\u044F \u0446\u0432\u0435\u0442\u0430, \u0443\u043F\u0430\u043A\u043E\u0432\u043A\u0438 \u0438 \u043E\u0442\u0433\u0440\u0443\u0437\u043A\u0438."))
+  ] },
+  referrals: { label: "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430", path: "/club/referrals", blocks: [
+    block("hero", "SARKISIAN CLUB", {
+      ...splitClub("hero", "").text,
+      body: ["\u0422\u0435\u043A\u0441\u0442 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430 SARKISIAN \u2014 \u044D\u0442\u043E \u0441\u043F\u043E\u0441\u043E\u0431 \u043F\u043E\u043B\u0443\u0447\u0430\u0442\u044C \u0431\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438.\n\u0414\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0439 \u0441\u0441\u044B\u043B\u043A\u043E\u0439 \u0441 \u043A\u043E\u043B\u043B\u0435\u0433\u0430\u043C\u0438 \u0438 \u043A\u043B\u0438\u0435\u043D\u0442\u0430\u043C\u0438 \u2014 \u043C\u044B \u043D\u0430\u0447\u0438\u0441\u043B\u044F\u0435\u043C\n\u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435 \u0437\u0430 \u043A\u0430\u0436\u0434\u0443\u044E \u043F\u043E\u043A\u0443\u043F\u043A\u0443 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0451\u043D\u043D\u044B\u0445. \u041E\u0442 \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u2014 \u043C\u0430\u0441\u0442\u0435\u0440\u0430\u043C."],
+      note: ["\u0422\u0435\u043A\u0441\u0442 \u0441\u043B\u0435\u0432\u0430", "\u041A\u0430\u043A \u044D\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442\n\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u0435 \u043B\u0438\u0447\u043D\u044B\u0439 \u043A\u043E\u0434 \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435 \u0438 \u043E\u0442\u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u0435\u0433\u043E\n\u043A\u043E\u043B\u043B\u0435\u0433\u0435 \u0438\u043B\u0438 \u043A\u043B\u0438\u0435\u043D\u0442\u0443. \u041F\u043E\u0441\u043B\u0435 \u043F\u0435\u0440\u0432\u043E\u0439 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043F\u043E\n\u0432\u0430\u0448\u0435\u0439 \u0441\u0441\u044B\u043B\u043A\u0435 \u0431\u043E\u043D\u0443\u0441\u044B \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u043D\u0430 \u0431\u0430\u043B\u0430\u043D\u0441\u0435."],
+      subtext: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u043E\u0434 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u043E\u043C", "\u041C\u0430\u0441\u0442\u0435\u0440\u0430 \u043A\u043E\u043F\u044F\u0442 \u0431\u0430\u043B\u043B\u044B \u043D\u0430 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0435 \u0437\u0430\u043A\u0430\u0437\u044B, \u0430\u0432\u0442\u043E\u0440\u044B \u043F\u043E\u043B\u0443\u0447\u0430\u044E\u0442 \u0434\u0435\u043D\u0435\u0436\u043D\u043E\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435, \u0441\u0430\u043B\u043E\u043D\u044B \u2014 \u043E\u043F\u0442\u043E\u0432\u044B\u0435 \u0443\u0441\u043B\u043E\u0432\u0438\u044F."]
+    }),
+    block("manifesto", "\u041E\u0434\u0438\u043D \u043A\u043B\u0443\u0431", {
+      ...heading("\u041E\u0434\u0438\u043D \u043A\u043B\u0443\u0431", "\u0414\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432, \u0441\u0430\u043B\u043E\u043D\u043E\u0432 \u0438 \u0430\u0432\u0442\u043E\u0440\u043E\u0432: \u0431\u043E\u043D\u0443\u0441\u044B, \u0443\u0434\u043E\u0431\u043D\u044B\u0435 \u0437\u0430\u043A\u0443\u043F\u043A\u0438 \u0438 \u043F\u043E\u043D\u044F\u0442\u043D\u043E\u0435 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u0441\u0442\u0432\u043E \u0432 \u043E\u0434\u043D\u043E\u043C \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0435."),
+      left: ["\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0441\u043B\u0435\u0432\u0430", "\u0412\u044B\u0431\u0435\u0440\u0438"],
+      right: ["\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0441\u043F\u0440\u0430\u0432\u0430", "\u0441\u0432\u043E\u0439 \u0444\u043E\u0440\u043C\u0430\u0442"],
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C\u0441\u044F"],
+      secondary: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", "\u041C\u043E\u0439 \u043A\u0430\u0431\u0438\u043D\u0435\u0442"],
+      balance: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0441\u043B\u0435\u0432\u0430", "\u0411\u0430\u043B\u0430\u043D\u0441 \u0438 \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u043D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u0439 \u0432\u0441\u0435\u0433\u0434\u0430 \u043F\u043E\u0434 \u0440\u0443\u043A\u043E\u0439"],
+      level: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0432 \u0446\u0435\u043D\u0442\u0440\u0435", "\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u0443\u0447\u0430\u0441\u0442\u0438\u044F \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435"],
+      bonus: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0441\u043F\u0440\u0430\u0432\u0430", "\u0411\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u0434\u043B\u044F \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432"]
+    }),
+    splitClub("club", "\u0412\u0441\u0442\u0443\u043F\u043B\u0435\u043D\u0438\u0435 \u0432 \u043A\u043B\u0443\u0431"),
+    referralStory,
+    block("formats", "\u0424\u043E\u0440\u043C\u0430\u0442\u044B \u0443\u0447\u0430\u0441\u0442\u0438\u044F", {
+      ...heading("\u041A\u043B\u0443\u0431\n\u043F\u043E\u0434\u0441\u0442\u0440\u0430\u0438\u0432\u0430\u0435\u0442\u0441\u044F\n\u043F\u043E\u0434 \u0432\u0430\u0448\u0443 \u0440\u0430\u0431\u043E\u0442\u0443", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435 \u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E\u0441\u0442\u0438, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0442 \u0438\u043C\u0435\u043D\u043D\u043E \u0432\u0430\u043C."),
+      buyers: ["\u041F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u044F\u043C", "\u0414\u043B\u044F \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0435\u0439"],
+      salons: ["\u0411\u0438\u0437\u043D\u0435\u0441\u0443", "\u0414\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430"],
+      authors: ["\u0410\u0432\u0442\u043E\u0440\u0430\u043C", "\u0414\u043B\u044F \u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432"],
+      action: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043A\u043D\u043E\u043F\u043A\u0438", "\u041E \u043A\u043B\u0443\u0431\u0435"]
+    }, { buyers: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0435\u0439", asset("referral-materials.webp")], salons: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", asset("business-scene.webp")], authors: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432", "/storefront/svetlana-creator-youtube.jpg"] }),
+    block("action", "\u0417\u0430\u043A\u043B\u044E\u0447\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0431\u043B\u043E\u043A", { ...heading("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435, \u0430 \u0434\u0430\u043B\u044C\u0448\u0435 \u043C\u044B \u043F\u043E\u043C\u043E\u0436\u0435\u043C", "\u0415\u0441\u043B\u0438 \u043E\u0441\u0442\u0430\u043B\u0438\u0441\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u044B, \u043A\u043E\u043C\u0430\u043D\u0434\u0430 SARKISIAN \u043F\u043E\u0434\u0441\u043A\u0430\u0436\u0435\u0442 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0439 \u0444\u043E\u0440\u043C\u0430\u0442."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0430", "\u041C\u043E\u044F \u0441\u0441\u044B\u043B\u043A\u0430 \u0438 \u0431\u043E\u043D\u0443\u0441\u044B"], secondary: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "\u0417\u0430\u0434\u0430\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441"] })
+  ] },
+  club: { label: "\u041E \u043A\u043B\u0443\u0431\u0435", path: "/club", blocks: [
+    block("hero", "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0432 \u043A\u043B\u0443\u0431", { ...heading("SARKISIAN CLUB", "\u0414\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432, \u0441\u0430\u043B\u043E\u043D\u043E\u0432 \u0438 \u0430\u0432\u0442\u043E\u0440\u043E\u0432: \u0431\u043E\u043D\u0443\u0441\u044B, \u0443\u0434\u043E\u0431\u043D\u044B\u0435 \u0437\u0430\u043A\u0443\u043F\u043A\u0438 \u0438 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u0441\u0442\u0432\u043E \u0432 \u043E\u0434\u043D\u043E\u043C \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0435."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438", "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C \u0432 \u043A\u043B\u0443\u0431"], secondary: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", "\u041C\u043E\u0439 \u043A\u0430\u0431\u0438\u043D\u0435\u0442"] }),
+    block("directions", "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F \u043A\u043B\u0443\u0431\u0430", heading("\u041A\u043B\u0443\u0431 \u043F\u043E\u0434\u0441\u0442\u0440\u0430\u0438\u0432\u0430\u0435\u0442\u0441\u044F \u043F\u043E\u0434 \u0432\u0430\u0448\u0443 \u0440\u0430\u0431\u043E\u0442\u0443"), {
+      buyers: ["\u0414\u043B\u044F \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u0435\u0439", asset("referral-materials.webp")],
+      business: ["\u0414\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", asset("business-scene.webp")],
+      bloggers: ["\u0414\u043B\u044F \u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432", "/storefront/svetlana-creator-youtube.jpg"]
+    }),
+    block("contact", "\u041F\u043E\u043C\u043E\u0449\u044C", { ...heading("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435, \u0430 \u0434\u0430\u043B\u044C\u0448\u0435 \u043C\u044B \u043F\u043E\u043C\u043E\u0436\u0435\u043C"), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0417\u0430\u0434\u0430\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441"] })
+  ] },
+  partners: { label: "\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E", path: "/partnerships", blocks: [
+    block("hero", "\u041F\u0435\u0440\u0432\u044B\u0439 \u044D\u043A\u0440\u0430\u043D", heading("\u0421\u0442\u0430\u043D\u044C\u0442\u0435\n\u0447\u0430\u0441\u0442\u044C\u044E \u0431\u0440\u0435\u043D\u0434\u0430", "\u0427\u0435\u0442\u044B\u0440\u0435 \u0444\u043E\u0440\u043C\u0430\u0442\u0430 \u0440\u0430\u0431\u043E\u0442\u044B \u0441 SARKISIAN. \u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0441\u0432\u043E\u0439 \u2014 \u043F\u043E\u043A\u0430\u0436\u0435\u043C \u0443\u0441\u043B\u043E\u0432\u0438\u044F, \u0432\u044B\u0433\u043E\u0434\u0443 \u0438 \u043A\u0430\u043A \u0432\u0441\u0451 \u0441\u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044F.")),
+    block("formats", "\u0424\u043E\u0440\u043C\u0430\u0442\u044B \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0430", {
+      ...heading("\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0441 SARKISIAN"),
+      authors: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u043E\u0432", "\u0411\u043B\u043E\u0433\u0435\u0440"],
+      authorbody: ["\u0422\u0435\u043A\u0441\u0442 \u0434\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u043E\u0432", "\u0414\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u043E\u0432 \u0441 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0435\u0439 \u0432 \u0441\u043E\u0446\u0441\u0435\u0442\u044F\u0445. \u0414\u0435\u043D\u0435\u0436\u043D\u043E\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435 \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043F\u043E \u0432\u0430\u0448\u0435\u0439 \u0441\u0441\u044B\u043B\u043A\u0435."],
+      club: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043B\u044F \u0430\u043C\u0431\u0430\u0441\u0441\u0430\u0434\u043E\u0440\u043E\u0432", "\u0410\u043C\u0431\u0430\u0441\u0441\u0430\u0434\u043E\u0440"],
+      clubbody: ["\u0422\u0435\u043A\u0441\u0442 \u0434\u043B\u044F \u0430\u043C\u0431\u0430\u0441\u0441\u0430\u0434\u043E\u0440\u043E\u0432", "\u0414\u043B\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u0441\u043E\u0432\u0435\u0442\u0443\u044E\u0442 \u0431\u0440\u0435\u043D\u0434 \u043A\u043E\u043B\u043B\u0435\u0433\u0430\u043C. \u0421\u043A\u0438\u0434\u043A\u0430 \u0438 \u0431\u043E\u043D\u0443\u0441\u044B \u0437\u0430 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0451\u043D\u043D\u044B\u0445 \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432."],
+      market: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043B\u044F \u043E\u043F\u0442\u043E\u0432\u0438\u043A\u043E\u0432", "\u041E\u043F\u0442\u043E\u0432\u0438\u043A"],
+      marketbody: ["\u0422\u0435\u043A\u0441\u0442 \u0434\u043B\u044F \u043E\u043F\u0442\u043E\u0432\u0438\u043A\u043E\u0432", "\u0414\u043B\u044F \u0442\u0435\u0445, \u043A\u0442\u043E \u0437\u0430\u043A\u0443\u043F\u0430\u0435\u0442 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0431\u043E\u043B\u044C\u0448\u0438\u043C\u0438 \u043F\u0430\u0440\u0442\u0438\u044F\u043C\u0438. \u041E\u043F\u0442\u043E\u0432\u044B\u0435 \u0446\u0435\u043D\u044B \u0438 \u0440\u0430\u0441\u0442\u0443\u0449\u0430\u044F \u0441\u043A\u0438\u0434\u043A\u0430."],
+      business: ["\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0434\u043B\u044F \u0441\u0430\u043B\u043E\u043D\u043E\u0432", "\u0421\u0430\u043B\u043E\u043D \u043A\u0440\u0430\u0441\u043E\u0442\u044B"],
+      businessbody: ["\u0422\u0435\u043A\u0441\u0442 \u0434\u043B\u044F \u0441\u0430\u043B\u043E\u043D\u043E\u0432", "\u0414\u043B\u044F \u0441\u0430\u043B\u043E\u043D\u043E\u0432 \u0438 \u0441\u0442\u0443\u0434\u0438\u0439 \u0441 \u043A\u043E\u043C\u0430\u043D\u0434\u043E\u0439 \u043C\u0430\u0441\u0442\u0435\u0440\u043E\u0432. \u0417\u0430\u043A\u0443\u043F\u043A\u0438, \u043A\u0430\u0431\u0438\u043D\u0435\u0442 \u0441\u0430\u043B\u043E\u043D\u0430 \u0438 \u043E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C \u0432 \u043E\u0434\u043D\u043E\u043C \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435."],
+      action: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043A\u043D\u043E\u043F\u043A\u0438", "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0443\u0441\u043B\u043E\u0432\u0438\u044F"]
+    }, { authors: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u043E\u0432", "/storefront/svetlana-creator-youtube.jpg"], club: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u0430\u043C\u0431\u0430\u0441\u0441\u0430\u0434\u043E\u0440\u043E\u0432", asset("referral-materials.webp")], business: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u0441\u0430\u043B\u043E\u043D\u043E\u0432", asset("business-scene.webp")], market: ["\u0424\u043E\u0442\u043E \u0434\u043B\u044F \u043E\u043F\u0442\u043E\u0432\u0438\u043A\u043E\u0432", asset("referral-tools.webp")] }),
+    block("creators", "\u0414\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u043E\u0432 \u0438 \u0431\u043B\u043E\u0433\u0435\u0440\u043E\u0432", {
+      ...heading("\u0421\u043E\u0437\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u043A\u043E\u043D\u0442\u0435\u043D\u0442.\n\u0420\u0430\u0441\u0442\u0438\u0442\u0435 \u0441 \u0431\u0440\u0435\u043D\u0434\u043E\u043C.", "\u0414\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u043E\u043F\u044B\u0442\u043E\u043C \u0441 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0435\u0439 \u0438 \u0440\u0430\u0437\u0432\u0438\u0432\u0430\u0439\u0442\u0435 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438 \u0432\u043C\u0435\u0441\u0442\u0435 \u0441 SARKISIAN."),
+      firstTitle: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E 1", "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430"],
+      firstBody: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u0430 1", "\u0412\u0430\u0448\u0430 \u0441\u0441\u044B\u043B\u043A\u0430 \u0438 \u043F\u0440\u043E\u043C\u043E\u043A\u043E\u0434 \u0434\u043B\u044F \u043F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0439 \u0438 \u043B\u0438\u0447\u043D\u044B\u0445 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439."],
+      secondTitle: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E 2", "\u0414\u0435\u043D\u0435\u0436\u043D\u043E\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435"],
+      secondBody: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u0430 2", "\u0412\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435 \u0437\u0430 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0435 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043F\u043E \u0432\u0430\u0448\u0438\u043C \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u044F\u043C."],
+      thirdTitle: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E 3", "\u0410\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0430 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439"],
+      thirdBody: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u0430 3", "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438, \u0437\u0430\u043A\u0430\u0437\u044B \u0438 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u0432 \u043B\u0438\u0447\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435."],
+      fourthTitle: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E 4", "\u0411\u043E\u043D\u0443\u0441 \u0437\u0430 \u043D\u043E\u0432\u044B\u0439 \u0431\u0438\u0437\u043D\u0435\u0441"],
+      fourthBody: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u0430 4", "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u0444\u0438\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430 \u0437\u0430 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435 \u043D\u043E\u0432\u043E\u0433\u043E \u0441\u0430\u043B\u043E\u043D\u0430 \u0438\u043B\u0438 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438."],
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0434\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u043E\u0432", "\u0421\u0442\u0430\u0442\u044C \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u043E\u043C"]
+    }, { poster: ["\u0424\u043E\u0442\u043E \u0430\u0432\u0442\u043E\u0440\u0430", "/storefront/svetlana-creator-youtube.jpg"] }),
+    block("earning", "\u0421\u043F\u043E\u0441\u043E\u0431\u044B \u0437\u0430\u0440\u0430\u0431\u043E\u0442\u043A\u0430", {
+      ...heading("\u0414\u0432\u0430 \u0441\u043F\u043E\u0441\u043E\u0431\u0430 \u0437\u0430\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0442\u044C \u0432\u043C\u0435\u0441\u0442\u0435 \u0441 SARKISIAN"),
+      firstTitle: ["\u041F\u0435\u0440\u0432\u044B\u0439 \u0441\u043F\u043E\u0441\u043E\u0431", "\u041F\u043E\u043A\u0443\u043F\u043A\u0438 \u043F\u043E \u0432\u0430\u0448\u0435\u0439 \u0441\u0441\u044B\u043B\u043A\u0435"],
+      firstBody: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u0441\u043F\u043E\u0441\u043E\u0431\u0430", "\u041F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435 \u0437\u0430 \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u043F\u0435\u0440\u0435\u0448\u043B\u0438 \u043F\u043E \u0432\u0430\u0448\u0435\u0439 \u0441\u0441\u044B\u043B\u043A\u0435."],
+      secondTitle: ["\u0412\u0442\u043E\u0440\u043E\u0439 \u0441\u043F\u043E\u0441\u043E\u0431", "\u041D\u043E\u0432\u044B\u0439 \u0441\u0430\u043B\u043E\u043D \u0438\u043B\u0438 \u0431\u0438\u0437\u043D\u0435\u0441"],
+      secondBody: ["\u0422\u0435\u043A\u0441\u0442 \u0432\u0442\u043E\u0440\u043E\u0433\u043E \u0441\u043F\u043E\u0441\u043E\u0431\u0430", "\u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0439\u0442\u0435 SARKISIAN \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u044F\u043C \u0438 \u043F\u043E\u043B\u0443\u0447\u0430\u0439\u0442\u0435 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0443\u044E \u043D\u0430\u0433\u0440\u0430\u0434\u0443 \u0437\u0430 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435."]
+    }, { first: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439", asset("referral-materials.webp")], second: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0431\u0438\u0437\u043D\u0435\u0441\u0430", asset("business-scene.webp")] }),
+    block("steps", "\u041F\u0443\u0442\u044C \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u0430", {
+      ...heading("\u041E\u0442 \u0437\u043D\u0430\u043A\u043E\u043C\u0441\u0442\u0432\u0430 \u043A \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u0441\u0442\u0432\u0443", "\u041F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0435 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u0438 \u043F\u043E\u043D\u044F\u0442\u043D\u044B\u0439 \u0441\u0442\u0430\u0440\u0442 \u0434\u043B\u044F \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u0430\u0432\u0442\u043E\u0440\u0430."),
+      first: ["\u0428\u0430\u0433 1", "\u0420\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u043E \u0441\u0435\u0431\u0435 \u0438 \u0441\u0432\u043E\u0435\u0439 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0438."],
+      second: ["\u0428\u0430\u0433 2", "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u0435 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0443\u044E \u0441\u0441\u044B\u043B\u043A\u0443 \u0438 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0431\u0440\u0435\u043D\u0434\u0430."],
+      third: ["\u0428\u0430\u0433 3", "\u041F\u0443\u0431\u043B\u0438\u043A\u0443\u0439\u0442\u0435 \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438 \u0438 \u043E\u0442\u0441\u043B\u0435\u0436\u0438\u0432\u0430\u0439\u0442\u0435 \u0432\u043E\u0437\u043D\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043D\u0438\u0435."]
+    }),
+    block("faq", "\u0412\u043E\u043F\u0440\u043E\u0441\u044B \u043E \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0435", {
+      ...heading("\u0412\u043E\u043F\u0440\u043E\u0441\u044B \u0438 \u043E\u0442\u0432\u0435\u0442\u044B"),
+      first: ["\u0412\u043E\u043F\u0440\u043E\u0441 1", "\u041A\u0442\u043E \u043C\u043E\u0436\u0435\u0442 \u0441\u0442\u0430\u0442\u044C \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u043E\u043C?"],
+      firstanswer: ["\u041E\u0442\u0432\u0435\u0442 1", "\u041C\u0430\u0441\u0442\u0435\u0440\u0430, \u0430\u0432\u0442\u043E\u0440\u044B \u043A\u043E\u043D\u0442\u0435\u043D\u0442\u0430, \u0441\u0430\u043B\u043E\u043D\u044B \u0438 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438, \u043A\u043E\u0442\u043E\u0440\u044B\u043C \u0431\u043B\u0438\u0437\u043A\u0438 \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u044B SARKISIAN."],
+      second: ["\u0412\u043E\u043F\u0440\u043E\u0441 2", "\u0413\u0434\u0435 \u0432\u0438\u0434\u043D\u044B \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439?"],
+      secondanswer: ["\u041E\u0442\u0432\u0435\u0442 2", "\u0412 \u043B\u0438\u0447\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435 \u043F\u0430\u0440\u0442\u043D\u0451\u0440\u0430: \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438, \u043F\u043E\u043A\u0443\u043F\u043A\u0438 \u0438 \u043D\u0430\u0447\u0438\u0441\u043B\u0435\u043D\u0438\u044F."],
+      third: ["\u0412\u043E\u043F\u0440\u043E\u0441 3", "\u0415\u0441\u0442\u044C \u043B\u0438 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430 \u0437\u0430 \u0431\u0438\u0437\u043D\u0435\u0441?"],
+      thirdanswer: ["\u041E\u0442\u0432\u0435\u0442 3", "\u0414\u0430. \u0417\u0430 \u043F\u0440\u0438\u0432\u043B\u0435\u0447\u0435\u043D\u0438\u0435 \u043D\u043E\u0432\u043E\u0433\u043E \u0441\u0430\u043B\u043E\u043D\u0430 \u0438\u043B\u0438 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438 \u043F\u0440\u0435\u0434\u0443\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u0430 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u0444\u0438\u043A\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430."]
+    }),
+    block("action", "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u043A \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0443", { ...heading("\u0414\u0430\u0432\u0430\u0439\u0442\u0435 \u0441\u043E\u0437\u0434\u0430\u0432\u0430\u0442\u044C \u0432\u043C\u0435\u0441\u0442\u0435", "\u0420\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u043E \u0441\u0432\u043E\u0435\u0439 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0438 \u0438 \u043F\u0440\u0435\u0434\u043F\u043E\u0447\u0438\u0442\u0430\u0435\u043C\u043E\u043C \u0444\u043E\u0440\u043C\u0430\u0442\u0435 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0430."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u041E\u0431\u0441\u0443\u0434\u0438\u0442\u044C \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E"] }, { photo: ["\u0424\u043E\u0442\u043E \u0437\u0430\u043A\u043B\u044E\u0447\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0433\u043E \u0431\u043B\u043E\u043A\u0430", "/storefront/svetlana-creator-youtube.jpg"] }),
+    block("abroad", "\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0437\u0430 \u0440\u0443\u0431\u0435\u0436\u043E\u043C", { ...heading("\u0421\u043A\u043E\u0440\u043E \u0438 \u0437\u0430 \u043F\u0440\u0435\u0434\u0435\u043B\u0430\u043C\u0438 \u0420\u043E\u0441\u0441\u0438\u0438", "\u041F\u043E \u0432\u043E\u043F\u0440\u043E\u0441\u0430\u043C \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u0430 \u043D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043A\u043E\u043C\u0430\u043D\u0434\u0435 SARKISIAN."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F"] })
+  ] },
+  contacts: { label: "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", path: "/contacts", blocks: [
+    block("hero", "\u041F\u0435\u0440\u0432\u044B\u0439 \u044D\u043A\u0440\u0430\u043D", { ...heading("\u0414\u0430\u0432\u0430\u0439\u0442\u0435 \u0431\u0443\u0434\u0435\u043C\n\u043D\u0430 \u0441\u0432\u044F\u0437\u0438", "\u041F\u043E\u043C\u043E\u0436\u0435\u043C \u0441 \u0432\u044B\u0431\u043E\u0440\u043E\u043C \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u0430, \u0437\u0430\u043A\u0430\u0437\u043E\u043C \u0438 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E\u043C. \u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0443\u0434\u043E\u0431\u043D\u044B\u0439 \u0441\u043F\u043E\u0441\u043E\u0431 \u0441\u0432\u044F\u0437\u0438."), phone: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430", "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C \u043D\u0430\u043C"], email: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043F\u043E\u0447\u0442\u044B", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u043D\u0430 \u043F\u043E\u0447\u0442\u0443"], action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043F\u0440\u044F\u043C\u043E\u0433\u043E \u043F\u0438\u0441\u044C\u043C\u0430", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043F\u0438\u0441\u044C\u043C\u043E"] }),
+    block("form", "\u0424\u043E\u0440\u043C\u0430 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F", { ...heading("\u041D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043D\u0430\u043C"), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043F\u0438\u0441\u044C\u043C\u043E"] }),
+    block("details", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u043D\u0430\u044F \u0438\u043D\u0444\u043E\u0440\u043C\u0430\u0446\u0438\u044F", heading("\u0415\u0441\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441?\n\u041F\u043E\u043C\u043E\u0436\u0435\u043C."))
+  ] },
+  courses: { label: "\u041A\u0430\u0442\u0430\u043B\u043E\u0433 \u043A\u0443\u0440\u0441\u043E\u0432", path: "/courses", blocks: [
+    block("hero", "\u041F\u0435\u0440\u0432\u044B\u0439 \u044D\u043A\u0440\u0430\u043D", {
+      ...heading("\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C", "\u041F\u0440\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0439 \u043A\u0443\u0440\u0441 SARKISIAN \u043F\u043E \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u043D\u043E\u0439 \u0442\u0435\u0445\u043D\u0438\u043A\u0435: \u043E\u0442 \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u0438 \u0434\u043E \u043F\u043E\u043A\u0440\u044B\u0442\u0438\u044F, \u0441 \u0440\u0430\u0437\u0431\u043E\u0440\u043E\u043C \u043E\u0448\u0438\u0431\u043E\u043A \u0438 \u043E\u0442\u0440\u0430\u0431\u043E\u0442\u043A\u043E\u0439 \u043D\u0430 \u043C\u043E\u0434\u0435\u043B\u044F\u0445."),
+      note: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0441\u043B\u0435\u0432\u0430", "\u0418\u0434\u0435\u0430\u043B\u044C\u043D\u044B\u0435 \u043D\u043E\u0433\u0442\u0438 \u0437\u0430 \u0447\u0430\u0441 \u2014 \u0441\u0438\u0441\u0442\u0435\u043C\u0430 \u0431\u044B\u0441\u0442\u0440\u043E\u0439 \u0438 \u0443\u0432\u0435\u0440\u0435\u043D\u043D\u043E\u0439 \u0440\u0430\u0431\u043E\u0442\u044B \u043C\u0430\u0441\u0442\u0435\u0440\u0430."],
+      first: ["\u041F\u0435\u0440\u0432\u044B\u0439 \u0442\u0435\u043A\u0441\u0442 \u0441\u043F\u0440\u0430\u0432\u0430", "\u041F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u0430, \u0430\u0440\u0445\u0438\u0442\u0435\u043A\u0442\u0443\u0440\u0430 \u0438 \u043F\u043E\u043A\u0440\u044B\u0442\u0438\u0435 \u0432 \u043E\u0434\u043D\u043E\u043C \u043F\u043E\u043D\u044F\u0442\u043D\u043E\u043C \u0430\u043B\u0433\u043E\u0440\u0438\u0442\u043C\u0435"],
+      second: ["\u0412\u0442\u043E\u0440\u043E\u0439 \u0442\u0435\u043A\u0441\u0442 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u043D\u0430\u044F \u0442\u0435\u0445\u043D\u0438\u043A\u0430 \u0431\u0435\u0437 \u043F\u043E\u0442\u0435\u0440\u0438 \u043A\u0430\u0447\u0435\u0441\u0442\u0432\u0430 \u0438 \u0432\u043D\u0438\u043C\u0430\u043D\u0438\u044F \u043A \u0434\u0435\u0442\u0430\u043B\u044F\u043C"],
+      third: ["\u0422\u0440\u0435\u0442\u0438\u0439 \u0442\u0435\u043A\u0441\u0442 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0412\u0438\u0434\u0435\u043E\u0443\u0440\u043E\u043A\u0438, \u043F\u0440\u0430\u043A\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0437\u0430\u0434\u0430\u043D\u0438\u044F \u0438 \u043E\u0431\u0440\u0430\u0442\u043D\u0430\u044F \u0441\u0432\u044F\u0437\u044C \u043F\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u043C"],
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0437\u0430\u044F\u0432\u043A\u0438", "\u041F\u043E\u0434\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443"],
+      student: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u0434\u043B\u044F \u0443\u0447\u0435\u043D\u0438\u0446", "\u041C\u043E\u0451 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435"],
+      start: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0434\u0430\u0442\u044B", "\u0421\u0442\u0430\u0440\u0442 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u044F"],
+      back: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u0432 \u043C\u0430\u0433\u0430\u0437\u0438\u043D", "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u0432 \u043C\u0430\u0433\u0430\u0437\u0438\u043D"]
+    }, { left: ["\u0424\u043E\u0442\u043E \u0441\u043B\u0435\u0432\u0430", asset("brand-gallery-1.jpg")], right: ["\u0411\u043E\u043B\u044C\u0448\u043E\u0435 \u0444\u043E\u0442\u043E \u0441\u043F\u0440\u0430\u0432\u0430", asset("brand-portrait.webp")] }),
+    block("countdown", "\u0414\u0430\u0442\u0430 \u0438 \u043E\u0442\u0441\u0447\u0451\u0442 \u0434\u043E \u0441\u0442\u0430\u0440\u0442\u0430", {
+      ...heading("\u041F\u0440\u0435\u0434\u0432\u0430\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u043D\u0430\u0431\u043E\u0440", "\u0414\u043E \u0441\u0442\u0430\u0440\u0442\u0430 \u0431\u043B\u0438\u0436\u0430\u0439\u0448\u0435\u0433\u043E \u043F\u043E\u0442\u043E\u043A\u0430 \u043E\u0441\u0442\u0430\u043B\u043E\u0441\u044C. \u041F\u043E\u0441\u043B\u0435 \u0437\u0430\u044F\u0432\u043A\u0438 \u043A\u043E\u043C\u0430\u043D\u0434\u0430 \u0443\u0442\u043E\u0447\u043D\u0438\u0442 \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0443 \u0438 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0439 \u0442\u0430\u0440\u0438\u0444."),
+      date: ["\u0414\u0430\u0442\u0430 \u0441\u0442\u0430\u0440\u0442\u0430 \u0432 \u0444\u043E\u0440\u043C\u0430\u0442\u0435 \u0413\u0413\u0413\u0413-\u041C\u041C-\u0414\u0414", "2027-02-01"],
+      days: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0434\u043D\u0435\u0439", "\u0434\u043D\u0435\u0439"],
+      hours: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0447\u0430\u0441\u043E\u0432", "\u0447\u0430\u0441\u043E\u0432"],
+      minutes: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043C\u0438\u043D\u0443\u0442", "\u043C\u0438\u043D\u0443\u0442"]
+    }),
+    block("works", "\u041E\u0442\u0440\u0430\u0431\u043E\u0442\u043A\u0438 \u0443\u0447\u0435\u043D\u0438\u0446", {
+      ...heading("\u041E\u0442\u0440\u0430\u0431\u043E\u0442\u043A\u0438"),
+      second: ["\u0412\u0442\u043E\u0440\u0430\u044F \u0447\u0430\u0441\u0442\u044C \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0430", "\u0443\u0447\u0435\u043D\u0438\u0446"]
+    }, numberedImages("work", "\u0424\u043E\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u044B", ["brand-gallery-1.jpg", "brand-gallery-2.jpg", "brand-gallery-3.jpg", "product-brush.webp", "product-swatch.webp", "about-portrait.webp", "referral-materials.webp", "referral-tools.webp", "brand-gallery-1.jpg", "brand-gallery-2.jpg", "brand-gallery-3.jpg", "product-brush.webp", "product-swatch.webp", "about-portrait.webp", "referral-materials.webp", "referral-tools.webp"])),
+    block("reviews", "\u041E\u0442\u0437\u044B\u0432\u044B", {
+      ...heading("\u041E\u0442\u0437\u044B\u0432\u044B", "\u0420\u0430\u0431\u043E\u0442\u044B \u0438 \u0432\u043F\u0435\u0447\u0430\u0442\u043B\u0435\u043D\u0438\u044F \u0443\u0447\u0435\u043D\u0438\u0446 \u043F\u043E\u0441\u043B\u0435 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u044F. \u0424\u043E\u0442\u043E \u0438 \u0432\u0438\u0434\u0435\u043E \u043C\u043E\u0436\u043D\u043E \u0437\u0430\u043C\u0435\u043D\u0438\u0442\u044C \u0432 \u0440\u0435\u0434\u0430\u043A\u0442\u043E\u0440\u0435 \u0431\u043B\u043E\u043A\u0430."),
+      photo: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0444\u043E\u0442\u043E", "\u0424\u043E\u0442\u043E\u043E\u0442\u0437\u044B\u0432"],
+      video: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0432\u0438\u0434\u0435\u043E", "\u0412\u0438\u0434\u0435\u043E\u043E\u0442\u0437\u044B\u0432"],
+      ...numberedFields("video", "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u0432\u0438\u0434\u0435\u043E MP4 \u0438\u043B\u0438 WebM", 4)
+    }, {
+      ...numberedImages("photo", "\u0424\u043E\u0442\u043E\u043E\u0442\u0437\u044B\u0432", ["brand-gallery-2.jpg", "brand-gallery-3.jpg", "about-portrait.webp", "brand-portrait.webp"]),
+      ...numberedImages("poster", "\u041E\u0431\u043B\u043E\u0436\u043A\u0430 \u0432\u0438\u0434\u0435\u043E", ["brand-gallery-1.jpg", "founder-portrait.webp", "business-scene.webp", "referral-materials.webp"])
+    }),
+    block("courses", "\u0421\u043F\u0438\u0441\u043E\u043A \u043A\u0443\u0440\u0441\u043E\u0432", heading("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u0443\u0440\u0441", "\u041F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u044B \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u2014 \u0432 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0435 \u043A\u0443\u0440\u0441\u0430.")),
+    block("tariffs", "\u0422\u0430\u0440\u0438\u0444\u044B", {
+      ...heading("\u0422\u0430\u0440\u0438\u0444\u044B", "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0441\u0440\u043E\u043A \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u0438 \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435 \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0443 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u044F."),
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0442\u0430\u0440\u0438\u0444\u0430", "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0442\u0430\u0440\u0438\u0444"],
+      empty: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u0440\u0438 \u043F\u0443\u0441\u0442\u043E\u043C \u0441\u043F\u0438\u0441\u043A\u0435", "\u0422\u0430\u0440\u0438\u0444\u044B \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u043F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0438 \u043A\u0443\u0440\u0441\u0430."]
+    }),
+    block("comparison", "\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435 \u0442\u0430\u0440\u0438\u0444\u043E\u0432", {
+      ...heading("\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435 \u0442\u0430\u0440\u0438\u0444\u043E\u0432"),
+      price: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0446\u0435\u043D\u044B", "\u0421\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C"],
+      access: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0441\u0440\u043E\u043A\u0430", "\u0421\u0440\u043E\u043A \u0434\u043E\u0441\u0442\u0443\u043F\u0430"]
+    }),
+    block("faq", "\u0412\u043E\u043F\u0440\u043E\u0441\u044B \u043E\u0431 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0438", {
+      ...heading("\u0412\u043E\u043F\u0440\u043E\u0441\u044B"),
+      first: ["\u0412\u043E\u043F\u0440\u043E\u0441 1", "\u041A\u0430\u043A \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0443\u0440\u043E\u043A\u0438?"],
+      firstanswer: ["\u041E\u0442\u0432\u0435\u0442 1", "\u041F\u043E\u0441\u043B\u0435 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F \u043E\u043F\u043B\u0430\u0442\u044B \u043A\u0443\u0440\u0441 \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u041C\u043E\u0451 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435\xBB."],
+      second: ["\u0412\u043E\u043F\u0440\u043E\u0441 2", "\u0413\u0434\u0435 \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0443?"],
+      secondanswer: ["\u041E\u0442\u0432\u0435\u0442 2", "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0443 \u043A\u0443\u0440\u0441\u0430. \u0412 \u043D\u0435\u0439 \u043F\u0435\u0440\u0435\u0447\u0438\u0441\u043B\u0435\u043D\u044B \u043C\u043E\u0434\u0443\u043B\u0438, \u0443\u0440\u043E\u043A\u0438 \u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0435 \u0442\u0430\u0440\u0438\u0444\u044B."],
+      third: ["\u0412\u043E\u043F\u0440\u043E\u0441 3", "\u041A\u0430\u043A \u0434\u043E\u043B\u0433\u043E \u0431\u0443\u0434\u0443\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0443\u0440\u043E\u043A\u0438?"],
+      thirdanswer: ["\u041E\u0442\u0432\u0435\u0442 3", "\u0421\u0440\u043E\u043A \u0443\u043A\u0430\u0437\u0430\u043D \u0432 \u0443\u0441\u043B\u043E\u0432\u0438\u044F\u0445 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E \u0442\u0430\u0440\u0438\u0444\u0430."],
+      fourth: ["\u0412\u043E\u043F\u0440\u043E\u0441 4", "\u041A\u0430\u043A \u0437\u0430\u0434\u0430\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441 \u043A\u043E\u043C\u0430\u043D\u0434\u0435?"],
+      fourthanswer: ["\u041E\u0442\u0432\u0435\u0442 4", "\u041E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0432 \u0444\u043E\u0440\u043C\u0435 \u043D\u0438\u0436\u0435. \u041C\u044B \u043E\u0442\u0432\u0435\u0442\u0438\u043C \u043D\u0430 \u0432\u043E\u043F\u0440\u043E\u0441\u044B \u043E \u043A\u0443\u0440\u0441\u0435."]
+    }),
+    block("application", "\u0417\u0430\u044F\u0432\u043A\u0430 \u043D\u0430 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435", {
+      ...heading("\u041D\u0430\u0447\u043D\u0451\u043C?"),
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", "\u041F\u043E\u0434\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443"],
+      subject: ["\u0422\u0435\u043C\u0430 \u0434\u043B\u044F \u043A\u043E\u043C\u0430\u043D\u0434\u044B", "\u0417\u0430\u044F\u0432\u043A\u0430 \u043D\u0430 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435 SARKISIAN"]
+    })
+  ] },
+  course: { label: "\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u043A\u0443\u0440\u0441\u0430", path: "", blocks: [
+    block("hero", "\u041E\u0431\u043B\u043E\u0436\u043A\u0430 \u0438 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435", { ...heading(""), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0443\u0447\u0435\u043D\u0438\u043A\u0430", "\u041C\u043E\u0451 \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435"] }),
+    block("program", "\u041F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430", heading("\u041F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430 \u043A\u0443\u0440\u0441\u0430", "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0435 \u0443\u0440\u043E\u043A\u0438, \u0447\u0442\u043E\u0431\u044B \u043F\u043E\u0437\u043D\u0430\u043A\u043E\u043C\u0438\u0442\u044C\u0441\u044F \u0441 \u0444\u043E\u0440\u043C\u0430\u0442\u043E\u043C.")),
+    block("tariffs", "\u0422\u0430\u0440\u0438\u0444\u044B", heading("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0442\u0430\u0440\u0438\u0444", "\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u0435 \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C \u0438 \u0441\u0440\u043E\u043A \u0434\u043E\u0441\u0442\u0443\u043F\u0430."))
+  ] },
+  cart: { label: "\u041A\u043E\u0440\u0437\u0438\u043D\u0430 \u0438 \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", path: "/cart", blocks: [
+    block("hero", "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u0437\u0430\u043A\u0430\u0437\u0430", { ...heading("\u041A\u043E\u0440\u0437\u0438\u043D\u0430"), note: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u0437\u0430\u043A\u0430\u0437\u0430", "\u0412\u0430\u0448 \u0437\u0430\u043A\u0430\u0437"] }),
+    block("checkout", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u0437\u0430\u043A\u0430\u0437\u0430", {
+      ...heading("", ""),
+      contact: ["\u0428\u0430\u0433 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435"],
+      delivery: ["\u0428\u0430\u0433 \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0438", "\u0414\u043E\u0441\u0442\u0430\u0432\u043A\u0430"],
+      review: ["\u0428\u0430\u0433 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F", "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0438 \u043E\u043F\u043B\u0430\u0442\u0430"],
+      empty: ["\u041F\u0443\u0441\u0442\u0430\u044F \u043A\u043E\u0440\u0437\u0438\u043D\u0430", "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0435 \u043F\u043E\u043A\u0430 \u043F\u0443\u0441\u0442\u043E."],
+      emptybody: ["\u041F\u043E\u0434\u0441\u043A\u0430\u0437\u043A\u0430 \u0434\u043B\u044F \u043F\u0443\u0441\u0442\u043E\u0439 \u043A\u043E\u0440\u0437\u0438\u043D\u044B", "\u0417\u0430\u0433\u043B\u044F\u043D\u0438\u0442\u0435 \u0432 \u043A\u0430\u0442\u0430\u043B\u043E\u0433, \u0442\u0430\u043C \u0435\u0441\u0442\u044C \u0441 \u0447\u0435\u0433\u043E \u043D\u0430\u0447\u0430\u0442\u044C."],
+      action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430", "\u0412 \u043A\u0430\u0442\u0430\u043B\u043E\u0433"]
+    }),
+    block("recommendations", "\u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0438 \u0442\u043E\u0432\u0430\u0440\u043E\u0432", heading("\u0421 \u044D\u0442\u0438\u043C \u0442\u043E\u0432\u0430\u0440\u043E\u043C \u0437\u0430\u043A\u0430\u0437\u044B\u0432\u0430\u044E\u0442")),
+    block("help", "\u041F\u043E\u043C\u043E\u0449\u044C \u0441 \u0437\u0430\u043A\u0430\u0437\u043E\u043C", { ...heading("\u041F\u043E\u043C\u043E\u0436\u0435\u043C \u0441 \u0437\u0430\u043A\u0430\u0437\u043E\u043C", "\u0415\u0441\u043B\u0438 \u0435\u0441\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u044B \u043E \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0435 \u0438\u043B\u0438 \u043E\u043F\u043B\u0430\u0442\u0435, \u043D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043D\u0430\u043C."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432", "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F"] }, void 0, true)
+  ] },
+  account: { label: "\u041B\u0438\u0447\u043D\u044B\u0439 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", path: "/account", blocks: [
+    block("hero", "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0430", { ...heading("\u041B\u0438\u0447\u043D\u044B\u0439 \u043A\u0430\u0431\u0438\u043D\u0435\u0442", "\u0417\u0430\u043A\u0430\u0437\u044B, \u0430\u0434\u0440\u0435\u0441\u0430 \u0438 \u0432\u0430\u0448\u0438 \u0434\u0430\u043D\u043D\u044B\u0435 \u2014 \u0432 \u043E\u0434\u043D\u043E\u043C \u043C\u0435\u0441\u0442\u0435."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0430", "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C \u043F\u043E\u043A\u0443\u043F\u043A\u0438"] }),
+    block("account", "\u041E\u0431\u0437\u043E\u0440 \u0438 \u0440\u0430\u0437\u0434\u0435\u043B\u044B \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0430", {
+      ...heading("\u0420\u0430\u0434\u044B \u0432\u0438\u0434\u0435\u0442\u044C \u0432\u0430\u0441", "\u0412\u043E\u0439\u0434\u0438\u0442\u0435, \u0447\u0442\u043E\u0431\u044B \u0432\u0438\u0434\u0435\u0442\u044C \u0441\u0432\u043E\u0438 \u0437\u0430\u043A\u0430\u0437\u044B, \u0431\u043E\u043D\u0443\u0441\u044B \u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u044B\u0435 \u0430\u0434\u0440\u0435\u0441\u0430."),
+      login: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0432\u0445\u043E\u0434\u0430", "\u0412\u043E\u0439\u0442\u0438"],
+      register: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438", "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C\u0441\u044F"],
+      overview: ["\u0420\u0430\u0437\u0434\u0435\u043B \xAB\u041E\u0431\u0437\u043E\u0440\xBB", "\u041E\u0431\u0437\u043E\u0440"],
+      orders: ["\u0420\u0430\u0437\u0434\u0435\u043B \u0437\u0430\u043A\u0430\u0437\u043E\u0432", "\u041C\u043E\u0438 \u0437\u0430\u043A\u0430\u0437\u044B"],
+      giftcards: ["\u0420\u0430\u0437\u0434\u0435\u043B \u043F\u043E\u0434\u0430\u0440\u043E\u0447\u043D\u044B\u0445 \u043A\u0430\u0440\u0442", "\u041F\u043E\u0434\u0430\u0440\u043E\u0447\u043D\u044B\u0435 \u043A\u0430\u0440\u0442\u044B"],
+      loyalty: ["\u0420\u0430\u0437\u0434\u0435\u043B \u0431\u043E\u043D\u0443\u0441\u043E\u0432", "\u0411\u043E\u043D\u0443\u0441\u044B"],
+      referrals: ["\u0420\u0430\u0437\u0434\u0435\u043B \u0440\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0430\u0446\u0438\u0439", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C \u0434\u0440\u0443\u0437\u0435\u0439"],
+      bloggers: ["\u0420\u0430\u0437\u0434\u0435\u043B \u0430\u0432\u0442\u043E\u0440\u043E\u0432", "\u0411\u043B\u043E\u0433\u0435\u0440\u0430\u043C"],
+      addresses: ["\u0420\u0430\u0437\u0434\u0435\u043B \u0430\u0434\u0440\u0435\u0441\u043E\u0432", "\u0410\u0434\u0440\u0435\u0441\u0430"],
+      profile: ["\u0420\u0430\u0437\u0434\u0435\u043B \u043F\u0440\u043E\u0444\u0438\u043B\u044F", "\u041C\u043E\u0438 \u0434\u0430\u043D\u043D\u044B\u0435"],
+      notifications: ["\u0420\u0430\u0437\u0434\u0435\u043B \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F"]
+    }),
+    block("help", "\u041F\u043E\u043C\u043E\u0449\u044C", { ...heading("\u041C\u044B \u0440\u044F\u0434\u043E\u043C, \u0435\u0441\u043B\u0438 \u043D\u0443\u0436\u043D\u0430 \u043F\u043E\u043C\u043E\u0449\u044C.", ""), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432", "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F \u0441 \u043D\u0430\u043C\u0438"] })
+  ] },
+  business: { label: "\u0414\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", path: "/business", blocks: [
+    block("hero", "\u041F\u0435\u0440\u0432\u044B\u0439 \u044D\u043A\u0440\u0430\u043D", { ...heading("\u0421\u0438\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B.\n\u0423\u0434\u043E\u0431\u043D\u044B\u0439 \u0431\u0438\u0437\u043D\u0435\u0441.", "\u0417\u0430\u043A\u0443\u043F\u0430\u0439\u0442\u0435 \u043F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0441\u0430\u043B\u043E\u043D\u043E\u043C \u0432 \u043E\u0434\u043D\u043E\u043C \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435."), action: ["\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043A\u0430\u0431\u0438\u043D\u0435\u0442"], secondary: ["\u0412\u0445\u043E\u0434", "\u0423\u0436\u0435 \u0441 \u043D\u0430\u043C\u0438? \u0412\u043E\u0439\u0442\u0438"] }, { photo: ["\u0424\u043E\u0442\u043E", asset("business-scene.webp")] }),
+    block("features", "\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u0430 \u0434\u043B\u044F \u0441\u0430\u043B\u043E\u043D\u0430", {
+      ...heading("\u041C\u0435\u043D\u044C\u0448\u0435 \u0440\u0443\u0442\u0438\u043D\u044B.\n\u0411\u043E\u043B\u044C\u0448\u0435 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432.", "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B, \u0437\u0430\u043A\u0443\u043F\u043A\u0438 \u0438 \u0437\u0430\u043F\u0438\u0441\u044C \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u0441\u043E\u0431\u0440\u0430\u043D\u044B \u0432 \u043E\u0434\u043D\u043E\u043C \u0440\u0430\u0431\u043E\u0447\u0435\u043C \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0435."),
+      firstTitle: ["\u041F\u0435\u0440\u0432\u0430\u044F \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430", "\u0417\u0430\u043A\u0443\u043F\u043A\u0438 \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u043C \u0446\u0435\u043D\u0430\u043C"],
+      firstBody: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u0435\u0440\u0432\u043E\u0439 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0438", "\u041F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u0438 \u0443\u0441\u043B\u043E\u0432\u0438\u044F \u0434\u043B\u044F \u0432\u0430\u0448\u0435\u0439 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438."],
+      secondTitle: ["\u0412\u0442\u043E\u0440\u0430\u044F \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430", "\u041A\u0430\u0431\u0438\u043D\u0435\u0442 \xAB\u041C\u043E\u0439 \u0441\u0430\u043B\u043E\u043D\xBB"],
+      secondBody: ["\u0422\u0435\u043A\u0441\u0442 \u0432\u0442\u043E\u0440\u043E\u0439 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0438", "\u0420\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u0435, \u043A\u043B\u0438\u0435\u043D\u0442\u044B, \u0443\u0441\u043B\u0443\u0433\u0438 \u0438 \u043A\u043E\u043C\u0430\u043D\u0434\u0430 \u0432 \u043E\u0434\u043D\u043E\u043C \u043C\u0435\u0441\u0442\u0435."],
+      thirdTitle: ["\u0422\u0440\u0435\u0442\u044C\u044F \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0430", "\u041E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C"],
+      thirdBody: ["\u0422\u0435\u043A\u0441\u0442 \u0442\u0440\u0435\u0442\u044C\u0435\u0439 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0438", "\u041A\u043B\u0438\u0435\u043D\u0442\u044B \u0432\u044B\u0431\u0438\u0440\u0430\u044E\u0442 \u0443\u0434\u043E\u0431\u043D\u043E\u0435 \u0432\u0440\u0435\u043C\u044F \u043D\u0430 \u0432\u0430\u0448\u0435\u0439 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435 \u0438\u043B\u0438 \u0432 \u0432\u0438\u0434\u0436\u0435\u0442\u0435."]
+    }, { first: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0437\u0430\u043A\u0443\u043F\u043E\u043A", asset("business-gel.webp")], second: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0430", asset("business-tools.webp")], third: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0437\u0430\u043F\u0438\u0441\u0438", asset("business-scene.webp")] }),
+    block("spaces", "\u0414\u0432\u0430 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430", heading("\u0414\u0432\u0430 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u0430.\n\u041E\u0434\u0438\u043D \u0430\u043A\u043A\u0430\u0443\u043D\u0442.", "\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u0439\u0442\u0435\u0441\u044C \u043C\u0435\u0436\u0434\u0443 \u0437\u0430\u043A\u0443\u043F\u043A\u0430\u043C\u0438 SARKISIAN \u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435\u043C \u0441\u0432\u043E\u0438\u043C \u0441\u0430\u043B\u043E\u043D\u043E\u043C \u0431\u0435\u0437 \u0432\u0442\u043E\u0440\u043E\u0433\u043E \u0432\u0445\u043E\u0434\u0430.")),
+    block("salon", "\u041A\u0430\u0431\u0438\u043D\u0435\u0442 \u0441\u0430\u043B\u043E\u043D\u0430", { ...heading("\u0412\u0435\u0434\u0438\u0442\u0435 \u0441\u0430\u043B\u043E\u043D \u0432 \u043E\u0434\u043D\u043E\u043C \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435", "\u0423\u043F\u0440\u0430\u0432\u043B\u044F\u0439\u0442\u0435 \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u0435\u043C, \u043A\u043B\u0438\u0435\u043D\u0442\u0430\u043C\u0438, \u0443\u0441\u043B\u0443\u0433\u0430\u043C\u0438 \u0438 \u043A\u043E\u043C\u0430\u043D\u0434\u043E\u0439. \u041F\u0443\u0431\u043B\u0438\u043A\u0443\u0439\u0442\u0435 \u0441\u0432\u043E\u044E \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0437\u0430\u043F\u0438\u0441\u0438 \u0438\u043B\u0438 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u0432\u0438\u0434\u0436\u0435\u0442 \u043D\u0430 \u0441\u0430\u0439\u0442."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u041C\u043E\u0439 \u0441\u0430\u043B\u043E\u043D"] }, { photo: ["\u0424\u043E\u0442\u043E", asset("business-tools.webp")] }),
+    block("purchases", "\u041F\u0440\u043E\u0444\u0435\u0441\u0441\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0437\u0430\u043A\u0443\u043F\u043A\u0438", { ...heading("\u0417\u0430\u043A\u0430\u0437\u044B\u0432\u0430\u0439\u0442\u0435 \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u043E\u0439 \u0446\u0435\u043D\u0435", "\u0423\u0441\u043B\u043E\u0432\u0438\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430, \u0430\u043A\u0442\u0443\u0430\u043B\u044C\u043D\u044B\u0435 \u043E\u0441\u0442\u0430\u0442\u043A\u0438 \u0438 \u0438\u0441\u0442\u043E\u0440\u0438\u044F \u0437\u0430\u043A\u0430\u0437\u043E\u0432 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0417\u0430\u043A\u0443\u043F\u043A\u0438 SARKISIAN"] }, { photo: ["\u0424\u043E\u0442\u043E", asset("business-gel.webp")] }),
+    block("booking", "\u041E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C", { ...heading("\u0412\u0430\u0448\u0430 \u0437\u0430\u043F\u0438\u0441\u044C.\n\u0412\u0430\u0448 \u0431\u0440\u0435\u043D\u0434.", "\u041F\u0443\u0431\u043B\u0438\u043A\u0443\u0439\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0437\u0430\u043F\u0438\u0441\u0438 \u0441 \u0432\u0430\u0448\u0438\u043C\u0438 \u0443\u0441\u043B\u0443\u0433\u0430\u043C\u0438, \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u0435\u043C \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u0430\u043C\u0438 \u0438\u043B\u0438 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u0432\u0438\u0434\u0436\u0435\u0442 \u043D\u0430 \u0441\u0430\u0439\u0442."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0437\u0430\u043F\u0438\u0441\u0438", "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C"] }, { photo: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B \u0437\u0430\u043F\u0438\u0441\u0438", asset("booking-service.png")] }),
+    block("supplies", "\u041F\u043E\u0441\u0442\u0430\u0432\u043A\u0438 \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", { ...heading("\u041F\u043E\u0441\u0442\u0430\u0432\u043A\u0438 \u043D\u0430 \u0441\u043E\u0433\u043B\u0430\u0441\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u0443\u0441\u043B\u043E\u0432\u0438\u044F\u0445", "\u0417\u0430\u043A\u0430\u0437\u044B\u0432\u0430\u0439\u0442\u0435 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B\u044B \u043F\u043E \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u043C \u0446\u0435\u043D\u0430\u043C, \u043E\u0442\u0441\u043B\u0435\u0436\u0438\u0432\u0430\u0439\u0442\u0435 \u0441\u0442\u0430\u0442\u0443\u0441 \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u044F\u0439\u0442\u0435 \u0437\u0430\u043A\u0430\u0437\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0437\u0430\u043A\u0443\u043F\u043E\u043A", "\u041F\u0435\u0440\u0435\u0439\u0442\u0438 \u043A \u0437\u0430\u043A\u0443\u043F\u043A\u0430\u043C"] }, { photo: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u043F\u043E\u0441\u0442\u0430\u0432\u043E\u043A", asset("business-gel.webp")] }),
+    block("steps", "\u0428\u0430\u0433\u0438 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F", {
+      ...heading("\u041D\u0430\u0447\u0430\u0442\u044C \u043F\u0440\u043E\u0441\u0442\u043E", "\u0422\u0440\u0438 \u0448\u0430\u0433\u0430 \u0434\u043E \u0440\u0430\u0431\u043E\u0447\u0435\u0433\u043E \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0430 \u0432\u0430\u0448\u0435\u0439 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438."),
+      first: ["\u0428\u0430\u0433 1", "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u0443\u0439\u0442\u0435 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u044E \u0438 \u0440\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u043E \u0441\u0432\u043E\u0435\u0439 \u0440\u0430\u0431\u043E\u0442\u0435."],
+      second: ["\u0428\u0430\u0433 2", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u0442\u0435 \u0443\u0441\u043B\u0443\u0433\u0438, \u043A\u043E\u043C\u0430\u043D\u0434\u0443 \u0438 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u0437\u0430\u043A\u0443\u043F\u043E\u043A."],
+      third: ["\u0428\u0430\u0433 3", "\u041F\u0440\u0438\u043D\u0438\u043C\u0430\u0439\u0442\u0435 \u0437\u0430\u043A\u0430\u0437\u044B \u0438 \u0437\u0430\u043F\u0438\u0441\u044B\u0432\u0430\u0439\u0442\u0435 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432 \u043E\u043D\u043B\u0430\u0439\u043D."]
+    }),
+    block("faq", "\u0412\u043E\u043F\u0440\u043E\u0441\u044B \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", {
+      ...heading("\u041E\u0441\u0442\u0430\u043B\u0438\u0441\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u044B?"),
+      first: ["\u0412\u043E\u043F\u0440\u043E\u0441 1", "\u041D\u0443\u0436\u043D\u0430 \u043B\u0438 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0430\u044F \u0443\u0447\u0451\u0442\u043D\u0430\u044F \u0437\u0430\u043F\u0438\u0441\u044C \u0434\u043B\u044F \u0437\u0430\u043A\u0443\u043F\u043E\u043A?"],
+      firstanswer: ["\u041E\u0442\u0432\u0435\u0442 1", "\u041D\u0435\u0442. \u0417\u0430\u043A\u0443\u043F\u043A\u0438 \u0438 \u043A\u0430\u0431\u0438\u043D\u0435\u0442 \u0441\u0430\u043B\u043E\u043D\u0430 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0432 \u043E\u0434\u043D\u043E\u043C \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438."],
+      second: ["\u0412\u043E\u043F\u0440\u043E\u0441 2", "\u041C\u043E\u0436\u043D\u043E \u043B\u0438 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C \u043D\u0430 \u0441\u0432\u043E\u0451\u043C \u0441\u0430\u0439\u0442\u0435?"],
+      secondanswer: ["\u041E\u0442\u0432\u0435\u0442 2", "\u0414\u0430. \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u0443\u044E \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0437\u0430\u043F\u0438\u0441\u0438 \u0438\u043B\u0438 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u0432\u0438\u0434\u0436\u0435\u0442."],
+      third: ["\u0412\u043E\u043F\u0440\u043E\u0441 3", "\u041C\u043E\u0436\u043D\u043E \u043B\u0438 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u0432?"],
+      thirdanswer: ["\u041E\u0442\u0432\u0435\u0442 3", "\u0414\u0430. \u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u0435\u0442 \u043A\u043E\u043C\u0430\u043D\u0434\u0443 \u0438 \u043D\u0430\u0441\u0442\u0440\u0430\u0438\u0432\u0430\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u044B \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435."]
+    }),
+    block("signup", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435", { ...heading("\u0414\u0430\u0432\u0430\u0439\u0442\u0435 \u043F\u043E\u0437\u043D\u0430\u043A\u043E\u043C\u0438\u043C\u0441\u044F", "\u0420\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u043E \u0441\u0432\u043E\u0451\u043C \u0441\u0430\u043B\u043E\u043D\u0435 \u0438\u043B\u0438 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438 \u2014 \u043F\u043E\u043C\u043E\u0436\u0435\u043C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0430\u043A\u0443\u043F\u043A\u0438 \u0438 \u043E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0431\u0438\u0437\u043D\u0435\u0441"] })
+  ] },
+  booking: { label: "\u041F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0422\u0423\u0422", path: "/booking", blocks: [
+    block("hero", "\u0420\u0435\u043A\u043B\u0430\u043C\u0430 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F", {
+      ...heading("\u041F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0422\u0423\u0422", "\u041E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C \u0434\u043B\u044F \u0432\u0430\u0448\u0438\u0445 \u043A\u043B\u0438\u0435\u043D\u0442\u043E\u0432: \u0443\u0441\u043B\u0443\u0433\u0438, \u043C\u0430\u0441\u0442\u0435\u0440\u0430 \u0438 \u0441\u0432\u043E\u0431\u043E\u0434\u043D\u043E\u0435 \u0432\u0440\u0435\u043C\u044F \u0432 \u043E\u0434\u043D\u043E\u043C \u0443\u0434\u043E\u0431\u043D\u043E\u043C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438."),
+      action: ["\u041E\u0441\u043D\u043E\u0432\u043D\u0430\u044F \u043A\u043D\u043E\u043F\u043A\u0430", "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435"],
+      secondary: ["\u0412\u0445\u043E\u0434 \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", "\u0423\u0436\u0435 \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442\u0435 \u0441 \u043D\u0430\u043C\u0438? \u0412\u043E\u0439\u0442\u0438"]
+    }, { photo: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F", asset("booking-time.png")] }),
+    block("features", "\u0412\u043E\u0437\u043C\u043E\u0436\u043D\u043E\u0441\u0442\u0438 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F", {
+      ...heading("\u0417\u0430\u043F\u0438\u0441\u044C, \u043A\u043E\u0442\u043E\u0440\u0430\u044F \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442 \u043D\u0430 \u0432\u0430\u0448 \u0431\u0440\u0435\u043D\u0434", "\u041A\u043B\u0438\u0435\u043D\u0442 \u0432\u0438\u0434\u0438\u0442 \u0430\u043A\u0442\u0443\u0430\u043B\u044C\u043D\u044B\u0435 \u0443\u0441\u043B\u0443\u0433\u0438 \u0438 \u0432\u0440\u0435\u043C\u044F, \u0430 \u0432\u044B \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0435 \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u0435\u043C \u0438\u0437 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0430."),
+      firstTitle: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E 1", "\u041E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u044C 24/7"],
+      firstBody: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u0430 1", "\u041A\u043B\u0438\u0435\u043D\u0442\u044B \u0432\u044B\u0431\u0438\u0440\u0430\u044E\u0442 \u0443\u0441\u043B\u0443\u0433\u0443 \u0438 \u0432\u0440\u0435\u043C\u044F \u0431\u0435\u0437 \u0437\u0432\u043E\u043D\u043A\u043E\u0432 \u0438 \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F \u043E\u0442\u0432\u0435\u0442\u0430."],
+      secondTitle: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E 2", "\u0412\u0430\u0448\u0438 \u0443\u0441\u043B\u0443\u0433\u0438 \u0438 \u043C\u0430\u0441\u0442\u0435\u0440\u0430"],
+      secondBody: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u0430 2", "\u041F\u0443\u0431\u043B\u0438\u043A\u0443\u0439\u0442\u0435 \u0446\u0435\u043D\u044B, \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C \u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0445 \u0441\u043F\u0435\u0446\u0438\u0430\u043B\u0438\u0441\u0442\u043E\u0432."],
+      thirdTitle: ["\u041F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E 3", "\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u0438 \u0432\u0438\u0434\u0436\u0435\u0442"],
+      thirdBody: ["\u0422\u0435\u043A\u0441\u0442 \u043F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u0430 3", "\u0414\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u0441\u0441\u044B\u043B\u043A\u043E\u0439 \u0438\u043B\u0438 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u0444\u043E\u0440\u043C\u0443 \u0437\u0430\u043F\u0438\u0441\u0438 \u043D\u0430 \u0441\u0432\u043E\u0439 \u0441\u0430\u0439\u0442."]
+    }, { first: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0437\u0430\u043F\u0438\u0441\u0438", asset("booking-service.png")], second: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0443\u0441\u043B\u0443\u0433", asset("booking-time.png")], third: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0432\u0438\u0434\u0436\u0435\u0442\u0430", asset("booking-manage.png")] }),
+    block("steps", "\u041D\u0430\u0447\u0430\u043B\u043E \u0440\u0430\u0431\u043E\u0442\u044B", {
+      ...heading("\u0417\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 \u0437\u0430\u043F\u0438\u0441\u044C \u0437\u0430 \u0442\u0440\u0438 \u0448\u0430\u0433\u0430", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430 \u0437\u0430\u043D\u0438\u043C\u0430\u0435\u0442 \u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u043C\u0438\u043D\u0443\u0442 \u0438 \u043D\u0435 \u0442\u0440\u0435\u0431\u0443\u0435\u0442 \u0440\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u043A\u0438."),
+      first: ["\u0428\u0430\u0433 1", "\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043A\u0430\u0431\u0438\u043D\u0435\u0442 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438 \u0438 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u043A\u043E\u043C\u0430\u043D\u0434\u0443."],
+      second: ["\u0428\u0430\u0433 2", "\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u0443\u0441\u043B\u0443\u0433\u0438, \u0446\u0435\u043D\u044B \u0438 \u0440\u0430\u0431\u043E\u0447\u0435\u0435 \u0432\u0440\u0435\u043C\u044F."],
+      third: ["\u0428\u0430\u0433 3", "\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u0443\u0439\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0438 \u043F\u043E\u0434\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u0441\u0441\u044B\u043B\u043A\u043E\u0439 \u0441 \u043A\u043B\u0438\u0435\u043D\u0442\u0430\u043C\u0438."]
+    }),
+    block("action", "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F", { ...heading("\u0412\u0430\u0448\u0438 \u043A\u043B\u0438\u0435\u043D\u0442\u044B \u0443\u0436\u0435 \u0438\u0449\u0443\u0442 \u0432\u0440\u0435\u043C\u044F \u0434\u043B\u044F \u0437\u0430\u043F\u0438\u0441\u0438", "\u0414\u0430\u0439\u0442\u0435 \u0438\u043C \u0443\u0434\u043E\u0431\u043D\u044B\u0439 \u0441\u043F\u043E\u0441\u043E\u0431 \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u0432\u0430\u0441. \u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0422\u0423\u0422 \u0438 \u043D\u0430\u0447\u043D\u0438\u0442\u0435 \u043F\u0440\u0438\u043D\u0438\u043C\u0430\u0442\u044C \u043E\u043D\u043B\u0430\u0439\u043D-\u0437\u0430\u043F\u0438\u0441\u0438."), action: ["\u041A\u043D\u043E\u043F\u043A\u0430", "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043A\u0430\u0431\u0438\u043D\u0435\u0442"] }, { photo: ["\u0424\u043E\u0442\u043E \u0437\u0430\u043A\u043B\u044E\u0447\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0433\u043E \u0431\u043B\u043E\u043A\u0430", asset("booking-manage.png")] })
+  ] },
+  "b2b-login": { label: "\u0412\u0445\u043E\u0434 \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", path: "/b2b-login", blocks: [
+    block("brand", "\u0418\u043D\u0444\u043E\u0440\u043C\u0430\u0446\u0438\u044F \u043E \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0435", heading("\u0412\u0445\u043E\u0434 \u0434\u043B\u044F \u0431\u0438\u0437\u043D\u0435\u0441\u0430", "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0443\u0447\u0451\u0442\u043D\u0443\u044E \u0437\u0430\u043F\u0438\u0441\u044C \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0430 \u0438\u043B\u0438 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u0430 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438."), { logo: ["\u041B\u043E\u0433\u043E\u0442\u0438\u043F", asset("logo.png")] }),
+    block("form", "\u0412\u0445\u043E\u0434", { ...heading("\u041E\u0434\u0438\u043D \u043A\u0430\u0431\u0438\u043D\u0435\u0442 \u0434\u043B\u044F \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0430 \u0438 \u043A\u043E\u043C\u0430\u043D\u0434\u044B", ""), email: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C email", "Email"], password: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043F\u0430\u0440\u043E\u043B\u044F", "\u041F\u0430\u0440\u043E\u043B\u044C"], action: ["\u041A\u043D\u043E\u043F\u043A\u0430 \u0432\u0445\u043E\u0434\u0430", "\u0412\u043E\u0439\u0442\u0438 \u0432 \u043A\u0430\u0431\u0438\u043D\u0435\u0442"], register: ["\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044E", "\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0430\u043B\u043E\u043D \u0438\u043B\u0438 \u0431\u0438\u0437\u043D\u0435\u0441"] })
+  ] },
+  header: { label: "\u0428\u0430\u043F\u043A\u0430 \u0441\u0430\u0439\u0442\u0430", path: "/", blocks: [
+    block("logo", "\u041B\u043E\u0433\u043E\u0442\u0438\u043F \u0432 \u0448\u0430\u043F\u043A\u0435", { title: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043B\u043E\u0433\u043E\u0442\u0438\u043F\u0430", "SARKISIAN"] }, { logo: ["\u041B\u043E\u0433\u043E\u0442\u0438\u043F", asset("logo.png")] }),
+    headerMenu,
+    block("region", "\u0412\u044B\u0431\u043E\u0440 \u0440\u0435\u0433\u0438\u043E\u043D\u0430", { title: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C", "\u0420\u0435\u0433\u0438\u043E\u043D"] }, { flag: ["\u0424\u043B\u0430\u0433 \u0420\u043E\u0441\u0441\u0438\u0438", "/storefront/home/russian-flag.png"] })
+  ] },
+  footer: { label: "\u0424\u0443\u0442\u0435\u0440 \u0441\u0430\u0439\u0442\u0430", path: "/", blocks: [
+    block("footer-marks", "\u041B\u043E\u0433\u043E\u0442\u0438\u043F\u044B \u0432 \u0444\u0443\u0442\u0435\u0440\u0435", { title: ["\u0411\u043E\u043B\u044C\u0448\u0430\u044F \u043D\u0430\u0434\u043F\u0438\u0441\u044C", "SARKISIAN"] }, { logo: ["\u041C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439 \u043B\u043E\u0433\u043E\u0442\u0438\u043F", asset("footer-logo.png")] }),
+    block("footer-links", "\u0421\u0441\u044B\u043B\u043A\u0438 \u0432 \u0444\u0443\u0442\u0435\u0440\u0435", { ...headerMenu.text, partners: ["\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E", "\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u0447\u0435\u0441\u0442\u0432\u043E"], contact: ["\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F"] }),
+    block("footer-legal", "\u042E\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0441\u0441\u044B\u043B\u043A\u0438", { title: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438", "SARKISIAN BRAND"] })
+  ] },
+  appearance: { label: "\u0424\u043E\u043D \u0438 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436", path: "/", blocks: [
+    block("background", "\u0424\u043E\u043D \u0441\u0430\u0439\u0442\u0430", {}, { texture: ["\u0424\u0430\u043A\u0442\u0443\u0440\u0430", asset("concrete.jpg")] }),
+    block("mascot", "\u0421\u0432\u0435\u0442\u043B\u0430\u043D\u0430 \u043D\u0430 \u0441\u0430\u0439\u0442\u0435", { title: ["\u041F\u043E\u0434\u043F\u0438\u0441\u044C \u043A\u043D\u043E\u043F\u043A\u0438", "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F \u0441 SARKISIAN"] }, { character: ["\u0418\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0430", asset("founder-mascot.webp")] })
+  ] }
+};
+function layoutValues(fields, saved, legacy, images) {
+  return Object.fromEntries(Object.entries(fields).map(([key, [, initial]]) => {
+    var _a;
+    const value = saved == null ? void 0 : saved[key];
+    return [key, typeof value === "string" && (images ? value === "" || safeSiteContentUrl(value, true) : value.length <= 3e3) ? value : (_a = legacy[key]) != null ? _a : initial];
+  }));
+}
+function legacyHomeFields(id, content) {
+  const home = content.home;
+  switch (id) {
+    case "manifesto":
+      return {
+        ...home.manifesto.text !== defaultSiteContent.home.manifesto.text ? { body: home.manifesto.text } : {},
+        ...home.story.body !== defaultSiteContent.home.story.body ? { note: home.story.body } : {}
+      };
+    case "story":
+      return home.story.portraitUrl === defaultSiteContent.home.story.portraitUrl ? {} : { portrait: home.story.portraitUrl };
+    case "bestsellers":
+      return { action: home.bestsellers.buttonLabel, ...home.bestsellers.title === defaultSiteContent.home.bestsellers.title ? {} : { title: home.bestsellers.title } };
+    case "business":
+      return home.business.body === defaultSiteContent.home.business.body && !home.business.visualImageUrl ? {} : { body: home.business.body, ...home.business.visualImageUrl ? { main: home.business.visualImageUrl } : {} };
+    case "club":
+      return { body: home.club.title, note: home.club.accent, action: home.club.joinLabel, secondary: home.club.aboutLabel };
+    case "referral":
+      return { body: home.referral.body, ...home.referral.visualImageUrl ? { left: home.referral.visualImageUrl } : {} };
+    case "bloggers":
+      return {
+        ...home.bloggers.body !== defaultSiteContent.home.bloggers.body ? { body: home.bloggers.body } : {},
+        ...home.bloggers.visualImageUrl && home.bloggers.visualImageUrl !== defaultSiteContent.home.bloggers.visualImageUrl ? { poster: home.bloggers.visualImageUrl } : {}
+      };
+    case "benefits":
+      return Object.fromEntries(home.benefits.slice(0, 4).flatMap((item, i) => ["title", "body"].flatMap((key) => {
+        var _a;
+        return item[key] !== ((_a = defaultSiteContent.home.benefits[i]) == null ? void 0 : _a[key]) ? [[key + "-" + i, item[key]]] : [];
+      })));
+    case "categories":
+      return { title: home.categories.title, action: home.categories.buttonLabel };
+    default:
+      return {};
+  }
+}
+function resolveSiteLayout(page, content, layouts = content.layouts) {
+  const definitions = siteLayoutPages[page].blocks;
+  const saved = layouts[page];
+  const legacyOrder = page === "home" && content.home.order.join() !== defaultSiteContent.home.order.join() ? content.home.order : [];
+  const legacyHidden = page === "home" ? content.home.hidden : [];
+  const order = [...(saved == null ? void 0 : saved.order) || legacyOrder];
+  if (page === "home" && !order.includes("jar") && order.includes("tools")) {
+    order.splice(order.indexOf("tools"), 0, "jar");
+  }
+  const ids = [.../* @__PURE__ */ new Set([...order, ...definitions.map((item) => item.id)])];
+  return ids.flatMap((id) => {
+    var _a;
+    const def = definitions.find((item) => item.id === id);
+    if (!def) return [];
+    const legacy = page === "home" ? legacyHomeFields(id, content) : {};
+    const config = (_a = saved == null ? void 0 : saved.blocks) == null ? void 0 : _a[id];
+    const defaultHidden = def.hidden && !legacyOrder.includes(id);
+    return [{
+      id,
+      label: def.label,
+      visible: (saved == null ? void 0 : saved.hidden) ? !saved.hidden.includes(id) : !defaultHidden && !legacyHidden.includes(id),
+      fields: def.text,
+      media: def.images,
+      text: layoutValues(def.text, config == null ? void 0 : config.text, legacy, false),
+      images: layoutValues(def.images, config == null ? void 0 : config.images, legacy, true),
+      mediaMeta: (config == null ? void 0 : config.mediaMeta) || {}
+    }];
+  });
+}
+function siteMediaAttributes(mediaMeta, key, fallbackAlt = "") {
+  var _a, _b, _c;
+  const item = mediaMeta == null ? void 0 : mediaMeta[key];
+  return {
+    alt: (_a = item == null ? void 0 : item.alt) != null ? _a : fallbackAlt,
+    style: { objectPosition: `${(_b = item == null ? void 0 : item.focusX) != null ? _b : 50}% ${(_c = item == null ? void 0 : item.focusY) != null ? _c : 50}%` }
+  };
+}
 
 function catalogCategoryPath(category) {
   const slug = typeof category === "string" ? category : category.slug;
@@ -1462,10 +1870,6 @@ function createNuxtApp(options) {
 	nuxtApp.provide("config", runtimeConfig);
 	return nuxtApp;
 }
-/** @since 3.12.0 */
-function registerPluginHooks(nuxtApp, plugin) {
-	if (plugin.hooks) nuxtApp.hooks.addHooks(plugin.hooks);
-}
 /** @since 3.0.0 */
 async function applyPlugin(nuxtApp, plugin) {
 	if (typeof plugin === "function") {
@@ -1476,44 +1880,13 @@ async function applyPlugin(nuxtApp, plugin) {
 }
 /** @since 3.0.0 */
 async function applyPlugins(nuxtApp, plugins) {
-	return applyPluginsWithDependencies(nuxtApp, plugins);
-}
-async function applyPluginsWithDependencies(nuxtApp, plugins) {
-	const resolvedPlugins = /* @__PURE__ */ new Set();
-	const unresolvedPlugins = [];
-	const parallels = [];
 	let error;
-	let promiseDepth = 0;
-	const activePlugins = plugins;
-	async function executePlugin(plugin) {
-		const unresolvedPluginsForThisPlugin = plugin.dependsOn?.filter((name) => activePlugins.some((p) => p._name === name) && !resolvedPlugins.has(name)) ?? [];
-		if (unresolvedPluginsForThisPlugin.length > 0) unresolvedPlugins.push([new Set(unresolvedPluginsForThisPlugin), plugin]);
-		else {
-			const promise = applyPlugin(nuxtApp, plugin).then(async () => {
-				if (plugin._name) {
-					resolvedPlugins.add(plugin._name);
-					await Promise.all(unresolvedPlugins.map(async ([dependsOn, unexecutedPlugin]) => {
-						if (dependsOn.has(plugin._name)) {
-							dependsOn.delete(plugin._name);
-							if (dependsOn.size === 0) {
-								promiseDepth++;
-								await executePlugin(unexecutedPlugin);
-							}
-						}
-					}));
-				}
-			}).catch((e) => {
-				if (!plugin.parallel && !nuxtApp.payload.error) throw e;
-				error ||= e;
-			});
-			if (plugin.parallel) parallels.push(promise);
-			else await promise;
-		}
+	for (const plugin of plugins) try {
+		await applyPlugin(nuxtApp, plugin);
+	} catch (e) {
+		if (!nuxtApp.payload.error) throw e;
+		error ||= e;
 	}
-	for (const plugin of activePlugins) registerPluginHooks(nuxtApp, plugin);
-	for (const plugin of activePlugins) await executePlugin(plugin);
-	await Promise.all(parallels);
-	if (promiseDepth) for (let i = 0; i < promiseDepth; i++) await Promise.all(parallels);
 	if (error) throw nuxtApp.payload.error || error;
 }
 /** @since 3.0.0 */
@@ -1662,7 +2035,7 @@ function sanitizeTag(tag, fallback) {
 	return tag && VALID_TAG_RE.test(tag) ? tag : fallback;
 }
 // node_modules/nuxt/dist/pages/runtime/router.options.js
-var router_options_default = { scrollBehavior(to, from, savedPosition) {
+var router_options_default$1 = { scrollBehavior(to, from, savedPosition) {
 	const nuxtApp = useNuxtApp();
 	const router = useRouter();
 	const hashScrollBehaviour = router.options?.scrollBehaviorType ?? "auto";
@@ -1715,10 +2088,30 @@ function _calculatePosition(to, from, savedPosition, defaultHashScrollBehaviour)
 		top: 0
 	};
 }
-var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Frouter_options_default = {
+// app/router.options.ts
+var router_options_default = { scrollBehavior(to, _from, savedPosition) {
+	if (savedPosition) return savedPosition;
+	if (to.hash) return {
+		el: to.hash,
+		top: 16,
+		behavior: "smooth"
+	};
+	return {
+		top: 0,
+		left: 0,
+		behavior: "instant"
+	};
+} };
+// virtual:nuxt:node_modules%2F.cache%2Fnuxt%2F.nuxt%2Frouter.options.mjs
+var configRouterOptions = {
 	hashMode: false,
 	scrollBehaviorType: "auto",
-	sensitive: false,
+	sensitive: false
+};
+var hashMode = router_options_default.hashMode ?? false;
+var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Frouter_options_default = {
+	...configRouterOptions,
+	...router_options_default$1,
 	...router_options_default
 };
 // virtual:nuxt:node_modules%2F.cache%2Fnuxt%2F.nuxt%2Fpages.mjs
@@ -1964,7 +2357,7 @@ function freezeHead(head) {
 // virtual:nuxt:node_modules%2F.cache%2Fnuxt%2F.nuxt%2Funhead.config.mjs
 var appComponentHead = [];
 // node_modules/nuxt/dist/head/runtime/plugins/unhead.server.js
-var plugin$3 = /* @__PURE__ */ defineNuxtPlugin({
+var plugin$2 = /* @__PURE__ */ defineNuxtPlugin({
 	name: "nuxt:head",
 	enforce: "pre",
 	setup(nuxtApp) {
@@ -2124,16 +2517,7 @@ function useWorkspaceSession() {
 	function persist(force = false, expectedRefresh) {
 		return true;
 	}
-	async function login(email, password) {
-		const actor = generation.value;
-		const result = await $fetch("/auth/login", {
-			baseURL: config.public.apiBase,
-			method: "POST",
-			body: {
-				email,
-				password
-			}
-		});
+	function acceptLogin(result, actor) {
 		if (generation.value !== actor) throw new Error("Сессия изменилась. Повторите вход.");
 		if (!internalRoles.has(result.user.role)) throw new Error("Для этой учётной записи предназначен клиентский кабинет");
 		generation.value++;
@@ -2146,6 +2530,33 @@ function useWorkspaceSession() {
 		sessionError.value = "";
 		hydrated.value = true;
 		return result.user;
+	}
+	async function login(email, password) {
+		const actor = generation.value;
+		const result = await $fetch("/auth/login", {
+			baseURL: config.public.apiBase,
+			method: "POST",
+			body: {
+				email,
+				password
+			}
+		});
+		if ("requiresTwoFactor" in result) {
+			if (generation.value !== actor) throw new Error("Сессия изменилась. Повторите вход.");
+			return result;
+		}
+		return acceptLogin(result, actor);
+	}
+	async function completeTwoFactor(challengeToken, code, recovery = false) {
+		const actor = generation.value;
+		return acceptLogin(await $fetch("/auth/login/two-factor", {
+			baseURL: config.public.apiBase,
+			method: "POST",
+			body: {
+				challengeToken,
+				...recovery ? { recoveryCode: code.toUpperCase() } : { code }
+			}
+		}), actor);
 	}
 	async function refresh() {
 		const actor = generation.value, pending = workspaceRefreshes.get(app);
@@ -2291,6 +2702,7 @@ function useWorkspaceSession() {
 		hydrate,
 		persist,
 		login,
+		completeTwoFactor,
 		refresh,
 		request,
 		restoreUser,
@@ -2672,7 +3084,8 @@ var CATALOG = [
 	"CONTENT_MANAGER",
 	"MANAGER_SALES",
 	"SUPERVISOR",
-	"WAREHOUSE"
+	"WAREHOUSE",
+	"EXECUTIVE"
 ];
 var CRM_READ = [...[
 	"ADMIN",
@@ -2683,12 +3096,14 @@ var CRM_READ = [...[
 var MARKETING = [
 	"ADMIN",
 	"MANAGER_SALES",
-	"SUPERVISOR"
+	"SUPERVISOR",
+	"EXECUTIVE"
 ];
 var SITE = [
 	"ADMIN",
 	"CONTENT_MANAGER",
-	"SUPERVISOR"
+	"SUPERVISOR",
+	"EXECUTIVE"
 ];
 var CHANNELS = [
 	"ADMIN",
@@ -2729,7 +3144,8 @@ var WORKSPACE_NAVIGATION = [
 				roles: [
 					"ADMIN",
 					"SUPERVISOR",
-					"CONTENT_MANAGER"
+					"CONTENT_MANAGER",
+					"EXECUTIVE"
 				],
 				keywords: "обучение уроки тарифы программа видео презентации"
 			},
@@ -2741,7 +3157,8 @@ var WORKSPACE_NAVIGATION = [
 				roles: [
 					"ADMIN",
 					"SUPERVISOR",
-					"CONTENT_MANAGER"
+					"CONTENT_MANAGER",
+					"EXECUTIVE"
 				],
 				keywords: "обучение курсы ученики доступ зачисления прогресс"
 			},
@@ -2753,7 +3170,8 @@ var WORKSPACE_NAVIGATION = [
 				roles: [
 					"ADMIN",
 					"SUPERVISOR",
-					"CONTENT_MANAGER"
+					"CONTENT_MANAGER",
+					"EXECUTIVE"
 				],
 				keywords: "обучение курсы настройки оплата касса"
 			},
@@ -2766,7 +3184,8 @@ var WORKSPACE_NAVIGATION = [
 				roles: [
 					"ADMIN",
 					"SUPERVISOR",
-					"CONTENT_MANAGER"
+					"CONTENT_MANAGER",
+					"EXECUTIVE"
 				],
 				keywords: "обучение курсы эфир трансляция видео ведущий"
 			}
@@ -2786,7 +3205,8 @@ var WORKSPACE_NAVIGATION = [
 				"ADMIN",
 				"CONTENT_MANAGER",
 				"MANAGER_SALES",
-				"SUPERVISOR"
+				"SUPERVISOR",
+				"EXECUTIVE"
 			],
 			keywords: "игра студия скидки монеты промокоды награды"
 		}]
@@ -2912,7 +3332,7 @@ var WORKSPACE_NAVIGATION = [
 				label: "Обзор CRM",
 				to: "/crm/",
 				permission: "crm.read",
-				roles: CRM_READ
+				roles: INTERNAL
 			},
 			{
 				id: "pipeline",
@@ -2949,7 +3369,7 @@ var WORKSPACE_NAVIGATION = [
 				label: "Задачи",
 				to: "/crm/tasks",
 				permission: "crm.read",
-				roles: CRM_READ,
+				roles: INTERNAL,
 				keywords: "календарь gantt команда"
 			},
 			{
@@ -2957,7 +3377,7 @@ var WORKSPACE_NAVIGATION = [
 				label: "Файлы",
 				to: "/crm/files",
 				permission: "crm.read",
-				roles: CRM_READ,
+				roles: INTERNAL,
 				keywords: "диск документы папки вложения загрузка"
 			},
 			{
@@ -3061,27 +3481,20 @@ var WORKSPACE_NAVIGATION = [
 	},
 	{
 		id: "bloggers",
-		label: "Авторы и блогеры",
+		label: "Блогеры",
 		description: "Партнёры, аналитика, привлечённые организации и выплаты.",
 		icon: "Users",
 		items: [
 			{
-				id: "bloggers-overview",
-				label: "Обзор",
-				to: "/admin-workspace/bloggers-overview",
-				roles: MARKETING,
-				permission: "partners.read"
-			},
-			{
 				id: "bloggers-participants",
-				label: "Заявки и партнёры",
+				label: "Блогеры",
 				to: "/admin-workspace/bloggers-participants",
 				roles: MARKETING,
 				permission: "partners.read"
 			},
 			{
 				id: "bloggers-registrations",
-				label: "Привлечённые организации",
+				label: "Партнёры",
 				to: "/admin-workspace/bloggers-registrations",
 				roles: MARKETING,
 				permission: "partners.read"
@@ -3098,7 +3511,7 @@ var WORKSPACE_NAVIGATION = [
 				id: "bloggers-payouts",
 				label: "Выплаты",
 				to: "/admin-workspace/bloggers-payouts",
-				roles: ADMIN,
+				roles: ["ADMIN", "EXECUTIVE"],
 				permission: "partners.payouts",
 				keywords: "выплаты блогерам авторам"
 			},
@@ -3111,9 +3524,13 @@ var WORKSPACE_NAVIGATION = [
 			},
 			{
 				id: "bloggers-gifts",
-				label: "Подарки авторам",
+				label: "Отправки",
 				to: "/crm/bloggers/gifts",
-				roles: ["ADMIN", "SUPERVISOR"],
+				roles: [
+					"ADMIN",
+					"SUPERVISOR",
+					"EXECUTIVE"
+				],
 				permission: "partners.write",
 				keywords: "товары подарок блогеру автору бесплатная отправка сборка склад"
 			}
@@ -3128,7 +3545,11 @@ var WORKSPACE_NAVIGATION = [
 			id: "partner-documents-settings",
 			label: "Шаблоны, генератор и подпись",
 			to: "/crm/partners/documents",
-			roles: ["ADMIN", "SUPERVISOR"],
+			roles: [
+				"ADMIN",
+				"SUPERVISOR",
+				"EXECUTIVE"
+			],
 			permission: "partners.write",
 			keywords: "договоры документы шаблоны генератор SMS ПЭП ИП ООО рефералы блогеры"
 		}]
@@ -3472,8 +3893,19 @@ function useWorkspaceNavigation() {
 	const route = useRoute();
 	const { user } = useWorkspaceSession();
 	const access = useWorkspaceAccess();
+	const confirmedGroups = ref([]);
+	const navigationOwner = computed(() => `${user.value?.id || ""}:${user.value?.role || ""}`);
+	watch(navigationOwner, () => {
+		confirmedGroups.value = [];
+	}, { flush: "sync" });
+	watch(access.ready, (ready) => {
+		if (ready) confirmedGroups.value = buildWorkspaceNavigation(user.value?.role, access.can);
+	}, {
+		immediate: true,
+		flush: "sync"
+	});
 	const groups = computed(() => {
-		const allowed = buildWorkspaceNavigation(user.value?.role, access.can);
+		const allowed = access.ready.value ? buildWorkspaceNavigation(user.value?.role, access.can) : confirmedGroups.value;
 		return route.path.startsWith("/admin-workspace") || route.path === "/media-library" ? allowed.filter((group) => [
 			"dashboard",
 			"catalog",
@@ -3750,13 +4182,13 @@ var globalMiddleware = [
 		}
 	})
 ];
-var namedMiddleware = { "catalog-legacy-links": () => import('../build/catalog-legacy-links-7ZLx7wBT.mjs') };
+var namedMiddleware = { "catalog-legacy-links": () => import('../build/catalog-legacy-links-xVQwZh-H.mjs') };
 // virtual:nuxt:node_modules%2F.cache%2Fnuxt%2F.nuxt%2Froutes.mjs
 var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-bloggers-gifts",
 		path: "/crm/bloggers/gifts",
-		component: memoizeRouteComponent(() => import('../build/gifts-BW_8wiqj.mjs'))
+		component: memoizeRouteComponent(() => import('../build/gifts-BZa4f69n.mjs'))
 	},
 	{
 		name: "crm-bloggers-legal-entities",
@@ -3767,172 +4199,173 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-bloggers-overview",
 		path: "/crm/bloggers/overview",
-		component: memoizeRouteComponent(() => import('../build/overview-Cev3HbkD.mjs'))
+		meta: { middleware: () => navigateTo("/crm/bloggers/participants", { redirectCode: 301 }) },
+		component: memoizeRouteComponent(() => import('../build/overview-i0VePxS-.mjs'))
 	},
 	{
 		name: "crm-bloggers-participants",
 		path: "/crm/bloggers/participants",
-		component: memoizeRouteComponent(() => import('../build/participants-DOI3Ep_J.mjs'))
+		component: memoizeRouteComponent(() => import('../build/participants-BebxkZ1z.mjs'))
 	},
 	{
 		name: "crm-bloggers-payouts",
 		path: "/crm/bloggers/payouts",
-		component: memoizeRouteComponent(() => import('../build/payouts-qtNMwZF4.mjs'))
+		component: memoizeRouteComponent(() => import('../build/payouts-D8an-o_a.mjs'))
 	},
 	{
 		name: "crm-bloggers-registrations",
 		path: "/crm/bloggers/registrations",
-		component: memoizeRouteComponent(() => import('../build/registrations-Ca9lQkGK.mjs'))
+		component: memoizeRouteComponent(() => import('../build/registrations-I6LsIEqY.mjs'))
 	},
 	{
 		name: "crm-bloggers-rewards",
 		path: "/crm/bloggers/rewards",
-		component: memoizeRouteComponent(() => import('../build/rewards-CYzRifjy.mjs'))
+		component: memoizeRouteComponent(() => import('../build/rewards-CFtbdqj0.mjs'))
 	},
 	{
 		name: "crm-bloggers-settings",
 		path: "/crm/bloggers/settings",
-		component: memoizeRouteComponent(() => import('../build/settings-BY1wIcRC.mjs'))
+		component: memoizeRouteComponent(() => import('../build/settings-BpaBaBpz.mjs'))
 	},
 	{
 		name: "crm-loyalty-members",
 		path: "/crm/loyalty/members",
-		component: memoizeRouteComponent(() => import('../build/members-LMUwsyRz.mjs'))
+		component: memoizeRouteComponent(() => import('../build/members-CMYrEwRt.mjs'))
 	},
 	{
 		name: "crm-loyalty-settings",
 		path: "/crm/loyalty/settings",
-		component: memoizeRouteComponent(() => import('../build/settings-CRm6U4Tq.mjs'))
+		component: memoizeRouteComponent(() => import('../build/settings-BiPEzhtd.mjs'))
 	},
 	{
 		name: "crm-marketplace-workspace-integrations",
 		path: "/crm/marketplaces/integrations",
-		component: memoizeRouteComponent(() => import('../build/integrations-C1Z8_Yl_.mjs'))
+		component: memoizeRouteComponent(() => import('../build/integrations-DF5Cg8hv.mjs'))
 	},
 	{
 		name: "crm-marketplace-workspace-orders",
 		path: "/crm/marketplaces/orders",
-		component: memoizeRouteComponent(() => import('../build/orders-9N3Lj502.mjs'))
+		component: memoizeRouteComponent(() => import('../build/orders-Ccxgl77b.mjs'))
 	},
 	{
 		name: "crm-marketplace-workspace-overview",
 		path: "/crm/marketplaces/overview",
-		component: memoizeRouteComponent(() => import('../build/overview-JR-glx_b.mjs'))
+		component: memoizeRouteComponent(() => import('../build/overview-B3xD0M5b.mjs'))
 	},
 	{
 		name: "crm-partners-documents",
 		path: "/crm/partners/documents",
-		component: memoizeRouteComponent(() => import('../build/documents-Duk0vcL-.mjs'))
+		component: memoizeRouteComponent(() => import('../build/documents-CcwpJ44f.mjs'))
 	},
 	{
 		name: "crm-referrals-participants",
 		path: "/crm/referrals/participants",
-		component: memoizeRouteComponent(() => import('../build/participants-DqR2lHf9.mjs'))
+		component: memoizeRouteComponent(() => import('../build/participants-CQzFkQq3.mjs'))
 	},
 	{
 		name: "crm-referrals-rewards",
 		path: "/crm/referrals/rewards",
-		component: memoizeRouteComponent(() => import('../build/rewards---KkQ3dq.mjs'))
+		component: memoizeRouteComponent(() => import('../build/rewards-CN8dODnT.mjs'))
 	},
 	{
 		name: "crm-referrals-settings",
 		path: "/crm/referrals/settings",
-		component: memoizeRouteComponent(() => import('../build/settings-R_qD3vms.mjs'))
+		component: memoizeRouteComponent(() => import('../build/settings-D8CGvV6b.mjs'))
 	},
 	{
 		name: "crm-reports-customers",
 		path: "/crm/reports/customers",
-		component: memoizeRouteComponent(() => import('../build/customers--Y2o95Wz.mjs'))
+		component: memoizeRouteComponent(() => import('../build/customers-CRh8PADb.mjs'))
 	},
 	{
 		name: "crm-reports-overview",
 		path: "/crm/reports/overview",
-		component: memoizeRouteComponent(() => import('../build/overview-c5ikB2eq.mjs'))
+		component: memoizeRouteComponent(() => import('../build/overview-BdeiUw3L.mjs'))
 	},
 	{
 		name: "crm-reports-sales",
 		path: "/crm/reports/sales",
-		component: memoizeRouteComponent(() => import('../build/sales-CK6LKkPW.mjs'))
+		component: memoizeRouteComponent(() => import('../build/sales-Dg-5twfV.mjs'))
 	},
 	{
 		name: "crm-settings-access",
 		path: "/crm/settings/access",
-		component: memoizeRouteComponent(() => import('../build/access-CnNeTsaO.mjs'))
+		component: memoizeRouteComponent(() => import('../build/access-CU6B23Vi.mjs'))
 	},
 	{
 		name: "crm-settings-accounts",
 		path: "/crm/settings/accounts",
-		component: memoizeRouteComponent(() => import('../build/accounts-BaOYi22N.mjs'))
+		component: memoizeRouteComponent(() => import('../build/accounts-Qsz726kb.mjs'))
 	},
 	{
 		name: "crm-settings-audit",
 		path: "/crm/settings/audit",
-		component: memoizeRouteComponent(() => import('../build/audit-D2-ug-fj.mjs'))
+		component: memoizeRouteComponent(() => import('../build/audit-WkPZao1H.mjs'))
 	},
 	{
 		name: "crm-settings-bot-commands",
 		path: "/crm/settings/bot-commands",
-		component: memoizeRouteComponent(() => import('../build/bot-commands-n5gQHx4F.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bot-commands-yyfJtQcm.mjs'))
 	},
 	{
 		name: "crm-settings-departments",
 		path: "/crm/settings/departments",
-		component: memoizeRouteComponent(() => import('../build/departments-ygh8UMX7.mjs'))
+		component: memoizeRouteComponent(() => import('../build/departments-cIi7nAMk.mjs'))
 	},
 	{
 		name: "crm-settings-integrations",
 		path: "/crm/settings/integrations",
-		component: memoizeRouteComponent(() => import('../build/integrations-a1PqLUGR.mjs'))
+		component: memoizeRouteComponent(() => import('../build/integrations-CERNfFq9.mjs'))
 	},
 	{
 		name: "crm-settings-logs",
 		path: "/crm/settings/logs",
-		component: memoizeRouteComponent(() => import('../build/logs-psbdX3Ps.mjs'))
+		component: memoizeRouteComponent(() => import('../build/logs-D8LoK1Wm.mjs'))
 	},
 	{
 		name: "crm-settings-overview",
 		path: "/crm/settings/overview",
-		component: memoizeRouteComponent(() => import('../build/overview-CKZT9Gz5.mjs'))
+		component: memoizeRouteComponent(() => import('../build/overview-vLFG6Nvq.mjs'))
 	},
 	{
 		name: "crm-settings-salon-subscription",
 		path: "/crm/settings/salon-subscription",
-		component: memoizeRouteComponent(() => import('../build/salon-subscription-CpDJBx0g.mjs'))
+		component: memoizeRouteComponent(() => import('../build/salon-subscription-B8yedqMu.mjs'))
 	},
 	{
 		name: "crm-settings-staff",
 		path: "/crm/settings/staff",
-		component: memoizeRouteComponent(() => import('../build/staff-DrC86Tzu.mjs'))
+		component: memoizeRouteComponent(() => import('../build/staff-CMM8YLKw.mjs'))
 	},
 	{
 		name: "crm-settings-trash",
 		path: "/crm/settings/trash",
-		component: memoizeRouteComponent(() => import('../build/trash-DOKdzcBy.mjs'))
+		component: memoizeRouteComponent(() => import('../build/trash-klP-w_Sg.mjs'))
 	},
 	{
 		name: "crm-support-knowledge",
 		path: "/crm/support/knowledge",
-		component: memoizeRouteComponent(() => import('../build/knowledge-0o_5DtTC.mjs'))
+		component: memoizeRouteComponent(() => import('../build/knowledge-BFRenyzh.mjs'))
 	},
 	{
 		name: "crm-support-overview",
 		path: "/crm/support/overview",
-		component: memoizeRouteComponent(() => import('../build/overview-TvXeK-ZT.mjs'))
+		component: memoizeRouteComponent(() => import('../build/overview-DtX8l3F4.mjs'))
 	},
 	{
 		name: "crm-support-queues",
 		path: "/crm/support/queues",
-		component: memoizeRouteComponent(() => import('../build/queues-ByAn8khR.mjs'))
+		component: memoizeRouteComponent(() => import('../build/queues-BvZ2iIW0.mjs'))
 	},
 	{
 		name: "crm-support-tickets",
 		path: "/crm/support/tickets",
-		component: memoizeRouteComponent(() => import('../build/tickets-AJBx8cBW.mjs'))
+		component: memoizeRouteComponent(() => import('../build/tickets-QuuN3HhE.mjs'))
 	},
 	{
 		name: "courses-my-id",
 		path: "/courses/my/:id()",
-		component: memoizeRouteComponent(() => import('../build/_id_-v4yA_P_M.mjs'))
+		component: memoizeRouteComponent(() => import('../build/_id_-DTh8bH6t.mjs'))
 	},
 	{
 		name: "admin-workspace-appearance",
@@ -3943,87 +4376,87 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "admin-workspace-bloggers-overview",
 		path: "/admin-workspace/bloggers-overview",
-		component: memoizeRouteComponent(() => import('../build/bloggers-overview-C_ZFOjUr.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bloggers-overview-CNz4QTCk.mjs'))
 	},
 	{
 		name: "admin-workspace-bloggers-participants",
 		path: "/admin-workspace/bloggers-participants",
-		component: memoizeRouteComponent(() => import('../build/bloggers-participants-BThBq3a6.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bloggers-participants-chH6Ey_q.mjs'))
 	},
 	{
 		name: "admin-workspace-bloggers-payouts",
 		path: "/admin-workspace/bloggers-payouts",
-		component: memoizeRouteComponent(() => import('../build/bloggers-payouts-DExrQ3lj.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bloggers-payouts-DgyFsloO.mjs'))
 	},
 	{
 		name: "admin-workspace-bloggers-registrations",
 		path: "/admin-workspace/bloggers-registrations",
-		component: memoizeRouteComponent(() => import('../build/bloggers-registrations-BZhe_-s4.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bloggers-registrations-ZzJkFZOx.mjs'))
 	},
 	{
 		name: "admin-workspace-bloggers-rewards",
 		path: "/admin-workspace/bloggers-rewards",
-		component: memoizeRouteComponent(() => import('../build/bloggers-rewards-DRUNMcNv.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bloggers-rewards-CiUWE-lt.mjs'))
 	},
 	{
 		name: "admin-workspace-bloggers-settings",
 		path: "/admin-workspace/bloggers-settings",
-		component: memoizeRouteComponent(() => import('../build/bloggers-settings-DDD8KX4L.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bloggers-settings-BpwiMlSH.mjs'))
 	},
 	{
 		name: "admin-workspace-catalog-menu",
 		path: "/admin-workspace/catalog-menu",
-		component: memoizeRouteComponent(() => import('../build/catalog-menu-CD8Ex1oo.mjs'))
+		component: memoizeRouteComponent(() => import('../build/catalog-menu-B-C7hFA6.mjs'))
 	},
 	{
 		name: "admin-workspace-categories",
 		path: "/admin-workspace/categories",
-		component: memoizeRouteComponent(() => import('../build/categories-SIrYRJFv.mjs'))
+		component: memoizeRouteComponent(() => import('../build/categories-DcZjCmuH.mjs'))
 	},
 	{
 		name: "admin-workspace-contact-messages",
 		path: "/admin-workspace/contact-messages",
-		component: memoizeRouteComponent(() => import('../build/contact-messages-CYLXPCd4.mjs'))
+		component: memoizeRouteComponent(() => import('../build/contact-messages-DcsRLIjp.mjs'))
 	},
 	{
 		name: "admin-workspace-customers",
 		path: "/admin-workspace/customers",
-		component: memoizeRouteComponent(() => import('../build/customers-_Xgl7pd6.mjs'))
+		component: memoizeRouteComponent(() => import('../build/customers-2LwIctQS.mjs'))
 	},
 	{
 		name: "admin-workspace-dashboard",
 		path: "/admin-workspace/dashboard",
-		component: memoizeRouteComponent(() => import('../build/dashboard-C_DxwaAQ.mjs'))
+		component: memoizeRouteComponent(() => import('../build/dashboard-Vr2NFhzu.mjs'))
 	},
 	{
 		name: "admin-workspace-gift-cards",
 		path: "/admin-workspace/gift-cards",
-		component: memoizeRouteComponent(() => import('../build/gift-cards-ByhDOLl5.mjs'))
+		component: memoizeRouteComponent(() => import('../build/gift-cards-CYX-Qcn6.mjs'))
 	},
 	{
 		name: "admin-workspace-loyalty",
 		path: "/admin-workspace/loyalty",
-		component: memoizeRouteComponent(() => import('../build/loyalty-BBNkcVSI.mjs'))
+		component: memoizeRouteComponent(() => import('../build/loyalty-BQdltiz6.mjs'))
 	},
 	{
 		name: "admin-workspace-loyalty-members",
 		path: "/admin-workspace/loyalty-members",
-		component: memoizeRouteComponent(() => import('../build/loyalty-members-Ds9axOIG.mjs'))
+		component: memoizeRouteComponent(() => import('../build/loyalty-members-CIlys0pS.mjs'))
 	},
 	{
 		name: "admin-workspace-loyalty-settings",
 		path: "/admin-workspace/loyalty-settings",
-		component: memoizeRouteComponent(() => import('../build/loyalty-settings-DAfN-RBA.mjs'))
+		component: memoizeRouteComponent(() => import('../build/loyalty-settings-C-Yy4BPg.mjs'))
 	},
 	{
 		name: "admin-workspace-orders",
 		path: "/admin-workspace/orders",
-		component: memoizeRouteComponent(() => import('../build/orders-Bjs-tyzY.mjs'))
+		component: memoizeRouteComponent(() => import('../build/orders-Cd7JsnuZ.mjs'))
 	},
 	{
 		name: "admin-workspace-pages",
 		path: "/admin-workspace/pages",
-		component: memoizeRouteComponent(() => import('../build/pages-uZT2aOsG.mjs'))
+		component: memoizeRouteComponent(() => import('../build/pages-CGVLv30N.mjs'))
 	},
 	{
 		name: "admin-workspace-partner-legal-entities",
@@ -4034,434 +4467,439 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "admin-workspace-product-badges",
 		path: "/admin-workspace/product-badges",
-		component: memoizeRouteComponent(() => import('../build/product-badges-rZkxWbJ6.mjs'))
+		component: memoizeRouteComponent(() => import('../build/product-badges-naaxQ3e4.mjs'))
 	},
 	{
 		name: "admin-workspace-products",
 		path: "/admin-workspace/products",
-		component: memoizeRouteComponent(() => import('../build/products-DeelXoiY.mjs'))
+		component: memoizeRouteComponent(() => import('../build/products-B7m0Zc87.mjs'))
 	},
 	{
 		name: "admin-workspace-promotions",
 		path: "/admin-workspace/promotions",
-		component: memoizeRouteComponent(() => import('../build/promotions-C_3QAHWY.mjs'))
+		component: memoizeRouteComponent(() => import('../build/promotions-LiYTGstA.mjs'))
 	},
 	{
 		name: "admin-workspace-referral-participants",
 		path: "/admin-workspace/referral-participants",
-		component: memoizeRouteComponent(() => import('../build/referral-participants-BmBHHwZf.mjs'))
+		component: memoizeRouteComponent(() => import('../build/referral-participants-DKXFhbyV.mjs'))
 	},
 	{
 		name: "admin-workspace-referral-rewards",
 		path: "/admin-workspace/referral-rewards",
-		component: memoizeRouteComponent(() => import('../build/referral-rewards-DK4613h6.mjs'))
+		component: memoizeRouteComponent(() => import('../build/referral-rewards-BGP40mxR.mjs'))
 	},
 	{
 		name: "admin-workspace-referral-settings",
 		path: "/admin-workspace/referral-settings",
-		component: memoizeRouteComponent(() => import('../build/referral-settings-BmtPzCUe.mjs'))
+		component: memoizeRouteComponent(() => import('../build/referral-settings-DNxyD5of.mjs'))
 	},
 	{
 		name: "admin-workspace-site-content",
 		path: "/admin-workspace/site-content",
-		component: memoizeRouteComponent(() => import('../build/site-content-Cmdket-t.mjs'))
+		component: memoizeRouteComponent(() => import('../build/site-content-DssFBQZd.mjs'))
 	},
 	{
 		name: "auth-callback",
 		path: "/auth/callback",
-		component: memoizeRouteComponent(() => import('../build/callback-CSGpss1c.mjs'))
+		component: memoizeRouteComponent(() => import('../build/callback-RGkJFqKr.mjs'))
 	},
 	{
 		name: "club-referrals",
 		path: "/club/referrals",
-		component: memoizeRouteComponent(() => import('../build/referrals-vjbFvmkb.mjs'))
+		component: memoizeRouteComponent(() => import('../build/referrals-DBHmKkq5.mjs'))
 	},
 	{
 		name: "courses-my",
 		path: "/courses/my",
-		component: memoizeRouteComponent(() => import('../build/my-CJgETtJn.mjs'))
+		component: memoizeRouteComponent(() => import('../build/my-sIu2Qn1y.mjs'))
 	},
 	{
-		name: "crm-marketplaces-integrations",
+		name: "crm-marketplaces-integrations-legacy",
 		path: "/crm-marketplaces/integrations",
-		component: memoizeRouteComponent(() => import('../build/integrations-LyBBaaoY.mjs'))
+		component: memoizeRouteComponent(() => import('../build/integrations-1zBEtDGf.mjs'))
 	},
 	{
-		name: "crm-marketplaces-orders",
+		name: "crm-marketplaces-orders-legacy",
 		path: "/crm-marketplaces/orders",
-		component: memoizeRouteComponent(() => import('../build/orders-CM-86Yu0.mjs'))
+		component: memoizeRouteComponent(() => import('../build/orders-DP-oUIn7.mjs'))
 	},
 	{
-		name: "crm-marketplaces-overview",
+		name: "crm-marketplaces-overview-legacy",
 		path: "/crm-marketplaces/overview",
-		component: memoizeRouteComponent(() => import('../build/overview-G1LeAig2.mjs'))
+		component: memoizeRouteComponent(() => import('../build/overview-DSn8Q73j.mjs'))
 	},
 	{
 		name: "crm-b2b-orders",
 		path: "/crm/b2b-orders",
-		component: memoizeRouteComponent(() => import('../build/b2b-orders-BmOJcni1.mjs'))
+		component: memoizeRouteComponent(() => import('../build/b2b-orders-CJvHQH-x.mjs'))
 	},
 	{
 		name: "crm-buyers",
 		path: "/crm/buyers",
-		component: memoizeRouteComponent(() => import('../build/buyers-C5oQeHET.mjs'))
+		component: memoizeRouteComponent(() => import('../build/buyers-Cv7SiCpp.mjs'))
 	},
 	{
 		name: "crm-chat",
 		path: "/crm/chat",
-		component: memoizeRouteComponent(() => import('../build/chat-BIQhSCkw.mjs'))
+		component: memoizeRouteComponent(() => import('../build/chat-CDMVYWfm.mjs'))
 	},
 	{
 		name: "crm-content-plan",
 		path: "/crm/content-plan",
-		component: memoizeRouteComponent(() => import('../build/content-plan-BiS-m6YH.mjs'))
+		component: memoizeRouteComponent(() => import('../build/content-plan-BhtmPqdd.mjs'))
 	},
 	{
 		name: "crm-course-live",
 		path: "/crm/course-live",
-		component: memoizeRouteComponent(() => import('../build/course-live-Sp9pOQbS.mjs'))
+		component: memoizeRouteComponent(() => import('../build/course-live-B7sDNeb6.mjs'))
 	},
 	{
 		name: "crm-course-settings",
 		path: "/crm/course-settings",
-		component: memoizeRouteComponent(() => import('../build/course-settings-CZiuGwW8.mjs'))
+		component: memoizeRouteComponent(() => import('../build/course-settings-C6GjAKA-.mjs'))
 	},
 	{
 		name: "crm-course-students",
 		path: "/crm/course-students",
-		component: memoizeRouteComponent(() => import('../build/course-students-C3ohnLvX.mjs'))
+		component: memoizeRouteComponent(() => import('../build/course-students--ZS5Bebh.mjs'))
 	},
 	{
 		name: "crm-courses",
 		path: "/crm/courses",
-		component: memoizeRouteComponent(() => import('../build/courses-3hDOdFME.mjs'))
+		component: memoizeRouteComponent(() => import('../build/courses-BRUnr9kn.mjs'))
 	},
 	{
 		name: "crm-customers",
 		path: "/crm/customers",
-		component: memoizeRouteComponent(() => import('../build/customers-CoeiLTsK.mjs'))
+		component: memoizeRouteComponent(() => import('../build/customers-tKnNgDJI.mjs'))
 	},
 	{
 		name: "crm-deals",
 		path: "/crm/deals",
-		component: memoizeRouteComponent(() => import('../build/deals-LoIJY39X.mjs'))
+		component: memoizeRouteComponent(() => import('../build/deals-IiJ6w6YQ.mjs'))
 	},
 	{
 		name: "crm-files",
 		path: "/crm/files",
-		component: memoizeRouteComponent(() => import('../build/files-DZVTH5Fw.mjs'))
+		component: memoizeRouteComponent(() => import('../build/files-CckLoo23.mjs'))
 	},
 	{
 		name: "crm-fulfillment",
 		path: "/crm/fulfillment",
-		component: memoizeRouteComponent(() => import('../build/fulfillment-BZv4NJmI.mjs'))
+		component: memoizeRouteComponent(() => import('../build/fulfillment-CW68araV.mjs'))
 	},
 	{
 		name: "crm-gift-cards",
 		path: "/crm/gift-cards",
-		component: memoizeRouteComponent(() => import('../build/gift-cards-nZeD5UwD.mjs'))
+		component: memoizeRouteComponent(() => import('../build/gift-cards-DRE1LGTx.mjs'))
 	},
 	{
 		name: "crm-inventory",
 		path: "/crm/inventory",
-		component: memoizeRouteComponent(() => import('../build/inventory-BZrLh3uE.mjs'))
+		component: memoizeRouteComponent(() => import('../build/inventory-DeNAROI2.mjs'))
 	},
 	{
 		name: "crm-login",
 		path: "/crm/login",
-		component: memoizeRouteComponent(() => import('../build/login-GrMN5zme.mjs'))
+		component: memoizeRouteComponent(() => import('../build/login-6_e3KX9n.mjs'))
 	},
 	{
 		name: "crm-meetings",
 		path: "/crm/meetings",
-		component: memoizeRouteComponent(() => import('../build/meetings-D1pNu--W.mjs'))
+		component: memoizeRouteComponent(() => import('../build/meetings-DObw5h8c.mjs'))
 	},
 	{
 		name: "crm-messages",
 		path: "/crm/messages",
-		component: memoizeRouteComponent(() => import('../build/messages-CsYmEXWQ.mjs'))
+		component: memoizeRouteComponent(() => import('../build/messages-B59aIjaR.mjs'))
 	},
 	{
 		name: "crm-orders",
 		path: "/crm/orders",
-		component: memoizeRouteComponent(() => import('../build/orders-D88dKLml.mjs'))
+		component: memoizeRouteComponent(() => import('../build/orders-TeM8P9jh.mjs'))
 	},
 	{
 		name: "crm-organizations",
 		path: "/crm/organizations",
-		component: memoizeRouteComponent(() => import('../build/organizations-B3ZFXEJR.mjs'))
+		component: memoizeRouteComponent(() => import('../build/organizations-C3MoHwR9.mjs'))
 	},
 	{
 		name: "crm-payment-calendar",
 		path: "/crm/payment-calendar",
-		component: memoizeRouteComponent(() => import('../build/payment-calendar-BZvHMvQb.mjs'))
+		component: memoizeRouteComponent(() => import('../build/payment-calendar-Cu03pANi.mjs'))
 	},
 	{
 		name: "crm-promotions",
 		path: "/crm/promotions",
-		component: memoizeRouteComponent(() => import('../build/promotions-D77BVPME.mjs'))
+		component: memoizeRouteComponent(() => import('../build/promotions-hUUzCf37.mjs'))
 	},
 	{
 		name: "crm-studio-rewards",
 		path: "/crm/studio-rewards",
-		component: memoizeRouteComponent(() => import('../build/studio-rewards-4xd3Wg6d.mjs'))
+		component: memoizeRouteComponent(() => import('../build/studio-rewards-CZUtiJct.mjs'))
 	},
 	{
 		name: "crm-tasks",
 		path: "/crm/tasks",
-		component: memoizeRouteComponent(() => import('../build/tasks-DNHKUa-X.mjs'))
+		component: memoizeRouteComponent(() => import('../build/tasks-W2qLq4V6.mjs'))
 	},
 	{
 		name: "crm-work-schedule",
 		path: "/crm/work-schedule",
-		component: memoizeRouteComponent(() => import('../build/work-schedule-CQSy7jz7.mjs'))
+		component: memoizeRouteComponent(() => import('../build/work-schedule-CHPtMSe5.mjs'))
 	},
 	{
 		name: "crm-work-time",
 		path: "/crm/work-time",
-		component: memoizeRouteComponent(() => import('../build/work-time-p2DcsHcc.mjs'))
+		component: memoizeRouteComponent(() => import('../build/work-time-B0cLRANZ.mjs'))
 	},
 	{
 		name: "helpdesk-knowledge",
 		path: "/helpdesk/knowledge",
-		component: memoizeRouteComponent(() => import('../build/knowledge-DAqH_6cB.mjs'))
+		component: memoizeRouteComponent(() => import('../build/knowledge-seIZ97Xx.mjs'))
 	},
 	{
 		name: "helpdesk-overview",
 		path: "/helpdesk/overview",
-		component: memoizeRouteComponent(() => import('../build/overview-D6Exgmun.mjs'))
+		component: memoizeRouteComponent(() => import('../build/overview-DHGzmWvj.mjs'))
 	},
 	{
 		name: "helpdesk-queues",
 		path: "/helpdesk/queues",
-		component: memoizeRouteComponent(() => import('../build/queues-B1bR_Q22.mjs'))
+		component: memoizeRouteComponent(() => import('../build/queues-DPCrRSKm.mjs'))
 	},
 	{
 		name: "helpdesk-tickets",
 		path: "/helpdesk/tickets",
-		component: memoizeRouteComponent(() => import('../build/tickets-Ddq-xWwt.mjs'))
+		component: memoizeRouteComponent(() => import('../build/tickets-B7TOZuVA.mjs'))
 	},
 	{
 		name: "leadership-customers",
 		path: "/leadership/customers",
-		component: memoizeRouteComponent(() => import('../build/customers-CZQD8iDt.mjs'))
+		component: memoizeRouteComponent(() => import('../build/customers-DpknfHEb.mjs'))
 	},
 	{
 		name: "leadership-overview",
 		path: "/leadership/overview",
-		component: memoizeRouteComponent(() => import('../build/overview-DK4uKhpP.mjs'))
+		component: memoizeRouteComponent(() => import('../build/overview-7P36IXA5.mjs'))
 	},
 	{
 		name: "leadership-sales",
 		path: "/leadership/sales",
-		component: memoizeRouteComponent(() => import('../build/sales-BjYtnrY1.mjs'))
+		component: memoizeRouteComponent(() => import('../build/sales-BXqpzXrL.mjs'))
 	},
 	{
 		name: "system-settings-access",
 		path: "/system-settings/access",
-		component: memoizeRouteComponent(() => import('../build/access-FiJw4rNM.mjs'))
+		component: memoizeRouteComponent(() => import('../build/access-BN3nduno.mjs'))
 	},
 	{
 		name: "system-settings-accounts",
 		path: "/system-settings/accounts",
-		component: memoizeRouteComponent(() => import('../build/accounts-kNKH_nS2.mjs'))
+		component: memoizeRouteComponent(() => import('../build/accounts-99c6hcvd.mjs'))
 	},
 	{
 		name: "system-settings-audit",
 		path: "/system-settings/audit",
-		component: memoizeRouteComponent(() => import('../build/audit-BRCLTt6p.mjs'))
+		component: memoizeRouteComponent(() => import('../build/audit-DlOw4cs7.mjs'))
 	},
 	{
 		name: "system-settings-bot-commands",
 		path: "/system-settings/bot-commands",
-		component: memoizeRouteComponent(() => import('../build/bot-commands-DwYMPt5Q.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bot-commands-DKJEsPkh.mjs'))
 	},
 	{
 		name: "system-settings-integrations",
 		path: "/system-settings/integrations",
-		component: memoizeRouteComponent(() => import('../build/integrations-BguT9RUB.mjs'))
+		component: memoizeRouteComponent(() => import('../build/integrations-D4hVz6z2.mjs'))
 	},
 	{
 		name: "system-settings-logs",
 		path: "/system-settings/logs",
-		component: memoizeRouteComponent(() => import('../build/logs-B7Wt-Fz7.mjs'))
+		component: memoizeRouteComponent(() => import('../build/logs-DRjTf1T2.mjs'))
 	},
 	{
 		name: "system-settings-overview",
 		path: "/system-settings/overview",
-		component: memoizeRouteComponent(() => import('../build/overview-DFPVxd90.mjs'))
+		component: memoizeRouteComponent(() => import('../build/overview-BwDSCugl.mjs'))
 	},
 	{
 		name: "system-settings-salon-subscription",
 		path: "/system-settings/salon-subscription",
-		component: memoizeRouteComponent(() => import('../build/salon-subscription-CseUsnqO.mjs'))
+		component: memoizeRouteComponent(() => import('../build/salon-subscription-BUqnExv2.mjs'))
 	},
 	{
 		name: "system-settings-staff",
 		path: "/system-settings/staff",
-		component: memoizeRouteComponent(() => import('../build/staff--YjQIAny.mjs'))
+		component: memoizeRouteComponent(() => import('../build/staff-BwF0hYOi.mjs'))
 	},
 	{
 		name: "system-settings-trash",
 		path: "/system-settings/trash",
-		component: memoizeRouteComponent(() => import('../build/trash-uk3B0-mw.mjs'))
+		component: memoizeRouteComponent(() => import('../build/trash-BMaZjDHc.mjs'))
 	},
 	{
 		name: "booking-manage-organizationId",
 		path: "/booking-manage/:organizationId()",
-		component: memoizeRouteComponent(() => import('../build/_organizationId_-B471pFmj.mjs'))
+		component: memoizeRouteComponent(() => import('../build/_organizationId_-DquQ7zTk.mjs'))
 	},
 	{
 		name: "booking-organizationId",
 		path: "/booking/:organizationId()",
-		component: memoizeRouteComponent(() => import('../build/_organizationId_-B0k3SVVE.mjs'))
+		component: memoizeRouteComponent(() => import('../build/_organizationId_-BQmIFhXy.mjs'))
 	},
 	{
 		name: "courses-id",
 		path: "/courses/:id()",
-		component: memoizeRouteComponent(() => import('../build/_id_-BiEhyCAf.mjs'))
+		component: memoizeRouteComponent(() => import('../build/_id_-ClJ7i57t.mjs'))
 	},
 	{
 		name: "orders-orderNumber",
 		path: "/orders/:orderNumber()",
-		component: memoizeRouteComponent(() => import('../build/_orderNumber_-COxc9j24.mjs'))
+		component: memoizeRouteComponent(() => import('../build/_orderNumber_-CdTATLYC.mjs'))
 	},
 	{
 		name: "r-code",
 		path: "/r/:code()",
-		component: memoizeRouteComponent(() => import('../build/_code_-DrhH97EC.mjs'))
+		component: memoizeRouteComponent(() => import('../build/_code_-Cr_q8zBZ.mjs'))
 	},
 	{
 		name: "account",
 		path: "/account",
-		component: memoizeRouteComponent(() => import('../build/account-Cd5dw9Ap.mjs'))
+		component: memoizeRouteComponent(() => import('../build/account-D6vO2lMg.mjs'))
 	},
 	{
 		name: "admin",
 		path: "/admin",
-		component: memoizeRouteComponent(() => import('../build/admin-BTee-p95.mjs'))
+		component: memoizeRouteComponent(() => import('../build/admin-Dt1S_49y.mjs'))
 	},
 	{
 		name: "admin-workspace",
 		path: "/admin-workspace",
-		component: memoizeRouteComponent(() => import('../build/admin-workspace-D5qZ7Gjm.mjs'))
+		component: memoizeRouteComponent(() => import('../build/admin-workspace-C7qLlVXr.mjs'))
 	},
 	{
 		name: "b2b",
 		path: "/b2b",
-		component: memoizeRouteComponent(() => import('../build/b2b-CFIlTwaV.mjs'))
+		component: memoizeRouteComponent(() => import('../build/b2b-DblWLpTL.mjs'))
 	},
 	{
 		name: "b2b-invite",
 		path: "/b2b-invite",
-		component: memoizeRouteComponent(() => import('../build/b2b-invite-DdFxrPbg.mjs'))
+		component: memoizeRouteComponent(() => import('../build/b2b-invite-DTtL7AYO.mjs'))
 	},
 	{
 		name: "b2b-login",
 		path: "/b2b-login",
-		component: memoizeRouteComponent(() => import('../build/b2b-login-BprdgKpg.mjs'))
+		component: memoizeRouteComponent(() => import('../build/b2b-login-CK3oZMeg.mjs'))
+	},
+	{
+		name: "booking",
+		path: "/booking",
+		component: memoizeRouteComponent(() => import('../build/booking-BeZ0_AIF.mjs'))
 	},
 	{
 		name: "business-registration",
 		path: "/business-registration",
-		component: memoizeRouteComponent(() => import('../build/business-registration-BHbNUKYm.mjs'))
+		component: memoizeRouteComponent(() => import('../build/business-registration-BNwdzya5.mjs'))
 	},
 	{
 		name: "cart",
 		path: "/cart",
-		component: memoizeRouteComponent(() => import('../build/cart-TbzDQ2M1.mjs'))
+		component: memoizeRouteComponent(() => import('../build/cart-B1KQeqTy.mjs'))
 	},
 	{
 		name: "catalog",
 		path: "/catalog",
 		meta: { "middleware": "catalog-legacy-links" },
-		component: memoizeRouteComponent(() => import('../build/catalog-By5cUPp8.mjs'))
+		component: memoizeRouteComponent(() => import('../build/catalog-BVDcjl8o.mjs'))
 	},
 	{
 		name: "catalog-path",
 		path: "/catalog/:segments(.*)*",
 		meta: { key: (route) => route.path },
-		component: memoizeRouteComponent(() => import('../build/catalog-path-DJTT1b9s.mjs'))
+		component: memoizeRouteComponent(() => import('../build/catalog-path-CWauX95n.mjs'))
 	},
 	{
 		name: "courses",
 		path: "/courses",
-		component: memoizeRouteComponent(() => import('../build/courses-D-pwv6iV.mjs'))
+		component: memoizeRouteComponent(() => import('../build/courses-BHjHNA_X.mjs'))
 	},
 	{
 		name: "crm",
 		path: "/crm",
-		component: memoizeRouteComponent(() => import('../build/crm-CmuDe5Vw.mjs'))
+		component: memoizeRouteComponent(() => import('../build/crm-BAUCxC3E.mjs'))
 	},
 	{
 		name: "crm-marketplaces",
 		path: "/crm-marketplaces",
-		component: memoizeRouteComponent(() => import('../build/crm-marketplaces-TWMV_xZJ.mjs'))
+		component: memoizeRouteComponent(() => import('../build/crm-marketplaces-BS96h9gH.mjs'))
 	},
 	{
 		name: "favorites",
 		path: "/favorites",
-		component: memoizeRouteComponent(() => import('../build/favorites-DsU85V1Z.mjs'))
+		component: memoizeRouteComponent(() => import('../build/favorites-COG_b65C.mjs'))
 	},
 	{
 		name: "helpdesk",
 		path: "/helpdesk",
-		component: memoizeRouteComponent(() => import('../build/helpdesk-dw4DZEr7.mjs'))
+		component: memoizeRouteComponent(() => import('../build/helpdesk-zWenhJUZ.mjs'))
 	},
 	{
 		name: "leadership",
 		path: "/leadership",
-		component: memoizeRouteComponent(() => import('../build/leadership-CO_TEHks.mjs'))
+		component: memoizeRouteComponent(() => import('../build/leadership-DIBzFe1M.mjs'))
 	},
 	{
 		name: "login",
 		path: "/login",
-		component: memoizeRouteComponent(() => import('../build/login-Dpv4ecN2.mjs'))
+		component: memoizeRouteComponent(() => import('../build/login-CJVqhG6j.mjs'))
 	},
 	{
 		name: "media-library",
 		path: "/media-library",
-		component: memoizeRouteComponent(() => import('../build/media-library-DyBkMCv2.mjs'))
+		component: memoizeRouteComponent(() => import('../build/media-library-DSMjUDDr.mjs'))
 	},
 	{
 		name: "meeting-guest",
 		path: "/meeting-guest",
-		component: memoizeRouteComponent(() => import('../build/meeting-guest-DC1jqj2Q.mjs'))
+		component: memoizeRouteComponent(() => import('../build/meeting-guest-CF-bUr7s.mjs'))
 	},
 	{
 		name: "password-reset",
 		path: "/password-reset",
-		component: memoizeRouteComponent(() => import('../build/password-reset-BiaLoKW6.mjs'))
+		component: memoizeRouteComponent(() => import('../build/password-reset-DtHlOxM3.mjs'))
 	},
 	{
 		name: "studio",
 		path: "/studio",
-		component: memoizeRouteComponent(() => import('../build/studio-CXTVSm_U.mjs'))
+		component: memoizeRouteComponent(() => import('../build/studio-CJ_AgGBI.mjs'))
 	},
 	{
 		name: "system-settings",
 		path: "/system-settings",
-		component: memoizeRouteComponent(() => import('../build/system-settings-BRgk7UC-.mjs'))
+		component: memoizeRouteComponent(() => import('../build/system-settings-CBBRV5Zk.mjs'))
 	},
 	{
 		name: "workspace",
 		path: "/workspace",
-		component: memoizeRouteComponent(() => import('../build/workspace-C5kRIbNo.mjs'))
+		component: memoizeRouteComponent(() => import('../build/workspace-C2miwWvj.mjs'))
 	},
 	{
 		name: "workspace-login",
 		path: "/workspace-login",
-		component: memoizeRouteComponent(() => import('../build/workspace-login-Be5blhVj.mjs'))
+		component: memoizeRouteComponent(() => import('../build/workspace-login-Bd_OgGAb.mjs'))
 	},
 	{
 		name: "page",
 		path: "/:page()",
-		component: memoizeRouteComponent(() => import('../build/_page_-JlXPgzUS.mjs'))
+		component: memoizeRouteComponent(() => import('../build/_page_-D0s-EmvG.mjs'))
 	},
 	{
 		name: "index",
 		path: "/",
-		component: memoizeRouteComponent(() => import('../build/pages-DunufHbx.mjs'))
+		component: memoizeRouteComponent(() => import('../build/pages-DzOW_C_F.mjs'))
 	},
 	{
 		name: void 0,
@@ -4470,12 +4908,13 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	}
 ];
 // node_modules/nuxt/dist/pages/runtime/plugins/router.js
-var plugin$2 = /* @__PURE__ */ defineNuxtPlugin({
+var plugin$1 = /* @__PURE__ */ defineNuxtPlugin({
 	name: "nuxt:router",
 	enforce: "pre",
 	async setup(nuxtApp) {
 		let __temp, __restore;
 		let routerBase = (/* @__PURE__ */ useRuntimeConfig()).app.baseURL;
+		if (hashMode && !routerBase.includes("#")) routerBase += "#";
 		const history = virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Frouter_options_default.history?.(routerBase) ?? createMemoryHistory(routerBase);
 		const routes = virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Frouter_options_default.routes ? ([__temp, __restore] = executeAsync(() => virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Frouter_options_default.routes(virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default)), __temp = await __temp, __restore(), __temp) ?? virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default : virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default;
 		let startPosition;
@@ -4647,14 +5086,6 @@ var plugin$2 = /* @__PURE__ */ defineNuxtPlugin({
 		return { provide: { router } };
 	}
 });
-// node_modules/nuxt/dist/app/plugins/debug-hooks.js
-var plugin$1 = /* @__PURE__ */ defineNuxtPlugin({
-	name: "nuxt:debug:hooks",
-	enforce: "pre",
-	setup(nuxtApp) {
-		createDebugger(nuxtApp.hooks, { tag: "nuxt-app" });
-	}
-});
 // @__NO_SIDE_EFFECTS__
 function injectHead$1() {
 	const instance = hasInjectionContext() && inject("usehead");
@@ -4712,6 +5143,7 @@ function useSeoMeta$1(input = {}, options = {}) {
 	}
 	return entry;
 }
+var useServerHead$1 = useHead$1;
 // node_modules/nuxt/dist/app/composables/payload.js
 /**
 * This is an experimental function for configuring passing rich data from server -> client.
@@ -4733,7 +5165,6 @@ var reducers = [
 ];
 // virtual:nuxt:node_modules%2F.cache%2Fnuxt%2F.nuxt%2Fplugins.server.mjs
 var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Fplugins_server_default = [
-	plugin$3,
 	plugin$2,
 	plugin$1,
 	/* @__PURE__ */ defineNuxtPlugin({
@@ -4789,6 +5220,15 @@ function useHead(input, options = {}) {
 }
 function useSeoMeta(input, options = {}) {
 	return useSeoMeta$1(input, {
+		head: options.head || injectHead(options.nuxt),
+		...options
+	});
+}
+/**
+* @deprecated Use `useHead` instead and wrap with `if (true)`
+*/
+function useServerHead(input, options = {}) {
+	return useServerHead$1(input, {
 		head: options.head || injectHead(options.nuxt),
 		...options
 	});
@@ -5081,6 +5521,95 @@ function useCrmTheme() {
 		toggleTheme
 	};
 }
+// composables/useHomeLocale.ts
+var homeRegions = [
+	{
+		id: "ru",
+		label: "Россия · ₽",
+		currency: "RUB",
+		language: "ru",
+		flag: "ru"
+	},
+	{
+		id: "en",
+		label: "English · $",
+		currency: "USD",
+		language: "en",
+		flag: "gb"
+	},
+	{
+		id: "ae",
+		label: "الإمارات · AED",
+		currency: "AED",
+		language: "ar",
+		flag: "ae"
+	},
+	{
+		id: "eu",
+		label: "Europe · €",
+		currency: "EUR",
+		language: "en",
+		flag: "eu"
+	}
+];
+function useHomeLocale() {
+	const preference = useCookie("sb-home-region", {
+		default: () => "ru",
+		sameSite: "lax",
+		maxAge: 31536e3
+	});
+	const region = computed(() => homeRegions.find((item) => item.id === preference.value) || homeRegions[0]);
+	const english = computed(() => region.value.language === "en");
+	const arabic = computed(() => region.value.language === "ar");
+	const language = computed(() => region.value.language);
+	const direction = computed(() => arabic.value ? "rtl" : "ltr");
+	const rates = useState("home-exchange-rates", () => null);
+	const ratesLoading = useState("home-exchange-loading", () => false);
+	const ratesError = useState("home-exchange-error", () => false);
+	const t = (text) => arabic.value ? homeArabic[text] || text : english.value ? homeEnglish[text] || text : text;
+	async function loadRates() {
+		if (region.value.currency === "RUB" || rates.value || ratesLoading.value) return;
+		ratesLoading.value = true;
+		ratesError.value = false;
+		try {
+			rates.value = await $fetch("/api/storefront/exchange-rates");
+		} catch {
+			ratesError.value = true;
+		} finally {
+			ratesLoading.value = false;
+		}
+	}
+	function selectRegion(id) {
+		if (!homeRegions.some((item) => item.id === id)) return;
+		preference.value = id;
+		loadRates();
+	}
+	function formatPrice(value, sourceCurrency = "RUB") {
+		const rate = sourceCurrency === "RUB" ? rates.value?.rates[region.value.currency] : void 0;
+		const converted = region.value.currency !== "RUB" && !!rate;
+		const currency = converted ? region.value.currency : sourceCurrency;
+		return `${converted ? "≈ " : ""}${new Intl.NumberFormat(arabic.value ? "ar-AE" : english.value ? "en-US" : "ru-RU", {
+			style: "currency",
+			currency,
+			minimumFractionDigits: converted ? 2 : 0,
+			maximumFractionDigits: 2
+		}).format(converted ? value / rate : value)}`;
+	}
+	return {
+		region,
+		english,
+		arabic,
+		language,
+		direction,
+		t,
+		rates,
+		ratesLoading,
+		ratesError,
+		loadRates,
+		selectRegion,
+		formatPrice
+	};
+}
 // composables/useCrmDensity.ts
 function preferences(value) {
 	if (!value || typeof value !== "object" || Array.isArray(value)) return {};
@@ -5164,11 +5693,11 @@ var WorkspaceLoading_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/
 	}
 });
 // components/WorkspaceLoading.vue
-var _sfc_setup$25 = WorkspaceLoading_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$24 = WorkspaceLoading_vue_vue_type_script_setup_true_lang_default.setup;
 WorkspaceLoading_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/WorkspaceLoading.vue");
-	return _sfc_setup$25 ? _sfc_setup$25(props, ctx) : void 0;
+	return _sfc_setup$24 ? _sfc_setup$24(props, ctx) : void 0;
 };
 var WorkspaceLoading_default = Object.assign(WorkspaceLoading_vue_vue_type_script_setup_true_lang_default, { __name: "WorkspaceLoading" });
 // node_modules/nuxt/dist/app/components/route-provider.js
@@ -5263,7 +5792,7 @@ var app_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineCompon
 	setup(__props) {
 		const route = useRoute();
 		useRouter().currentRoute;
-		useWorkspaceSession();
+		const { token, refreshToken, sessionError, restoreUser } = useWorkspaceSession();
 		useWorkspaceLayout();
 		const internalRoutes = [
 			"/workspace",
@@ -5283,16 +5812,24 @@ var app_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineCompon
 		const isInternal = computed(() => internalRoutes.some((path) => route.path === path || route.path.startsWith(`${path}/`)));
 		const isCrm = computed(() => isCrmPath(route.path));
 		const { theme } = useCrmTheme();
+		const { language, direction } = useHomeLocale();
 		const { density } = useCrmDensity();
 		useB2BSession();
 		const isB2B = computed(() => route.path === "/b2b" || route.path.startsWith("/b2b/"));
 		const isBusiness = computed(() => isB2B.value || ["/b2b-login", "/b2b-invite"].includes(route.path));
+		useServerHead(() => isCrm.value ? { htmlAttrs: {
+			"data-crm-ui": "true",
+			"data-crm-theme": theme.value,
+			"data-crm-density": density.value
+		} } : { htmlAttrs: {
+			"data-crm-ui": null,
+			"data-crm-theme": null,
+			"data-crm-density": null
+		} });
 		useHead(() => isCrm.value ? {
 			htmlAttrs: {
 				lang: "ru",
-				"data-crm-ui": "true",
-				"data-crm-theme": theme.value,
-				"data-crm-density": density.value,
+				dir: "ltr",
 				"data-business-ui": null,
 				"data-business-theme": null
 			},
@@ -5314,7 +5851,7 @@ var app_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineCompon
 			meta: [
 				{
 					name: "theme-color",
-					content: theme.value === "dark" ? "#252629" : "#ffffff"
+					content: "#0d0d0d"
 				},
 				{
 					name: "apple-mobile-web-app-capable",
@@ -5330,10 +5867,8 @@ var app_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineCompon
 				}
 			]
 		} : { htmlAttrs: {
-			lang: "ru",
-			"data-crm-ui": null,
-			"data-crm-theme": null,
-			"data-crm-density": null,
+			lang: isBusiness.value ? "ru" : language.value,
+			dir: isBusiness.value ? "ltr" : direction.value,
 			"data-business-ui": isBusiness.value ? "true" : null,
 			"data-business-theme": isBusiness.value ? theme.value : null
 		} });
@@ -5364,11 +5899,11 @@ var app_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineCompon
 	}
 });
 // app.vue
-var _sfc_setup$24 = app_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$23 = app_vue_vue_type_script_setup_true_lang_default.setup;
 app_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("app.vue");
-	return _sfc_setup$24 ? _sfc_setup$24(props, ctx) : void 0;
+	return _sfc_setup$23 ? _sfc_setup$23(props, ctx) : void 0;
 };
 var app_default = app_vue_vue_type_script_setup_true_lang_default;
 // node_modules/nuxt/dist/app/components/nuxt-link-ssr-render.js
@@ -5517,11 +6052,11 @@ var SiteHomeEffects_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ 
 	}
 });
 // components/storefront/SiteHomeEffects.vue
-var _sfc_setup$23 = SiteHomeEffects_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$22 = SiteHomeEffects_vue_vue_type_script_setup_true_lang_default.setup;
 SiteHomeEffects_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteHomeEffects.vue");
-	return _sfc_setup$23 ? _sfc_setup$23(props, ctx) : void 0;
+	return _sfc_setup$22 ? _sfc_setup$22(props, ctx) : void 0;
 };
 var SiteHomeEffects_default = Object.assign(SiteHomeEffects_vue_vue_type_script_setup_true_lang_default, { __name: "SiteHomeEffects" });
 // composables/useStorefront.ts
@@ -5897,89 +6432,6 @@ function useStorefrontPanels() {
 		openBusinessRegistration
 	};
 }
-// composables/useHomeLocale.ts
-var homeRegions = [
-	{
-		id: "ru",
-		label: "Россия · ₽",
-		currency: "RUB",
-		language: "ru",
-		flag: "ru"
-	},
-	{
-		id: "en",
-		label: "English · $",
-		currency: "USD",
-		language: "en",
-		flag: "gb"
-	},
-	{
-		id: "ae",
-		label: "UAE · AED",
-		currency: "AED",
-		language: "en",
-		flag: "ae"
-	},
-	{
-		id: "eu",
-		label: "Europe · €",
-		currency: "EUR",
-		language: "en",
-		flag: "eu"
-	}
-];
-function useHomeLocale() {
-	const preference = useCookie("sb-home-region", {
-		default: () => "ru",
-		sameSite: "lax",
-		maxAge: 31536e3
-	});
-	const region = computed(() => homeRegions.find((item) => item.id === preference.value) || homeRegions[0]);
-	const english = computed(() => region.value.language === "en");
-	const rates = useState("home-exchange-rates", () => null);
-	const ratesLoading = useState("home-exchange-loading", () => false);
-	const ratesError = useState("home-exchange-error", () => false);
-	const t = (text) => english.value ? homeEnglish[text] || text : text;
-	async function loadRates() {
-		if (region.value.currency === "RUB" || rates.value || ratesLoading.value) return;
-		ratesLoading.value = true;
-		ratesError.value = false;
-		try {
-			rates.value = await $fetch("/api/storefront/exchange-rates");
-		} catch {
-			ratesError.value = true;
-		} finally {
-			ratesLoading.value = false;
-		}
-	}
-	function selectRegion(id) {
-		if (!homeRegions.some((item) => item.id === id)) return;
-		preference.value = id;
-		loadRates();
-	}
-	function formatPrice(value, sourceCurrency = "RUB") {
-		const rate = sourceCurrency === "RUB" ? rates.value?.rates[region.value.currency] : void 0;
-		const converted = region.value.currency !== "RUB" && !!rate;
-		const currency = converted ? region.value.currency : sourceCurrency;
-		return `${converted ? "≈ " : ""}${new Intl.NumberFormat(english.value ? "en-US" : "ru-RU", {
-			style: "currency",
-			currency,
-			minimumFractionDigits: converted ? 2 : 0,
-			maximumFractionDigits: 2
-		}).format(converted ? value / rate : value)}`;
-	}
-	return {
-		region,
-		english,
-		t,
-		rates,
-		ratesLoading,
-		ratesError,
-		loadRates,
-		selectRegion,
-		formatPrice
-	};
-}
 // node_modules/nuxt/dist/app/components/route-match.js
 /** An absolute path with no query, hash or percent-encoding: its `href` is the history base plus the path. */
 function isPlainAbsolutePath(to) {
@@ -6046,7 +6498,7 @@ var firstNonUndefined = (...args) => args.find((arg) => arg !== void 0);
 function defineNuxtLink(options) {
 	const componentName = options.componentName || "NuxtLink";
 	function isHashLinkWithoutHashMode(link) {
-		return typeof link === "string" && link.startsWith("#");
+		return !hashMode && typeof link === "string" && link.startsWith("#");
 	}
 	function resolveTrailingSlashBehavior(to, resolve, trailingSlash) {
 		const effectiveTrailingSlash = trailingSlash ?? options.trailingSlash;
@@ -6142,7 +6594,7 @@ function defineNuxtLink(options) {
 		let href;
 		let isActive = false;
 		let isExactActive = false;
-		if (typeof rawTo === "string" && router.options.history && isPlainAbsolutePath(rawTo) && !props.trailingSlash && !options.trailingSlash && !mayMatchCurrentRoute(currentRoute, rawTo)) href = router.options.history.base + rawTo;
+		if (typeof rawTo === "string" && router.options.history && isPlainAbsolutePath(rawTo) && !hashMode && !props.trailingSlash && !options.trailingSlash && !mayMatchCurrentRoute(currentRoute, rawTo)) href = router.options.history.base + rawTo;
 		else {
 			route = router.resolve(resolveTrailingSlashBehavior(rawTo, router.resolve, props.trailingSlash));
 			href = route.href;
@@ -6553,172 +7005,13 @@ var SiteHomeRegion_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 	}
 });
 // components/storefront/SiteHomeRegion.vue
-var _sfc_setup$22 = SiteHomeRegion_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$21 = SiteHomeRegion_vue_vue_type_script_setup_true_lang_default.setup;
 SiteHomeRegion_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteHomeRegion.vue");
-	return _sfc_setup$22 ? _sfc_setup$22(props, ctx) : void 0;
-};
-var SiteHomeRegion_default = Object.assign(SiteHomeRegion_vue_vue_type_script_setup_true_lang_default, { __name: "SiteHomeRegion" });
-// components/storefront/SiteHomeNavigation.vue?vue&type=script&setup=true&lang.ts
-var SiteHomeNavigation_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineComponent({
-	__name: "SiteHomeNavigation",
-	__ssrInlineRender: true,
-	emits: ["account", "cart"],
-	setup(__props) {
-		const { t } = useHomeLocale();
-		const { siteContent } = useStorefrontContent();
-		const { blocks, storefrontMediaUrl } = useSiteLayout("header");
-		const links = [
-			{
-				id: "referrals",
-				to: "/club/referrals"
-			},
-			{
-				id: "about",
-				to: "/about"
-			},
-			{
-				id: "catalog",
-				to: "/catalog"
-			},
-			{
-				id: "partners",
-				to: "/partnerships"
-			},
-			{
-				id: "courses",
-				to: "/courses"
-			}
-		];
-		const menuOpen = ref(false);
-		const route = useRoute();
-		watch(() => route.fullPath, () => {
-			menuOpen.value = false;
-		});
-		return (_ctx, _push, _parent, _attrs) => {
-			_push(`<header${ssrRenderAttrs(mergeProps({ class: "sh-navigation sh-container sd-navigation" }, _attrs))}><!--[-->`);
-			ssrRenderList(unref(blocks), (block) => {
-				_push(`<!--[-->`);
-				if (block.id === "logo") _push(ssrRenderNuxtLink(NuxtLink, {
-					to: "/",
-					class: "sd-logo",
-					"data-site-block": "logo",
-					"aria-label": block.text.title
-				}, {
-					default: withCtx((_, _push, _parent, _scopeId) => {
-						if (_push) {
-							if (block.images.logo) _push(`<img${ssrRenderAttr("src", unref(storefrontMediaUrl)(block.images.logo))}${ssrRenderAttr("alt", block.text.title)} width="215" height="38"${_scopeId}>`);
-							else _push(`<span${_scopeId}>${ssrInterpolate(block.text.title)}</span>`);
-						} else return [block.images.logo ? (openBlock(), createBlock("img", {
-							key: 0,
-							src: unref(storefrontMediaUrl)(block.images.logo),
-							alt: block.text.title,
-							width: "215",
-							height: "38"
-						}, null, 8, ["src", "alt"])) : (openBlock(), createBlock("span", { key: 1 }, toDisplayString(block.text.title), 1))];
-					}),
-					_: 2
-				}, _parent));
-				else if (block.id === "menu") {
-					_push(`<!--[--><button class="sh-menu-toggle" type="button"${ssrRenderAttr("aria-expanded", unref(menuOpen))} aria-controls="home-navigation"${ssrRenderAttr("aria-label", unref(t)(unref(menuOpen) ? "Закрыть меню" : "Открыть меню"))}>`);
-					if (unref(menuOpen)) _push(ssrRenderComponent(unref(X), { size: 24 }, null, _parent));
-					else _push(ssrRenderComponent(unref(Menu), { size: 24 }, null, _parent));
-					_push(`</button><nav id="home-navigation" data-site-block="menu" class="${ssrRenderClass([{ "is-open": unref(menuOpen) }, "sh-navigation-links sd-menu"])}"${ssrRenderAttr("aria-label", unref(siteContent).brand.name)}>`);
-					if (block.images.photo) _push(`<img class="sd-menu-photo"${ssrRenderAttr("src", unref(storefrontMediaUrl)(block.images.photo))} alt="">`);
-					else _push(`<!---->`);
-					_push(`<!--[-->`);
-					ssrRenderList(links, (link) => {
-						_push(ssrRenderNuxtLink(NuxtLink, {
-							key: link.id,
-							to: link.to,
-							onClick: ($event) => menuOpen.value = false
-						}, {
-							default: withCtx((_, _push, _parent, _scopeId) => {
-								if (_push) _push(`${ssrInterpolate(unref(t)(block.text[link.id]))}`);
-								else return [createTextVNode(toDisplayString(unref(t)(block.text[link.id])), 1)];
-							}),
-							_: 2
-						}, _parent));
-					});
-					_push(`<!--]--><button type="button">${ssrInterpolate(unref(t)(block.text.account))}</button></nav><!--]-->`);
-				} else _push(ssrRenderComponent(SiteHomeRegion_default, {
-					"data-site-block": "region",
-					label: block.text.title,
-					"russian-flag": unref(storefrontMediaUrl)(block.images.flag)
-				}, null, _parent));
-				_push(`<!--]-->`);
-			});
-			_push(`<!--]--></header>`);
-		};
-	}
-});
-// components/storefront/SiteHomeNavigation.vue
-var _sfc_setup$21 = SiteHomeNavigation_vue_vue_type_script_setup_true_lang_default.setup;
-SiteHomeNavigation_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
-	const ssrContext = useSSRContext();
-	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteHomeNavigation.vue");
 	return _sfc_setup$21 ? _sfc_setup$21(props, ctx) : void 0;
 };
-var SiteHomeNavigation_default = Object.assign(SiteHomeNavigation_vue_vue_type_script_setup_true_lang_default, { __name: "SiteHomeNavigation" });
-// components/storefront/SiteMenuLink.vue?vue&type=script&setup=true&lang.ts
-var SiteMenuLink_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineComponent({
-	__name: "SiteMenuLink",
-	__ssrInlineRender: true,
-	props: {
-		item: {},
-		arrow: { type: Boolean }
-	},
-	emits: ["activate"],
-	setup(__props, { emit: __emit }) {
-		const emit = __emit;
-		const pressed = ref(false);
-		return (_ctx, _push, _parent, _attrs) => {
-			_push(ssrRenderNuxtLink(NuxtLink, mergeProps({
-				class: ["sb-menu-link", { "is-pressed": unref(pressed) }],
-				to: __props.item.url,
-				external: /^https?:\/\//i.test(__props.item.url),
-				target: __props.item.newTab ? "_blank" : void 0,
-				rel: __props.item.newTab ? "noopener noreferrer" : void 0,
-				onPointerdown: ($event) => pressed.value = $event.pointerType === "touch",
-				onPointerup: ($event) => pressed.value = false,
-				onPointercancel: ($event) => pressed.value = false,
-				onPointerleave: ($event) => pressed.value = false,
-				onBlur: ($event) => pressed.value = false,
-				onClick: ($event) => {
-					pressed.value = false;
-					emit("activate");
-				}
-			}, _attrs), {
-				default: withCtx((_, _push, _parent, _scopeId) => {
-					if (_push) {
-						_push(`<span${_scopeId}>${ssrInterpolate(__props.item.label)}</span>`);
-						if (__props.arrow) _push(ssrRenderComponent(unref(ArrowRight), {
-							class: "sb-menu-link__arrow",
-							size: 18,
-							"aria-hidden": "true"
-						}, null, _parent, _scopeId));
-						else _push(`<!---->`);
-					} else return [createVNode("span", null, toDisplayString(__props.item.label), 1), __props.arrow ? (openBlock(), createBlock(unref(ArrowRight), {
-						key: 0,
-						class: "sb-menu-link__arrow",
-						size: 18,
-						"aria-hidden": "true"
-					})) : createCommentVNode("", true)];
-				}),
-				_: 1
-			}, _parent));
-		};
-	}
-});
-// components/storefront/SiteMenuLink.vue
-var _sfc_setup$20 = SiteMenuLink_vue_vue_type_script_setup_true_lang_default.setup;
-SiteMenuLink_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
-	const ssrContext = useSSRContext();
-	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteMenuLink.vue");
-	return _sfc_setup$20 ? _sfc_setup$20(props, ctx) : void 0;
-};
-var SiteMenuLink_default = Object.assign(SiteMenuLink_vue_vue_type_script_setup_true_lang_default, { __name: "SiteMenuLink" });
+var SiteHomeRegion_default = Object.assign(SiteHomeRegion_vue_vue_type_script_setup_true_lang_default, { __name: "SiteHomeRegion" });
 // composables/useStorefrontCatalog.ts
 var storefrontProductLink = (product) => catalogProductPath(product);
 function storefrontProductImage(product) {
@@ -6952,11 +7245,11 @@ var SiteCatalogDrawer_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*
 	}
 });
 // components/storefront/SiteCatalogDrawer.vue
-var _sfc_setup$19 = SiteCatalogDrawer_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$20 = SiteCatalogDrawer_vue_vue_type_script_setup_true_lang_default.setup;
 SiteCatalogDrawer_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteCatalogDrawer.vue");
-	return _sfc_setup$19 ? _sfc_setup$19(props, ctx) : void 0;
+	return _sfc_setup$20 ? _sfc_setup$20(props, ctx) : void 0;
 };
 var SiteCatalogDrawer_default = Object.assign(SiteCatalogDrawer_vue_vue_type_script_setup_true_lang_default, { __name: "SiteCatalogDrawer" });
 // \0virtual:public?%2Fstorefront%2Ficons%2Fyandex-id.svg
@@ -6975,11 +7268,11 @@ var SiteSocialLoginButtons_vue_vue_type_script_setup_true_lang_default = /*@__PU
 	}
 });
 // components/storefront/SiteSocialLoginButtons.vue
-var _sfc_setup$18 = SiteSocialLoginButtons_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$19 = SiteSocialLoginButtons_vue_vue_type_script_setup_true_lang_default.setup;
 SiteSocialLoginButtons_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteSocialLoginButtons.vue");
-	return _sfc_setup$18 ? _sfc_setup$18(props, ctx) : void 0;
+	return _sfc_setup$19 ? _sfc_setup$19(props, ctx) : void 0;
 };
 var SiteSocialLoginButtons_default = Object.assign(SiteSocialLoginButtons_vue_vue_type_script_setup_true_lang_default, { __name: "SiteSocialLoginButtons" });
 // components/storefront/SiteAuthDrawer.vue?vue&type=script&setup=true&lang.ts
@@ -7132,11 +7425,11 @@ var SiteAuthDrawer_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 	}
 });
 // components/storefront/SiteAuthDrawer.vue
-var _sfc_setup$17 = SiteAuthDrawer_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$18 = SiteAuthDrawer_vue_vue_type_script_setup_true_lang_default.setup;
 SiteAuthDrawer_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteAuthDrawer.vue");
-	return _sfc_setup$17 ? _sfc_setup$17(props, ctx) : void 0;
+	return _sfc_setup$18 ? _sfc_setup$18(props, ctx) : void 0;
 };
 var SiteAuthDrawer_default = Object.assign(SiteAuthDrawer_vue_vue_type_script_setup_true_lang_default, { __name: "SiteAuthDrawer" });
 // components/storefront/SiteQuantityControl.vue?vue&type=script&setup=true&lang.ts
@@ -7172,11 +7465,11 @@ var SiteQuantityControl_vue_vue_type_script_setup_true_lang_default = /*@__PURE_
 	}
 });
 // components/storefront/SiteQuantityControl.vue
-var _sfc_setup$16 = SiteQuantityControl_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$17 = SiteQuantityControl_vue_vue_type_script_setup_true_lang_default.setup;
 SiteQuantityControl_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteQuantityControl.vue");
-	return _sfc_setup$16 ? _sfc_setup$16(props, ctx) : void 0;
+	return _sfc_setup$17 ? _sfc_setup$17(props, ctx) : void 0;
 };
 var SiteQuantityControl_default = Object.assign(SiteQuantityControl_vue_vue_type_script_setup_true_lang_default, { __name: "SiteQuantityControl" });
 // components/storefront/SiteCartSuggestion.vue?vue&type=script&setup=true&lang.ts
@@ -7251,11 +7544,11 @@ var SiteCartSuggestion_vue_vue_type_script_setup_true_lang_default = /*@__PURE__
 	}
 });
 // components/storefront/SiteCartSuggestion.vue
-var _sfc_setup$15 = SiteCartSuggestion_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$16 = SiteCartSuggestion_vue_vue_type_script_setup_true_lang_default.setup;
 SiteCartSuggestion_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteCartSuggestion.vue");
-	return _sfc_setup$15 ? _sfc_setup$15(props, ctx) : void 0;
+	return _sfc_setup$16 ? _sfc_setup$16(props, ctx) : void 0;
 };
 var SiteCartSuggestion_default = Object.assign(SiteCartSuggestion_vue_vue_type_script_setup_true_lang_default, { __name: "SiteCartSuggestion" });
 // components/storefront/ProductCard.vue?vue&type=script&setup=true&lang.ts
@@ -7513,11 +7806,11 @@ var ProductCard_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defi
 	}
 });
 // components/storefront/ProductCard.vue
-var _sfc_setup$14 = ProductCard_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$15 = ProductCard_vue_vue_type_script_setup_true_lang_default.setup;
 ProductCard_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/ProductCard.vue");
-	return _sfc_setup$14 ? _sfc_setup$14(props, ctx) : void 0;
+	return _sfc_setup$15 ? _sfc_setup$15(props, ctx) : void 0;
 };
 var ProductCard_default = Object.assign(ProductCard_vue_vue_type_script_setup_true_lang_default, { __name: "ProductCard" });
 // components/storefront/SiteCartRecommendations.vue?vue&type=script&setup=true&lang.ts
@@ -7631,11 +7924,11 @@ var SiteCartRecommendations_vue_vue_type_script_setup_true_lang_default = /*@__P
 	}
 });
 // components/storefront/SiteCartRecommendations.vue
-var _sfc_setup$13 = SiteCartRecommendations_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$14 = SiteCartRecommendations_vue_vue_type_script_setup_true_lang_default.setup;
 SiteCartRecommendations_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteCartRecommendations.vue");
-	return _sfc_setup$13 ? _sfc_setup$13(props, ctx) : void 0;
+	return _sfc_setup$14 ? _sfc_setup$14(props, ctx) : void 0;
 };
 var SiteCartRecommendations_default = Object.assign(SiteCartRecommendations_vue_vue_type_script_setup_true_lang_default, { __name: "SiteCartRecommendations" });
 // components/storefront/SiteCartDrawer.vue?vue&type=script&setup=true&lang.ts
@@ -7784,11 +8077,11 @@ var SiteCartDrawer_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 	}
 });
 // components/storefront/SiteCartDrawer.vue
-var _sfc_setup$12 = SiteCartDrawer_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$13 = SiteCartDrawer_vue_vue_type_script_setup_true_lang_default.setup;
 SiteCartDrawer_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteCartDrawer.vue");
-	return _sfc_setup$12 ? _sfc_setup$12(props, ctx) : void 0;
+	return _sfc_setup$13 ? _sfc_setup$13(props, ctx) : void 0;
 };
 var SiteCartDrawer_default = Object.assign(SiteCartDrawer_vue_vue_type_script_setup_true_lang_default, { __name: "SiteCartDrawer" });
 // components/storefront/SiteFavoritesDrawer.vue?vue&type=script&setup=true&lang.ts
@@ -8015,13 +8308,71 @@ var SiteFavoritesDrawer_vue_vue_type_script_setup_true_lang_default = /*@__PURE_
 	}
 });
 // components/storefront/SiteFavoritesDrawer.vue
-var _sfc_setup$11 = SiteFavoritesDrawer_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$12 = SiteFavoritesDrawer_vue_vue_type_script_setup_true_lang_default.setup;
 SiteFavoritesDrawer_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteFavoritesDrawer.vue");
-	return _sfc_setup$11 ? _sfc_setup$11(props, ctx) : void 0;
+	return _sfc_setup$12 ? _sfc_setup$12(props, ctx) : void 0;
 };
 var SiteFavoritesDrawer_default = Object.assign(SiteFavoritesDrawer_vue_vue_type_script_setup_true_lang_default, { __name: "SiteFavoritesDrawer" });
+// components/storefront/SiteMenuLink.vue?vue&type=script&setup=true&lang.ts
+var SiteMenuLink_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineComponent({
+	__name: "SiteMenuLink",
+	__ssrInlineRender: true,
+	props: {
+		item: {},
+		arrow: { type: Boolean }
+	},
+	emits: ["activate"],
+	setup(__props, { emit: __emit }) {
+		const emit = __emit;
+		const pressed = ref(false);
+		return (_ctx, _push, _parent, _attrs) => {
+			_push(ssrRenderNuxtLink(NuxtLink, mergeProps({
+				class: ["sb-menu-link", { "is-pressed": unref(pressed) }],
+				to: __props.item.url,
+				external: /^https?:\/\//i.test(__props.item.url),
+				target: __props.item.newTab ? "_blank" : void 0,
+				rel: __props.item.newTab ? "noopener noreferrer" : void 0,
+				onPointerdown: ($event) => pressed.value = $event.pointerType === "touch",
+				onPointerup: ($event) => pressed.value = false,
+				onPointercancel: ($event) => pressed.value = false,
+				onPointerleave: ($event) => pressed.value = false,
+				onBlur: ($event) => pressed.value = false,
+				onClick: ($event) => {
+					pressed.value = false;
+					emit("activate");
+				}
+			}, _attrs), {
+				default: withCtx((_, _push, _parent, _scopeId) => {
+					if (_push) {
+						_push(`<span${_scopeId}>${ssrInterpolate(__props.item.label)}</span>`);
+						if (__props.arrow) _push(ssrRenderComponent(unref(ArrowRight), {
+							class: "sb-menu-link__arrow",
+							size: 18,
+							"aria-hidden": "true"
+						}, null, _parent, _scopeId));
+						else _push(`<!---->`);
+					} else return [createVNode("span", null, toDisplayString(__props.item.label), 1), __props.arrow ? (openBlock(), createBlock(unref(ArrowRight), {
+						key: 0,
+						class: "sb-menu-link__arrow",
+						size: 18,
+						"aria-hidden": "true"
+					})) : createCommentVNode("", true)];
+				}),
+				_: 1
+			}, _parent));
+		};
+	}
+});
+// components/storefront/SiteMenuLink.vue
+var _sfc_setup$11 = SiteMenuLink_vue_vue_type_script_setup_true_lang_default.setup;
+SiteMenuLink_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
+	const ssrContext = useSSRContext();
+	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteMenuLink.vue");
+	return _sfc_setup$11 ? _sfc_setup$11(props, ctx) : void 0;
+};
+var SiteMenuLink_default = Object.assign(SiteMenuLink_vue_vue_type_script_setup_true_lang_default, { __name: "SiteMenuLink" });
 // components/storefront/SiteMenuDrawer.vue?vue&type=script&setup=true&lang.ts
 var SiteMenuDrawer_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineComponent({
 	__name: "SiteMenuDrawer",
@@ -8220,155 +8571,122 @@ var SiteBusinessRegistrationDrawer_default = Object.assign(SiteBusinessRegistrat
 var SiteHeader_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineComponent({
 	__name: "SiteHeader",
 	__ssrInlineRender: true,
-	props: {
-		editorial: { type: Boolean },
-		bare: { type: Boolean }
-	},
 	async setup(__props) {
 		let __temp, __restore;
 		const route = useRoute();
 		const scrolled = ref(false);
-		const { user, favoriteIds} = useStorefront();
-		const { content, siteContent, loadStorefrontContent, storefrontMediaUrl } = useStorefrontContent();
+		const menuOpen = ref(false);
+		useStorefront();
+		const { siteContent, loadStorefrontContent, storefrontMediaUrl } = useStorefrontContent();
 		[__temp, __restore] = withAsyncContext(() => loadStorefrontContent()), await __temp, __restore();
-		const clubMenuOpen = ref(false);
-		const primaryMenuItems = computed(() => content.value.menuItems.filter((item) => ![
-			"/club",
-			"/business",
-			"/partnerships"
-		].includes(item.url)));
-		const clubMenuItem = computed(() => content.value.menuItems.find((item) => item.url === "/club") || {
-			id: "club",
-			label: "О клубе",
-			url: "/club"
-		});
-		const clubMenuDirections = [
+		const { blocks } = useSiteLayout("header");
+		const { t } = useHomeLocale();
+		const links = [
 			{
-				label: "Для покупателей",
-				description: "Бонусы и история покупок",
-				url: "/club/referrals"
+				id: "referrals",
+				to: "/club/referrals"
 			},
 			{
-				label: "Для бизнеса",
-				description: "Закупки, команда и запись",
-				url: "/business"
+				id: "about",
+				to: "/about"
 			},
 			{
-				label: "Для блогеров",
-				description: "Контент и вознаграждение",
-				url: "/partnerships"
+				id: "booking",
+				to: "/business#booking"
+			},
+			{
+				id: "catalog",
+				to: "/catalog"
+			},
+			{
+				id: "partners",
+				to: "/partnerships"
+			},
+			{
+				id: "courses",
+				to: "/courses"
 			}
 		];
-		const { catalogOpen, authOpen, cartOpen, favoritesOpen, menuOpen, businessRegistrationOpen, closeAll, openAuth, openCart} = useStorefrontPanels();
-		const panelOpen = computed(() => catalogOpen.value || authOpen.value || cartOpen.value || favoritesOpen.value || menuOpen.value || businessRegistrationOpen.value);
+		const { catalogOpen, authOpen, cartOpen, favoritesOpen, menuOpen: menuDrawerOpen, businessRegistrationOpen, closeAll, openBusinessRegistration } = useStorefrontPanels();
+		const panelOpen = computed(() => catalogOpen.value || authOpen.value || cartOpen.value || favoritesOpen.value || menuDrawerOpen.value || businessRegistrationOpen.value);
+		function bookingLink(text) {
+			return safeSiteContentUrl(text.bookingUrl) ? text.bookingUrl : "/booking";
+		}
 		function afterPanelLeave() {
 			if (panelOpen.value || true) return;
+		}
+		async function syncRoutePanels() {
+			menuOpen.value = false;
+			closeAll();
+			await nextTick();
+			if (route.path === "/business" && route.query.registration === "open") openBusinessRegistration();
 		}
 		watch([
 			catalogOpen,
 			authOpen,
 			cartOpen,
 			favoritesOpen,
-			menuOpen,
+			menuDrawerOpen,
 			businessRegistrationOpen
 		], async () => {});
-		function accountAction() {
-			closeAll();
-			if (user.value) navigateTo("/account");
-			else openAuth();
-		}
-		function closeAuth() {
-			authOpen.value = false;
-		}
 		watch(panelOpen, (open) => {});
-		watch(() => route.fullPath, closeAll);
 		watch(() => route.fullPath, () => {
-			clubMenuOpen.value = false;
+			syncRoutePanels();
 		});
 		return (_ctx, _push, _parent, _attrs) => {
-			_push(`<!--[--><div class="${ssrRenderClass([{
-				"is-scrolled": unref(scrolled),
-				"sb-home-head": __props.editorial
-			}, "sb-site-head"])}">`);
-			if (__props.editorial && !__props.bare) _push(ssrRenderComponent(SiteHomeNavigation_default, {
-				onAccount: accountAction,
-				onCart: unref(openCart)
-			}, null, _parent));
-			else _push(`<!---->`);
-			if (!__props.editorial && !__props.bare) _push(`<div class="sb-announcement"><span>${ssrInterpolate(unref(content).settings.announcementText)}</span></div>`);
-			else _push(`<!---->`);
-			if (!__props.editorial && !__props.bare) {
-				_push(`<div class="sb-header-wrap"><header class="sb-header sb-glass-surface">`);
-				_push(ssrRenderNuxtLink(NuxtLink, {
-					to: "/",
-					class: "sb-logo",
-					"aria-label": `${unref(siteContent).brand.name} — на главную`
-				}, {
-					default: withCtx((_, _push, _parent, _scopeId) => {
-						if (_push) _push(`<img${ssrRenderAttr("src", unref(storefrontMediaUrl)(unref(siteContent).brand.logoUrl))}${ssrRenderAttr("alt", unref(siteContent).brand.name)}${_scopeId}>`);
-						else return [createVNode("img", {
-							src: unref(storefrontMediaUrl)(unref(siteContent).brand.logoUrl),
-							alt: unref(siteContent).brand.name
-						}, null, 8, ["src", "alt"])];
-					}),
-					_: 1
-				}, _parent));
-				_push(`<button class="sb-catalog-button">`);
-				_push(ssrRenderComponent(unref(Menu), { size: 17 }, null, _parent));
-				_push(`<span>Каталог</span></button><nav class="sb-page-menu" aria-label="Страницы сайта"><div class="${ssrRenderClass([{ "is-open": unref(clubMenuOpen) }, "sb-club-menu"])}"><button type="button" class="sb-menu-link sb-club-menu__trigger"${ssrRenderAttr("aria-expanded", unref(clubMenuOpen))} aria-haspopup="true"><span>${ssrInterpolate(unref(clubMenuItem).label)}</span>`);
-				_push(ssrRenderComponent(unref(ChevronDown), {
-					size: 15,
-					"aria-hidden": "true"
-				}, null, _parent));
-				_push(`</button><div class="sb-club-menu__dropdown" role="menu" style="${ssrRenderStyle(unref(clubMenuOpen) ? null : { display: "none" })}">`);
-				_push(ssrRenderNuxtLink(NuxtLink, {
-					class: "sb-club-menu__home",
-					to: "/club",
-					role: "menuitem",
-					onClick: ($event) => clubMenuOpen.value = false
-				}, {
-					default: withCtx((_, _push, _parent, _scopeId) => {
-						if (_push) _push(`<strong${_scopeId}>О клубе</strong>`);
-						else return [createVNode("strong", null, "О клубе")];
-					}),
-					_: 1
-				}, _parent));
+			_push(`<div${ssrRenderAttrs(mergeProps({ class: ["sb-site-head sb-home-head sb-home sd-home-reference", { "is-scrolled": unref(scrolled) }] }, _attrs))}><header class="sh-navigation sh-container sd-navigation"><!--[-->`);
+			ssrRenderList(unref(blocks), (block) => {
 				_push(`<!--[-->`);
-				ssrRenderList(clubMenuDirections, (direction) => {
-					_push(ssrRenderNuxtLink(NuxtLink, {
-						key: direction.url,
-						to: direction.url,
-						role: "menuitem",
-						onClick: ($event) => clubMenuOpen.value = false
-					}, {
-						default: withCtx((_, _push, _parent, _scopeId) => {
-							if (_push) {
-								_push(`<span${_scopeId}><strong${_scopeId}>${ssrInterpolate(direction.label)}</strong><small${_scopeId}>${ssrInterpolate(direction.description)}</small></span>`);
-								_push(ssrRenderComponent(unref(ArrowRight), {
-									size: 15,
-									"aria-hidden": "true"
-								}, null, _parent, _scopeId));
-							} else return [createVNode("span", null, [createVNode("strong", null, toDisplayString(direction.label), 1), createVNode("small", null, toDisplayString(direction.description), 1)]), createVNode(unref(ArrowRight), {
-								size: 15,
-								"aria-hidden": "true"
-							})];
-						}),
-						_: 2
-					}, _parent));
-				});
-				_push(`<!--]--></div></div><!--[-->`);
-				ssrRenderList(unref(primaryMenuItems), (item) => {
-					_push(ssrRenderComponent(SiteMenuLink_default, {
-						key: item.id,
-						item
-					}, null, _parent));
-				});
-				_push(`<!--]--></nav><nav class="sb-header-actions" aria-label="Покупки и аккаунт"><button aria-label="Избранное" title="Избранное">`);
-				_push(ssrRenderComponent(unref(Heart), { size: 22 }, null, _parent));
-				if (unref(favoriteIds).length) _push(`<b>${ssrInterpolate(unref(favoriteIds).length)}</b>`);
-				else _push(`<!---->`);
-				_push(`</button></nav></header></div>`);
-			} else _push(`<!---->`);
+				if (block.id === "logo") _push(ssrRenderNuxtLink(NuxtLink, {
+					to: "/",
+					class: "sd-logo",
+					"data-site-block": "logo",
+					"aria-label": block.text.title
+				}, {
+					default: withCtx((_, _push, _parent, _scopeId) => {
+						if (_push) {
+							if (block.images.logo) _push(`<img${ssrRenderAttr("src", unref(storefrontMediaUrl)(block.images.logo))}${ssrRenderAttr("alt", block.text.title)} width="215" height="38"${_scopeId}>`);
+							else _push(`<span${_scopeId}>${ssrInterpolate(block.text.title)}</span>`);
+						} else return [block.images.logo ? (openBlock(), createBlock("img", {
+							key: 0,
+							src: unref(storefrontMediaUrl)(block.images.logo),
+							alt: block.text.title,
+							width: "215",
+							height: "38"
+						}, null, 8, ["src", "alt"])) : (openBlock(), createBlock("span", { key: 1 }, toDisplayString(block.text.title), 1))];
+					}),
+					_: 2
+				}, _parent));
+				else if (block.id === "menu") {
+					_push(`<!--[--><button class="sh-menu-toggle" type="button"${ssrRenderAttr("aria-expanded", unref(menuOpen))} aria-controls="home-navigation"${ssrRenderAttr("aria-label", unref(t)(unref(menuOpen) ? "Закрыть меню" : "Открыть меню"))}>`);
+					if (unref(menuOpen)) _push(ssrRenderComponent(unref(X), { size: 24 }, null, _parent));
+					else _push(ssrRenderComponent(unref(Menu), { size: 24 }, null, _parent));
+					_push(`</button><nav id="home-navigation" data-site-block="menu" class="${ssrRenderClass([{ "is-open": unref(menuOpen) }, "sh-navigation-links sd-menu"])}"${ssrRenderAttr("aria-label", unref(siteContent).brand.name)}>`);
+					if (block.images.photo) _push(`<img class="sd-menu-photo"${ssrRenderAttr("src", unref(storefrontMediaUrl)(block.images.photo))} alt="">`);
+					else _push(`<!---->`);
+					_push(`<!--[-->`);
+					ssrRenderList(links, (link) => {
+						_push(ssrRenderNuxtLink(NuxtLink, {
+							key: link.id,
+							to: link.id === "booking" ? bookingLink(block.text) : link.to,
+							onClick: ($event) => menuOpen.value = false
+						}, {
+							default: withCtx((_, _push, _parent, _scopeId) => {
+								if (_push) _push(`${ssrInterpolate(unref(t)(block.text[link.id]))}`);
+								else return [createTextVNode(toDisplayString(unref(t)(block.text[link.id])), 1)];
+							}),
+							_: 2
+						}, _parent));
+					});
+					_push(`<!--]--><button type="button">${ssrInterpolate(unref(t)(block.text.account))}</button></nav><!--]-->`);
+				} else _push(ssrRenderComponent(SiteHomeRegion_default, {
+					"data-site-block": "region",
+					label: block.text.title,
+					"russian-flag": unref(storefrontMediaUrl)(block.images.flag)
+				}, null, _parent));
+				_push(`<!--]-->`);
+			});
+			_push(`<!--]--></header>`);
 			_push(ssrRenderComponent(SiteCatalogDrawer_default, {
 				open: unref(catalogOpen),
 				onClose: unref(closeAll),
@@ -8376,7 +8694,7 @@ var SiteHeader_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defin
 			}, null, _parent));
 			_push(ssrRenderComponent(SiteAuthDrawer_default, {
 				open: unref(authOpen),
-				onClose: closeAuth,
+				onClose: ($event) => authOpen.value = false,
 				onAfterLeave: afterPanelLeave
 			}, null, _parent));
 			_push(ssrRenderComponent(SiteCartDrawer_default, {
@@ -8390,7 +8708,7 @@ var SiteHeader_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defin
 				onAfterLeave: afterPanelLeave
 			}, null, _parent));
 			_push(ssrRenderComponent(SiteMenuDrawer_default, {
-				open: unref(menuOpen),
+				open: unref(menuDrawerOpen),
 				onClose: unref(closeAll),
 				onAfterLeave: afterPanelLeave
 			}, null, _parent));
@@ -8400,18 +8718,6 @@ var SiteHeader_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defin
 				onAfterLeave: afterPanelLeave
 			}, null, _parent));
 			_push(`</div>`);
-			if (!__props.editorial && !__props.bare) {
-				_push(`<nav class="sb-mobile-nav sb-glass-surface" aria-label="Основная навигация"><button aria-label="Каталог"${ssrRenderAttr("aria-expanded", unref(catalogOpen))} class="${ssrRenderClass({ active: unref(catalogOpen) || !unref(panelOpen) && unref(route).path === "/catalog" })}">`);
-				_push(ssrRenderComponent(unref(Grid2X2), { size: 23 }, null, _parent));
-				_push(`</button><button aria-label="Избранное"${ssrRenderAttr("aria-expanded", unref(favoritesOpen))} class="${ssrRenderClass({ active: unref(favoritesOpen) })}">`);
-				_push(ssrRenderComponent(unref(Heart), { size: 23 }, null, _parent));
-				if (unref(favoriteIds).length) _push(`<b>${ssrInterpolate(unref(favoriteIds).length > 99 ? "99+" : unref(favoriteIds).length)}</b>`);
-				else _push(`<!---->`);
-				_push(`</button><button aria-label="Меню"${ssrRenderAttr("aria-expanded", unref(menuOpen))} class="${ssrRenderClass([{ active: unref(menuOpen) }, "sb-mobile-nav__menu"])}">`);
-				_push(ssrRenderComponent(unref(Menu), { size: 23 }, null, _parent));
-				_push(`</button></nav>`);
-			} else _push(`<!---->`);
-			_push(`<!--]-->`);
 		};
 	}
 });
@@ -8423,6 +8729,102 @@ SiteHeader_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	return _sfc_setup$8 ? _sfc_setup$8(props, ctx) : void 0;
 };
 var SiteHeader_default = Object.assign(SiteHeader_vue_vue_type_script_setup_true_lang_default, { __name: "SiteHeader" });
+// components/storefront/SiteScrollMenu.vue?vue&type=script&setup=true&lang.ts
+var SiteScrollMenu_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineComponent({
+	__name: "SiteScrollMenu",
+	__ssrInlineRender: true,
+	setup(__props) {
+		const route = useRoute();
+		const { blocks } = useSiteLayout("header");
+		const { t } = useHomeLocale();
+		const scrollY = ref(0);
+		const open = ref(false);
+		const trigger = ref(null);
+		const visible = computed(() => scrollY.value > 320);
+		const links = [
+			{
+				id: "referrals",
+				to: "/club/referrals"
+			},
+			{
+				id: "about",
+				to: "/about"
+			},
+			{
+				id: "booking",
+				to: "/booking"
+			},
+			{
+				id: "catalog",
+				to: "/catalog"
+			},
+			{
+				id: "partners",
+				to: "/partnerships"
+			},
+			{
+				id: "courses",
+				to: "/courses"
+			},
+			{
+				id: "account",
+				to: "/account"
+			}
+		];
+		function close() {
+			open.value = false;
+			trigger.value?.focus();
+		}
+		watch(() => route.fullPath, close);
+		return (_ctx, _push, _parent, _attrs) => {
+			if (unref(visible)) {
+				_push(`<div${ssrRenderAttrs(mergeProps({ class: "sd-scroll-menu" }, _attrs))} data-v-a7608b5c><button class="sd-scroll-menu-toggle" type="button"${ssrRenderAttr("aria-expanded", unref(open))} aria-controls="site-scroll-navigation"${ssrRenderAttr("aria-label", unref(open) ? "Закрыть меню" : "Открыть меню")} data-v-a7608b5c>`);
+				if (unref(open)) _push(ssrRenderComponent(unref(X), {
+					size: 22,
+					"aria-hidden": "true"
+				}, null, _parent));
+				else _push(ssrRenderComponent(unref(Menu), {
+					size: 22,
+					"aria-hidden": "true"
+				}, null, _parent));
+				_push(`</button>`);
+				if (unref(open)) {
+					_push(`<nav id="site-scroll-navigation" class="sd-scroll-menu-panel" aria-label="Меню сайта" data-v-a7608b5c><!--[-->`);
+					ssrRenderList(links, (link) => {
+						_push(ssrRenderNuxtLink(NuxtLink, {
+							key: link.id,
+							to: link.to,
+							"aria-current": unref(route).path === link.to ? "page" : void 0,
+							onClick: ($event) => open.value = false
+						}, {
+							default: withCtx((_, _push, _parent, _scopeId) => {
+								if (_push) _push(`${ssrInterpolate(unref(t)(unref(blocks).find((block) => block.id === "menu")?.text[link.id]))}`);
+								else return [createTextVNode(toDisplayString(unref(t)(unref(blocks).find((block) => block.id === "menu")?.text[link.id])), 1)];
+							}),
+							_: 2
+						}, _parent));
+					});
+					_push(`<!--]--></nav>`);
+				} else _push(`<!---->`);
+				_push(`</div>`);
+			} else _push(`<!---->`);
+		};
+	}
+});
+// \0plugin-vue:export-helper
+var _plugin_vue_export_helper_default = (sfc, props) => {
+	const target = sfc.__vccOpts || sfc;
+	for (const [key, val] of props) target[key] = val;
+	return target;
+};
+// components/storefront/SiteScrollMenu.vue
+var _sfc_setup$7 = SiteScrollMenu_vue_vue_type_script_setup_true_lang_default.setup;
+SiteScrollMenu_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
+	const ssrContext = useSSRContext();
+	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteScrollMenu.vue");
+	return _sfc_setup$7 ? _sfc_setup$7(props, ctx) : void 0;
+};
+var SiteScrollMenu_default = /*#__PURE__*/ Object.assign(_plugin_vue_export_helper_default(SiteScrollMenu_vue_vue_type_script_setup_true_lang_default, [["__scopeId", "data-v-a7608b5c"]]), { __name: "SiteScrollMenu" });
 // components/storefront/SiteLayoutFlow.vue?vue&type=script&setup=true&lang.ts
 var SiteLayoutFlow_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineComponent({
 	__name: "SiteLayoutFlow",
@@ -8433,16 +8835,19 @@ var SiteLayoutFlow_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 	},
 	setup(__props) {
 		const { blocks, storefrontMediaUrl } = useSiteLayout(__props.page);
+		const { t } = useHomeLocale();
+		const localizedText = computed(() => Object.fromEntries(blocks.value.map((block) => [block.id, Object.fromEntries(Object.entries(block.text).map(([key, value]) => [key, t(value)]))])));
 		return (_ctx, _push, _parent, _attrs) => {
 			_push(`<!--[-->`);
 			ssrRenderList(unref(blocks), (block) => {
 				_push(`<div class="site-layout-slot"${ssrRenderAttr("data-site-block", block.id)}>`);
 				ssrRenderSlot(_ctx.$slots, block.id, {
 					block,
-					text: block.text,
-					images: block.images
+					text: unref(localizedText)[block.id] || block.text,
+					images: block.images,
+					mediaMeta: block.mediaMeta
 				}, null, _push, _parent);
-				if (__props.photos && block.images.photo) _push(`<figure class="site-layout-photo sh-container"><img${ssrRenderAttr("src", unref(storefrontMediaUrl)(block.images.photo))} alt="" loading="lazy"></figure>`);
+				if (__props.photos && block.images.photo) _push(`<figure class="site-layout-photo sh-container"><img${ssrRenderAttrs(mergeProps({ src: unref(storefrontMediaUrl)(block.images.photo) }, { ref_for: true }, unref(siteMediaAttributes)(block.mediaMeta, "photo"), { loading: "lazy" }))}></figure>`);
 				else _push(`<!---->`);
 				_push(`</div>`);
 			});
@@ -8451,26 +8856,22 @@ var SiteLayoutFlow_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 	}
 });
 // components/storefront/SiteLayoutFlow.vue
-var _sfc_setup$7 = SiteLayoutFlow_vue_vue_type_script_setup_true_lang_default.setup;
+var _sfc_setup$6 = SiteLayoutFlow_vue_vue_type_script_setup_true_lang_default.setup;
 SiteLayoutFlow_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteLayoutFlow.vue");
-	return _sfc_setup$7 ? _sfc_setup$7(props, ctx) : void 0;
+	return _sfc_setup$6 ? _sfc_setup$6(props, ctx) : void 0;
 };
 var SiteLayoutFlow_default = Object.assign(SiteLayoutFlow_vue_vue_type_script_setup_true_lang_default, { __name: "SiteLayoutFlow" });
-// components/storefront/SiteHomeFooter.vue?vue&type=script&setup=true&lang.ts
-var SiteHomeFooter_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineComponent({
-	__name: "SiteHomeFooter",
+// components/storefront/SiteFooter.vue?vue&type=script&setup=true&lang.ts
+var SiteFooter_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineComponent({
+	__name: "SiteFooter",
 	__ssrInlineRender: true,
-	props: { reference: { type: Boolean } },
 	setup(__props) {
 		const { siteContent, storefrontMediaUrl } = useStorefrontContent();
 		const { t } = useHomeLocale();
 		return (_ctx, _push, _parent, _attrs) => {
-			_push(`<footer${ssrRenderAttrs(mergeProps({
-				id: "contacts",
-				class: "sh-footer sh-container sd-footer"
-			}, _attrs))}>`);
+			_push(`<div${ssrRenderAttrs(mergeProps({ class: "sb-home sd-home-reference" }, _attrs))}><footer id="contacts" class="sh-footer sh-container sd-footer">`);
 			_push(ssrRenderComponent(SiteLayoutFlow_default, { page: "footer" }, {
 				"footer-marks": withCtx(({ text, images }, _push, _parent, _scopeId) => {
 					if (_push) {
@@ -8482,7 +8883,7 @@ var SiteHomeFooter_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 						}, {
 							default: withCtx((_, _push, _parent, _scopeId) => {
 								if (_push) {
-									if (images.logo) _push(`<img${ssrRenderAttr("src", unref(storefrontMediaUrl)(images.logo))}${ssrRenderAttr("alt", unref(siteContent).brand.name)} width="534" height="120" loading="lazy"${_scopeId}>`);
+									if (images.logo) _push(`<img${ssrRenderAttr("src", unref(storefrontMediaUrl)(images.logo))}${ssrRenderAttr("alt", unref(siteContent).brand.name)} width="534" height="120" fetchpriority="high"${_scopeId}>`);
 									else _push(`<!---->`);
 								} else return [images.logo ? (openBlock(), createBlock("img", {
 									key: 0,
@@ -8490,7 +8891,7 @@ var SiteHomeFooter_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 									alt: unref(siteContent).brand.name,
 									width: "534",
 									height: "120",
-									loading: "lazy"
+									fetchpriority: "high"
 								}, null, 8, ["src", "alt"])) : createCommentVNode("", true)];
 							}),
 							_: 2
@@ -8517,7 +8918,7 @@ var SiteHomeFooter_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 							alt: unref(siteContent).brand.name,
 							width: "534",
 							height: "120",
-							loading: "lazy"
+							fetchpriority: "high"
 						}, null, 8, ["src", "alt"])) : createCommentVNode("", true)]),
 						_: 2
 					}, 1032, ["aria-label"]), createVNode(NuxtLink, {
@@ -8553,6 +8954,13 @@ var SiteHomeFooter_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 							_: 2
 						}, _parent, _scopeId));
 						_push(`</nav><nav${ssrRenderAttr("aria-label", unref(t)("Каталог"))}${_scopeId}>`);
+						_push(ssrRenderNuxtLink(NuxtLink, { to: "/booking" }, {
+							default: withCtx((_, _push, _parent, _scopeId) => {
+								if (_push) _push(`${ssrInterpolate(unref(t)(text.booking))}`);
+								else return [createTextVNode(toDisplayString(unref(t)(text.booking)), 1)];
+							}),
+							_: 2
+						}, _parent, _scopeId));
 						_push(ssrRenderNuxtLink(NuxtLink, { to: "/catalog" }, {
 							default: withCtx((_, _push, _parent, _scopeId) => {
 								if (_push) _push(`${ssrInterpolate(unref(t)(text.catalog))}`);
@@ -8567,14 +8975,6 @@ var SiteHomeFooter_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 							}),
 							_: 2
 						}, _parent, _scopeId));
-						if (!__props.reference) _push(ssrRenderNuxtLink(NuxtLink, { to: "/account" }, {
-							default: withCtx((_, _push, _parent, _scopeId) => {
-								if (_push) _push(`${ssrInterpolate(unref(t)(text.account))}`);
-								else return [createTextVNode(toDisplayString(unref(t)(text.account)), 1)];
-							}),
-							_: 2
-						}, _parent, _scopeId));
-						else _push(`<!---->`);
 						_push(`</nav><div class="sh-footer-contacts"${_scopeId}>`);
 						_push(ssrRenderNuxtLink(NuxtLink, { to: "/contacts" }, {
 							default: withCtx((_, _push, _parent, _scopeId) => {
@@ -8603,6 +9003,10 @@ var SiteHomeFooter_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 							}, 1024)
 						], 8, ["aria-label"]),
 						createVNode("nav", { "aria-label": unref(t)("Каталог") }, [
+							createVNode(NuxtLink, { to: "/booking" }, {
+								default: withCtx(() => [createTextVNode(toDisplayString(unref(t)(text.booking)), 1)]),
+								_: 2
+							}, 1024),
 							createVNode(NuxtLink, { to: "/catalog" }, {
 								default: withCtx(() => [createTextVNode(toDisplayString(unref(t)(text.catalog)), 1)]),
 								_: 2
@@ -8610,14 +9014,7 @@ var SiteHomeFooter_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 							createVNode(NuxtLink, { to: "/courses" }, {
 								default: withCtx(() => [createTextVNode(toDisplayString(unref(t)(text.courses)), 1)]),
 								_: 2
-							}, 1024),
-							!__props.reference ? (openBlock(), createBlock(NuxtLink, {
-								key: 0,
-								to: "/account"
-							}, {
-								default: withCtx(() => [createTextVNode(toDisplayString(unref(t)(text.account)), 1)]),
-								_: 2
-							}, 1024)) : createCommentVNode("", true)
+							}, 1024)
 						], 8, ["aria-label"]),
 						createVNode("div", { class: "sh-footer-contacts" }, [
 							createVNode(NuxtLink, { to: "/contacts" }, {
@@ -8685,124 +9082,7 @@ var SiteHomeFooter_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ d
 				}),
 				_: 1
 			}, _parent));
-			_push(`</footer>`);
-		};
-	}
-});
-// components/storefront/SiteHomeFooter.vue
-var _sfc_setup$6 = SiteHomeFooter_vue_vue_type_script_setup_true_lang_default.setup;
-SiteHomeFooter_vue_vue_type_script_setup_true_lang_default.setup = (props, ctx) => {
-	const ssrContext = useSSRContext();
-	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("components/storefront/SiteHomeFooter.vue");
-	return _sfc_setup$6 ? _sfc_setup$6(props, ctx) : void 0;
-};
-var SiteHomeFooter_default = Object.assign(SiteHomeFooter_vue_vue_type_script_setup_true_lang_default, { __name: "SiteHomeFooter" });
-// components/storefront/SiteFooter.vue?vue&type=script&setup=true&lang.ts
-var SiteFooter_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineComponent({
-	__name: "SiteFooter",
-	__ssrInlineRender: true,
-	async setup(__props) {
-		let __temp, __restore;
-		const { content, siteContent, loadStorefrontContent, storefrontMediaUrl } = useStorefrontContent();
-		[__temp, __restore] = withAsyncContext(() => loadStorefrontContent()), await __temp, __restore();
-		useStorefrontPanels();
-		useStorefront();
-		const socialIcon = (key) => ({
-			vk: "/storefront/icons/vk.svg",
-			telegram: "/storefront/icons/telegram.svg",
-			max: "/storefront/icons/max.svg"
-		})[String(key).toLowerCase()];
-		return (_ctx, _push, _parent, _attrs) => {
-			_push(`<footer${ssrRenderAttrs(mergeProps({
-				"data-v-ui-f6ad9abec0e4": "",
-				id: "contacts",
-				class: ["sb-footer", {
-					"has-custom-columns": unref(siteContent).footer.columns.length !== 2,
-					"has-no-columns": unref(siteContent).footer.columns.length === 0
-				}],
-				style: { "--site-footer-count": unref(siteContent).footer.columns.length }
-			}, _attrs))}><div data-v-ui-f6ad9abec0e4 class="sb-footer__brand">`);
-			_push(ssrRenderNuxtLink(NuxtLink, {
-				"data-v-ui-f6ad9abec0e4": "",
-				to: "/",
-				class: "sb-logo"
-			}, {
-				default: withCtx((_, _push, _parent, _scopeId) => {
-					if (_push) _push(`<img data-v-ui-f6ad9abec0e4${ssrRenderAttr("src", unref(storefrontMediaUrl)(unref(siteContent).brand.logoUrl))}${ssrRenderAttr("alt", unref(siteContent).brand.name)}${_scopeId}>`);
-					else return [createVNode("img", {
-						"data-v-ui-f6ad9abec0e4": "",
-						src: unref(storefrontMediaUrl)(unref(siteContent).brand.logoUrl),
-						alt: unref(siteContent).brand.name
-					}, null, 8, ["src", "alt"])];
-				}),
-				_: 1
-			}, _parent));
-			_push(`<p data-v-ui-f6ad9abec0e4>${ssrInterpolate(unref(siteContent).brand.footerText)}</p><div data-v-ui-f6ad9abec0e4 class="sb-footer__socials"><!--[-->`);
-			ssrRenderList(unref(content).socialLinks, (social) => {
-				_push(`<a data-v-ui-f6ad9abec0e4${ssrRenderAttr("href", social.url)} target="_blank" rel="noopener noreferrer"${ssrRenderAttr("aria-label", social.name)}>`);
-				if (socialIcon(social.iconKey)) _push(`<img data-v-ui-f6ad9abec0e4${ssrRenderAttr("src", socialIcon(social.iconKey))} alt="">`);
-				else _push(ssrRenderComponent(unref(ArrowUpRight), {
-					"data-v-ui-f6ad9abec0e4": "",
-					size: 18
-				}, null, _parent));
-				_push(`</a>`);
-			});
-			_push(`<!--]--></div></div><!--[-->`);
-			ssrRenderList(unref(siteContent).footer.columns, (column) => {
-				_push(`<div data-v-ui-f6ad9abec0e4><h3 data-v-ui-f6ad9abec0e4>${ssrInterpolate(column.title)}</h3><!--[-->`);
-				ssrRenderList(column.items, (item) => {
-					_push(`<!--[-->`);
-					if (item.action !== "none") _push(`<button data-v-ui-f6ad9abec0e4 type="button" class="sb-footer-link"><span data-v-ui-f6ad9abec0e4>${ssrInterpolate(item.label)}</span></button>`);
-					else _push(ssrRenderNuxtLink(NuxtLink, {
-						"data-v-ui-f6ad9abec0e4": "",
-						to: item.url,
-						target: item.newTab ? "_blank" : void 0,
-						rel: item.newTab ? "noopener noreferrer" : void 0,
-						class: "sb-footer-link"
-					}, {
-						default: withCtx((_, _push, _parent, _scopeId) => {
-							if (_push) _push(`<span data-v-ui-f6ad9abec0e4${_scopeId}>${ssrInterpolate(item.label)}</span>`);
-							else return [createVNode("span", { "data-v-ui-f6ad9abec0e4": "" }, toDisplayString(item.label), 1)];
-						}),
-						_: 2
-					}, _parent));
-					_push(`<!--]-->`);
-				});
-				_push(`<!--]--></div>`);
-			});
-			_push(`<!--]--><div data-v-ui-f6ad9abec0e4><h3 data-v-ui-f6ad9abec0e4>Связаться</h3><a data-v-ui-f6ad9abec0e4${ssrRenderAttr("href", unref(siteContentPhoneHref)(unref(siteContent).contacts.phone))} class="sb-footer-link">`);
-			_push(ssrRenderComponent(unref(Phone), {
-				"data-v-ui-f6ad9abec0e4": "",
-				size: 15
-			}, null, _parent));
-			_push(`<span data-v-ui-f6ad9abec0e4>${ssrInterpolate(unref(siteContent).contacts.phone)}</span></a><a data-v-ui-f6ad9abec0e4${ssrRenderAttr("href", `mailto:${unref(siteContent).contacts.email}`)} class="sb-footer-link">`);
-			_push(ssrRenderComponent(unref(Mail), {
-				"data-v-ui-f6ad9abec0e4": "",
-				size: 15
-			}, null, _parent));
-			_push(`<span data-v-ui-f6ad9abec0e4>${ssrInterpolate(unref(siteContent).contacts.email)}</span></a><span data-v-ui-f6ad9abec0e4>`);
-			_push(ssrRenderComponent(unref(MapPin), {
-				"data-v-ui-f6ad9abec0e4": "",
-				size: 15
-			}, null, _parent));
-			_push(` ${ssrInterpolate(unref(siteContent).contacts.country)}</span></div><div data-v-ui-f6ad9abec0e4 class="sb-footer__bottom"><span data-v-ui-f6ad9abec0e4>© ${ssrInterpolate((/* @__PURE__ */ new Date()).getFullYear())} ${ssrInterpolate(unref(siteContent).brand.name)}</span><!--[-->`);
-			ssrRenderList(unref(siteContent).footer.legalLinks, (item) => {
-				_push(ssrRenderNuxtLink(NuxtLink, {
-					"data-v-ui-f6ad9abec0e4": "",
-					key: item.id,
-					to: item.url,
-					target: item.newTab ? "_blank" : void 0,
-					rel: item.newTab ? "noopener noreferrer" : void 0,
-					class: "sb-footer-link"
-				}, {
-					default: withCtx((_, _push, _parent, _scopeId) => {
-						if (_push) _push(`<span data-v-ui-f6ad9abec0e4${_scopeId}>${ssrInterpolate(item.label)}</span>`);
-						else return [createVNode("span", { "data-v-ui-f6ad9abec0e4": "" }, toDisplayString(item.label), 1)];
-					}),
-					_: 2
-				}, _parent));
-			});
-			_push(`<!--]--></div></footer>`);
+			_push(`</footer></div>`);
 		};
 	}
 });
@@ -8904,30 +9184,25 @@ var SiteShell_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ define
 		const mascot = computed(() => blocks.value.find((block) => block.id === "mascot"));
 		return (_ctx, _push, _parent, _attrs) => {
 			_push(`<div${ssrRenderAttrs(mergeProps({
-				class: ["sb-storefront", {
-					"sb-home sd-site": __props.editorial,
+				class: ["sb-storefront sb-home sd-site", {
 					"sd-home-reference": __props.homeReference,
 					"sb-about": __props.about,
 					"sb-account-editorial": __props.account,
 					"sb-catalog-editorial": __props.catalog,
 					"sb-product-editorial": __props.product
 				}],
-				style: __props.editorial ? { "--sd-wall": unref(texture) ? "url(" + JSON.stringify(unref(texture)) + ")" : "none" } : void 0
+				style: { "--sd-wall": unref(texture) ? "url(" + JSON.stringify(unref(texture)) + ")" : "none" }
 			}, _attrs))}>`);
-			if (__props.editorial) _push(ssrRenderComponent(SiteHomeEffects_default, null, null, _parent));
-			else _push(`<!---->`);
-			_push(ssrRenderComponent(SiteHeader_default, {
-				editorial: __props.editorial,
-				bare: __props.bareHeader
-			}, null, _parent));
+			_push(ssrRenderComponent(SiteHomeEffects_default, null, null, _parent));
+			_push(ssrRenderComponent(SiteHeader_default, null, null, _parent));
+			_push(ssrRenderComponent(SiteScrollMenu_default, null, null, _parent));
 			_push(`<main>`);
 			ssrRenderSlot(_ctx.$slots, "default", {}, null, _push, _parent);
 			_push(`</main>`);
-			if (__props.editorial) _push(ssrRenderComponent(SiteHomeFooter_default, { reference: __props.homeReference }, null, _parent));
-			else _push(ssrRenderComponent(SiteFooter_default, null, null, _parent));
-			if (!__props.hideDock) _push(ssrRenderComponent(SiteFloatingActions_default, { reference: __props.homeReference }, null, _parent));
+			_push(ssrRenderComponent(SiteFooter_default, null, null, _parent));
+			if (!__props.hideDock) _push(ssrRenderComponent(SiteFloatingActions_default, { reference: "" }, null, _parent));
 			else _push(`<!---->`);
-			if (__props.editorial && unref(mascot)?.images.character) _push(ssrRenderNuxtLink(NuxtLink, {
+			if (unref(mascot)?.images.character) _push(ssrRenderNuxtLink(NuxtLink, {
 				to: "/contacts",
 				class: "sd-mascot",
 				"data-site-block": "mascot",
@@ -9097,5 +9372,5 @@ const entry = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({
 	default: entry_default
 }, Symbol.toStringTag, { value: 'Module' }));
 
-export { $fetch as $, createError as A, useHomeLocale as B, fetchDefaults as C, useRequestFetch as D, useStorefrontContent as E, siteContentPhoneHref as F, safeSiteContentUrl as G, useSiteLayout as H, SiteLayoutFlow_default as I, brandSocialNetworks as J, defaultBusinessPreview as K, useNuxtApp as L, asyncDataDefaults as M, NuxtLink as N, prodReporters as O, docsBase as P, isUntrustedError as Q, useRouter as R, SiteShell_default as S, resolveProductImageUrl as T, useCrmTheme as U, useCookie as V, WorkspaceLoading_default as W, useB2BSession as X, useSiteLayoutPreview as Y, SiteCartRecommendations_default as Z, storefrontProductLink as _, useWorkspaceSession as a, SiteQuantityControl_default as a0, ProductCard_default as a1, catalogProductCategory as a2, storefrontVariantPrice as a3, catalogVolume as a4, fetchFavoriteProducts as a5, SiteSocialLoginButtons_default as a6, ClientOnly as a7, storefrontActiveCategories as a8, entry as a9, useWorkspaceAccess as b, ssrRenderNuxtLink as c, defineNuxtRouteMiddleware as d, useRoute as e, useWorkspaceNavigation as f, searchCrmNavigation as g, crmDestination as h, crmNavigationGroups as i, crmNavigationItems as j, useRuntimeConfig as k, useState as l, storefrontProductImage as m, navigateTo as n, mergeSiteContent as o, storefrontCatalogLink as p, storefrontCategoryGroups as q, renderList as r, ssrRenderList as s, siteLayoutPages as t, useHead as u, catalogProductPath as v, resolveSiteLayout as w, useStorefront as x, useStorefrontPanels as y, useSeoMeta as z };;globalThis.__timing__.logEnd('Load chunks/virtual/entry');
+export { $fetch as $, useSeoMeta as A, createError as B, useHomeLocale as C, fetchDefaults as D, useRequestFetch as E, useStorefrontContent as F, siteContentPhoneHref as G, safeSiteContentUrl as H, useSiteLayout as I, SiteLayoutFlow_default as J, siteMediaAttributes as K, brandSocialNetworks as L, defaultBusinessPreview as M, NuxtLink as N, useNuxtApp as O, asyncDataDefaults as P, prodReporters as Q, docsBase as R, SiteShell_default as S, isUntrustedError as T, useRouter as U, resolveProductImageUrl as V, WorkspaceLoading_default as W, useCrmTheme as X, useCookie as Y, useB2BSession as Z, _plugin_vue_export_helper_default as _, useWorkspaceSession as a, useSiteLayoutPreview as a0, SiteCartRecommendations_default as a1, storefrontProductLink as a2, SiteQuantityControl_default as a3, ProductCard_default as a4, catalogProductCategory as a5, storefrontVariantPrice as a6, catalogVolume as a7, fetchFavoriteProducts as a8, SiteSocialLoginButtons_default as a9, ClientOnly as aa, storefrontActiveCategories as ab, entry as ac, ssrRenderList as b, useRoute as c, defineNuxtRouteMiddleware as d, useWorkspaceNavigation as e, searchCrmNavigation as f, crmHomePath as g, crmDestination as h, crmNavigationGroups as i, crmNavigationItems as j, useWorkspaceAccess as k, useRuntimeConfig as l, useState as m, navigateTo as n, storefrontProductImage as o, mergeSiteContent as p, storefrontCatalogLink as q, renderList as r, ssrRenderNuxtLink as s, storefrontCategoryGroups as t, useHead as u, siteLayoutPages as v, catalogProductPath as w, resolveSiteLayout as x, useStorefront as y, useStorefrontPanels as z };
 //# sourceMappingURL=entry.mjs.map

@@ -1,4 +1,4 @@
-globalThis.__timing__.logStart('Load chunks/routes//__health.get');import { f as defineEventHandler, h as setResponseHeader } from '../_/nitro.mjs';
+import { f as defineEventHandler, h as setResponseHeader } from '../_/nitro.mjs';
 import 'unhead/server';
 import '../_/vue.mjs';
 import 'unhead/legacy';
@@ -17,5 +17,5 @@ const __health_get = defineEventHandler((event) => {
   return { status: "ok" };
 });
 
-export { __health_get as default };;globalThis.__timing__.logEnd('Load chunks/routes//__health.get');
+export { __health_get as default };
 //# sourceMappingURL=__health.get.mjs.map

@@ -1,4 +1,4 @@
-globalThis.__timing__.logStart('Load chunks/routes/api/v1/_...path_');import { f as defineEventHandler, u as useRuntimeConfig, e as createError, g as getRequestURL, p as proxyRequest, h as setResponseHeader } from '../../../_/nitro.mjs';
+import { f as defineEventHandler, u as useRuntimeConfig, e as createError, g as getRequestURL, p as proxyRequest, h as setResponseHeader } from '../../../_/nitro.mjs';
 import 'unhead/server';
 import '../../../_/vue.mjs';
 import 'unhead/legacy';
@@ -32,5 +32,5 @@ const ____path_ = defineEventHandler(async (event) => {
   });
 });
 
-export { ____path_ as default };;globalThis.__timing__.logEnd('Load chunks/routes/api/v1/_...path_');
+export { ____path_ as default };
 //# sourceMappingURL=_...path_.mjs.map

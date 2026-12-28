@@ -1,4 +1,4 @@
-globalThis.__timing__.logStart('Load chunks/_/request-key');function requestKey() {
+function requestKey() {
   if (typeof globalThis.crypto.randomUUID === "function") return globalThis.crypto.randomUUID();
   const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = bytes[6] & 15 | 64;
@@ -7,5 +7,5 @@ globalThis.__timing__.logStart('Load chunks/_/request-key');function requestKey(
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-export { requestKey as r };;globalThis.__timing__.logEnd('Load chunks/_/request-key');
+export { requestKey as r };
 //# sourceMappingURL=request-key.mjs.map

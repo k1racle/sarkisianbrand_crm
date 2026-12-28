@@ -1,4 +1,4 @@
-globalThis.__timing__.logStart('Load chunks/_/course-types');function courseDescription(description) {
+function courseDescription(description) {
   if (typeof description === "string") return description;
   if (description && typeof description === "object" && "text" in description && typeof description.text === "string") return description.text;
   return "";
@@ -20,5 +20,5 @@ function safeCourseCover(value) {
   return value && /^\/api\/v1\/media\/files\/[0-9a-f-]{36}\.(?:jpg|png|webp|avif)$/i.test(value) ? value : null;
 }
 
-export { safeCourseCover as a, courseDescription as b, coursePrice as c, safeCourseLink as s };;globalThis.__timing__.logEnd('Load chunks/_/course-types');
+export { safeCourseCover as a, courseDescription as b, coursePrice as c, safeCourseLink as s };
 //# sourceMappingURL=course-types.mjs.map

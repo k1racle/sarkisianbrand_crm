@@ -1,4 +1,4 @@
-globalThis.__timing__.logStart('Load chunks/routes//sitemap.xml');import { f as defineEventHandler, u as useRuntimeConfig, i as setHeader, e as createError } from '../_/nitro.mjs';
+import { f as defineEventHandler, u as useRuntimeConfig, i as setHeader, e as createError } from '../_/nitro.mjs';
 import 'unhead/server';
 import '../_/vue.mjs';
 import 'unhead/legacy';
@@ -28,5 +28,5 @@ const sitemap_xml = defineEventHandler(async (event) => {
   return xml;
 });
 
-export { sitemap_xml as default };;globalThis.__timing__.logEnd('Load chunks/routes//sitemap.xml');
+export { sitemap_xml as default };
 //# sourceMappingURL=sitemap.xml.mjs.map

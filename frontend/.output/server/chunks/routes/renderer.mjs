@@ -1,4 +1,4 @@
-globalThis.__timing__.logStart('Load chunks/routes//renderer');import { u as useRuntimeConfig, j as joinRelativeURL, k as appSpaLoaderTag, l as appSpaLoaderAttrs, m as appRootTag, n as appRootAttrs, w as writeEarlyHints, e as createError, o as toPortableEvent, b as useNitroApp, q as getRouteRules, r as appId, v as createHead, N as NUXT_PRERENDER_NO_SSR_ROUTES, x as unheadOptions, y as appTeleportTag, z as appTeleportAttrs, A as NUXT_NO_SCRIPTS_PATTERNS, B as relative, C as joinURL, D as NUXT_PAGE_PATTERNS, E as getQuery, F as appHead, d as destr, G as appComponentHead, H as NUXT_SSR_STREAMING, I as renderSSRHeadOptions, J as defineRenderHandler, K as toRequestEvent, h as setResponseHeader } from '../_/nitro.mjs';
+import { u as useRuntimeConfig, j as joinRelativeURL, k as appSpaLoaderTag, l as appSpaLoaderAttrs, m as appRootTag, n as appRootAttrs, w as writeEarlyHints, e as createError, o as toPortableEvent, b as useNitroApp, q as getRouteRules, r as appId, v as createHead, N as NUXT_PRERENDER_NO_SSR_ROUTES, x as unheadOptions, y as appTeleportTag, z as appTeleportAttrs, A as NUXT_NO_SCRIPTS_PATTERNS, B as relative, C as joinURL, D as NUXT_PAGE_PATTERNS, E as getQuery, F as appHead, d as destr, G as appComponentHead, H as NUXT_SSR_STREAMING, I as renderSSRHeadOptions, J as defineRenderHandler, K as toRequestEvent, h as setResponseHeader } from '../_/nitro.mjs';
 import { defineDiagnostics, createConsoleReporter } from 'nostics';
 import { createRenderer, getRequestDependencies, getPreloadLinks, getPrefetchLinks } from 'vue-bundle-renderer/runtime';
 import { r as renderToSimpleStream, i as isReactive, a as isShallow, s as shallowReactive, b as reactive, t as toRaw } from '../_/vue.mjs';
@@ -150,7 +150,7 @@ function lazyCachedFunction(fn) {
 // src/runtime/server/renderer/build-files.ts
 const APP_ROOT_OPEN_TAG = `<${appRootTag}${propsToString(appRootAttrs)}>`;
 const APP_ROOT_CLOSE_TAG = `</${appRootTag}>`;
-const getServerEntry = () => import('../virtual/entry.mjs').then(function (n) { return n.a9; }).then((r) => r.default || r);
+const getServerEntry = () => import('../virtual/entry.mjs').then(function (n) { return n.ac; }).then((r) => r.default || r);
 const getPrecomputedDependencies = () => import('../virtual/precomputed.mjs').then((r) => "default" in r ? r.default : r).then((r) => typeof r === "function" ? r() : r);
 /** Load the build artifacts for a set of renderer options, caching each of them on the returned object. */
 function createBuildFiles(options) {
@@ -432,38 +432,6 @@ var HookableCore = class {
 		return callHooks(hooks.slice(), args, 0);
 	}
 };
-const isBrowser = "undefined" !== "undefined";
-function createDebugger(hooks, _options = {}) {
-	const options = {
-		inspect: isBrowser,
-		group: isBrowser,
-		filter: () => true,
-		..._options
-	};
-	const _filter = options.filter;
-	const filter = typeof _filter === "string" ? (name) => name.startsWith(_filter) : _filter;
-	const _tag = options.tag ? `[${options.tag}] ` : "";
-	const logPrefix = (event) => _tag + event.name + "".padEnd(event._id, "\0");
-	const _idCtr = {};
-	const unsubscribeBefore = hooks.beforeEach((event) => {
-		if (filter !== void 0 && !filter(event.name)) return;
-		_idCtr[event.name] = _idCtr[event.name] || 0;
-		event._id = _idCtr[event.name]++;
-		console.time(logPrefix(event));
-	});
-	const unsubscribeAfter = hooks.afterEach((event) => {
-		if (filter !== void 0 && !filter(event.name)) return;
-		if (options.group) console.groupCollapsed(event.name);
-		if (options.inspect) console.timeLog(logPrefix(event), event.args);
-		else console.timeEnd(logPrefix(event));
-		if (options.group) console.groupEnd();
-		_idCtr[event.name]--;
-	});
-	return { close: () => {
-		unsubscribeBefore();
-		unsubscribeAfter();
-	} };
-}
 
 const plugins = [];
 
@@ -762,7 +730,7 @@ function renderHTMLDocumentChunks(html, appChunks) {
 	];
 }
 
-const entryFileName = "mVnMLtog.js";
+const entryFileName = "CF6wSAcl.js";
 
 /** A stylesheet Vite serves inline in development, which needs no link. */
 function isDevInlineStyle(file) {
@@ -857,7 +825,7 @@ function renderDeferredPrefetchHints(links) {
 	return html && `<template data-nuxt-prefetch>${html}</template>`;
 }
 
-const entryIds = [];
+const entryIds = ["node_modules/nuxt/dist/app/entry.js"];
 
 /**
 * Create a Nuxt SSR renderer, returning a web-standard handler for the requests a Nuxt
@@ -1139,5 +1107,5 @@ const renderer$1 = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty
 	default: handler
 }, Symbol.toStringTag, { value: 'Module' }));
 
-export { createDebugger as a, baseURL as b, createHooks as c, publicAssetsURL as p, renderer$1 as r };;globalThis.__timing__.logEnd('Load chunks/routes//renderer');
+export { baseURL as b, createHooks as c, publicAssetsURL as p, renderer$1 as r };
 //# sourceMappingURL=renderer.mjs.map

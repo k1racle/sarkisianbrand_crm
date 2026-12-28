@@ -1,4 +1,4 @@
-globalThis.__timing__.logStart('Load chunks/_/salon-calendar');function salonDay(date, timeZone = "Europe/Moscow") {
+function salonDay(date, timeZone = "Europe/Moscow") {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
   return ["year", "month", "day"].map((key) => {
     var _a;
@@ -49,5 +49,5 @@ function salonMinute(date, timeZone) {
   return Number((_a = p.find((x) => x.type === "hour")) == null ? void 0 : _a.value) * 60 + Number((_b = p.find((x) => x.type === "minute")) == null ? void 0 : _b.value);
 }
 
-export { salonDay as a, salonInstant as b, salonMinute as c, salonCalendarPeriod as d, salonMonthDays as e, shiftSalonDay as s };;globalThis.__timing__.logEnd('Load chunks/_/salon-calendar');
+export { salonDay as a, salonInstant as b, salonMinute as c, salonCalendarPeriod as d, salonMonthDays as e, shiftSalonDay as s };
 //# sourceMappingURL=salon-calendar.mjs.map

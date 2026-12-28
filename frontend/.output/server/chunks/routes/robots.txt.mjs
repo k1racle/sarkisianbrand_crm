@@ -1,4 +1,4 @@
-globalThis.__timing__.logStart('Load chunks/routes//robots.txt');import { f as defineEventHandler, u as useRuntimeConfig, i as setHeader, e as createError } from '../_/nitro.mjs';
+import { f as defineEventHandler, u as useRuntimeConfig, i as setHeader, e as createError } from '../_/nitro.mjs';
 import 'unhead/server';
 import '../_/vue.mjs';
 import 'unhead/legacy';
@@ -28,5 +28,5 @@ const robots_txt = defineEventHandler(async (event) => {
   return robots;
 });
 
-export { robots_txt as default };;globalThis.__timing__.logEnd('Load chunks/routes//robots.txt');
+export { robots_txt as default };
 //# sourceMappingURL=robots.txt.mjs.map

@@ -1,4 +1,4 @@
-globalThis.__timing__.logStart('Load chunks/routes/api/storefront/exchange-rates.get');import { c as defineCachedEventHandler, e as createError } from '../../../_/nitro.mjs';
+import { c as defineCachedEventHandler, e as createError } from '../../../_/nitro.mjs';
 import 'unhead/server';
 import '../../../_/vue.mjs';
 import 'unhead/legacy';
@@ -35,5 +35,5 @@ const exchangeRates_get = defineCachedEventHandler(async () => {
   }
 }, { maxAge: 3600, staleMaxAge: 0, swr: false });
 
-export { exchangeRates_get as default };;globalThis.__timing__.logEnd('Load chunks/routes/api/storefront/exchange-rates.get');
+export { exchangeRates_get as default };
 //# sourceMappingURL=exchange-rates.get.mjs.map

@@ -1,4 +1,10 @@
-globalThis.__timing__.logStart('Load chunks/_/crm-meetings');const meetingKind = (kind) => ({ TEAM: "\u041F\u043B\u0430\u043D\u0451\u0440\u043A\u0430", MEETING: "\u0421\u043E\u0432\u0435\u0449\u0430\u043D\u0438\u0435", EVENT: "\u041C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u0435", INTERVIEW: "\u0421\u043E\u0431\u0435\u0441\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u0435", OTHER: "\u0414\u0440\u0443\u0433\u0430\u044F \u0432\u0441\u0442\u0440\u0435\u0447\u0430" })[kind] || kind;
+const meetingCalendars = {
+  WORK: { label: "\u0420\u0430\u0431\u043E\u0442\u0430", color: "#e69a52" },
+  BEAUTY_IDEA: { label: "\u0411\u044C\u044E\u0442\u0438 \u0438\u0434\u0435\u044F", color: "#e89aae" },
+  PERSONAL: { label: "\u041B\u0438\u0447\u043D\u043E\u0435", color: "#7fa7d8" },
+  OTHER: { label: "\u0414\u0440\u0443\u0433\u043E\u0435", color: "#a69bc5" }
+};
+const meetingCalendar = (value) => meetingCalendars[value || "WORK"] || meetingCalendars.WORK;
 const meetingResponse = (response) => ({ ACCEPTED: "\u0423\u0447\u0430\u0441\u0442\u0432\u0443\u0435\u0442", DECLINED: "\u041D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442", PENDING: "\u0416\u0434\u0451\u043C \u043E\u0442\u0432\u0435\u0442\u0430" })[response || "PENDING"] || "\u0416\u0434\u0451\u043C \u043E\u0442\u0432\u0435\u0442\u0430";
 const calendarDay = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 function meetingMonthDays(month) {
@@ -7,5 +13,5 @@ function meetingMonthDays(month) {
   return Array.from({ length: 42 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
 }
 
-export { meetingResponse as a, meetingMonthDays as b, calendarDay as c, meetingKind as m };;globalThis.__timing__.logEnd('Load chunks/_/crm-meetings');
+export { meetingResponse as a, meetingCalendar as b, calendarDay as c, meetingMonthDays as d, meetingCalendars as m };
 //# sourceMappingURL=crm-meetings.mjs.map
