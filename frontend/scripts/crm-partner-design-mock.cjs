@@ -79,7 +79,26 @@ async function main() {
         assert.equal(await p.locator('.participant-card__identity h2').innerText(),'Мария Александрова','Blogger list opens the participant workspace');
         await p.getByLabel('Оплата',{exact:true}).waitFor();assert.ok((await p.locator('.participant-payment__available').innerText()).replace(/\s/g,'').includes('3750'));
         await p.getByRole('link',{name:'Telegram · @maria_tg',exact:true}).waitFor();await p.getByRole('link',{name:'Instagram · @maria.author',exact:true}).waitFor();
+        assert.equal(await p.locator('.participant-activity').count(),1,'Comments and tasks share one activity panel');
+        for(const label of await p.locator('.participant-activity__tab>span').all()){
+          const metrics=await label.evaluate(el=>{const button=el.closest('button'),style=getComputedStyle(el),buttonStyle=getComputedStyle(button);return{text:el.textContent,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,buttonWidth:button.getBoundingClientRect().width,buttonPadding:buttonStyle.padding,font:style.font,gap:buttonStyle.gap};});
+          assert.ok(await label.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Activity tab labels are not truncated: '+JSON.stringify(metrics));
+        }
+        assert.equal(await p.locator('#participant-profile-details').isVisible(),false,'Profile details start collapsed');
+        await p.getByRole('button',{name:'Показать данные профиля',exact:true}).click();
+        await p.locator('#participant-profile-details').waitFor({state:'visible'});
         assert.equal(await p.getByLabel('Никнейм',{exact:true}).inputValue(),'maria-author');
+        await p.getByRole('button',{name:'Скрыть данные профиля',exact:true}).click();
+        await p.locator('#participant-profile-details').waitFor({state:'hidden'});
+        await p.locator('.participant-activity__tab').filter({hasText:'Задачи'}).click();
+        assert.equal(await p.locator('.participant-tasks').isVisible(),true,'Task section opens inside the activity panel');
+        assert.equal(await p.locator('.participant-comments').isVisible(),false,'Comments close when tasks are selected');
+        await p.locator('.participant-activity__tab').filter({hasText:'Комментарии'}).click();
+        assert.equal(await p.locator('.participant-comments').isVisible(),true,'Comments can be selected again');
+        await p.locator('#participant-activity-comments-tab').focus();await p.keyboard.press('ArrowRight');
+        assert.equal(await p.locator('.participant-tasks').isVisible(),true,'Arrow key opens tasks');
+        assert.equal(await p.locator('#participant-activity-tasks-tab').evaluate(el=>el===document.activeElement),true,'Arrow key moves tab focus');
+        await p.keyboard.press('ArrowLeft');assert.equal(await p.locator('.participant-comments').isVisible(),true,'Arrow key returns to comments');
         await p.getByRole('button',{name:'К списку',exact:true}).click();
         await p.locator('.partner-table').waitFor();
         await shot('bloggers-list');
