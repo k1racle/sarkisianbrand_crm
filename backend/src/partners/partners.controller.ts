@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { Response } from 'express';
@@ -80,6 +80,8 @@ export class PartnerParticipantWorkspaceController {
  constructor(private readonly workspace:PartnerWorkspaceService){}
  @Get('participants/:id') @Permissions('partners.read') detail(@Param('id') id:string){return this.workspace.detail(id);}
  @Patch('participants/:id') @Roles(...partnerWriteRoles) @Permissions('partners.write') profile(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerWorkspaceProfileDto){return this.workspace.updateProfile(req.user.sub,id,dto);}
+ @Post('participants/:id/avatar') @Roles(...partnerWriteRoles) @Permissions('partners.write') @UseInterceptors(FileInterceptor('file',{storage:memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0}})) avatar(@Req() req:any,@Param('id') id:string,@UploadedFile() file:any){return this.workspace.saveAvatar(req.user.sub,id,file);}
+ @Delete('participants/:id/avatar') @Roles(...partnerWriteRoles) @Permissions('partners.write') removeAvatar(@Req() req:any,@Param('id') id:string){return this.workspace.removeAvatar(req.user.sub,id);}
  @Post('participants/:id/content') @Roles(...partnerWriteRoles) @Permissions('partners.write') content(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerContentCreateDto){return this.workspace.createContent(req.user.sub,id,dto);}
  @Patch('content/:id') @Roles(...partnerWriteRoles) @Permissions('partners.write') updateContent(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerContentUpdateDto){return this.workspace.updateContent(req.user.sub,id,dto);}
  @Post('participants/:id/comments') @Roles(...partnerWriteRoles) @Permissions('partners.write') comment(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerCommentDto){return this.workspace.comment(req.user.sub,id,dto);}

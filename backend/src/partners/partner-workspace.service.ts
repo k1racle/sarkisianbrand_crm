@@ -22,7 +22,7 @@ export class PartnerWorkspaceService {
   constructor(private readonly prisma: PrismaService, private readonly gifts: PartnerGiftsService, private readonly config: ConfigService) {}
 
   private async participant(id: string, db: Prisma.TransactionClient | PrismaService = this.prisma) {
-    const row = await db.partnerParticipant.findFirst({ where: { id, kind: { in: ['BLOGGER', 'REFERRAL'] } }, include: { user: { select: { email: true, phone: true, firstName: true, lastName: true } } } });
+    const row = await db.partnerParticipant.findFirst({ where: { id, kind: { in: ['BLOGGER', 'REFERRAL'] } }, include: { user: { select: { email: true, phone: true, firstName: true, lastName: true, avatarStorageKey: true } } } });
     if (!row) throw new NotFoundException('Участник не найден');
     return row;
   }
@@ -60,8 +60,9 @@ export class PartnerWorkspaceService {
     const rewardSum = (status: string) => rewardTotals.filter(row => row.unit === 'RUB' && row.status === status).reduce((sum, row) => sum + Number(row._sum.amount || 0), 0);
     const earned = rewardSum('APPROVED'), pending = rewardSum('PENDING'), reserved = Number(payoutTotal._sum.amount || 0);
     const payment = { earned, pending, reserved, payable: cashAvailable(earned, reserved) };
+    const participantView = { ...participant, user: { email: participant.user.email, phone: participant.user.phone, firstName: participant.user.firstName, lastName: participant.user.lastName, avatarUrl: participant.user.avatarStorageKey ? this.avatarUrl(participant.userId, participant.user.avatarStorageKey) : null } };
     return {
-      participant,
+      participant: participantView,
       rewards, payouts, payment,
       capabilities: collaborationCapabilities(participant.collaborationType),
       collaborationLabel: participant.collaborationType ? COLLABORATION_LABELS[participant.collaborationType] : 'Формат не указан',
@@ -92,6 +93,38 @@ export class PartnerWorkspaceService {
       await tx.partnerEvent.create({ data: { participantId: id, actorId, type: 'PROFILE_UPDATED', payload: { before: { displayName: before.displayName, collaborationType: before.collaborationType }, after: { displayName: result.displayName, collaborationType: result.collaborationType } } } });
       return result;
     });
+  }
+
+  async saveAvatar(actorId: string, participantId: string, file?: { buffer: Buffer; mimetype: string; size: number }) {
+    const participant = await this.participant(participantId);
+    if (!file || !Buffer.isBuffer(file.buffer) || !file.buffer.length) throw new BadRequestException('Выберите непустое изображение');
+    if (file.size > 5 * 1024 * 1024 || file.buffer.length > 5 * 1024 * 1024) throw new BadRequestException('Размер изображения не должен превышать 5 МБ');
+    const extension = this.imageExtension(file.buffer, file.mimetype || '');
+    if (!extension) throw new BadRequestException('Поддерживаются изображения JPG, PNG и WEBP');
+    const directory = this.avatarDirectory(), key = `${randomUUID()}.${extension}`, path = resolve(directory, key);
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+    await writeFile(path, file.buffer, { flag: 'wx', mode: 0o600 });
+    try {
+      await this.prisma.$transaction(async tx => {
+        await tx.user.update({ where: { id: participant.userId }, data: { avatarStorageKey: key } });
+        await tx.partnerEvent.create({ data: { participantId, actorId, type: 'AVATAR_UPDATED', payload: { userId: participant.userId } } });
+      });
+    } catch (error) {
+      await unlink(path).catch(() => undefined);
+      throw error;
+    }
+    if (participant.user.avatarStorageKey) await this.removeAvatarFile(participant.user.avatarStorageKey);
+    return { avatarUrl: this.avatarUrl(participant.userId, key) };
+  }
+
+  async removeAvatar(actorId: string, participantId: string) {
+    const participant = await this.participant(participantId), key = participant.user.avatarStorageKey;
+    await this.prisma.$transaction(async tx => {
+      await tx.user.update({ where: { id: participant.userId }, data: { avatarStorageKey: null } });
+      if (key) await tx.partnerEvent.create({ data: { participantId, actorId, type: 'AVATAR_REMOVED', payload: { userId: participant.userId } } });
+    });
+    if (key) await this.removeAvatarFile(key);
+    return { removed: true };
   }
 
   async createContent(actorId: string, participantId: string, dto: PartnerContentCreateDto) {
@@ -255,6 +288,22 @@ export class PartnerWorkspaceService {
       await tx.partnerEvent.create({ data: { participantId, actorId, type: 'CLOSING_DOCUMENT_CREATED', payload: { documentId: id, documentType: dto.documentType, month: dto.month, amount: dto.amount || null, accountant: accountant ? staffName(accountant) : null } } });
       return document;
     });
+  }
+
+  private avatarDirectory() { return resolve(process.cwd(), this.config.get<string>('AVATAR_STORAGE_PATH', 'uploads/avatars')); }
+
+  private avatarUrl(userId: string, key: string) { return `/api/v1/auth/avatar/${userId}?v=${encodeURIComponent(key)}`; }
+
+  private async removeAvatarFile(key: string) {
+    if (key !== key.split(/[\\/]/).pop()) return;
+    try { await unlink(resolve(this.avatarDirectory(), key)); } catch { /* already removed */ }
+  }
+
+  private imageExtension(buffer: Buffer, mime: string) {
+    if (mime === 'image/png' && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return 'png';
+    if (mime === 'image/jpeg' && buffer[0] === 0xff && buffer[1] === 0xd8) return 'jpg';
+    if (mime === 'image/webp' && buffer.subarray(0, 4).toString() === 'RIFF' && buffer.subarray(8, 12).toString() === 'WEBP') return 'webp';
+    return null;
   }
 
   private attachmentRoot() { return resolve(this.config.get<string>('CRM_DRIVE_STORAGE_DIR') || 'private-crm-files', 'partner-attachments'); }

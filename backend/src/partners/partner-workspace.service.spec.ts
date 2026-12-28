@@ -1,5 +1,5 @@
 import { PartnerWorkspaceService } from './partner-workspace.service';
-import { rm } from 'fs/promises';
+import { readFile, rm } from 'fs/promises';
 import { resolve } from 'path';
 
 const signer = { id: 'vladimir', firstName: 'Владимир', lastName: '', email: 'vladimir@example.invalid', role: 'EXECUTIVE', isActive: true };
@@ -52,7 +52,7 @@ function fixture() {
     createIn: jest.fn(async (_tx, _actor, dto) => { expect(dto.requestKey).toBe(state.request.id); return { id: 'order', orderNumber: 'GIFT-1', repeated: false }; }),
     workspace: jest.fn(async () => ({ products: [], shipments: [] })),
   };
-  const service = new PartnerWorkspaceService(prisma, gifts, { get: (key: string) => key === 'CRM_DRIVE_STORAGE_DIR' ? resolve(process.cwd(), '.test-uploads') : undefined } as any);
+  const service = new PartnerWorkspaceService(prisma, gifts, { get: (key: string) => ['CRM_DRIVE_STORAGE_DIR', 'AVATAR_STORAGE_PATH'].includes(key) ? resolve(process.cwd(), '.test-uploads') : undefined } as any);
   const dto: any = { requestKey: '11111111-1111-4111-8111-111111111111', title: 'Набор для съёмки', recipientName: 'Автор', recipientPhone: '+70000000000', deliveryAddress: 'Москва, Тестовая улица, 1', deliveryService: 'СДЭК', items: [{ variantId: '22222222-2222-4222-8222-222222222222', quantity: 1 }] };
   return { state, tx, prisma, gifts, service, dto };
 }
@@ -142,6 +142,36 @@ describe('Participant attachments', () => {
     const f = fixture();
     await expect(f.service.uploadAttachment(actor.id, 'participant', 'SIGNED_CONTRACT', undefined, { originalname: 'fake.pdf', buffer: Buffer.from('not a pdf') })).rejects.toMatchObject({ status: 400 });
     expect(f.state.attachments).toEqual([]);
+  });
+});
+
+describe('Participant avatar', () => {
+  afterEach(async () => { await rm(resolve(process.cwd(), '.test-uploads'), { recursive: true, force: true }); });
+
+  it('stores an image and returns the shared account avatar URL', async () => {
+    const f = fixture(), bytes = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
+    const result = await f.service.saveAvatar(actor.id, 'participant', { buffer: bytes, mimetype: 'image/png', size: bytes.length });
+    const key = new URL(result.avatarUrl, 'http://localhost').searchParams.get('v')!;
+    expect(result.avatarUrl).toContain('/api/v1/auth/avatar/customer?v=');
+    expect(key).toMatch(/\.png$/);
+    expect((await readFile(resolve(process.cwd(), '.test-uploads', key))).equals(bytes)).toBe(true);
+    expect(f.tx.user.update).toHaveBeenCalledWith({ where: { id: 'customer' }, data: { avatarStorageKey: key } });
+    expect(f.state.events.at(-1)).toMatchObject({ type: 'AVATAR_UPDATED', actorId: actor.id });
+  });
+
+  it('rejects a renamed non-image file', async () => {
+    const f = fixture();
+    await expect(f.service.saveAvatar(actor.id, 'participant', { buffer: Buffer.from('not an image'), mimetype: 'image/png', size: 12 })).rejects.toMatchObject({ status: 400 });
+    expect(f.tx.user.update).not.toHaveBeenCalled();
+    expect(f.state.events).toEqual([]);
+  });
+
+  it('removes the account avatar and records the action', async () => {
+    const f = fixture();
+    f.tx.partnerParticipant.findFirst.mockResolvedValueOnce({ id: 'participant', userId: 'customer', kind: 'BLOGGER', user: { avatarStorageKey: 'previous.png' } });
+    await f.service.removeAvatar(actor.id, 'participant');
+    expect(f.tx.user.update).toHaveBeenCalledWith({ where: { id: 'customer' }, data: { avatarStorageKey: null } });
+    expect(f.state.events.at(-1)).toMatchObject({ type: 'AVATAR_REMOVED', actorId: actor.id });
   });
 });
 

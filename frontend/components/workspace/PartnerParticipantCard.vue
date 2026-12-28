@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clock3, Download, FileCheck2, FileText, Gift, AtSign, Link2, ListTodo, Mail, MapPin, MessageSquare, Package, Paperclip, Plus, RefreshCw, Save, Send, ShieldAlert, Truck, Upload, UserRound, Wallet, X } from '@lucide/vue';
+import { ArrowLeft, ArrowUpRight, CalendarDays, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clock3, Download, FileCheck2, FileText, Gift, AtSign, Link2, ListTodo, Mail, MapPin, MessageSquare, Package, Paperclip, Plus, RefreshCw, Save, Send, ShieldAlert, Trash2, Truck, Upload, UserRound, Wallet, X } from '@lucide/vue';
 
 const props = defineProps<{ participantId: string; kind: 'BLOGGER' | 'REFERRAL'; canWrite: boolean }>();
 const emit = defineEmits<{ close: [] }>();
@@ -9,6 +9,7 @@ const data = ref<any>(null), loading = ref(false), busy = ref(false), error = re
 const tab = ref<'general' | 'calendar' | 'contracts' | 'shipments' | 'closing'>('general');
 const profileExpanded = ref(false);
 const activityTab = ref<'comments' | 'tasks'>('comments');
+const avatarInput = ref<HTMLInputElement | null>(null), avatarFailed = ref(false);
 const profile = reactive({ displayName: '', nickname: '', telegram: '', email: '', phone: '', instagram: '', collaborationType: '', birthDate: '', shippingAddress: '', description: '' });
 const contentDraft = reactive({ title: '', dueDate: new Date().toISOString().slice(0, 10) });
 const comment = ref(''), taskDraft = reactive({ title: '', description: '', assignedToId: '', dueDate: '', priority: 'MEDIUM' });
@@ -44,6 +45,16 @@ const dateTime = (value?: string) => value ? new Date(value).toLocaleString('ru-
 const day = (value?: string) => value?.slice(0, 10) || '';
 const money = (value: any) => Number(value || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
 const payment = computed(() => data.value?.payment || { earned: 0, pending: 0, reserved: 0, payable: 0 });
+const avatarUrl = computed(() => {
+  const path = data.value?.participant?.user?.avatarUrl;
+  if (!path) return '';
+  try {
+    const base = new URL(String(config.public.apiBase), String(config.public.siteUrl)), url = new URL(path, base);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch { return ''; }
+});
+const participantInitials = computed(() => (data.value?.participant?.displayName || 'А').split(/\s+/).filter(Boolean).slice(0, 2).map((part: string) => part[0]?.toUpperCase()).join(''));
+watch(avatarUrl, () => { avatarFailed.value = false; });
 const telegramLink = computed(() => data.value?.participant?.telegram ? `https://t.me/${data.value.participant.telegram.replace(/^@/, '')}` : '');
 const instagramLink = computed(() => data.value?.participant?.instagram ? `https://instagram.com/${data.value.participant.instagram.replace(/^@/, '')}` : '');
 const otherChannels = computed(() => (data.value?.participant?.channels || []).filter((channel: any) => {
@@ -72,6 +83,16 @@ async function run(action: () => Promise<any>, success: string) {
   finally { busy.value = false; }
 }
 async function saveProfile() { await run(() => api(`participants/${props.participantId}`, { method: 'PATCH', body: { ...profile, collaborationType: profile.collaborationType || null, birthDate: profile.birthDate || null } }), 'Профиль участника сохранён'); }
+function pickAvatar() { if (props.canWrite && !busy.value) avatarInput.value?.click(); }
+async function uploadAvatar(event: Event) {
+  const input = event.target as HTMLInputElement, file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) { error.value = 'Выберите JPG, PNG или WebP размером до 5 МБ.'; return; }
+  const body = new FormData(); body.append('file', file);
+  await run(() => api(`participants/${props.participantId}/avatar`, { method: 'POST', body }), 'Фотография обновлена');
+}
+async function removeAvatar() { await run(() => api(`participants/${props.participantId}/avatar`, { method: 'DELETE' }), 'Фотография удалена'); }
 async function addContent() {
   const ok = await run(() => api(`participants/${props.participantId}/content`, { method: 'POST', body: contentDraft }), 'Дата добавлена в контентный календарь');
   if (ok) { contentDraft.title = ''; selectedContentId.value = ''; }
@@ -167,7 +188,7 @@ onMounted(load);
     <header class="participant-card__header">
       <button class="crm-button participant-card__back" type="button" aria-label="К списку" @click="emit('close')"><ArrowLeft :size="17" /><span>К списку</span></button>
       <div class="participant-card__identity">
-        <span class="participant-card__avatar"><UserRound :size="22" /></span>
+        <span class="participant-card__avatar"><img v-if="avatarUrl && !avatarFailed" :src="avatarUrl" alt="" @error="avatarFailed = true" /><span v-else>{{ participantInitials }}</span></span>
         <div>
           <h2>{{ data?.participant?.displayName || 'Карточка участника' }}</h2>
           <p>{{ kind === 'BLOGGER' ? 'Автор и блогер' : 'Партнёр' }}<template v-if="data?.participant?.nickname"> · {{ data.participant.nickname }}</template></p>
@@ -186,8 +207,21 @@ onMounted(load);
     <div v-else class="participant-card__grid">
       <aside class="participant-profile crm-surface">
         <div class="participant-profile__heading">
-          <div class="participant-profile__heading-title"><span class="participant-profile__heading-icon"><UserRound :size="17" /></span><div><strong>Профиль</strong><small>Контакты и личные данные</small></div></div>
-          <span class="crm-badge" :data-status="data.participant.status">{{ data.participant.status === 'ACTIVE' ? 'Активен' : data.participant.status }}</span>
+          <div class="participant-profile__heading-title"><div><strong>Профиль</strong><small>Контакты и личные данные</small></div></div>
+        </div>
+        <div class="participant-profile__avatar-block">
+          <button class="participant-profile__avatar crm-card-action" type="button" aria-label="Изменить фотографию участника" :disabled="!canWrite || busy" @click="pickAvatar">
+            <img v-if="avatarUrl && !avatarFailed" :src="avatarUrl" alt="Фото участника" @error="avatarFailed = true" />
+            <span v-else>{{ participantInitials }}</span>
+            <i v-if="canWrite" aria-hidden="true"><Camera :size="15" /></i>
+          </button>
+          <div class="participant-profile__avatar-copy">
+            <strong>Фото профиля</strong>
+            <button class="participant-profile__avatar-action" type="button" :disabled="!canWrite || busy" @click="pickAvatar"><Camera :size="14" />{{ avatarUrl ? 'Изменить фото' : 'Добавить фото' }}</button>
+            <button v-if="avatarUrl && canWrite" class="participant-profile__avatar-remove" type="button" :disabled="busy" @click="removeAvatar"><Trash2 :size="13" />Удалить</button>
+            <small>JPG, PNG, WebP · до 5 МБ</small>
+          </div>
+          <input ref="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="uploadAvatar" />
         </div>
         <div class="participant-profile__contact">
           <a class="participant-profile__email" :href="`mailto:${data.participant.user.email}`" :title="data.participant.user.email"><Mail :size="16" /><span>{{ data.participant.user.email }}</span></a>
@@ -238,10 +272,20 @@ onMounted(load);
               <div><p>Обзор сотрудничества</p><h3>Главное по автору</h3><span>Оплата, контент и документы в одном рабочем окне.</span></div>
               <button v-if="canWrite" class="crm-button crm-button--primary" type="button" :disabled="!data.memoSigner" @click="openMemo"><FileCheck2 :size="17" />Сформировать служебку</button>
             </section>
+            <div class="participant-summary">
+              <button class="crm-button crm-card-action participant-summary__card" type="button" @click="tab = 'calendar'"><span class="participant-summary__icon"><CalendarDays :size="19" /></span><span class="participant-summary__copy"><strong>Календарь</strong><small>{{ nextContent.length }} {{ nextContent.length % 10 === 1 && nextContent.length % 100 !== 11 ? 'требует' : 'требуют' }} внимания</small></span><span class="participant-summary__value">{{ data.content.length }}</span><ChevronRight class="participant-summary__arrow" :size="17" /></button>
+              <button class="crm-button crm-card-action participant-summary__card" type="button" @click="tab = 'shipments'"><span class="participant-summary__icon"><Truck :size="19" /></span><span class="participant-summary__copy"><strong>Отправки</strong><small>{{ data.requests.filter((row:any) => row.status === 'PENDING_SIGNATURE').length }} ждут подписи</small></span><span class="participant-summary__value">{{ data.requests.length + data.shipments.length }}</span><ChevronRight class="participant-summary__arrow" :size="17" /></button>
+              <button class="crm-button crm-card-action participant-summary__card" type="button" @click="tab = 'closing'"><span class="participant-summary__icon"><FileText :size="19" /></span><span class="participant-summary__copy"><strong>Акты и счета</strong><small>Документы по периодам</small></span><span class="participant-summary__value">{{ closingDocuments.length }}</span><ChevronRight class="participant-summary__arrow" :size="17" /></button>
+            </div>
+            <section class="participant-block">
+              <header><div><h3>Ближайший контент</h3><p>Даты, сдача материалов и публикации</p></div><button class="crm-button" type="button" @click="tab = 'calendar'">Весь календарь</button></header>
+              <div v-if="!nextContent.length" class="participant-empty participant-empty--action"><CalendarDays :size="22" /><strong>Материалов пока нет</strong><span>Запланируйте первую дату в контентном календаре.</span><button class="crm-button" type="button" @click="tab = 'calendar'"><Plus :size="15" />Добавить дату</button></div>
+              <article v-for="row in nextContent" :key="row.id" class="participant-content-compact"><time>{{ date(row.dueDate) }}</time><div><strong>{{ row.title }}</strong><small v-if="row.movedFromDate">Перенесено с {{ date(row.movedFromDate) }}</small></div><span class="participant-status" :data-status="row.status">{{ statusLabels[row.status] }}</span></article>
+            </section>
+            <section class="participant-block participant-process"><ShieldAlert :size="21" /><div><h3>Отправка начинается после подписи</h3><p v-if="data.memoSigner">Служебка сразу появится у {{ signerName }} в задачах. Подпись создаст заказ на 0 ₽, зарезервирует товары и передаст отправку на склад.</p><p v-else>Подписант ещё не настроен. Администратору нужно указать PARTNER_MEMO_SIGNER_ID в настройках сервера; до этого создание служебной записки недоступно.</p></div></section>
             <section class="participant-payment" aria-label="Оплата">
               <header>
-                <div class="participant-payment__title"><span><Wallet :size="22" /></span><div><p>Доступно к выплате</p><h3>{{ money(payment.payable) }} ₽</h3></div></div>
-                <small>Расчёт по начислениям и выплатам участника</small>
+                <div class="participant-payment__title"><span><Wallet :size="20" /></span><div><p>Доступно к выплате</p><h3>{{ money(payment.payable) }} ₽</h3></div></div>
               </header>
               <div class="participant-payment__grid">
                 <div><span>Начислено</span><strong>{{ money(payment.earned) }} ₽</strong></div>
@@ -257,17 +301,6 @@ onMounted(load);
                 </div>
               </details>
             </section>
-            <div class="participant-summary">
-              <button class="crm-button participant-summary__card" type="button" @click="tab = 'calendar'"><span class="participant-summary__icon"><CalendarDays :size="19" /></span><span class="participant-summary__copy"><strong>Календарь</strong><small>{{ nextContent.length }} {{ nextContent.length % 10 === 1 && nextContent.length % 100 !== 11 ? 'требует' : 'требуют' }} внимания</small></span><span class="participant-summary__value">{{ data.content.length }}</span><ChevronRight class="participant-summary__arrow" :size="17" /></button>
-              <button class="crm-button participant-summary__card" type="button" @click="tab = 'shipments'"><span class="participant-summary__icon"><Truck :size="19" /></span><span class="participant-summary__copy"><strong>Отправки</strong><small>{{ data.requests.filter((row:any) => row.status === 'PENDING_SIGNATURE').length }} ждут подписи</small></span><span class="participant-summary__value">{{ data.requests.length + data.shipments.length }}</span><ChevronRight class="participant-summary__arrow" :size="17" /></button>
-              <button class="crm-button participant-summary__card" type="button" @click="tab = 'closing'"><span class="participant-summary__icon"><FileText :size="19" /></span><span class="participant-summary__copy"><strong>Акты и счета</strong><small>Документы по периодам</small></span><span class="participant-summary__value">{{ closingDocuments.length }}</span><ChevronRight class="participant-summary__arrow" :size="17" /></button>
-            </div>
-            <section class="participant-block">
-              <header><div><h3>Ближайший контент</h3><p>Даты, сдача материалов и публикации</p></div><button class="crm-button" type="button" @click="tab = 'calendar'">Весь календарь</button></header>
-              <div v-if="!nextContent.length" class="participant-empty participant-empty--action"><CalendarDays :size="22" /><strong>Материалов пока нет</strong><span>Запланируйте первую дату в контентном календаре.</span><button class="crm-button" type="button" @click="tab = 'calendar'"><Plus :size="15" />Добавить дату</button></div>
-              <article v-for="row in nextContent" :key="row.id" class="participant-content-compact"><time>{{ date(row.dueDate) }}</time><div><strong>{{ row.title }}</strong><small v-if="row.movedFromDate">Перенесено с {{ date(row.movedFromDate) }}</small></div><span class="participant-status" :data-status="row.status">{{ statusLabels[row.status] }}</span></article>
-            </section>
-            <section class="participant-block participant-process"><ShieldAlert :size="21" /><div><h3>Отправка начинается после подписи</h3><p v-if="data.memoSigner">Служебка сразу появится у {{ signerName }} в задачах. Подпись создаст заказ на 0 ₽, зарезервирует товары и передаст отправку на склад.</p><p v-else>Подписант ещё не настроен. Администратору нужно указать PARTNER_MEMO_SIGNER_ID в настройках сервера; до этого создание служебной записки недоступно.</p></div></section>
           </template>
 
           <template v-else-if="tab === 'calendar'">
