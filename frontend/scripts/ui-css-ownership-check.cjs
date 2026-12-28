@@ -18,7 +18,6 @@ const scopedOwners = new Map([
   ['components/sarkisian-studio/keri/KeriAvatar.vue', 'Avatar SVG dimensions'],
   ['components/sarkisian-studio/NailArt.vue', 'Nail artwork interaction geometry'],
   ['components/storefront/SiteBloggersPage.vue', 'Partner page editorial composition'],
-  ['components/storefront/SiteClubReferralsPage.vue', 'Referral page editorial composition'],
   ['components/storefront/SiteDesktopGlobe.vue', 'Interactive globe visual composition'],
   ['components/storefront/SiteDesktopJar.vue', 'Interactive 3D jar visual composition'],
   ['components/storefront/SiteDesktopPromoGame.vue', 'Promo game visual composition'],

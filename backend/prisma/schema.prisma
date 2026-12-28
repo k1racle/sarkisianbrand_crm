@@ -716,6 +716,7 @@ model CrmMeeting {
   reminderMinutes Int @default(30)
   calendarSequence Int @default(1)
   kind String @default("TEAM")
+  calendar String @default("WORK")
   startsAt DateTime
   endsAt DateTime
   timezone String @default("Europe/Moscow")
@@ -1803,6 +1804,8 @@ model PartnerParticipant {
   birthDate DateTime? @db.Date
   shippingAddress String @default("")
   instagram String @default("")
+  nickname String @default("")
+  telegram String @default("")
   rewardPercent Decimal? @db.Decimal(5, 2)
   payoutVerified Boolean @default(false)
   bonusDebt Int @default(0)

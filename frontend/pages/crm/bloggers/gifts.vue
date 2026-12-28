@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useHead({ title: 'Подарки авторам — SARKISIAN CRM' });
+useHead({ title: 'Отправки — SARKISIAN CRM' });
 </script>
 
 <template><PartnerGiftsPage /></template>

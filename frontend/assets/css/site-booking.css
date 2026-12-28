@@ -1,71 +1,125 @@
-/* Public booking owns its surfaces; CRM and storefront skins do not override it. */
+/* Public booking owns its surfaces and remains independent from CRM and storefront skins. */
 .public-salon-booking {
-  --booking-ink:var(--brand-graphite);--booking-muted:var(--brand-muted);--booking-line:var(--brand-gray);
-  --booking-soft:#f6f6f5;--booking-surface:#fff;
-  min-height:100dvh;background:var(--brand-bg);padding:48px 16px;color:var(--booking-ink);
-  font:14px/1.55 var(--brand-font-body);
+  --booking-ink:#262523;
+  --booking-muted:#6b675f;
+  --booking-line:#ded9d0;
+  --booking-soft:#f4f1eb;
+  --booking-surface:#fffefa;
+  min-height:100dvh;
+  padding:48px 20px;
+  color:var(--booking-ink);
+  background:radial-gradient(circle at 15% 0%,#fffdf8 0,transparent 42%),radial-gradient(circle at 90% 90%,#e6e0d6 0,transparent 42%),#efede8;
+  font:400 14px/1.55 var(--sb-font,Montserrat,Arial,sans-serif);
 }
-.public-booking-card {display:grid;gap:24px;max-width:640px;margin:0 auto;padding:32px;border:1px solid var(--booking-line);border-radius:16px;background:var(--booking-surface);box-shadow:0 4px 20px rgb(60 60 59 / .03);}
-.public-booking-card header {display:grid;gap:8px;padding-bottom:24px;border-bottom:1px solid var(--booking-line);}
-.public-booking-card header img {width:176px;max-width:80%;margin-bottom:16px;}
-.public-booking-card header img.public-salon-logo {filter:none;max-width:180px;height:64px;object-fit:contain;object-position:left center;}
-.public-booking-card :is(h1,h2) {margin:0;line-height:1.25;font-family:var(--sb-font-heading);font-weight:700;letter-spacing:-.02em;}
-.public-booking-card h1 {font-size:28px;}
-.public-booking-card h2 {font-size:20px;}
-.public-booking-card .public-booking-title {margin-bottom:-8px;}
-.public-booking-card p {margin:0;}
-.public-booking-card small {font-size:12px;color:var(--booking-muted);}
-.public-booking-card :is(form,.public-booking-stage,fieldset) {display:grid;gap:20px;min-width:0;}
-.public-booking-card fieldset {border:0;margin:0;padding:0;}
-.public-booking-card label {display:grid;gap:8px;}
-.public-booking-card :is(input:not([type=checkbox]),select) {width:100%;min-width:0;min-height:48px;border:1px solid var(--booking-line);border-radius:10px;background:var(--booking-surface);padding:12px;font:inherit;color:inherit;}
-.public-booking-card :is(button,a) {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--booking-line);border-radius:10px;background:var(--booking-surface);color:var(--booking-ink);font:500 14px/1.5 var(--brand-font-ui);}
-.public-booking-card button:hover:not(:disabled) {background:var(--booking-soft);border-color:var(--booking-muted);}
-.public-booking-card :is(button:disabled,fieldset:disabled) {opacity:.5;cursor:not-allowed;}
-.public-booking-card button.public-booking-primary {background:var(--booking-ink);color:#fff;border-color:var(--booking-ink);min-height:48px;}
-.public-booking-card button.public-booking-primary:hover:not(:disabled) {background:var(--brand-action-hover);}
-.public-booking-card :is(input,select,button,a,summary):focus-visible {outline:2px solid var(--booking-ink);outline-offset:3px;}
-.public-booking-card :is(h2):focus {outline:none;}
-.public-booking-steps {display:flex;justify-content:space-between;gap:8px;padding:0;margin:0;list-style:none;}
-.public-booking-steps li {display:flex;align-items:center;gap:8px;font:500 12px/1.5 var(--brand-font-ui);color:var(--booking-muted);}
-.public-booking-steps li>span {display:grid;place-items:center;width:28px;height:28px;flex-shrink:0;border-radius:50%;background:var(--booking-soft);border:1px solid var(--booking-line);}
-.public-booking-steps li.active {color:var(--booking-ink);}
-.public-booking-steps li:is(.active,.done)>span {background:var(--booking-ink);color:#fff;border-color:var(--booking-ink);}
-.public-booking-summary {display:grid;gap:6px;padding:16px;background:var(--booking-soft);border-radius:10px;}
-.public-booking-service-preview {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border:1px solid var(--booking-line);border-radius:10px;}
-.public-booking-service-preview span {display:grid;gap:4px;}
-.public-booking-service-preview strong {white-space:nowrap;font-size:20px;}
-.public-booking-nearest {display:flex;flex-wrap:wrap;gap:8px;}
-.public-booking-nearest button {flex:1 1 100px;padding-inline:8px;}
-.public-booking-card button[aria-pressed=true] {background:var(--booking-ink);color:#fff;border-color:var(--booking-ink);}
-.public-booking-card button[aria-pressed=true]:hover:not(:disabled) {background:var(--booking-ink);color:#fff;border-color:var(--booking-ink);}
-.public-booking-slots {display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;}
-.public-booking-slots button.selected {background:var(--booking-ink);color:#fff;border-color:var(--booking-ink);}
-.public-booking-card footer {display:flex;justify-content:space-between;gap:12px;padding-top:8px;}
-.public-booking-card .public-booking-consent {display:flex;align-items:flex-start;gap:12px;font-size:12px;line-height:1.65;cursor:pointer;}
-.public-booking-consent input {width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--booking-ink);}
-.public-booking-error {display:grid;gap:12px;border:1px solid #dbaeb7;background:#fff5f6;color:#8f3044;border-radius:10px;padding:16px;}
-.public-booking-error button {justify-self:start;}
-.public-booking-success {display:grid;justify-items:center;text-align:center;gap:16px;padding:24px 0;}
-.public-booking-success>svg {box-sizing:content-box;padding:16px;background:var(--booking-soft);border-radius:50%;}
-.public-booking-powered {text-align:center;}
-.public-salon-contacts {display:grid;gap:8px;min-width:0;}
-.public-salon-contacts p {margin:0;overflow-wrap:anywhere;}
-.public-salon-contacts>div {display:flex;gap:8px 16px;flex-wrap:wrap;}
-.public-salon-contacts a {min-height:24px;padding:0;border:0;border-radius:0;justify-content:flex-start;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:4px;}
-.public-salon-hours {padding:0;border:0;}
-.public-salon-hours summary {cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--booking-muted);text-decoration:underline;text-underline-offset:4px;}
-.public-salon-hours>div {display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;}
-.public-salon-hours small {width:100%;}
-.public-salon-booking.is-embedded {padding:12px;min-height:0;background:var(--booking-surface);}
-.is-embedded .public-booking-card {border:0;border-radius:0;padding:12px;box-shadow:none;}
+.public-booking-card {
+  display:grid;
+  gap:26px;
+  width:min(100%,760px);
+  margin:0 auto;
+  padding:40px;
+  border:1px solid rgb(255 255 255 / .9);
+  border-radius:28px;
+  background:var(--booking-surface);
+  box-shadow:0 24px 70px rgb(55 48 37 / .09),inset 0 1px 0 #fff;
+}
+.public-booking-card * { box-sizing:border-box; }
+.public-booking-card :is(p,h1,h2,h3) { margin:0; }
+.public-booking-card :is(form,.public-booking-stage,fieldset) { display:grid;gap:20px;min-width:0; }
+.public-booking-card fieldset { margin:0;padding:0;border:0; }
+.public-booking-header { display:grid;gap:9px;padding-bottom:26px;border-bottom:1px solid var(--booking-line); }
+.public-booking-card header img { width:176px;max-width:80%;height:44px;margin-bottom:18px;object-fit:contain;object-position:left center; }
+.public-booking-card header img.public-salon-logo { max-width:190px;height:64px;filter:none; }
+.public-booking-eyebrow { font-size:11px!important;font-weight:700;letter-spacing:.13em;text-transform:uppercase; }
+.public-booking-card :is(h1,h2) { font-family:var(--sb-font,Montserrat,Arial,sans-serif);font-weight:700;line-height:1.12;letter-spacing:-.035em; }
+.public-booking-card h1 { max-width:22ch;font-size:clamp(28px,4vw,38px);overflow-wrap:anywhere; }
+.public-booking-card h2 { font-size:clamp(21px,2.6vw,26px); }
+.public-booking-card small { color:var(--booking-muted);font-size:12px;line-height:1.5; }
+.public-salon-address { color:var(--booking-muted); }
+.public-booking-title { margin-bottom:-6px; }
+.public-booking-card label { display:grid;gap:8px;min-width:0;font-weight:500; }
+.public-booking-card :is(input:not([type=checkbox]),select) {
+  width:100%;min-width:0;min-height:52px;padding:13px 15px;border:1px solid var(--booking-line);border-radius:13px;background:#fff;color:var(--booking-ink);font:400 14px/1.4 var(--sb-font,Montserrat,Arial,sans-serif);transition:border-color .18s,box-shadow .18s;
+}
+.public-booking-card :is(input:not([type=checkbox]),select):hover { border-color:#aaa296; }
+.public-booking-card :is(input:not([type=checkbox]),select):focus { border-color:var(--booking-ink);box-shadow:0 0 0 4px rgb(38 37 35 / .07); }
+.public-booking-card :is(input,select,button,a,summary):focus-visible { outline:2px solid var(--booking-ink);outline-offset:3px; }
+.public-booking-card h2:focus { outline:none; }
+.public-booking-card :is(button,a) {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 17px;border:1px solid var(--booking-line);border-radius:13px;background:#fff;color:var(--booking-ink);font:600 14px/1.4 var(--sb-font,Montserrat,Arial,sans-serif);text-decoration:none;cursor:pointer;transition:background-color .18s,border-color .18s,transform .18s;
+}
+.public-booking-card button:hover:not(:disabled) { border-color:#aaa296;background:var(--booking-soft); }
+.public-booking-card :is(button,a):active:not(:disabled) { transform:translateY(1px); }
+.public-booking-card :is(button:disabled,fieldset:disabled) { opacity:.5;cursor:not-allowed; }
+.public-booking-card :is(button,a).public-booking-primary { min-height:52px;border-color:var(--booking-ink);background:var(--booking-ink);color:#fff; }
+.public-booking-card :is(button,a).public-booking-primary:hover:not(:disabled) { border-color:#000;background:#000; }
+.public-booking-choice-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
+.public-booking-steps { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none; }
+.public-booking-steps li { display:flex;align-items:center;gap:8px;color:var(--booking-muted);font-size:12px;font-weight:500;white-space:nowrap; }
+.public-booking-steps li>span { display:grid;place-items:center;width:30px;height:30px;flex:none;border:1px solid var(--booking-line);border-radius:50%;background:var(--booking-soft);font-size:12px; }
+.public-booking-steps li.active { color:var(--booking-ink); }
+.public-booking-steps li:is(.active,.done)>span { border-color:var(--booking-ink);background:var(--booking-ink);color:#fff; }
+.public-booking-summary { display:grid;gap:7px;padding:18px 20px;border:1px solid #e9e4dc;border-radius:16px;background:var(--booking-soft); }
+.public-booking-summary strong { font-size:16px;overflow-wrap:anywhere; }
+.public-booking-summary span { line-height:1.5; }
+.public-booking-service-preview { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;border:1px solid var(--booking-line);border-radius:16px; }
+.public-booking-service-preview span { display:grid;gap:4px; }
+.public-booking-service-preview strong { font-size:22px;white-space:nowrap; }
+.public-booking-nearest { display:flex;gap:8px;padding-bottom:4px;overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity; }
+.public-booking-nearest button { flex:1 0 88px;padding-inline:9px;scroll-snap-align:start;white-space:nowrap; }
+.public-booking-card button[aria-pressed=true] { border-color:var(--booking-ink);background:var(--booking-ink);color:#fff; }
+.public-booking-card button[aria-pressed=true]:hover:not(:disabled) { border-color:var(--booking-ink);background:#000;color:#fff; }
+.public-booking-date { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:16px; }
+.public-booking-date>small { padding-bottom:16px;white-space:nowrap; }
+.public-booking-slots { display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px; }
+.public-booking-slots button { min-height:50px;font-variant-numeric:tabular-nums; }
+.public-booking-empty { padding:20px;border:1px dashed #cbc4b8;border-radius:16px;background:#faf8f3;color:var(--booking-muted);text-align:center; }
+.public-booking-card footer { display:flex;justify-content:space-between;gap:12px;padding-top:4px; }
+.public-booking-card .public-booking-consent { display:flex;align-items:flex-start;gap:12px;font-size:12px;font-weight:400;line-height:1.65;cursor:pointer; }
+.public-booking-consent input { width:20px;height:20px;flex:0 0 20px;margin:1px 0 0;accent-color:var(--booking-ink); }
+.public-booking-error { display:grid;gap:12px;padding:16px 18px;border:1px solid #e2b8bf;border-radius:14px;background:#fff4f5;color:#8a2e40;overflow-wrap:anywhere; }
+.public-booking-error button { justify-self:start; }
+.public-booking-notice { padding:14px 18px;border-radius:14px;background:var(--booking-soft);color:var(--booking-ink); }
+.public-booking-loading { display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;color:var(--booking-muted); }
+.public-booking-loading::before { content:"";width:16px;height:16px;border:2px solid var(--booking-line);border-top-color:var(--booking-ink);border-radius:50%;animation:public-booking-spin .8s linear infinite; }
+@keyframes public-booking-spin { to { transform:rotate(360deg); } }
+.public-booking-success { display:grid;justify-items:center;gap:15px;padding:16px 0;text-align:center; }
+.public-booking-success>svg { box-sizing:content-box;padding:18px;border-radius:50%;background:var(--booking-soft); }
+.public-booking-success>strong { font-size:18px;overflow-wrap:anywhere; }
+.public-booking-success>small { max-width:52ch; }
+.public-booking-success>a { margin-top:6px;min-width:220px; }
+.public-booking-status { font-weight:600; }
+.public-booking-danger { border-color:#d9afb6!important;color:#8a2e40!important; }
+.public-booking-powered { text-align:center; }
+.public-salon-info>summary { min-height:36px;align-items:center;width:fit-content;color:var(--booking-muted);cursor:pointer;text-decoration:underline;text-underline-offset:4px; }
+.public-salon-contacts { display:grid;gap:10px;min-width:0;padding-top:8px; }
+.public-salon-contacts p { overflow-wrap:anywhere; }
+.public-salon-contacts>div { display:flex;gap:8px 16px;flex-wrap:wrap; }
+.public-salon-contacts a { min-height:28px;padding:0;border:0;border-radius:0;justify-content:flex-start;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:4px; }
+.public-salon-hours { padding:0;border:0; }
+.public-salon-hours summary { display:flex;align-items:center;min-height:44px;color:var(--booking-muted);cursor:pointer;text-decoration:underline;text-underline-offset:4px; }
+.public-salon-hours>div { display:flex;flex-wrap:wrap;gap:8px;padding-top:8px; }
+.public-salon-hours small { width:100%; }
+.public-salon-booking.is-embedded { min-height:0;padding:0;background:transparent; }
+.is-embedded .public-booking-card { width:100%;padding:22px;border:0;border-radius:0;background:transparent;box-shadow:none; }
 @media(max-width:600px) {
- .public-salon-booking {padding:16px 12px;}
- .public-booking-card {padding:24px 20px;}
- .public-booking-card h1 {font-size:24px;}
- .public-booking-card :is(input:not([type=checkbox]),select) {font-size:16px;}
- .public-booking-card footer>button {flex:1;}
- .public-booking-steps {gap:4px;}
- .public-booking-steps li {gap:6px;}
- .public-booking-nearest button {flex-basis:90px;}
+  .public-salon-booking { padding:16px 12px; }
+  .public-booking-card { gap:22px;padding:26px 20px;border-radius:22px; }
+  .is-embedded .public-booking-card { padding:18px 16px; }
+  .public-booking-card h1 { font-size:28px; }
+  .public-booking-card :is(input:not([type=checkbox]),select) { font-size:16px; }
+  .public-booking-choice-grid,.public-booking-date { grid-template-columns:minmax(0,1fr); }
+  .public-booking-date>small { padding-bottom:0; }
+  .public-booking-card footer>button { flex:1; }
+  .public-booking-steps { gap:4px; }
+  .public-booking-steps li { gap:5px;font-size:11px; }
+  .public-booking-steps li>span { width:26px;height:26px; }
+}
+@media(max-width:360px) {
+  .public-booking-card { padding-inline:16px; }
+  .public-booking-steps li { align-items:flex-start;white-space:normal;line-height:1.25; }
+  .public-booking-card footer { flex-wrap:wrap; }
+  .public-booking-card footer>button { flex:1 1 120px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .public-booking-card *, .public-booking-card *::before { scroll-behavior:auto!important;transition:none!important;animation:none!important; }
 }

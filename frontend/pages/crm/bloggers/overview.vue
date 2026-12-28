@@ -1,5 +1,3 @@
 <script setup lang="ts">
-const { active } = useCrmNavigation();
-useHead(() => ({ title: `${active.value?.label || 'Рабочее пространство'} — SARKISIAN CRM` }));
+definePageMeta({ middleware: () => navigateTo('/crm/bloggers/participants', { redirectCode: 301 }) });
 </script>
-<template><PartnerWorkspacePage kind="BLOGGER" section="overview" /></template>

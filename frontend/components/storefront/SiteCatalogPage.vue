@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, Heart, ImageIcon } from '@lucide/vue';
+import { ChevronLeft, ChevronRight, Heart } from '@lucide/vue';
 const props = defineProps<{ categorySlug?: string }>();
 const route = useRoute();
 const router = useRouter();
 const config = useRuntimeConfig();
 const { t, english } = useHomeLocale();
-const { storefrontMediaUrl } = useStorefrontContent();
 const { favoriteIds } = useStorefront();
 const { openFavorites } = useStorefrontPanels();
 const str = (v: any) => typeof v === 'string' ? v : '';
@@ -56,11 +55,8 @@ useStorefrontSeo({ title: () => `${selectedCategory.value?.nameRu || 'Катал
   <SiteShell editorial catalog>
     <div class="sc-page">
       <SiteLayoutFlow page="catalog" photos>
-      <template #hero="{ text, images }">
-        <section class="sc-banner sh-container" aria-label="Баннер каталога">
-          <img v-if="images.banner" :src="storefrontMediaUrl(images.banner)" :alt="text.title" fetchpriority="high" />
-          <div v-else class="sc-banner-empty"><ImageIcon :size="40" aria-hidden="true" /><span>{{ text.title }}</span><p>{{ text.body }}</p></div>
-        </section>
+      <template #hero="{ text }">
+        <SiteDesktopHero compact :level="2" :title="text.title" :body="text.body" :slogan="text.slogan" heading-glow />
       </template>
       <template #popular="{ text }">
         <section v-if="popularProducts.length || popularPending || popularError" class="sc-popular sh-container" :aria-labelledby="popularProducts.length ? 'catalog-popular-heading' : undefined" :aria-busy="popularPending">

@@ -74,7 +74,7 @@ const get = async suffix => { const r = await fetch(api + suffix); assert(r.ok, 
           offscreen: [...document.querySelectorAll('.sp-info button,.sp-info select,.sc-product')].some(el => { const b = bounds(el); return b.x < -1 || b.right > innerWidth + 1; }),
           background: getComputedStyle(document.querySelector('.sb-product-editorial')).backgroundColor };
       });
-      assert.deepEqual(layout, { overflow: false, overlapping: false, offscreen: false, background: 'rgb(53, 53, 53)' }, 'Layout at ' + width);
+      assert.deepEqual(layout, { overflow: false, overlapping: false, offscreen: false, background: 'rgb(22, 22, 22)' }, 'Layout at ' + width);
       if ([1512, 390, 320].includes(width)) {
         await page.screenshot({ path: path.join(output, 'product-' + width + '.png'), fullPage: true });
         await page.screenshot({ path: path.join(output, 'product-' + width + '-viewport.png') });
@@ -87,6 +87,7 @@ const get = async suffix => { const r = await fetch(api + suffix); assert(r.ok, 
     await page.reload({ waitUntil: 'networkidle' }); await ready();
     assert.equal(await page.locator('.sp-favorite').getAttribute('aria-pressed'), 'true');
     await page.locator('.sp-favorite').click();
+    await page.locator('.sp-more').click();
     await page.locator('.sp-details summary').nth(1).click();
     assert(await page.locator('.sp-details dl').isVisible());
     await page.getByRole('button', { name: 'Увеличить количество', exact: true }).click();
@@ -114,6 +115,8 @@ const get = async suffix => { const r = await fetch(api + suffix); assert(r.ok, 
     assert.equal(await select.inputValue(), 'selected-variant', 'Available variant is selected');
     await select.selectOption('out-of-stock'); assert(await page.locator('.sp-add').isDisabled());
     await select.selectOption('selected-variant');
+    await page.locator('.sp-more').click();
+    await page.locator('.sp-details summary').nth(1).click();
     assert.match(await page.locator('.sp-price strong').innerText(), /1\s*500/);
     assert.match(await page.locator('.sp-price del').innerText(), /1\s*840/);
     await page.getByRole('button', { name: 'Увеличить количество', exact: true }).click();

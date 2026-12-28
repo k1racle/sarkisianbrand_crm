@@ -26,11 +26,11 @@ describe('Meeting policy and DTO contract', () => {
   });
   it('accepts explicit UTC/offset dates, trims title and requires an idempotency key', async () => {
     const dto = plainToInstance(CreateMeetingDto, {...payload,title:'  Планёрка  '});
-    expect(await validate(dto)).toHaveLength(0); expect(dto.title).toBe('Планёрка');
-    expect(await validate(plainToInstance(CreateMeetingDto,{...payload,startsAt:'2030-09-24T13:00:00+03:00'}))).toHaveLength(0);
+    expect(await validate(dto)).toHaveLength(0); expect(dto.title).toBe('Планёрка'); expect(dto.calendar).toBe('WORK');
+    expect(await validate(plainToInstance(CreateMeetingDto,{...payload,startsAt:'2030-09-24T13:00:00+03:00',calendar:'BEAUTY_IDEA'}))).toHaveLength(0);
     expect((await validate(plainToInstance(CreateMeetingDto,{...payload,requestKey:undefined}))).length).toBeGreaterThan(0);
   });
-  it.each([{ title:' ' },{ title:'a'.repeat(161) },{ startsAt:'2030-09-24T10:00' },{ startsAt:'2030-02-31T10:00:00Z' },{ agenda:'a'.repeat(5001) },{ kind:'GUEST' },{ memberIds:[randomUUID(), 'invalid'] },{ memberIds:Array.from({length:200},()=>randomUUID()) }])('rejects invalid input %j', async overrides => {
+  it.each([{ title:' ' },{ title:'a'.repeat(161) },{ startsAt:'2030-09-24T10:00' },{ startsAt:'2030-02-31T10:00:00Z' },{ agenda:'a'.repeat(5001) },{ kind:'GUEST' },{ calendar:'UNKNOWN' },{ memberIds:[randomUUID(), 'invalid'] },{ memberIds:Array.from({length:200},()=>randomUUID()) }])('rejects invalid input %j', async overrides => {
     expect((await validate(plainToInstance(CreateMeetingDto,{...payload,...overrides}))).length).toBeGreaterThan(0);
   });
   it('rejects duplicate participants, missing/stale-shape versions and empty cancellation', async () => {
@@ -42,6 +42,8 @@ describe('Meeting policy and DTO contract', () => {
   it('validates pagination, filters and search', async () => {
     const query = {from:payload.startsAt,to:payload.endsAt,page:'2',limit:'30',status:'ALL'};
     expect(await validate(plainToInstance(MeetingListDto,query))).toHaveLength(0);
+    expect(await validate(plainToInstance(MeetingListDto,{...query,calendar:'BEAUTY_IDEA'}))).toHaveLength(0);
+    expect((await validate(plainToInstance(MeetingListDto,{...query,calendar:'UNKNOWN'}))).length).toBeGreaterThan(0);
     for (const overrides of [{page:0},{page:1.5},{limit:101},{status:'UNKNOWN'},{q:['bad']},{from:'2030-09-24'}]) expect((await validate(plainToInstance(MeetingListDto,{...query,...overrides}))).length).toBeGreaterThan(0);
   });
 });

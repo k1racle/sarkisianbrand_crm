@@ -40,7 +40,7 @@
 .sc-filter-range input::-moz-range-thumb { width:16px; height:16px; border:0; border-radius:50%; background:#fff; pointer-events:auto; cursor:ew-resize; }
 .sc-filter-pills { display:flex; flex-wrap:wrap; gap:10px; }
 .sc-filter-pills .sc-filter-option { position:relative; display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 20px; border:1px solid #ffffff55; border-radius:999px; background:transparent; font-size:14px; white-space:nowrap; cursor:pointer; }
-.sc-filter-pills .sc-filter-option input { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+.sc-filter-pills .sc-filter-option input { position:static; width:13px; height:13px; opacity:1; pointer-events:auto; }
 .sc-filter-pills .sc-filter-option:has(input:checked) { border-color:#fff; background:#fff; color:#222; }
 .sc-filter-option { display:flex; align-items:center; gap:10px; min-height:34px; width:fit-content; font-size:14px; cursor:pointer; }
 .sc-filter-option input { appearance:none; flex:none; width:13px; height:13px; padding:0; border:1px solid #ffffff80; border-radius:0; background:transparent; cursor:pointer; }
@@ -103,18 +103,43 @@
 .sb-catalog-editorial .sh-footer-marks { grid-template-columns:53.8% 46.2%; }
 .sb-catalog-editorial .sh-footer-wordmark { width:100%; }
 .sb-catalog-editorial .sh-footer-legal { margin-top:40px; }
+@media (max-width:1100px) {
+  .sb-catalog-editorial .sc-page .sc-results.sh-container { margin-bottom:clamp(48px,6vw,72px); }
+}
 @media (min-width:1101px) {
-  .sb-catalog-editorial .sc-catalog { padding-top:calc(134 * var(--sd-unit)); }
-  .sb-catalog-editorial .sc-filters { margin-top:calc(151 * var(--sd-unit)); }
-  .sb-catalog-editorial .sc-results { padding-top:calc(264.5 * var(--sd-unit)); }
+  .sb-catalog-editorial .sc-page { position:relative; }
+  .sb-catalog-editorial .sc-page .sd-wordmark--compact { height:calc(319 * var(--sd-unit)); min-height:0; padding-bottom:0; }
+  .sb-catalog-editorial .sc-catalog { position:absolute; z-index:3; top:calc(632 * var(--sd-unit)); right:calc(50 * var(--sd-unit)); left:calc(50 * var(--sd-unit)); padding:0; pointer-events:none; }
+  .sb-catalog-editorial .sc-catalog :is(.sc-filter-toggle,.sc-filter-price label,.sc-filter-volumes label,.sc-filter-categories label,.sc-filter-buttons,.sc-filter-extra) { pointer-events:auto; }
+  .sb-catalog-editorial .sc-filters { margin-top:calc(100 * var(--sd-unit)); padding:0; border:0; border-radius:0; background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .sb-catalog-editorial .sc-page .sc-results.sh-container { margin-top:0; padding-top:calc(674 * var(--sd-unit)); }
   .sb-catalog-editorial .sc-heading h1:not(.sc-category-title) {
     --sb-font-heading:var(--sd-display);
     --sb-weight-heading:900;
-    font-size:clamp(64px,7.54vw,132px);
+    font-size:calc(114 * var(--sd-unit));
     letter-spacing:normal;
-    line-height:.96;
+    line-height:.9;
     text-wrap:balance;
   }
+  .sb-catalog-editorial .sc-filter-main { display:block; height:calc(140 * var(--sd-unit)); }
+  .sb-catalog-editorial .sc-filter-toggle { position:absolute; top:0; left:0; width:calc(36 * var(--sd-unit)); height:calc(36 * var(--sd-unit)); }
+  .sb-catalog-editorial .sc-filter-toggle svg { width:100%; height:100%; }
+  .sb-catalog-editorial .sc-filter-price { position:absolute; top:0; left:calc(67 * var(--sd-unit)); display:grid; grid-template-columns:calc(240 * var(--sd-unit)); gap:0; }
+  .sb-catalog-editorial .sc-filters legend { margin:0 0 calc(20 * var(--sd-unit)); padding:0; color:inherit; font:400 calc(14 * var(--sd-unit))/calc(20 * var(--sd-unit)) var(--brand-font-body); letter-spacing:0; text-transform:none; }
+  .sb-catalog-editorial .sc-filter-price label { display:grid; grid-template-columns:calc(37 * var(--sd-unit)) calc(203 * var(--sd-unit)); align-items:center; gap:0; color:inherit; font-size:calc(14 * var(--sd-unit)); }
+  .sb-catalog-editorial .sc-filter-price input { height:calc(35 * var(--sd-unit)); padding:0 calc(8 * var(--sd-unit)); border:0; border-bottom:1px solid #ffffff45; border-radius:0; background:transparent; }
+  .sb-catalog-editorial .sc-filter-price-dash,.sb-catalog-editorial .sc-filter-range { display:none; }
+  .sb-catalog-editorial .sc-filter-volumes { position:absolute; top:0; left:calc(683 * var(--sd-unit)); }
+  .sb-catalog-editorial .sc-filter-categories { position:absolute; top:0; right:0; text-align:right; }
+  .sb-catalog-editorial .sc-filter-volumes legend,.sb-catalog-editorial .sc-filter-categories legend { margin-bottom:calc(12 * var(--sd-unit)); }
+  .sb-catalog-editorial .sc-filter-volumes .sc-filter-pills,.sb-catalog-editorial .sc-filter-categories .sc-filter-pills { display:grid; gap:0; }
+  .sb-catalog-editorial .sc-filter-volumes .sc-filter-pills .sc-filter-option,.sb-catalog-editorial .sc-filter-categories .sc-filter-pills .sc-filter-option { min-height:calc(34 * var(--sd-unit)); padding:0; border:0; border-radius:0; background:transparent; font-size:calc(14 * var(--sd-unit)); }
+  .sb-catalog-editorial .sc-filter-volumes .sc-filter-pills .sc-filter-option:has(input:checked),.sb-catalog-editorial .sc-filter-categories .sc-filter-pills .sc-filter-option:has(input:checked) { border:0; background:transparent; color:inherit; }
+  .sb-catalog-editorial .sc-filter-buttons { position:absolute; top:calc(218 * var(--sd-unit)); left:calc(510 * var(--sd-unit)); gap:calc(23 * var(--sd-unit)); padding:0; }
+  .sb-catalog-editorial .sc-filter-buttons .sb-design-button { min-width:0; width:calc(197 * var(--sd-unit)); min-height:calc(42 * var(--sd-unit)); padding:0; }
+  .sb-catalog-editorial .sc-filter-buttons .sb-design-button + .sb-design-button { width:calc(185 * var(--sd-unit)); }
+  .sb-catalog-editorial .sc-filter-extra { position:absolute; z-index:5; top:calc(280 * var(--sd-unit)); right:0; left:0; padding:calc(24 * var(--sd-unit)); border:1px solid #ffffff30; border-radius:calc(20 * var(--sd-unit)); background:#202020f5; }
+  .sb-catalog-editorial .sc-product-grid { grid-template-columns:repeat(3,calc(422 * var(--sd-unit))); gap:calc(60.5 * var(--sd-unit)) calc(74 * var(--sd-unit)); }
 }
 @media (hover:hover) and (pointer:fine) {
   .sc-product-frame:hover { border-color:#eead72; box-shadow:0 0 12px #f7a45a45,0 0 42px #d96a2f50; }

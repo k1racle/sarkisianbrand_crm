@@ -37,6 +37,7 @@ const schema = object({
     blocks: dictionary(object({
       text: dictionary(text(3000), 40),
       images: dictionary(text(500, 'image'), 20),
+      mediaMeta: dictionary(object({ alt: text(300), focusX: { kind: 'integer', max: 100 }, focusY: { kind: 'integer', max: 100 } }), 20),
     }), 40),
   }), 24),
   home: object({

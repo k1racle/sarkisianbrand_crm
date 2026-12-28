@@ -14,7 +14,7 @@ const orderTotal = (items: any[]) => items.reduce((sum, item) => sum + Number(it
 async function load() {
   loading.value = true; error.value = '';
   try { workspace.value = await $fetch('/partners/admin/gifts', { baseURL: config.public.apiBase, headers: { Authorization: `Bearer ${token.value}` }, timeout: 30000 }); }
-  catch (e: any) { error.value = e?.data?.message || 'Не удалось загрузить подарочные отправки'; }
+  catch (e: any) { error.value = e?.data?.message || 'Не удалось загрузить отправки'; }
   finally { loading.value = false; }
 }
 onMounted(load);
@@ -22,10 +22,10 @@ onMounted(load);
 
 <template>
   <main class="partner-gifts crm-standard crm-management-workspace">
-    <header class="crm-page-header"><div><h1>Подарки участникам</h1><p>Монитор отправок блогеров и партнёров. Новые отправки создаются из карточки участника через подпись служебной записки.</p></div><div class="partner-actions"><button type="button" class="crm-button" :disabled="loading" @click="load"><RefreshCw :size="16" :class="{ spin: loading }" />Обновить</button><NuxtLink class="crm-button crm-button--primary" to="/crm/bloggers/participants"><Users :size="17" />Открыть карточки участников</NuxtLink></div></header>
-    <section class="gift-overview" aria-label="Сводка подарочных отправок"><div><span>Всего отправок</span><strong>{{ gifts.length }}</strong></div><div><span>Не завершены</span><strong>{{ activeGifts }}</strong></div><p><Package :size="19" /><span>Резерв, сборка, расход и складские документы показаны только по подтверждениям 1С.</span></p></section>
+    <header class="crm-page-header"><div><h1>Отправки</h1><p>Монитор отправок блогеров и партнёров. Новые отправки создаются из карточки участника через подпись служебной записки.</p></div><div class="partner-actions"><button type="button" class="crm-button" :disabled="loading" @click="load"><RefreshCw :size="16" :class="{ spin: loading }" />Обновить</button><NuxtLink class="crm-button crm-button--primary" to="/crm/bloggers/participants"><Users :size="17" />Открыть</NuxtLink></div></header>
+    <section class="gift-overview" aria-label="Сводка отправок"><div><span>Всего отправок</span><strong>{{ gifts.length }}</strong></div><div><span>Не завершены</span><strong>{{ activeGifts }}</strong></div><p><Package :size="19" /><span>Резерв, сборка, расход и складские документы показаны только по подтверждениям 1С.</span></p></section>
     <section class="gift-history crm-surface" aria-labelledby="gift-history-title">
-      <header v-if="workspace" class="gift-history-head"><div><h2 id="gift-history-title">Подарочные отправки <span class="gift-count">{{ gifts.length }}</span></h2><p>Найдите подарок по участнику, номеру заказа или товару.</p></div><label class="gift-search crm-input-group"><Search :size="17" /><input v-model="search" class="crm-input" type="search" placeholder="Поиск отправки" aria-label="Поиск подарочных отправок" /></label></header>
+      <header v-if="workspace" class="gift-history-head"><div><h2 id="gift-history-title">Все отправки <span class="gift-count">{{ gifts.length }}</span></h2><p>Найдите отправку по участнику, номеру заказа или товару.</p></div><label class="gift-search crm-input-group"><Search :size="17" /><input v-model="search" class="crm-input" type="search" placeholder="Поиск отправки" aria-label="Поиск отправок" /></label></header>
       <div v-if="loading && !workspace" class="gift-empty" role="status"><RefreshCw :size="24" class="spin" /><p>Загружаем отправки…</p></div>
       <div v-else-if="error && !workspace" class="gift-empty crm-management-error" role="alert"><Gift :size="32" /><h3>Отправки недоступны</h3><p>{{ error }}</p><button type="button" class="crm-button" @click="load"><RefreshCw :size="16" />Повторить загрузку</button></div>
       <div v-else-if="!filteredGifts.length" class="gift-empty"><Gift :size="32" /><h3>{{ search ? 'Отправки не найдены' : 'Отправок пока нет' }}</h3><p>{{ search ? 'Попробуйте имя участника, номер заказа или название товара.' : 'Откройте карточку участника и сформируйте служебную записку. Заказ появится здесь после подписи.' }}</p><button v-if="search" type="button" class="crm-button" @click="search = ''">Сбросить поиск</button><NuxtLink v-else class="crm-button" to="/crm/bloggers/participants">К участникам</NuxtLink></div>

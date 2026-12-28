@@ -7,6 +7,8 @@ export class PartnerManualCreateDto {
   @IsEmail() @MaxLength(254) email!: string;
   @IsOptional() @IsString() @MaxLength(40) phone?: string;
   @IsOptional() @IsString() @MaxLength(200) instagram?: string;
+  @IsOptional() @IsString() @MaxLength(120) nickname?: string;
+  @IsOptional() @IsString() @MaxLength(200) telegram?: string;
   @IsOptional() @IsIn(COLLABORATION_TYPES as unknown as string[]) collaborationType?: string | null;
   @IsOptional() @IsDateString() birthDate?: string | null;
   @IsOptional() @IsString() @MaxLength(500) shippingAddress?: string;
@@ -18,6 +20,8 @@ export class PartnerWorkspaceProfileDto {
   @IsEmail() @MaxLength(254) email!: string;
   @IsOptional() @IsString() @MaxLength(40) phone?: string;
   @IsOptional() @IsString() @MaxLength(200) instagram?: string;
+  @IsOptional() @IsString() @MaxLength(120) nickname?: string;
+  @IsOptional() @IsString() @MaxLength(200) telegram?: string;
   @IsOptional() @IsIn(COLLABORATION_TYPES as unknown as string[]) collaborationType?: string | null;
   @IsOptional() @IsDateString() birthDate?: string | null;
   @IsOptional() @IsString() @MaxLength(500) shippingAddress?: string;
@@ -43,6 +47,12 @@ export class PartnerContentUpdateDto {
 
 export class PartnerCommentDto {
   @IsString() @MinLength(1) @MaxLength(3000) body!: string;
+}
+
+export class PartnerCommonTaskDto {
+  @IsString() @MinLength(2) @MaxLength(240) title!: string;
+  @IsDateString() dueDate!: string;
+  @IsOptional() @IsString() @MaxLength(5000) description?: string;
 }
 
 export class PartnerCardTaskDto {

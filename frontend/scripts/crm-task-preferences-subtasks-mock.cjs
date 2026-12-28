@@ -43,6 +43,15 @@ async function main() {
       assert.equal(await create.getByLabel('Срок', { exact: true }).getAttribute('type'), 'date');
       assert.equal(await create.locator('input[type="datetime-local"]').count(), 0);
       await create.getByRole('button', { name: 'Закрыть создание задачи', exact: true }).click();
+      await p.getByLabel('Вид задач', { exact: true }).selectOption('calendar');
+      const taskDate = day => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`; };
+      await p.getByRole('button', { name: 'Создать задачу на ' + new Date(taskDate(15) + 'T12:00:00').toLocaleDateString('ru-RU'), exact: true }).click();
+      assert.equal(await p.getByRole('dialog', { name: 'Создать задачу', exact: true }).getByLabel('Срок', { exact: true }).inputValue(), taskDate(15));
+      await p.getByRole('button', { name: 'Закрыть создание задачи', exact: true }).click();
+      await p.getByRole('button', { name: 'Выбрать ' + new Date(taskDate(20) + 'T12:00:00').toLocaleDateString('ru-RU'), exact: true }).click();
+      await p.getByRole('button', { name: 'Новая задача', exact: true }).click();
+      assert.equal(await p.getByRole('dialog', { name: 'Создать задачу', exact: true }).getByLabel('Срок', { exact: true }).inputValue(), taskDate(20));
+      await p.getByRole('button', { name: 'Закрыть создание задачи', exact: true }).click();
       const search = p.getByRole('textbox', { name: 'Поиск задач', exact: true });
       await search.fill('Альфа');
       await p.locator('.crm-ops-views').getByRole('button', { name: /Мои задачи/ }).click();

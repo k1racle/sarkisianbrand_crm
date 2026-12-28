@@ -137,6 +137,12 @@ function validate() {
     for (const block of Object.values(page.blocks || {})) {
       for (const value of Object.values(block.text || {})) text(value, 3000, 'Текст блока');
       for (const value of Object.values(block.images || {})) url(value, true);
+      for (const media of Object.values(block.mediaMeta || {})) {
+        if (media.alt !== undefined) text(media.alt, 300, 'Alt изображения');
+        for (const [key, value] of [['focusX', media.focusX], ['focusY', media.focusY]] as const) {
+          if (value !== undefined && (!Number.isInteger(value) || value < 0 || value > 100)) throw new Error('Фокус изображения: ' + key + ' должен быть целым числом от 0 до 100.');
+        }
+      }
     }
   }
   text(draft.value.contacts.phone, 30, 'Телефон'); text(draft.value.contacts.email, 254, 'Email'); text(draft.value.contacts.country, 80, 'Страна');

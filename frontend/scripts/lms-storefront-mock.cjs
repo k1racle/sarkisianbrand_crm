@@ -9,6 +9,13 @@ const courseId = '10000000-0000-4000-8000-000000000001', lessonId = '20000000-00
 const assetId = '30000000-0000-4000-8000-000000000001';
 const course = { id: courseId, titleRu: 'Практический курс', description: 'Материалы для мастеров.', tariffs: [{ id: 'tariff', title: 'Базовый', price: '1200.00', accessDays: 30 }], modules: [{ id: 'module', title: 'Первый модуль', sortOrder: 0, lessons: [{ id: lessonId, title: 'Введение', kind: 'TEXT', sortOrder: 0, isPreview: true }] }] };
 const material = { ...course.modules[0].lessons[0], content: 'Содержание урока', videoUrl: null, presentationUrl: null };
+async function openCatalog(page) {
+  await page.goto(origin, { waitUntil: 'domcontentloaded' });
+  const link = page.locator('.sd-footer a[href="/courses"]').first();
+  await link.waitFor();
+  await link.click();
+  await page.waitForURL('**/courses');
+}
 async function purchaseRetry() {
   const browser = await chromium.launch(), context = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
   const page = await context.newPage(), calls = [], bad = [], token = 'fixture-course-buyer';
@@ -18,12 +25,14 @@ async function purchaseRetry() {
     if (url.pathname.startsWith('/api/v1/')) {
       const reply = (json, status = 200) => route.fulfill({ json, status });
       if (endpoint === '/products/storefront-content') return reply({ settings: {}, categories: [], banners: [], socialLinks: [], menuItems: [] });
+      if (endpoint === '/products') return reply({ items: [] });
       if (endpoint === '/cart' || endpoint === '/storefront/cart/bind') return reply({ items: [], total: 0 });
       if (endpoint === '/auth/me') return reply({ id: 'buyer', role: 'CUSTOMER_B2C', firstName: 'Тест', email: 'buyer@example.invalid' });
       if (endpoint === '/storefront/favorites') return reply([]);
       if (endpoint === '/lms/certificates/my' && req.method() === 'GET') return reply([]);
       if (endpoint === '/payments/providers') return reply({ providers: [] });
       if (endpoint === '/orders/SB-C-8ED571E4-0F14-4FAC-A435-AC4F88754D80') return reply({ orderNumber: 'SB-C-8ED571E4-0F14-4FAC-A435-AC4F88754D80', sourceChannel: 'COURSE', status: 'NEW', paymentStatus: 'PENDING', finalAmount: 1200, items: [], reservationState: 'ACTIVE', reservationExpiresAt: new Date(Date.now()+1800000).toISOString() });
+      if (endpoint === '/lms/catalog') return reply({ items: [course], page: 1, pages: 1 });
       if (endpoint === `/lms/catalog/${courseId}`) return reply({ ...course, purchasingAvailable: true, liveAvailable: false });
       if (endpoint === '/lms/my/purchases' && req.method() === 'POST') {
         assert.equal(req.headers().authorization, `Bearer ${token}`);
@@ -37,7 +46,9 @@ async function purchaseRetry() {
     return route.continue();
   });
   try {
-    await page.goto(`${origin}/courses/${courseId}`, { waitUntil: 'domcontentloaded' });
+    await openCatalog(page);
+    await page.getByRole('heading', { name: 'Практический курс' }).waitFor();
+    await page.getByRole('link', { name: 'Практический курс', exact: true }).click();
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some(button => ['Повторить', 'Оформить курс'].includes(button.textContent.trim())));
     if (await page.getByRole('button', { name:'Повторить', exact:true }).count()) await page.getByRole('button', { name:'Повторить', exact:true }).click();
     await page.getByRole('button', { name:'Оформить курс' }).click();
@@ -68,6 +79,7 @@ async function test(width) {
       const reply = json => route.fulfill({ json });
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 204 });
       if (endpoint === '/products/storefront-content') return reply({ settings: {}, categories: [], banners: [], socialLinks: [], menuItems: [] });
+      if (endpoint === '/products') return reply({ items: [] });
       if (endpoint === '/cart') return reply({ items: [], total: 0 });
       if (endpoint === '/storefront/cart/bind' && req.method() === 'POST') return reply({ items: [], total: 0 });
       if (endpoint === '/auth/me') return reply({ id: 'student', role: 'CUSTOMER_B2C', firstName: 'Тест', email: 'student@example.invalid' });
@@ -84,6 +96,7 @@ async function test(width) {
         if (endpoint === `/lms/my/${courseId}`) return reply({ id: 'enrollment', courseId, progress: 0, isCompleted: false, accessExpiresAt: null, course, lessonsProgress: [] });
         if (endpoint === `/lms/my/${courseId}/lessons/${lessonId}/assets`) return reply([{id:assetId,lessonId,filename:'Материалы.pdf',mimeType:'application/pdf',size:12000,createdAt:new Date().toISOString()}]);
         if (endpoint === `/lms/my/${courseId}/lessons/${lessonId}/quiz`) return reply(null);
+        if (endpoint === `/lms/my/${courseId}/lessons/${lessonId}/homework`) return reply({ assignment: null, submission: null });
         if (endpoint === `/lms/my/${courseId}/lessons/${lessonId}/assets/${assetId}/session` && req.method()==='POST') return route.fulfill({json:{url:`/api/v1/lms/media/${assetId}`,expiresIn:300},headers:{'Set-Cookie':`fixture_asset=ok; HttpOnly; SameSite=Strict; Path=/api/v1/lms/media/${assetId}`}});
         if (endpoint === `/lms/my/${courseId}/lessons/${lessonId}` && req.method() === 'GET') return reply(material);
         if (endpoint === `/lms/my/${courseId}/lessons/${lessonId}/complete` && req.method() === 'POST') return reply({ progress: 100, isCompleted: true });
@@ -94,7 +107,7 @@ async function test(width) {
     return route.continue();
   });
   try {
-    await page.goto(`${origin}/courses`, { waitUntil: 'domcontentloaded' });
+    await openCatalog(page);
     await page.waitForFunction(() => document.querySelector('.site-course-card h3 a') || [...document.querySelectorAll('button')].some(button => button.textContent.trim() === 'Повторить'));
     if (await page.getByRole('button', { name:'Повторить', exact:true }).count()) await page.getByRole('button', { name:'Повторить', exact:true }).click();
     await page.getByRole('heading', { name: 'Практический курс' }).waitFor();
@@ -110,7 +123,9 @@ async function test(width) {
     await page.getByText('Покупка пока недоступна').waitFor();
     await page.getByRole('button', { name:'Посмотреть' }).click();
     await page.getByText('Содержание урока').waitFor();
-    await page.goto(`${origin}/courses/my/${courseId}`, { waitUntil:'domcontentloaded' });
+    await page.getByRole('link', { name:'Моё обучение', exact:true }).click();
+    await page.getByRole('link', { name:'Продолжить', exact:false }).click();
+    await page.waitForURL(`**/courses/my/${courseId}`);
     await page.getByRole('button', { name:'Введение' }).click();
     await page.getByText('Содержание урока').waitFor();
     await page.getByText('Материалы.pdf').waitFor(); await page.getByRole('button',{name:'Открыть',exact:true}).click();
@@ -122,6 +137,11 @@ async function test(width) {
     await page.screenshot({ path: path.join(output, `${width}-lesson.png`), fullPage: true });
     assert.ok(requests.some(item => item.endsWith('/complete')));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), true, 'No page overflow');
+    if (width > 800) {
+      const button = await page.getByRole('button', { name:'Урок пройден' }).boundingBox();
+      const mascot = await page.locator('.sd-mascot').boundingBox();
+      if (button && mascot) assert.ok(button.x + button.width <= mascot.x || mascot.x + mascot.width <= button.x || button.y + button.height <= mascot.y || mascot.y + mascot.height <= button.y, 'Mascot must not cover the lesson completion button');
+    }
     assert.deepEqual(bad, []);
     console.log(`${width}px course catalog, preview, private lesson and progress PASS`);
   } finally { await context.close(); await browser.close(); }

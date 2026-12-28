@@ -14,12 +14,28 @@
 .sd-editor-tools { display: flex; gap: 5px; }
 .sd-editor-tools .sd-editor-icon { width: 36px; background: #ffffff9c; }
 .sd-editor-reset { justify-self: start; }
-.sd-editor-preview { overflow: auto; max-width: 100%; border-radius: 14px; border: 1px solid var(--sca-line); background: #242424; }
-.sd-editor-preview iframe { display: block; width: 1440px; height: 940px; zoom: .58; border: 0; }
-.sd-editor-preview .sca-help { color: white; padding: 8px 14px; }
+.sd-editor-preview { display:grid; justify-items:center; gap:12px; overflow:auto; max-width:100%; padding:14px; border-radius:14px; border:1px solid var(--sca-line); background:#242424; }
+.sd-editor-preview-toolbar { display:flex; justify-content:space-between; align-items:center; justify-self:stretch; gap:16px; flex-wrap:wrap; color:#fff; }
+.sd-editor-preview-toolbar > div { display:flex; gap:8px; flex-wrap:wrap; }
+.sd-editor-preview-toolbar small { color:#d6d6d6; }
+.sd-editor-preview-toolbar [aria-pressed="true"] { outline:2px solid #fff; outline-offset:2px; }
+.sd-editor-preview iframe { display:block; flex:none; zoom:.58; border:0; background:#0d0d0d; }
+.sd-editor-preview iframe.mobile { zoom:1; }
+.sd-editor-preview .sca-help { justify-self:stretch; color:white; padding:8px 14px; }
+.sd-editor-field-group { display:grid; gap:16px; padding-top:16px; border-top:1px solid var(--sca-line); }
+.sd-editor-media-item { display:grid; gap:14px; padding:18px; border:1px solid var(--sca-line); border-radius:18px; background:#ffffff70; }
+.sd-editor-media-item details { display:grid; gap:14px; }
+.sd-editor-media-settings { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+.sd-editor-media-settings > :first-child { grid-column:1/-1; }
+.sd-editor-focus-value { color:var(--sca-muted); }
 @media (max-width: 900px) {
   .sd-editor-grid { grid-template-columns: minmax(0,1fr); }
-  .sd-editor-preview iframe { zoom: .42; }
+  .sd-editor-preview iframe.desktop { zoom:.42; }
+  .sd-editor-preview iframe.mobile { zoom:.78; }
+}
+@media (max-width: 560px) {
+  .sd-editor-media-settings { grid-template-columns:minmax(0,1fr); }
+  .sd-editor-media-settings > :first-child { grid-column:auto; }
 }
 .site-content-admin { --sca-ink:var(--brand-graphite); --sca-muted:var(--brand-muted); --sca-line:rgba(60,60,59,.14); min-width:0; display:grid; gap:20px; color:var(--sca-ink); font:400 var(--sb-type-small,.875rem)/1.6 var(--sb-font,Montserrat,Arial,sans-serif); }
 .site-content-admin * { box-sizing:border-box; }

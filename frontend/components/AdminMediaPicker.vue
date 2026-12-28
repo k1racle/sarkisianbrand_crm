@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Images, Upload, X } from '@lucide/vue';
 import { useId } from 'vue';
-const props = withDefaults(defineProps<{ modelValue?: string | null; apiBase?: string; token?: string; disabled?: boolean; label?: string; showPreview?: boolean }>(), { modelValue: '', disabled: false, label: 'Изображение', showPreview: true });
+const props = withDefaults(defineProps<{ modelValue?: string | null; apiBase?: string; token?: string; disabled?: boolean; label?: string; showPreview?: boolean; cropPreview?: boolean; objectPosition?: string }>(), { modelValue: '', disabled: false, label: 'Изображение', showPreview: true, cropPreview: false, objectPosition: '50% 50%' });
 type MediaAsset = { id: string; url: string; originalName: string; mime: string; size: number; createdAt: string };
 const emit = defineEmits<{ 'update:modelValue': [value: string]; selected: [asset: MediaAsset] }>();
 const config = useRuntimeConfig();
@@ -31,6 +31,13 @@ function displayUrl(value: string) {
   } catch { return ''; }
 }
 const currentPreview = computed(() => displayUrl(props.modelValue || ''));
+const dimensions = ref('');
+function readDimensions(event: Event) {
+  const image = event.target as HTMLImageElement;
+  dimensions.value = image.naturalWidth && image.naturalHeight
+    ? `${image.naturalWidth} × ${image.naturalHeight} px · ${(image.naturalWidth / image.naturalHeight).toFixed(2)}:1`
+    : '';
+}
 async function openLibrary(upload = false) {
   if (props.disabled || opened.value) return;
   const current = ++generation;
@@ -84,7 +91,7 @@ function escapeDialog(event: KeyboardEvent) {
   if (!opened.value || event.key !== 'Escape') return;
   event.preventDefault(); event.stopImmediatePropagation(); closeLibrary();
 }
-watch(() => props.modelValue, value => { urlDraft.value = value || ''; });
+watch(() => props.modelValue, value => { urlDraft.value = value || ''; dimensions.value = ''; });
 watch(() => [apiBase.value, token.value, props.disabled], () => {
   if (mounted && opened.value) closeLibrary(); else ++generation;
   error.value = ''; status.value = ''; urlDraft.value = props.modelValue || '';
@@ -100,7 +107,8 @@ onBeforeUnmount(() => {
 <template>
   <div class="admin-media-library admin-media-picker">
     <span class="aml-label">{{ label }}</span>
-    <div v-if="showPreview && currentPreview" class="aml-current"><img :src="currentPreview" :alt="label" /></div>
+    <div v-if="showPreview && currentPreview" class="aml-current" :class="{ 'aml-current--crop': cropPreview }"><img :src="currentPreview" :alt="label" :style="{ objectPosition }" @load="readDimensions" /></div>
+    <small v-if="showPreview && currentPreview && dimensions" class="aml-dimensions">Исходник: {{ dimensions }}</small>
     <div class="aml-actions">
       <button type="button" class="aml-button crm-button" :disabled="disabled" @click="openLibrary(true)"><Upload :size="18" /> Загрузить файл</button>
       <button type="button" class="aml-button aml-button--white crm-button" :disabled="disabled" @click="openLibrary(false)"><Images :size="18" /> Выбрать из библиотеки</button>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Heart, ShieldCheck, ShoppingBag, Truck } from '@lucide/vue';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Heart, ShoppingBag } from '@lucide/vue';
 import { catalogProductCategory } from '~/shared/catalog-paths';
 import { catalogVolume } from '~/shared/catalog-volume';
 import { storefrontVariantPrice } from '~/shared/product-merchandising';
@@ -11,6 +11,7 @@ const config = useRuntimeConfig();
 const nuxtApp = useNuxtApp();
 const { t, english, formatPrice } = useHomeLocale();
 const name = computed(() => english.value && product.value?.nameEn ? product.value.nameEn : product.value?.nameRu);
+const nameLength = computed(() => Array.from(name.value || '').length);
 const description = computed(() => (english.value && product.value?.descriptionEn ? product.value.descriptionEn : product.value?.descriptionRu) || t('Подробное описание уточняйте у команды магазина. Перед применением ознакомьтесь с инструкцией на упаковке.'));
 const quantity = ref(1);
 const added = ref(false);
@@ -51,11 +52,11 @@ const sameCategory = computed(() => {
 });
 const boughtTogether = computed(() => {
   const complementary = otherProducts.value.filter((item: any) => !sameCategory.value.some((similar: any) => similar.id === item.id));
-  return (complementary.length >= 4 ? complementary : otherProducts.value).slice(0, 4);
+  return (complementary.length >= 4 ? complementary : otherProducts.value).slice(0, 5);
 });
 const similarProducts = computed(() => {
   const used = new Set(boughtTogether.value.map((item: any) => item.id));
-  return [...sameCategory.value, ...otherProducts.value].filter((item: any, index: number, list: any[]) => !used.has(item.id) && list.findIndex((candidate: any) => candidate.id === item.id) === index).slice(0, 4);
+  return [...sameCategory.value, ...otherProducts.value].filter((item: any, index: number, list: any[]) => !used.has(item.id) && list.findIndex((candidate: any) => candidate.id === item.id) === index).slice(0, 5);
 });
 
 function resetPurchase() {
@@ -129,35 +130,27 @@ useStorefrontSeo({
 
         <section class="sp-info" aria-labelledby="product-heading">
           <div class="sp-eyebrow"><span>{{ text.title }}</span><button type="button" class="sp-favorite" :class="{ 'is-active': inFavorite }" :aria-label="t(inFavorite ? 'Убрать из избранного' : 'Добавить в избранное')" :aria-pressed="Boolean(inFavorite)" @click="toggleFavorite(product.id)"><Heart :size="25" :stroke-width="1.3" :fill="inFavorite ? 'currentColor' : 'none'" /></button></div>
-          <h1 id="product-heading" class="sd-heading-glow">{{ name }}</h1>
-          <p v-if="text.body">{{ text.body }}</p>
+          <h1 id="product-heading" class="sd-heading-glow" :class="{ 'sp-title--long': nameLength > 22, 'sp-title--very-long': nameLength > 42 }">{{ name }}</h1>
+          <p v-if="text.body" class="sp-editor-note">{{ text.body }}</p>
+          <div class="sp-intro"><p><span>{{ t('О товаре') }}</span><br>{{ description }}</p></div>
           <div class="sp-meta"><span v-if="variant?.sku || product.sku">{{ t('Артикул') }}: {{ variant?.sku || product.sku }}</span><span class="sp-stock" :class="{ 'is-unavailable': !available }">{{ t(isGiftCard ? 'Электронная карта' : available ? 'В наличии' : 'Нет в наличии') }}</span></div>
-
-          <div class="sp-price" aria-live="polite" aria-atomic="true"><strong>{{ formatPrice(price, product.currency) }}</strong><del v-if="regularPrice > price">{{ formatPrice(regularPrice, product.currency) }}</del><span v-if="volume">{{ volume }}</span></div>
           <label v-if="variants.length > 1" class="sp-variant"><span>{{ t(isGiftCard ? 'Номинал карты' : 'Вариант товара') }}</span><span class="sp-select"><select :value="variant?.id" :disabled="adding" @change="selectedVariantId = ($event.target as HTMLSelectElement).value"><option v-for="item in variants" :key="item.id" :value="item.id">{{ item.name }}{{ !isGiftCard && Number(item.stock) <= Number(item.reserved || 0) ? ' — ' + t('Нет в наличии') : '' }}</option></select><ChevronDown :size="18" aria-hidden="true" /></span></label>
           <p v-if="isGiftCard" class="sp-gift-note">{{ t('Код станет доступен на странице заказа после подтверждения оплаты.') }} <template v-if="variant?.options?.validityDays || product.giftCardValidityDays">{{ t('Срок действия') }} — {{ variant?.options?.validityDays || product.giftCardValidityDays }} {{ t('дней с момента выпуска.') }} </template>{{ t('Карту можно использовать частями; остаток сохраняется. Покупка оформляется отдельно, без доставки и скидок.') }}</p>
 
           <div class="sp-buy">
-            <SiteQuantityControl :quantity="quantity" :max="available" :disabled="adding || !available" @change="quantity = $event" />
             <button type="button" class="sb-design-button sp-add" :disabled="adding || !available" @click="add"><Check v-if="added" :size="18" /><ShoppingBag v-else :size="18" :stroke-width="1.5" />{{ t(adding ? 'Добавляем…' : added ? 'Добавлено' : available ? text.action : 'Нет в наличии') }}</button>
+            <a class="sp-more" href="#product-details">{{ t('Подробнее') }}</a>
           </div>
           <span class="sb-visually-hidden" role="status">{{ added ? t('Добавлено в корзину') : '' }}</span>
           <p v-if="addError" class="sp-error" role="alert">{{ addError }}</p>
-
-          <div v-if="!isGiftCard" class="sp-assurances">
-            <NuxtLink to="/delivery"><Truck :size="21" :stroke-width="1.3" /><span>{{ t('Доставка по России') }}<small>{{ t('Условия доставки и оплаты') }}</small></span><ArrowRight :size="18" :stroke-width="1.3" /></NuxtLink>
-            <div><ShieldCheck :size="21" :stroke-width="1.3" /><span>{{ t('Оригинальный продукт') }}<small>{{ t('Напрямую от производителя') }}</small></span></div>
-          </div>
-
-          <NuxtLink to="/contacts" class="sp-help">{{ t('Поможем с выбором') }}<ArrowRight :size="19" :stroke-width="1.3" /></NuxtLink>
         </section>
       </div>
       </template>
       <template #details="{ text }">
-          <section class="sp-details sd-product-details">
-            <details open><summary>{{ t(text.title) }}<span aria-hidden="true"></span></summary><div class="sp-detail-body"><p>{{ description }}</p><p v-if="text.body">{{ text.body }}</p></div></details>
-            <details><summary>{{ t('Сведения о товаре') }}<span aria-hidden="true"></span></summary><div class="sp-detail-body"><dl><div><dt>{{ t('Артикул') }}</dt><dd>{{ variant?.sku || product.sku }}</dd></div><div v-if="variant"><dt>{{ t('Вариант') }}</dt><dd>{{ t(variant.name) }}</dd></div><div v-for="[key, value] in options" :key="key"><dt>{{ t(optionLabels[key] || key) }}</dt><dd>{{ value }}</dd></div></dl></div></details>
-            <details><summary>{{ t('Покупка и возврат') }}<span aria-hidden="true"></span></summary><div class="sp-detail-body"><p>{{ t('Проверьте выбранный вариант и ознакомьтесь с условиями магазина.') }}</p><NuxtLink to="/returns">{{ t('Правила возврата') }}</NuxtLink><NuxtLink to="/oferta">{{ t('Публичная оферта') }}</NuxtLink></div></details>
+          <section id="product-details" class="sp-details sd-product-details">
+            <details><summary>{{ t(text.title) }}<span aria-hidden="true"></span></summary><div class="sp-detail-body"><p>{{ description }}</p><p v-if="text.body">{{ text.body }}</p></div></details>
+            <details><summary>{{ t('Сведения о товаре') }}<span aria-hidden="true"></span></summary><div class="sp-detail-body"><div class="sp-buy sp-purchase-settings"><div class="sp-price" aria-live="polite" aria-atomic="true"><strong>{{ formatPrice(price, product.currency) }}</strong><del v-if="regularPrice > price">{{ formatPrice(regularPrice, product.currency) }}</del><span v-if="volume">{{ volume }}</span></div><SiteQuantityControl :quantity="quantity" :max="available" :disabled="adding || !available" @change="quantity = $event" /></div><dl><div><dt>{{ t('Цена') }}</dt><dd>{{ formatPrice(price, product.currency) }}<template v-if="volume"> · {{ volume }}</template></dd></div><div><dt>{{ t('Артикул') }}</dt><dd>{{ variant?.sku || product.sku }}</dd></div><div v-if="variant"><dt>{{ t('Вариант') }}</dt><dd>{{ t(variant.name) }}</dd></div><div v-for="[key, value] in options" :key="key"><dt>{{ t(optionLabels[key] || key) }}</dt><dd>{{ value }}</dd></div></dl></div></details>
+            <details><summary>{{ t('Покупка и возврат') }}<span aria-hidden="true"></span></summary><div class="sp-detail-body"><p>{{ t('Проверьте выбранный вариант и ознакомьтесь с условиями магазина.') }}</p><NuxtLink to="/delivery">{{ t('Условия доставки и оплаты') }}</NuxtLink><NuxtLink to="/returns">{{ t('Правила возврата') }}</NuxtLink><NuxtLink to="/oferta">{{ t('Публичная оферта') }}</NuxtLink><NuxtLink to="/contacts">{{ t('Поможем с выбором') }}</NuxtLink></div></details>
           </section>
       </template>
       <template #story="{ text, images }">

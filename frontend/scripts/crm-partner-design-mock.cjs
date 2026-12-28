@@ -48,7 +48,7 @@ async function main() {
       const f = await isolatedContext(browser,width,false,false,{ fixtures,allowFixtureForms:true }), p = f.page;
       const requests=[];
       let templates=[{...template}], shipments=[shipment('gift-first','GIFT-2026-001')];
-      const detail={participant:{...person,status:'ACTIVE',userId:'design-user',user:{email:person.user.email,phone:'+70000000000'},channels:[{label:'Instagram',url:'https://example.invalid/channel'}],description:'Тестовый профиль',collaborationType:'UGC_SARKISIAN',birthDate:null,shippingAddress:'Тестовый город, улица Примерная, 1',createdAt:'2026-10-01T10:00:00Z'},capabilities:{canCreateAct:true,canCreateInvoice:true,requiresVideoSubmission:true},collaborationLabel:'UGC для SARKISIAN',collaborationTypes:{UGC_SARKISIAN:'UGC для SARKISIAN'},content:[{id:'content-design',title:'Видеообзор',dueDate:'2026-12-20T00:00:00.000Z',status:'PENDING',submittedAt:null,publishedUrl:'',movedFromDate:null}],documents:[],tasks:[],requests:[],entities:[company],legalProfile:{fullName:'Мария Александрова'},team:[{id:'vladimir',firstName:'Владимир',lastName:'',email:'vladimir@example.invalid'}],products:[product],shipments,comments:[],memoSigner:{id:'vladimir',name:'Владимир'}};
+      const detail={participant:{...person,status:'ACTIVE',userId:'design-user',user:{email:person.user.email,phone:'+70000000000'},channels:[{label:'Instagram',url:'https://example.invalid/channel'}],description:'Тестовый профиль',collaborationType:'UGC_SARKISIAN',nickname:'maria-author',telegram:'@maria_tg',instagram:'@maria.author',birthDate:null,shippingAddress:'Тестовый город, улица Примерная, 1',createdAt:'2026-10-01T10:00:00Z'},capabilities:{canCreateAct:true,canCreateInvoice:true,requiresVideoSubmission:true},collaborationLabel:'UGC для SARKISIAN',collaborationTypes:{UGC_SARKISIAN:'UGC для SARKISIAN'},content:[{id:'content-design',title:'Видеообзор',dueDate:'2026-12-20T00:00:00.000Z',status:'PENDING',submittedAt:null,publishedUrl:'',movedFromDate:null}],documents:[],tasks:[],requests:[],entities:[company],legalProfile:{fullName:'Мария Александрова'},team:[{id:'vladimir',firstName:'Владимир',lastName:'',email:'vladimir@example.invalid'}],products:[product],shipments,comments:[],rewards:[{id:'reward-design',amount:'1250.50',unit:'RUB',status:'APPROVED',createdAt:'2026-12-01T10:00:00Z',order:{orderNumber:'SB-TEST-001'}}],payouts:[],payment:{earned:5000,pending:1250.5,reserved:1250,payable:3750},memoSigner:{id:'vladimir',name:'Владимир'}};
       await p.route('**/api/v1/partners/admin/**', async route => {
         const req=route.request(), url=new URL(req.url()), endpoint=url.pathname.replace('/api/v1','');
         const send=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
@@ -56,6 +56,7 @@ async function main() {
         if (endpoint==='/partners/admin/gifts' && req.method()==='GET') return send({ participants:[person],products:[product],shipments });
         if (endpoint==='/partners/admin/workspace/participants/design-partner' && req.method()==='GET') return send(detail);
         if (endpoint==='/partners/admin/workspace/memos/memo-design/print' && req.method()==='GET') return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="ru"><head><title>СЗ-20261213-TEST</title></head><body><h1>Служебная записка СЗ-20261213-TEST</h1><p>Ожидает подписи Владимира</p></body></html>'});
+        if (endpoint==='/partners/admin/workspace/common-tasks') { const body=req.postDataJSON();requests.push({endpoint,body});return send({id:'common-task',...body}); }
         if (req.method()==='GET') return route.fallback();
         requests.push({endpoint,body:req.postDataJSON()});
         if (endpoint==='/partners/admin/documents/templates') { const b=req.postDataJSON(); assert.ok(b.bodyHtml.includes('{{partner_name}}')); assert.equal(b.bodyText,undefined);templates.push({...template,...b,id:'template-new',version:3});return send(templates.at(-1)); }
@@ -67,14 +68,21 @@ async function main() {
       await f.context.addCookies([{name:'sarkisian-crm-theme',value:dark?'dark':'light',url:origin}]);
       const shot=async name=>{await presentationTop(p);await checkLayout(p,name);await p.screenshot({path:path.join(output,`${width}-${dark?'dark':'light'}-${name}.png`),fullPage:true});};
       try {
-        await p.goto(origin+'/crm/bloggers/overview',{waitUntil:'networkidle'});
-        await p.getByRole('heading',{name:'Авторы и блогеры',exact:true}).waitFor();
-        await p.locator('.partner-roster-row').click();
+        await p.goto(origin+'/crm/bloggers/participants',{waitUntil:'networkidle'});
+        await p.getByRole('heading',{name:'Блогеры',exact:true}).waitFor();
+        assert.equal(await p.locator('.partner-onboarding-help').count(),0,'Author help hint is removed');
+        await p.getByRole('button',{name:'Общая задача',exact:true}).click();
+        const commonDialog=p.getByRole('dialog');await commonDialog.getByLabel('Название задачи',{exact:true}).fill('Запросить акты');await commonDialog.getByLabel('Дата',{exact:true}).fill('2026-12-30');await commonDialog.getByRole('button',{name:'Подтвердить',exact:true}).click();
+        await p.getByRole('status').filter({hasText:'Общая задача создана'}).waitFor();
+        await p.getByRole('button',{name:'Открыть',exact:true}).click();
         await p.locator('.participant-card__grid').waitFor();
-        assert.equal(await p.locator('.participant-card__identity h2').innerText(),'Мария Александрова','New overview opens the new participant workspace');
+        assert.equal(await p.locator('.participant-card__identity h2').innerText(),'Мария Александрова','Blogger list opens the participant workspace');
+        await p.getByLabel('Оплата',{exact:true}).waitFor();assert.ok((await p.locator('.participant-payment__available').innerText()).replace(/\s/g,'').includes('3750'));
+        await p.getByRole('link',{name:'Telegram · @maria_tg',exact:true}).waitFor();await p.getByRole('link',{name:'Instagram · @maria.author',exact:true}).waitFor();
+        assert.equal(await p.getByLabel('Никнейм',{exact:true}).inputValue(),'maria-author');
         await p.getByRole('button',{name:'К списку',exact:true}).click();
-        await p.locator('.partner-roster-row').waitFor();
-        await shot('bloggers-overview');
+        await p.locator('.partner-table').waitFor();
+        await shot('bloggers-list');
         await p.goto(origin+'/crm/partners/documents',{waitUntil:'networkidle'});
         assert.equal(await p.locator('html').getAttribute('data-crm-theme'),dark?'dark':'light','Requested theme is actually applied');
         await p.getByRole('button',{name:'Открыть шаблон'}).waitFor();
@@ -106,17 +114,17 @@ async function main() {
         await p.getByRole('tab',{name:'SMS-подпись',exact:true}).click();await p.getByText('Подписание пока недоступно',{exact:true}).waitFor();
         assert.equal(await p.locator('.pds-doc-checks input[role=switch]').count(),0,'Document selection uses checkboxes');assert.equal(await p.locator('.pds-doc-checks input').first().evaluate(el=>getComputedStyle(el,'::before').width),'20px','Checkboxes have a square selection box');await shot('document-signature');
         await p.getByRole('tab',{name:'Реквизиты',exact:true}).click();assert.equal(await p.locator('h1').count(),1,'Embedded entity settings do not add a second page heading');await p.getByRole('button',{name:'Изменить',exact:true}).click();await p.getByLabel('Полное юридическое наименование').waitFor();await shot('document-entity');
-        await p.goto(origin+'/crm/bloggers/gifts',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Подарки участникам'}).waitFor();assert.equal(await p.locator('.gift-create').count(),0,'History is the initial view');
+        await p.goto(origin+'/crm/bloggers/gifts',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Отправки',exact:true}).waitFor();assert.equal(await p.locator('.gift-create').count(),0,'History is the initial view');
         await presentationTop(p);
         const freshGift=await p.evaluate(()=>{const bar=document.querySelector('.crm-topbar').getBoundingClientRect(),h1=document.querySelector('h1').getBoundingClientRect(),skip=document.querySelector('.crm-skip-link'),link=skip.getBoundingClientRect(),tabs=document.querySelector('.crm-section-links'),current=tabs.querySelector('[aria-current=page]'),tb=tabs.getBoundingClientRect(),active=current.getBoundingClientRect();return{scrollY,headerTop:bar.top,headerBottom:bar.bottom,headingTop:h1.top,skipFocused:skip.matches(':focus'),skipBottom:link.bottom,tabBar:{left:tb.left,right:tb.right},activeTab:{left:active.left,right:active.right}};});
         const expectedHeaderTop=!dark?(width>=1024?16:10):0;
         assert.equal(freshGift.scrollY,0);assert.ok(Math.abs(freshGift.headerTop-expectedHeaderTop)<=1,'Fresh header keeps the Aurora floating offset');assert.ok(freshGift.headingTop>=freshGift.headerBottom,'Fresh gift heading is below the header');assert.equal(freshGift.skipFocused,false);assert.ok(freshGift.skipBottom<=0,'Unfocused skip link stays offscreen');
         assert.ok(freshGift.activeTab.left>=freshGift.tabBar.left-1&&freshGift.activeTab.right<=freshGift.tabBar.right+1,'Current section stays visible after fonts load');
         fs.writeFileSync(path.join(output,`${width}-${dark?'dark':'light'}-gifts-fresh-layout.json`),JSON.stringify(freshGift,null,2));await p.screenshot({path:path.join(output,`${width}-${dark?'dark':'light'}-gifts-fresh-viewport.png`)});
-        await p.getByLabel('Поиск подарочных отправок').fill('не существует');await p.getByRole('heading',{name:'Отправки не найдены'}).waitFor();await p.getByRole('button',{name:'Сбросить поиск'}).click();await shot('gifts');
+        await p.getByLabel('Поиск отправок').fill('не существует');await p.getByRole('heading',{name:'Отправки не найдены'}).waitFor();await p.getByRole('button',{name:'Сбросить поиск'}).click();await shot('gifts');
         assert.equal(await p.getByRole('button',{name:'Новая отправка',exact:true}).count(),0,'Direct warehouse gifts require a signed memo');await shot('gifts-monitor');
         await p.goto(origin+'/crm/bloggers/participants',{waitUntil:'networkidle'});await p.locator('.partner-table tbody tr').waitFor();await shot('partner-participants');await p.getByRole('button',{name:'Изменить',exact:true}).click();await p.getByRole('dialog').getByRole('heading',{name:'Решение по участнику'}).waitFor();await p.keyboard.press('Escape');await p.getByRole('dialog').waitFor({state:'hidden'});
-        await p.getByRole('button',{name:'Открыть карточку',exact:true}).click();await p.locator('.participant-card__grid').waitFor();await shot('participant-card');
+        await p.getByRole('button',{name:'Открыть',exact:true}).click();await p.locator('.participant-card__grid').waitFor();await shot('participant-card');
         if(width>=1250)assert.equal(await p.locator('.participant-card__grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3,'Desktop card keeps profile, workspace and activity columns');
         await p.getByRole('button',{name:'Сформировать служебку',exact:true}).click();await p.getByRole('button',{name:'Отправить на подпись',exact:true}).waitFor();await p.getByLabel('Товар',{exact:true}).selectOption(product.id);await shot('participant-memo');
         await p.getByRole('button',{name:'Отправить на подпись',exact:true}).click();await p.locator('.participant-shipment').filter({hasText:'СЗ-20261213-TEST'}).waitFor();assert.equal(detail.requests[0].status,'PENDING_SIGNATURE');assert.equal(detail.requests[0].order,null,'Memo creation never creates an order before approval');
@@ -128,7 +136,7 @@ async function main() {
         const row=p.locator('.ticket-row[role=button]').first();await row.focus();await p.keyboard.press('Enter');const ticketDetail=p.getByRole('dialog');await ticketDetail.getByRole('heading',{name:ticket.subject}).waitFor();await p.keyboard.press('Escape');await ticketDetail.waitFor({state:'hidden'});assert.equal(await row.evaluate(el=>el===document.activeElement),true,'Keyboard returns to the opened ticket');await shot('support');
         await p.getByRole('button',{name:'Новая заявка',exact:true}).click();await p.getByLabel('Тема',{exact:true}).waitFor();assert.equal(await p.getByLabel('Тема',{exact:true}).evaluate(el=>el===document.activeElement),true,'New ticket focuses its first field');await p.keyboard.press('Shift+Tab');assert.ok(await p.getByRole('dialog').evaluate(el=>el.contains(document.activeElement)),'Tab stays inside the dialog');await p.keyboard.press('Escape');await p.getByRole('dialog').waitFor({state:'hidden'});
         await p.goto(origin+'/crm/reports/sales',{waitUntil:'networkidle'});await p.locator('.sales-row:not(.head)').first().waitFor();assert.equal(await p.locator('.report-context>span').innerText(),'Последние 30 дней');await shot('reports');
-        assert.deepEqual(requests.map(x=>x.endpoint),['/partners/admin/documents/templates','/partners/admin/documents/generate','/partners/admin/workspace/participants/design-partner/memos']);
+        assert.deepEqual(requests.map(x=>x.endpoint),['/partners/admin/workspace/common-tasks','/partners/admin/documents/templates','/partners/admin/documents/generate','/partners/admin/workspace/participants/design-partner/memos']);
         for(const name of ['unknownReads','prohibitedWrites','externalRequests','credentialLeaks'])assert.deepEqual(f.traffic[name],[],name);
         assert.deepEqual(f.errors,[]);console.log(`PASS CRM partner/service design ${width}px ${dark?'dark':'light'}: templates/edit/autofill/preview/generate/requisites/signing, gifts/monitor, participant card/memo approval handoff, support/filter/keyboard, report/mobilefields`);cases++;
       } catch (error) { await p.screenshot({path:path.join(output,`${width}-${dark?'dark':'light'}-failure.png`),fullPage:true}); console.error(await p.locator('.pds-generator label').allTextContents()); throw error; } finally { await f.context.close(); }

@@ -7,8 +7,9 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { driveMime, driveName } from '../crm/drive.service';
 import { PartnerGiftsService } from './partner-gifts.service';
-import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerMemoCreateDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
-import { COLLABORATION_LABELS, chooseAccountant, chooseMemoSigner, collaborationCapabilities, instagramChannel, memoLabel, participantLabel, staffName } from './partner-workspace.rules';
+import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerCommonTaskDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerMemoCreateDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
+import { COLLABORATION_LABELS, chooseAccountant, chooseMemoSigner, collaborationCapabilities, instagramChannel, telegramChannel, memoLabel, participantLabel, staffName } from './partner-workspace.rules';
+import { cashAvailable } from './partners.service';
 
 const DEFAULT_PIPELINE = '00000000-0000-4000-8000-000000000001';
 const staffWhere: Prisma.UserWhereInput = { isActive: true, role: { notIn: ['CUSTOMER_B2C', 'CUSTOMER_B2B'] } };
@@ -35,7 +36,7 @@ export class PartnerWorkspaceService {
 
   async detail(id: string) {
     const participant = await this.participant(id);
-    const [content, events, tasks, requests, documents, attachments, team, entities, legalProfile, giftWorkspace, signer] = await Promise.all([
+    const [content, events, tasks, requests, documents, attachments, team, entities, legalProfile, giftWorkspace, rewards, rewardTotals, payouts, payoutTotal, signer] = await Promise.all([
       this.prisma.partnerContentItem.findMany({ where: { participantId: id }, orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }] }),
       this.prisma.partnerEvent.findMany({ where: { participantId: id }, orderBy: { createdAt: 'desc' }, take: 100 }),
       this.prisma.task.findMany({ where: { labels: { has: participantLabel(id) }, status: { not: 'CANCELLED' } }, select: { id: true, title: true, description: true, status: true, priority: true, dueDate: true, labels: true, createdAt: true, assignedToId: true, assignedTo: { select: staffSelect } }, orderBy: { createdAt: 'desc' }, take: 100 }),
@@ -46,14 +47,22 @@ export class PartnerWorkspaceService {
       this.prisma.partnerLegalEntity.findMany({ where: { isActive: true }, select: { id: true, legalName: true, entityType: true, inn: true }, orderBy: { legalName: 'asc' } }),
       this.prisma.partnerLegalProfile.findUnique({ where: { userId: participant.userId } }),
       this.gifts.workspace(),
+      this.prisma.partnerReward.findMany({ where: { participantId: id }, include: { order: { select: { orderNumber: true } }, registration: { select: { organization: { select: { name: true } } } } }, orderBy: { createdAt: 'desc' }, take: 100 }),
+      this.prisma.partnerReward.groupBy({ by: ['unit', 'status'], where: { participantId: id }, _sum: { amount: true } }),
+      this.prisma.partnerPayout.findMany({ where: { participantId: id }, orderBy: { createdAt: 'desc' }, take: 100 }),
+      this.prisma.partnerPayout.aggregate({ where: { participantId: id, status: { in: ['REQUESTED', 'APPROVED', 'PAID'] } }, _sum: { amount: true } }),
       this.signer().catch(() => null),
     ]);
     const orders = await this.prisma.order.findMany({ where: { id: { in: requests.map(request => request.orderId).filter((orderId): orderId is string => Boolean(orderId)) } }, select: { id: true, orderNumber: true, status: true, trackingNumber: true, shippingStatus: true, shippingProvider: true, oneCStatus: true, isSynced1C: true, warehouseExecution: { select: { status: true, documentNumber: true, executorName: true, error: true, documents: true } }, items: { select: { productName: true, variantName: true, quantity: true } } } });
     const orderMap = new Map(orders.map(order => [order.id, order]));
     const requestViews = requests.map(request => ({ ...request, order: request.orderId ? orderMap.get(request.orderId) || null : null }));
     const actorNames = new Map(team.map(user => [user.id, staffName(user)]));
+    const rewardSum = (status: string) => rewardTotals.filter(row => row.unit === 'RUB' && row.status === status).reduce((sum, row) => sum + Number(row._sum.amount || 0), 0);
+    const earned = rewardSum('APPROVED'), pending = rewardSum('PENDING'), reserved = Number(payoutTotal._sum.amount || 0);
+    const payment = { earned, pending, reserved, payable: cashAvailable(earned, reserved) };
     return {
       participant,
+      rewards, payouts, payment,
       capabilities: collaborationCapabilities(participant.collaborationType),
       collaborationLabel: participant.collaborationType ? COLLABORATION_LABELS[participant.collaborationType] : 'Формат не указан',
       collaborationTypes: COLLABORATION_LABELS,
@@ -67,8 +76,10 @@ export class PartnerWorkspaceService {
 
   async updateProfile(actorId: string, id: string, dto: PartnerWorkspaceProfileDto) {
     const before = await this.participant(id);
-    const email = dto.email.trim().toLowerCase(), phone = dto.phone?.trim() || null, instagram = instagramChannel(dto.instagram);
+    const email = dto.email.trim().toLowerCase(), phone = dto.phone?.trim() || null, instagram = instagramChannel(dto.instagram), telegram = telegramChannel(dto.telegram);
     if (!instagram) throw new BadRequestException('Укажите Instagram как @username или ссылку на профиль');
+    if (!telegram) throw new BadRequestException('Укажите Telegram как @username или ссылку на профиль');
+    const previousChannels = (Array.isArray(before.channels) ? before.channels : []).filter((channel: any) => !/instagram\.com|(?:t|telegram)\.me/i.test(String(channel?.url || '')));
     const [emailOwner, phoneOwner] = await Promise.all([
       this.prisma.user.findUnique({ where: { email }, select: { id: true } }),
       phone ? this.prisma.user.findUnique({ where: { phone }, select: { id: true } }) : null,
@@ -76,7 +87,7 @@ export class PartnerWorkspaceService {
     if (emailOwner && emailOwner.id !== before.userId) throw new ConflictException('Этот email уже используется другим аккаунтом');
     if (phoneOwner && phoneOwner.id !== before.userId) throw new ConflictException('Этот телефон уже используется другим аккаунтом');
     return this.prisma.$transaction(async tx => {
-      const result = await tx.partnerParticipant.update({ where: { id }, data: { displayName: dto.displayName.trim(), collaborationType: dto.collaborationType || null, birthDate: dto.birthDate ? new Date(`${dto.birthDate.slice(0, 10)}T00:00:00.000Z`) : null, shippingAddress: dto.shippingAddress?.trim() || '', description: dto.description?.trim() || '', instagram: instagram.handle, channels: instagram.channels as unknown as Prisma.InputJsonValue } });
+      const result = await tx.partnerParticipant.update({ where: { id }, data: { displayName: dto.displayName.trim(), nickname: dto.nickname?.trim() || '', telegram: telegram.handle, collaborationType: dto.collaborationType || null, birthDate: dto.birthDate ? new Date(`${dto.birthDate.slice(0, 10)}T00:00:00.000Z`) : null, shippingAddress: dto.shippingAddress?.trim() || '', description: dto.description?.trim() || '', instagram: instagram.handle, channels: [...previousChannels, ...instagram.channels, ...telegram.channels] as unknown as Prisma.InputJsonValue } });
       await tx.user.update({ where: { id: before.userId }, data: { email, phone, birthDate: result.birthDate } });
       await tx.partnerEvent.create({ data: { participantId: id, actorId, type: 'PROFILE_UPDATED', payload: { before: { displayName: before.displayName, collaborationType: before.collaborationType }, after: { displayName: result.displayName, collaborationType: result.collaborationType } } } });
       return result;
@@ -112,6 +123,16 @@ export class PartnerWorkspaceService {
   async comment(actorId: string, participantId: string, dto: PartnerCommentDto) {
     await this.participant(participantId);
     return this.prisma.partnerEvent.create({ data: { participantId, actorId, type: 'COMMENT', payload: { body: dto.body.trim() } } });
+  }
+
+  async createCommonTask(actorId: string, dto: PartnerCommonTaskDto) {
+    const actor = await this.prisma.user.findFirst({ where: { id: actorId, ...staffWhere }, select: staffSelect });
+    if (!actor) throw new ForbiddenException('Сотрудник не найден');
+    return this.prisma.$transaction(async tx => {
+      const task = await tx.task.create({ data: { pipelineId: DEFAULT_PIPELINE, title: dto.title.trim(), description: dto.description?.trim() || '', assignedToId: actorId, createdById: actorId, dueDate: new Date(dto.dueDate), labels: ['BLOGGERS_COMMON'] } });
+      await tx.crmNotificationEvent.create({ data: { sourceKey: `BLOGGERS_COMMON:${task.id}`, kind: 'TASK_ASSIGNED', category: 'TASK', actorId, recipientId: actorId, taskId: task.id } });
+      return task;
+    });
   }
 
   async createTask(actorId: string, participantId: string, dto: PartnerCardTaskDto) {

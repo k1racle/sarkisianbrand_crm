@@ -174,11 +174,25 @@ export function normalizeSiteLayouts(value: unknown): SiteLayouts {
     });
     return Object.fromEntries(valid.slice(0, image ? 20 : 40));
   }
+  function media(input: unknown) {
+    if (!object(input)) return {};
+    return Object.fromEntries(Object.entries(input).filter(([key, item]) => layoutKeyValid(key) && object(item)).slice(0, 20).map(([key, item]) => {
+      const saved = item as Record<string, unknown>, meta: { alt?: string; focusX?: number; focusY?: number } = {};
+      if (typeof saved.alt === 'string' && saved.alt.length <= 300) meta.alt = saved.alt;
+      if (typeof saved.focusX === 'number' && Number.isInteger(saved.focusX) && saved.focusX >= 0 && saved.focusX <= 100) meta.focusX = saved.focusX;
+      if (typeof saved.focusY === 'number' && Number.isInteger(saved.focusY) && saved.focusY >= 0 && saved.focusY <= 100) meta.focusY = saved.focusY;
+      return [key, meta];
+    }));
+  }
   return Object.fromEntries(Object.entries(value).filter(([key, page]) => layoutKeyValid(key) && object(page)).slice(0, 24).map(([key, page]) => {
     const saved = page as Record<string, unknown>;
     const blocks = object(saved.blocks) ? Object.fromEntries(Object.entries(saved.blocks)
       .filter(([id, block]) => layoutKeyValid(id) && object(block)).slice(0, 40)
-      .map(([id, block]) => [id, { text: fields((block as Record<string, unknown>).text), images: fields((block as Record<string, unknown>).images, true) }])) : undefined;
+      .map(([id, block]) => [id, {
+        text: fields((block as Record<string, unknown>).text),
+        images: fields((block as Record<string, unknown>).images, true),
+        mediaMeta: media((block as Record<string, unknown>).mediaMeta),
+      }])) : undefined;
     return [key, { order: keys(saved.order), hidden: keys(saved.hidden), blocks }];
   }));
 }

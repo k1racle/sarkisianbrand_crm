@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2680" height="900" viewBox="0 0 2680 900" fill="none">
+  <title>SARKISIAN CRM — Блогеры и карточка автора</title>
+  <desc>Два редактируемых фрейма для импорта в Figma: список авторов и карточка участника с оплатой. Все данные демонстрационные.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f2f5f8}.panel{fill:#fff;stroke:#dce3ea;stroke-width:1}.soft{fill:#f5f7fa;stroke:#dce3ea;stroke-width:1}.navy{fill:#0d1b2b}.blue{fill:#a3caff}.ink{fill:#1c2732}.muted{fill:#6c7884}.line{stroke:#dce3ea;stroke-width:1}.text{font-family:Montserrat,Arial,sans-serif;fill:#1c2732}.small{font-size:12px}.body{font-size:14px}.title{font-size:24px;font-weight:700}.heading{font-size:20px;font-weight:700}.label{font-size:11px;font-weight:600;letter-spacing:1px}.money{font-size:22px;font-weight:700}.btn-text{font-family:Montserrat,Arial,sans-serif;font-size:13px;font-weight:600}.white-text{fill:#fff}.center{text-anchor:middle}.right{text-anchor:end}
+    </style>
+  </defs>
+
+  <g id="Bloggers-List" class="text">
+    <rect width="1280" height="900" class="bg"/>
+    <rect width="230" height="900" class="navy"/>
+    <text x="24" y="42" class="white-text heading">SARKISIAN</text>
+    <text x="24" y="64" class="white-text small" opacity=".65">Рабочее пространство</text>
+    <rect x="16" y="88" width="198" height="36" rx="9" class="blue"/>
+    <text x="30" y="111" class="body">Найти в CRM</text>
+    <text x="28" y="162" class="white-text body">Мой день</text>
+    <text x="28" y="208" class="white-text body">Клиенты</text>
+    <text x="28" y="254" class="white-text body">Сделки</text>
+    <text x="28" y="300" class="white-text body">Заказы</text>
+    <text x="28" y="346" class="white-text body">Задачи</text>
+    <text x="28" y="392" class="white-text body">Календарь</text>
+    <text x="28" y="455" class="white-text small" opacity=".6">Продажи</text>
+    <text x="28" y="510" class="white-text small" opacity=".6">Команда</text>
+    <text x="28" y="565" class="white-text small" opacity=".6">Партнёры и маркетинг</text>
+    <rect x="16" y="586" width="198" height="42" rx="10" fill="#27435e"/>
+    <text x="30" y="613" class="white-text body">Блогеры</text>
+    <text x="28" y="660" class="white-text body">Документы партнёров</text>
+    <text x="28" y="706" class="white-text body">Отправки</text>
+    <rect x="230" width="1050" height="64" class="navy"/>
+    <text x="254" y="39" class="white-text small" opacity=".75">SARKISIAN CRM  /  Блогеры</text>
+    <rect x="1118" y="14" width="132" height="36" rx="9" fill="#edf1fb"/>
+    <text x="1184" y="37" class="small center">Компактно</text>
+
+    <text x="254" y="108" class="title">Блогеры</text>
+    <text x="254" y="132" class="small muted">Заявки, контакты и персональные условия участников.</text>
+    <rect x="866" y="88" width="116" height="38" rx="10" class="panel"/>
+    <text x="924" y="112" class="btn-text center">Обновить</text>
+    <rect x="992" y="88" width="140" height="38" rx="10" class="panel"/>
+    <text x="1062" y="112" class="btn-text center">Общая задача</text>
+    <rect x="1142" y="88" width="108" height="38" rx="10" class="blue"/>
+    <text x="1196" y="112" class="btn-text center">Добавить автора</text>
+
+    <rect x="254" y="160" width="996" height="42" rx="10" class="panel"/>
+    <text x="274" y="187" class="body muted">Имя, Instagram, email или код</text>
+    <text x="1224" y="187" class="small right muted">1 запись</text>
+    <g id="Collaboration-Filters">
+      <rect x="254" y="216" width="44" height="30" rx="8" class="soft"/><text x="276" y="236" class="small center">Все</text>
+      <rect x="306" y="216" width="132" height="30" rx="8" class="soft"/><text x="372" y="236" class="small center">Коммерческий</text>
+      <rect x="446" y="216" width="150" height="30" rx="8" class="soft"/><text x="521" y="236" class="small center">Некоммерческий</text>
+      <rect x="604" y="216" width="134" height="30" rx="8" class="soft"/><text x="671" y="236" class="small center">UGC SARKISIAN</text>
+      <rect x="746" y="216" width="124" height="30" rx="8" class="soft"/><text x="808" y="236" class="small center">UGC Светланы</text>
+      <rect x="878" y="216" width="134" height="30" rx="8" class="soft"/><text x="945" y="236" class="small center">Разовая реклама</text>
+      <rect x="1020" y="216" width="100" height="30" rx="8" class="soft"/><text x="1070" y="236" class="small center">Бьюти-день</text>
+    </g>
+    <g id="Bloggers-Table">
+      <rect x="254" y="264" width="996" height="372" rx="12" class="panel"/>
+      <text x="274" y="296" class="small muted">Партнёр</text>
+      <text x="486" y="296" class="small muted">Контакты и каналы</text>
+      <text x="734" y="296" class="small muted">Формат</text>
+      <text x="874" y="296" class="small muted">Видео</text>
+      <text x="964" y="296" class="small muted">Отправка</text>
+      <text x="1060" y="296" class="small muted">Статус</text>
+      <text x="1160" y="296" class="small muted">Действия</text>
+      <line x1="254" y1="310" x2="1250" y2="310" class="line"/>
+      <text x="274" y="342" class="body">Мария Александрова</text>
+      <text x="274" y="364" class="small muted">MARIA</text>
+      <text x="486" y="342" class="body">maria@example.invalid</text>
+      <text x="486" y="366" class="small muted">Telegram и Instagram</text>
+      <rect x="724" y="323" width="116" height="28" rx="7" fill="#e8f1fc"/>
+      <text x="782" y="342" class="small center">UGC SARKISIAN</text>
+      <text x="874" y="342" class="body">1 из 2</text>
+      <text x="964" y="342" class="body">—</text>
+      <rect x="1048" y="323" width="74" height="28" rx="7" fill="#e1f3e8"/>
+      <text x="1085" y="342" class="small center">Активен</text>
+      <rect x="1148" y="323" width="92" height="32" rx="8" class="panel"/>
+      <text x="1194" y="344" class="small center">Открыть</text>
+      <line x1="254" y1="386" x2="1250" y2="386" class="line"/>
+      <text x="274" y="424" class="body">Анна Соколова</text>
+      <text x="274" y="446" class="small muted">ANNA</text>
+      <text x="486" y="424" class="body">anna@example.invalid</text>
+      <rect x="724" y="405" width="116" height="28" rx="7" fill="#e8f1fc"/>
+      <text x="782" y="424" class="small center">UGC Светланы</text>
+      <text x="874" y="424" class="body">2 из 2</text>
+      <text x="964" y="424" class="body">—</text>
+      <rect x="1048" y="405" width="74" height="28" rx="7" fill="#e1f3e8"/>
+      <text x="1085" y="424" class="small center">Активен</text>
+      <rect x="1148" y="405" width="92" height="32" rx="8" class="panel"/>
+      <text x="1194" y="424" class="small center">Открыть</text>
+      <line x1="254" y1="468" x2="1250" y2="468" class="line"/>
+      <text x="274" y="506" class="body">Иван Петров</text>
+      <text x="274" y="528" class="small muted">IVAN</text>
+      <text x="486" y="506" class="body">ivan@example.invalid</text>
+      <rect x="724" y="487" width="116" height="28" rx="7" fill="#e8f1fc"/>
+      <text x="782" y="506" class="small center">Коммерческий</text>
+      <text x="874" y="506" class="body">—</text>
+      <text x="964" y="506" class="body">—</text>
+      <rect x="1048" y="487" width="112" height="28" rx="7" fill="#fff0dc"/>
+      <text x="1104" y="506" class="small center">Приостановлен</text>
+      <rect x="1148" y="487" width="92" height="32" rx="8" class="panel"/>
+      <text x="1194" y="506" class="small center">Открыть</text>
+      <text x="274" y="590" class="small muted">Страница 1 из 1</text>
+      <rect x="1090" y="568" width="70" height="32" rx="8" class="soft"/><text x="1125" y="589" class="small center muted">Назад</text>
+      <rect x="1168" y="568" width="70" height="32" rx="8" class="soft"/><text x="1203" y="589" class="small center muted">Далее</text>
+    </g>
+    <text x="254" y="684" class="small muted">UGC и коммерческие участники сгруппированы, приостановленные находятся внизу списка.</text>
+  </g>
+
+  <g id="Participant-Card" transform="translate(1360 0)" class="text">
+    <rect width="1320" height="900" class="bg"/>
+    <rect x="24" y="26" width="40" height="40" rx="11" class="navy"/>
+    <text x="82" y="52" class="heading">Мария Александрова</text>
+    <text x="82" y="74" class="small muted">MARIA · Автор и блогер · maria-author</text>
+    <rect x="1094" y="30" width="202" height="36" rx="9" fill="#e8f1fc"/>
+    <text x="1195" y="53" class="small center">UGC для SARKISIAN</text>
+    <rect x="1094" y="80" width="96" height="34" rx="8" class="panel"/>
+    <text x="1142" y="102" class="small center">К списку</text>
+
+    <g id="Profile-Panel">
+      <rect x="24" y="126" width="250" height="742" rx="14" class="panel"/>
+      <text x="44" y="160" class="label">ПРОФИЛЬ</text>
+      <rect x="44" y="180" width="210" height="38" rx="9" class="panel"/><text x="149" y="204" class="small center">Собрать заказ</text>
+      <rect x="44" y="228" width="210" height="38" rx="9" class="panel"/><text x="149" y="252" class="small center">Акты и счета</text>
+      <rect x="44" y="282" width="210" height="166" rx="9" class="soft"/>
+      <text x="58" y="310" class="small">maria@example.invalid</text>
+      <text x="58" y="342" class="small">@maria-author</text>
+      <text x="58" y="374" class="small">Telegram · @maria_tg</text>
+      <text x="58" y="406" class="small">Instagram · @maria.author</text>
+      <text x="58" y="438" class="small muted">Москва, Тверская, 12</text>
+      <text x="44" y="482" class="small muted">Имя и фамилия</text>
+      <rect x="44" y="494" width="210" height="36" rx="8" class="panel"/><text x="56" y="517" class="small">Мария Александрова</text>
+      <text x="44" y="548" class="small muted">Никнейм</text>
+      <rect x="44" y="560" width="210" height="36" rx="8" class="panel"/><text x="56" y="583" class="small">maria-author</text>
+      <text x="44" y="614" class="small muted">Email</text>
+      <rect x="44" y="626" width="210" height="36" rx="8" class="panel"/><text x="56" y="649" class="small">maria@example.invalid</text>
+      <text x="44" y="680" class="small muted">Телефон</text>
+      <rect x="44" y="692" width="210" height="36" rx="8" class="panel"/><text x="56" y="715" class="small">+7 900 000-00-00</text>
+      <text x="44" y="746" class="small muted">Telegram</text>
+      <rect x="44" y="758" width="210" height="36" rx="8" class="panel"/><text x="56" y="781" class="small">@maria_tg</text>
+      <text x="44" y="812" class="small muted">Instagram</text>
+      <rect x="44" y="824" width="210" height="36" rx="8" class="panel"/><text x="56" y="847" class="small">@maria.author</text>
+    </g>
+
+    <g id="Workspace-Panel">
+      <rect x="292" y="126" width="660" height="742" rx="14" class="panel"/>
+      <rect x="310" y="144" width="92" height="32" rx="7" class="soft"/><text x="356" y="165" class="small center">Общее</text>
+      <text x="416" y="165" class="small muted">Календарь</text>
+      <text x="510" y="165" class="small muted">Договоры</text>
+      <text x="602" y="165" class="small muted">Отправки</text>
+      <text x="694" y="165" class="small muted">Акты и счета</text>
+      <text x="310" y="208" class="label">РАБОЧИЙ ЦЕНТР</text>
+      <text x="310" y="238" class="heading">Сотрудничество в одном окне</text>
+      <rect x="738" y="192" width="196" height="38" rx="10" class="blue"/>
+      <text x="836" y="216" class="btn-text center">Сформировать служебку</text>
+
+      <g id="Payment-Panel">
+        <rect x="310" y="262" width="624" height="266" rx="12" class="soft"/>
+        <text x="328" y="288" class="label">ОПЛАТА</text>
+        <text x="328" y="316" class="heading">К выплате: 3 750 ₽</text>
+        <text x="912" y="314" class="small right muted">По начислениям и выплатам</text>
+        <g id="Payment-Earned">
+          <rect x="328" y="336" width="138" height="70" rx="9" class="panel"/>
+          <text x="342" y="360" class="small muted">Начислено</text><text x="342" y="388" class="money">5 000 ₽</text>
+        </g>
+        <g id="Payment-Pending">
+          <rect x="480" y="336" width="138" height="70" rx="9" class="panel"/>
+          <text x="494" y="360" class="small muted">В ожидании</text><text x="494" y="388" class="money">1 250,5 ₽</text>
+        </g>
+        <g id="Payment-Reserved">
+          <rect x="632" y="336" width="138" height="70" rx="9" class="panel"/>
+          <text x="646" y="360" class="small muted">Заявки и выплаты</text><text x="646" y="388" class="money">1 250 ₽</text>
+        </g>
+        <g id="Payment-Available">
+          <rect x="784" y="336" width="138" height="70" rx="9" fill="#e8f1fc"/>
+          <text x="798" y="360" class="small muted">Доступно</text><text x="798" y="388" class="money">3 750 ₽</text>
+        </g>
+        <text x="328" y="436" class="body">Начисления за покупки</text>
+        <line x1="328" y1="450" x2="916" y2="450" class="line"/>
+        <text x="328" y="478" class="body">SB-TEST-001</text>
+        <text x="328" y="500" class="small muted">01.12.2026 · Принят</text>
+        <text x="916" y="486" class="body right">1 250,5 ₽</text>
+      </g>
+
+      <g id="Workspace-Summary">
+        <rect x="310" y="550" width="196" height="82" rx="10" class="panel"/>
+        <text x="408" y="580" class="small center muted">Календарь</text><text x="408" y="610" class="money center">1</text>
+        <rect x="524" y="550" width="196" height="82" rx="10" class="panel"/>
+        <text x="622" y="580" class="small center muted">Отправки</text><text x="622" y="610" class="money center">1</text>
+        <rect x="738" y="550" width="196" height="82" rx="10" class="panel"/>
+        <text x="836" y="580" class="small center muted">Акты и счета</text><text x="836" y="610" class="money center">0</text>
+      </g>
+      <rect x="310" y="650" width="624" height="94" rx="10" class="panel"/>
+      <text x="328" y="678" class="body">Ближайший контент</text>
+      <text x="328" y="704" class="small muted">Даты, сдача материалов и публикации</text>
+      <text x="328" y="730" class="small">20.12.2026 · Видеообзор</text>
+      <rect x="310" y="762" width="624" height="86" rx="10" fill="#e8f1fc"/>
+      <text x="328" y="790" class="body">Как работает служебная записка</text>
+      <text x="328" y="816" class="small muted">Только подпись создаёт заказ на 0 ₽ и передаёт отправку на склад.</text>
+    </g>
+
+    <g id="Activity-Panel">
+      <rect x="970" y="126" width="326" height="310" rx="14" class="panel"/>
+      <text x="992" y="158" class="heading">Комментарии</text>
+      <text x="992" y="182" class="small muted">Рабочая история участника</text>
+      <text x="992" y="230" class="small muted">Комментариев пока нет.</text>
+      <rect x="992" y="266" width="282" height="76" rx="9" class="soft"/>
+      <text x="1006" y="292" class="small muted">Добавить комментарий…</text>
+      <rect x="992" y="356" width="282" height="38" rx="9" class="panel"/>
+      <text x="1133" y="380" class="small center">Отправить</text>
+      <rect x="970" y="454" width="326" height="414" rx="14" class="panel"/>
+      <text x="992" y="486" class="heading">Задачи</text>
+      <text x="992" y="510" class="small muted">По этому участнику</text>
+      <text x="992" y="558" class="small muted">Связанных задач пока нет.</text>
+      <rect x="992" y="592" width="282" height="40" rx="9" class="soft"/>
+      <text x="1006" y="617" class="small muted">Новая задача</text>
+      <rect x="992" y="646" width="282" height="64" rx="9" class="soft"/>
+      <text x="1006" y="673" class="small muted">Что нужно сделать</text>
+      <rect x="992" y="724" width="282" height="38" rx="9" class="panel"/>
+      <text x="1133" y="748" class="small center">Ответственный</text>
+      <rect x="992" y="776" width="132" height="38" rx="9" class="panel"/>
+      <text x="1058" y="800" class="small center">Дата</text>
+      <rect x="1138" y="776" width="136" height="38" rx="9" class="panel"/>
+      <text x="1206" y="800" class="small center">Приоритет</text>
+      <rect x="992" y="826" width="282" height="38" rx="10" class="blue"/>
+      <text x="1133" y="850" class="btn-text center">Создать задачу</text>
+    </g>
+  </g>
+</svg>

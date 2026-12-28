@@ -117,6 +117,10 @@ describe('site content strict bounded contract', () => {
     { layouts: { home: { order: ['hero', 'hero'] } } },
     { layouts: { home: { hidden: ['hero', 'hero'] } } },
     { layouts: { home: { blocks: { hero: { images: { photo: 'javascript:alert(1)' } } } } } },
+    { layouts: { home: { blocks: { hero: { mediaMeta: { photo: { focusX: -1 } } } } } } },
+    { layouts: { home: { blocks: { hero: { mediaMeta: { photo: { focusY: 101 } } } } } } },
+    { layouts: { home: { blocks: { hero: { mediaMeta: { photo: { alt: 42 } } } } } } },
+    { layouts: { home: { blocks: { hero: { mediaMeta: { photo: { crop: 'unknown' } } } } } } },
     JSON.parse('{"layouts":{"home":{"blocks":{"__proto__":{"text":{"title":"bad"}}}}}}'),
     JSON.parse('{"__proto__":{"polluted":true}}'),
   ])('rejects invalid content %# without accepting arbitrary JSON', content => {
@@ -133,7 +137,7 @@ describe('site content strict bounded contract', () => {
     const content = { layouts: { home: {
       order: ['faq', 'hero'],
       hidden: ['hero'],
-      blocks: { faq: { text: { title: 'Вопросы' }, images: { photo: '/storefront/desktop/logo.png' } } },
+      blocks: { faq: { text: { title: 'Вопросы' }, images: { photo: '/storefront/desktop/logo.png' }, mediaMeta: { photo: { alt: 'Фото команды', focusX: 35, focusY: 20 } } } },
     }, catalog: { blocks: { hero: { images: { photo: '' } } } }, courses: { blocks: { works: { images: workPhotos } } } } };
     expect(validateSiteContent(content)).toEqual(content);
   });

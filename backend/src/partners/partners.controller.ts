@@ -13,7 +13,7 @@ import { PartnerDocumentsService } from './partner-documents.service';
 import { PartnerAdminGenerateDto, PartnerDocumentSettingsDto, PartnerDocumentTemplateDto, PartnerGenerateDocumentsDto, PartnerLegalEntityDto, PartnerLegalProfileDto, PartnerDocumentSignRequestDto, PartnerDocumentVerifyDto } from './partner-documents.dto';
 import { PartnerGiftsService } from './partner-gifts.service';
 import { PartnerWorkspaceService } from './partner-workspace.service';
-import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerManualCreateDto, PartnerMemoCreateDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
+import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerCommonTaskDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerManualCreateDto, PartnerMemoCreateDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
 
 const partnerWriteRoles = ['ADMIN', 'SUPERVISOR'];
 
@@ -83,6 +83,7 @@ export class PartnerParticipantWorkspaceController {
  @Post('participants/:id/content') @Roles(...partnerWriteRoles) @Permissions('partners.write') content(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerContentCreateDto){return this.workspace.createContent(req.user.sub,id,dto);}
  @Patch('content/:id') @Roles(...partnerWriteRoles) @Permissions('partners.write') updateContent(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerContentUpdateDto){return this.workspace.updateContent(req.user.sub,id,dto);}
  @Post('participants/:id/comments') @Roles(...partnerWriteRoles) @Permissions('partners.write') comment(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerCommentDto){return this.workspace.comment(req.user.sub,id,dto);}
+ @Post('common-tasks') @Roles(...partnerWriteRoles) @Permissions('partners.write') commonTask(@Req() req:any,@Body() dto:PartnerCommonTaskDto){return this.workspace.createCommonTask(req.user.sub,dto);}
  @Post('participants/:id/tasks') @Roles(...partnerWriteRoles) @Permissions('partners.write') task(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerCardTaskDto){return this.workspace.createTask(req.user.sub,id,dto);}
  @Post('participants/:id/memos') @Roles(...partnerWriteRoles) @Permissions('partners.write') memo(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerMemoCreateDto){return this.workspace.createMemo(req.user.sub,id,dto);}
  @Post('participants/:id/attachments/:category') @Roles(...partnerWriteRoles) @Permissions('partners.write') @UseInterceptors(FileInterceptor('file',{storage:memoryStorage(),limits:{fileSize:10*1024*1024,files:1,fields:0}})) upload(@Req() req:any,@Param('id') id:string,@Param('category') category:string,@Query('requestId') requestId:string|undefined,@UploadedFile() file:any){return this.workspace.uploadAttachment(req.user.sub,id,category,requestId,file);}

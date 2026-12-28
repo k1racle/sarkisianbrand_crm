@@ -2,9 +2,11 @@
 import { ArrowLeft, ArrowRight, BookOpen, ImageIcon, Play } from '@lucide/vue';
 import { courseDescription, coursePrice, safeCourseCover, type PublicCourse } from '~/shared/course-types';
 import { safeSiteContentUrl } from '~/shared/site-content';
+import { siteMediaAttributes } from '~/shared/site-layout';
 
 const config = useRuntimeConfig();
 const { blocks, storefrontMediaUrl } = useSiteLayout('courses');
+const mediaAttrs = (mediaMeta: Parameters<typeof siteMediaAttributes>[0], key: string, alt = '') => siteMediaAttributes(mediaMeta, key, alt);
 const page = ref(1);
 const { data, status, error, refresh } = await useAsyncData('course-catalog', () =>
   $fetch<{ items: PublicCourse[]; page: number; pages: number }>('/lms/catalog', {
@@ -77,7 +79,7 @@ useSeoMeta({ title: 'Курсы — SARKISIAN', description: 'Обучение �
     <div class="sd-course-landing">
       <NuxtLink to="/" class="sh-pill sd-course-shop"><ArrowLeft :size="15" />{{ hero?.text.back || 'Вернуться в магазин' }}</NuxtLink>
       <SiteLayoutFlow page="courses" photos>
-        <template #hero="{ text, images }">
+        <template #hero="{ text, images, mediaMeta }">
           <header class="sd-course-intro sh-container">
             <p class="sd-course-kicker">{{ text.body }}</p>
             <div class="sd-course-start">
@@ -85,12 +87,12 @@ useSeoMeta({ title: 'Курсы — SARKISIAN', description: 'Обучение �
               <NuxtLink v-if="text.student" to="/courses/my">{{ text.student }}</NuxtLink>
             </div>
             <div class="sd-course-photo sd-course-photo--left">
-              <img v-if="images.left" :src="storefrontMediaUrl(images.left)" alt="" fetchpriority="high" />
+              <img v-if="images.left" :src="storefrontMediaUrl(images.left)" v-bind="mediaAttrs(mediaMeta, 'left')" fetchpriority="high" />
             </div>
             <h1 class="sd-display sd-heading-glow">{{ text.title }}</h1>
             <NuxtLink class="sh-pill sd-light-pill sd-course-cta" :to="applicationUrl">{{ text.action }}</NuxtLink>
             <div class="sd-course-photo sd-course-photo--right">
-              <img v-if="images.right || safeCourseCover(featured?.coverImageUrl)" :src="images.right ? storefrontMediaUrl(images.right) : safeCourseCover(featured?.coverImageUrl)!" alt="" />
+              <img v-if="images.right || safeCourseCover(featured?.coverImageUrl)" :src="images.right ? storefrontMediaUrl(images.right) : safeCourseCover(featured?.coverImageUrl)!" v-bind="mediaAttrs(mediaMeta, 'right')" />
             </div>
             <p class="sd-course-caption">{{ text.note }}</p>
             <div class="sd-course-notes"><p v-for="key in ['first', 'second', 'third'].filter(key => text[key])" :key="key">{{ text[key] }}</p></div>
@@ -106,26 +108,26 @@ useSeoMeta({ title: 'Курсы — SARKISIAN', description: 'Обучение �
           </section>
         </template>
 
-        <template #works="{ text, images }">
+        <template #works="{ text, images, mediaMeta }">
           <section class="sd-course-works sh-container" aria-labelledby="course-works-heading">
             <h2 id="course-works-heading" class="sd-display"><span class="sd-heading-glow">{{ text.title }}</span><span class="sd-heading-glow">{{ text.second }}</span></h2>
             <figure v-for="(style, index) in workTiles" :key="index" class="sd-course-photo" :style="style">
-              <img v-if="images['work' + (index + 1)]" :src="storefrontMediaUrl(images['work' + (index + 1)])" :alt="'Отработка ученицы ' + (index + 1)" loading="lazy" />
+              <img v-if="images['work' + (index + 1)]" :src="storefrontMediaUrl(images['work' + (index + 1)])" v-bind="mediaAttrs(mediaMeta, 'work' + (index + 1), 'Отработка ученицы ' + (index + 1))" loading="lazy" />
             </figure>
           </section>
         </template>
 
-        <template #reviews="{ text, images }">
+        <template #reviews="{ text, images, mediaMeta }">
           <section class="sd-course-reviews sh-container" aria-labelledby="course-reviews-heading">
             <div ref="reviewsRail" class="sd-course-review-rail" role="region" :aria-label="text.title" tabindex="0">
               <template v-for="index in 4" :key="index">
                 <figure class="sd-course-review sd-course-photo">
                   <video v-if="reviewVideo(text['video' + index])" :src="reviewVideo(text['video' + index])" :poster="storefrontMediaUrl(images['poster' + index]) || undefined" :aria-label="text.video" controls playsinline preload="none" />
-                  <img v-else-if="images['poster' + index]" :src="storefrontMediaUrl(images['poster' + index])" :alt="text.video" loading="lazy" />
+                  <img v-else-if="images['poster' + index]" :src="storefrontMediaUrl(images['poster' + index])" v-bind="mediaAttrs(mediaMeta, 'poster' + index, text.video)" loading="lazy" />
                   <div v-else><Play :size="42" aria-hidden="true" /><span>{{ text.video }}</span></div>
                 </figure>
                 <figure class="sd-course-review sd-course-photo">
-                  <img v-if="images['photo' + index]" :src="storefrontMediaUrl(images['photo' + index])" :alt="text.photo" loading="lazy" />
+                  <img v-if="images['photo' + index]" :src="storefrontMediaUrl(images['photo' + index])" v-bind="mediaAttrs(mediaMeta, 'photo' + index, text.photo)" loading="lazy" />
                   <div v-else><ImageIcon :size="42" aria-hidden="true" /><span>{{ text.photo }}</span></div>
                 </figure>
               </template>

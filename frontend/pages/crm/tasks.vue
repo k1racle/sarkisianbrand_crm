@@ -231,6 +231,8 @@ const boardTasks = computed(() => filtered.value.filter(task => search.value || 
 const monthLabel = computed(() =>
   month.value.toLocaleDateString("ru-RU", { month: "long", year: "numeric" }),
 );
+const taskDayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const selectedTaskDay = ref(taskDayKey(new Date()));
 const calendarDays = computed(() => {
   const y = month.value.getFullYear(),
     m = month.value.getMonth(),
@@ -633,7 +635,7 @@ onMounted(async () => {
           </button>
           <button data-v-ui-acc13851dfa0 class="light crm-button crm-button--refresh" :disabled="saving" @click="load">
             <RefreshCw data-v-ui-acc13851dfa0 :size="16" />Обновить</button
-          ><button v-if="writable" class="crm-button crm-button--primary" data-v-ui-acc13851dfa0 @click="openCreate()">
+          ><button v-if="writable" class="crm-button crm-button--primary" data-v-ui-acc13851dfa0 @click="openCreate(view==='calendar'?{dueDate:selectedTaskDay}:{})">
             <Plus data-v-ui-acc13851dfa0 :size="16" />Новая задача
           </button>
         </div>
@@ -753,13 +755,15 @@ onMounted(async () => {
         <div data-v-ui-acc13851dfa0 class="calendar-grid">
           <article data-v-ui-acc13851dfa0
             v-for="day in calendarDays"
+            :key="taskDayKey(day.date)"
             :class="{
               outside: !day.inside,
               today: day.date.toDateString() === new Date().toDateString(),
+              'is-selected': selectedTaskDay === taskDayKey(day.date),
             }"
           >
-            <time data-v-ui-acc13851dfa0>{{ day.date.getDate() }}</time
-            ><button class="crm-button" data-v-ui-acc13851dfa0
+            <header class="task-calendar-day-head"><button type="button" class="task-calendar-day-number crm-button crm-button--text" :aria-pressed="selectedTaskDay===taskDayKey(day.date)" :aria-label="'Выбрать '+day.date.toLocaleDateString('ru-RU')" @click="selectedTaskDay=taskDayKey(day.date)"><time>{{ day.date.getDate() }}</time></button><button v-if="writable" type="button" class="crm-button crm-button--icon task-calendar-add" :aria-label="'Создать задачу на '+day.date.toLocaleDateString('ru-RU')" @click="openCreate({dueDate:taskDayKey(day.date)})"><Plus :size="13" /></button></header>
+            <button class="crm-button" data-v-ui-acc13851dfa0
               v-for="t in day.tasks.slice(0, 3)"
               @click="openTask(t)"
               :class="t.status.toLowerCase()" :title="t.title"

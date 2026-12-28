@@ -15,6 +15,7 @@ const { siteContent } = useStorefrontContent();
             <div><h2>{{ text.email }}</h2><a :href="'mailto:' + siteContent.contacts.email">{{ siteContent.contacts.email }}</a></div>
           </div>
           <p>{{ text.body }}</p>
+          <a class="sh-pill sd-contact-email-action" :href="'mailto:' + siteContent.contacts.email">{{ text.action }}</a>
         </header>
       </template>
       <template #form="{ text }"><SiteContactForm :heading="text.title" :description="text.body" :submit-label="text.action" /></template>

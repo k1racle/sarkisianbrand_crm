@@ -45,6 +45,25 @@
   .participant-section-heading { display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px; }
   .participant-section-heading p { margin:0 0 4px;color:var(--pc-blue);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase; }
   .participant-section-heading h3 { margin:0;font-size:19px;letter-spacing:-.02em; }
+  .participant-payment { display:grid;gap:16px;margin-bottom:20px;padding:16px;border:1px solid var(--pc-line);border-radius:12px;background:var(--pc-soft); }
+  .participant-payment>header { display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap; }
+  .participant-payment>header p { margin:0 0 4px;color:var(--pc-blue);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase; }
+  .participant-payment>header h3 { margin:0;font-size:20px; }
+  .participant-payment>header small { color:var(--pc-muted);font-size:11px; }
+  .participant-payment__grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px; }
+  .participant-payment__grid>span { display:grid;gap:5px;min-width:0;padding:12px;border:1px solid var(--pc-line);border-radius:9px;background:var(--crm-surface,#fff);color:var(--pc-muted);font-size:11px; }
+  .participant-payment__grid strong { color:var(--pc-ink);font-size:18px;line-height:1.2;overflow-wrap:anywhere; }
+  .participant-payment__grid .participant-payment__available { border-color:oklch(0.72 0.1 250);background:oklch(0.95 0.03 250); }
+  .participant-payment__grid [data-negative="true"] strong { color:oklch(0.48 0.17 25); }
+  .participant-reward-history { display:grid;gap:6px;padding-top:12px;border-top:1px solid var(--pc-line); }
+  .participant-reward-history h4 { margin:0 0 4px;font-size:13px; }
+  .participant-reward-history article { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--pc-line);font-size:12px; }
+  .participant-reward-history article>span { display:grid;gap:3px;min-width:0; }
+  .participant-reward-history article strong { overflow-wrap:anywhere; }
+  .participant-reward-history article small { color:var(--pc-muted); }
+  .participant-reward-history article b { flex:none; }
+  @media(max-width:900px) { .participant-payment__grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:460px) { .participant-payment__grid { grid-template-columns:minmax(0,1fr); } }
   .participant-summary { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px; }
   .participant-summary button { display:flex;align-items:flex-start;gap:10px;min-width:0;padding:14px 12px;border:1px solid var(--pc-line);border-radius:10px;background:var(--pc-soft);color:var(--pc-ink);text-align:left;cursor:pointer; }
   .participant-summary button>svg:first-child { flex:none;color:var(--pc-blue); }

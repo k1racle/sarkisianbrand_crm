@@ -25,6 +25,14 @@ export function instagramChannel(value: string | null | undefined) {
   return { handle: `@${handle}`, channels: [{ label: `@${handle}`, url: `https://instagram.com/${handle}` }] };
 }
 
+export function telegramChannel(value: string | null | undefined) {
+  const input = value?.trim() || '';
+  if (!input) return { handle: '', channels: [] as { label: string; url: string }[] };
+  const handle = input.replace(/^https?:\/\/(www\.)?(?:t|telegram)\.me\//i, '').replace(/^@/, '').split(/[/?#]/)[0];
+  if (!/^[A-Za-z0-9_]{3,100}$/.test(handle)) return null;
+  return { handle: `@${handle}`, channels: [{ label: `@${handle}`, url: `https://t.me/${handle}` }] };
+}
+
 export type StaffChoice = { id: string; firstName?: string | null; lastName?: string | null; email?: string | null; position?: string | null; role: string; isActive: boolean };
 
 export function staffName(user: Partial<StaffChoice> | null | undefined) {

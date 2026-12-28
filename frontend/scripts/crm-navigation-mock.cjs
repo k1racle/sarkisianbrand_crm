@@ -83,16 +83,16 @@ async function main() {
           await page.screenshot({ path:path.join(output, `menu-compact-${width}.png`) });
           await page.getByRole('button', { name:'Развернуть меню CRM' }).click();
         }
-        assert.equal(await moduleLabel.getAttribute('href'), '/crm/bloggers/overview', 'Sidebar module opens its default subsection');
+        assert.equal(await moduleLabel.getAttribute('href'), '/crm/bloggers/participants', 'Sidebar module opens its default subsection');
         assert.equal(await page.locator('.crm-nav-children').count(), 0, 'Sidebar does not duplicate subsection links');
         await moduleLabel.click();
-        await page.waitForURL('**/crm/bloggers/overview');
+        await page.waitForURL('**/crm/bloggers/participants');
         await page.locator('.crm-section-links a[href="/crm/bloggers/settings"]').click();
         await page.waitForURL('**/crm/bloggers/settings');
         await page.locator('.crm-frame h1').filter({ hasText:'Настройки авторов' }).waitFor();
         assert.equal(await page.locator('.crm-app-sidebar.is-open').count(), 0, 'Mobile menu closes on navigation');
         assert.equal(await page.locator('.crm-breadcrumbs [aria-current="page"]').textContent(), 'Настройки авторов');
-        assert.match(await page.locator('.crm-breadcrumbs').textContent(), /Партнёры и маркетинг[\s\S]*Авторы и блогеры[\s\S]*Настройки авторов/);
+        assert.match(await page.locator('.crm-breadcrumbs').textContent(), /Партнёры и маркетинг[\s\S]*Блогеры[\s\S]*Настройки авторов/);
         assert.equal(await page.locator('.crm-section-links [aria-current="page"]').textContent(), 'Настройки авторов');
         assert.equal(await page.locator('.crm-section-links a').last().getAttribute('href'), '/crm/bloggers/settings', 'Author settings stay last, after gifts');
         assert.equal(await page.locator('.crm-section-links a').last().getAttribute('aria-label'), 'Настройки авторов');
@@ -111,7 +111,7 @@ async function main() {
         await page.screenshot({ path:path.join(output, `program-${width}.png`) });
         await menu(page, width);
         await page.locator('[data-module="bloggers"][data-active]').waitFor();
-        assert.equal(await page.locator('[data-module="bloggers"] > .crm-nav-module-label').getAttribute('href'), '/crm/bloggers/overview');
+        assert.equal(await page.locator('[data-module="bloggers"] > .crm-nav-module-label').getAttribute('href'), '/crm/bloggers/participants');
         assert.equal(await page.locator('.crm-navigation a[aria-current="page"]').count(), 0, 'Parent module stays active without impersonating the current subsection');
         await page.screenshot({ path:path.join(output, `menu-${width}.png`) });
         if (width < 1024) {
@@ -137,8 +137,8 @@ async function main() {
           assert.equal(await page.locator('.crm-navigation a[href="/crm/bloggers/rewards"]').count(), 1, 'Favorite is not duplicated');
         }
         const menuScroll = width >= 1024 ? await page.locator('.crm-navigation').evaluate(nav => { nav.scrollTop = nav.scrollHeight; return nav.scrollTop; }) : 0;
-        await page.locator('.crm-section-links a[href="/crm/bloggers/overview"]').click();
-        await page.waitForURL('**/crm/bloggers/overview');
+        await page.locator('.crm-section-links a[href="/crm/bloggers/participants"]').click();
+        await page.waitForURL('**/crm/bloggers/participants');
         if (width >= 1024) {
           assert.equal(await page.locator('.crm-shortcuts a').first().getAttribute('href'), '/crm/bloggers/rewards');
           await page.waitForTimeout(400);
@@ -148,7 +148,7 @@ async function main() {
           ['/crm/marketplaces/overview', 'marketplaces', 2],
           ['/crm/loyalty/members', 'loyalty', 2],
           ['/crm/referrals/participants', 'referrals', 3],
-          ['/crm/bloggers/overview', 'bloggers', 7],
+          ['/crm/bloggers/participants', 'bloggers', 6],
           ['/crm/courses', 'training', 4],
           ['/crm/support/overview', 'support', 4],
           ['/crm/reports/overview', 'reports', 3],

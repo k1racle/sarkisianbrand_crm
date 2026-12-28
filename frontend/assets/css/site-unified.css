@@ -183,6 +183,7 @@
   .sb-storefront.sb-home :is(.sh-container,.sb-catalog-page,.sb-product-page,.sb-simple-page,.sb-cart-page,.sb-content-page,.sb-account-page,.sb-auth-page,.sb-reset-page,.sb-site-error,.site-courses,.sb-order-page) {
     width: calc(100% - 32px);
   }
+  .sb-storefront.sb-home.sd-site .sd-cart-receipt { width: calc(100% - 80px); }
 
   .sc-filter-option { width: auto;max-width: 100%;min-width: 0;white-space: normal;overflow-wrap: anywhere; }
   .sc-filter-categories .sc-filter-option { margin-left: 0; }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, Monitor } from '@lucide/vue';
+import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical, Monitor, Smartphone } from '@lucide/vue';
 import { resolveSiteLayout, siteLayoutPages, type SiteLayoutPage, type SiteLayoutOverride, type SiteLayouts } from '~/shared/site-layout';
 import type { SiteContent } from '~/shared/site-content';
 import { catalogProductPath } from '~/shared/catalog-paths';
@@ -10,6 +10,7 @@ const page = ref<SiteLayoutPage>('home');
 const selectedId = ref('hero');
 const dragging = ref('');
 const showPreview = ref(false);
+const previewMode = ref<'desktop' | 'mobile'>('desktop');
 const frame = ref<HTMLIFrameElement | null>(null);
 const frameReady = ref(false);
 const frameLoaded = ref(false);
@@ -17,6 +18,14 @@ const previewSample = ref('');
 const previewError = ref('');
 const blocks = computed(() => resolveSiteLayout(page.value, props.content));
 const selected = computed(() => blocks.value.find(block => block.id === selectedId.value) || blocks.value[0]);
+const fieldGroups = computed(() => {
+  const groups = [
+    { id: 'content', label: 'Тексты и содержимое', fields: [] as Array<{ key: string; label: string; initial: string }> },
+    { id: 'actions', label: 'Кнопки и ссылки', fields: [] as Array<{ key: string; label: string; initial: string }> },
+  ];
+  for (const [key, [label, initial]] of Object.entries(selected.value?.fields || {})) groups[/(action|secondary|student|login|register|url)$/i.test(key) ? 1 : 0]!.fields.push({ key, label, initial });
+  return groups.filter(group => group.fields.length);
+});
 const definition = computed(() => siteLayoutPages[page.value]);
 const previewPath = computed(() => {
   const path = definition.value.path || previewSample.value;
@@ -32,6 +41,17 @@ function setValue(group: 'text' | 'images', key: string, value: string) {
   const current = props.content.layouts[page.value]?.blocks || {};
   const item = current[selected.value.id];
   update({ blocks: { ...current, [selected.value.id]: { ...item, [group]: { ...item?.[group], [key]: value } } } });
+}
+function setMediaValue(key: string, field: 'alt' | 'focusX' | 'focusY', value: string | number) {
+  if (props.disabled) return;
+  const current = props.content.layouts[page.value]?.blocks || {};
+  const item = current[selected.value.id];
+  const mediaMeta = item?.mediaMeta || {};
+  update({ blocks: { ...current, [selected.value.id]: { ...item, mediaMeta: { ...mediaMeta, [key]: { ...mediaMeta[key], [field]: value } } } } });
+}
+function mediaPosition(key: string) {
+  const item = selected.value.mediaMeta[key];
+  return `${item?.focusX ?? 50}% ${item?.focusY ?? 50}%`;
 }
 function resetBlock() {
   const edited = props.content.layouts[page.value]?.blocks || {};
@@ -112,8 +132,15 @@ onBeforeUnmount(() => window.removeEventListener('message', previewReady));
       </div>
     </div>
     <section v-if="showPreview" class="sd-editor-preview">
+      <div class="sd-editor-preview-toolbar">
+        <div role="group" aria-label="Ширина предпросмотра">
+          <button type="button" class="sca-button sca-button--white" :aria-pressed="previewMode === 'desktop'" @click="previewMode = 'desktop'"><Monitor :size="17" /> Desktop · 1440</button>
+          <button type="button" class="sca-button sca-button--white" :aria-pressed="previewMode === 'mobile'" @click="previewMode = 'mobile'"><Smartphone :size="17" /> Mobile · 390</button>
+        </div>
+        <small>Интерактивный черновик. Изменения видны здесь до сохранения, на сайте — после публикации.</small>
+      </div>
       <p v-if="previewError || !frameReady" class="sca-help" role="status">{{ previewError || (frameLoaded ? 'Предпросмотр черновика для этой страницы недоступен.' : 'Загружаем страницу…') }}</p>
-      <iframe v-if="previewPath" :key="page + ':' + previewPath" ref="frame" :src="previewPath" title="Предпросмотр страницы с черновиком" @load="frameLoaded = true" />
+      <iframe v-if="previewPath" :key="page + ':' + previewPath" ref="frame" :src="previewPath" :class="previewMode" :style="{ width: previewMode === 'mobile' ? '390px' : '1440px', height: previewMode === 'mobile' ? '844px' : '940px' }" title="Предпросмотр страницы с черновиком" @load="frameLoaded = true" />
     </section>
     <div class="sd-editor-grid">
       <section class="sca-panel sd-editor-outline">
@@ -135,15 +162,29 @@ onBeforeUnmount(() => window.removeEventListener('message', previewReady));
             <button type="button" class="sd-editor-icon" aria-label="Опустить блок" :disabled="blocks.at(-1)?.id === selected.id" @click="move(selected.id, blocks.indexOf(selected) + 1)"><ArrowDown :size="18" /></button>
           </div>
         </header>
-        <div v-if="Object.keys(selected.fields).length" class="sd-editor-form">
-          <label v-for="([label, initial], key) in selected.fields" :key="key" class="sca-field">
-            <span>{{ label }}</span>
-            <textarea v-if="initial.length > 95 || initial.includes('\n') || ['body', 'note', 'story', 'places'].includes(key)" :value="selected.text[key]" maxlength="3000" rows="3" @input="setValue('text', key, ($event.target as HTMLTextAreaElement).value)" />
-            <input v-else :value="selected.text[key]" maxlength="300" @input="setValue('text', key, ($event.target as HTMLInputElement).value)" />
-          </label>
-        </div>
-        <div class="sd-editor-media">
-          <AdminMediaPicker v-for="([label], key) in selected.media" :key="key" :label="label" :model-value="selected.images[key]" :api-base="apiBase" :token="token" :disabled="disabled" @update:model-value="setValue('images', key, $event)" />
+        <section v-for="group in fieldGroups" :key="group.id" class="sd-editor-field-group">
+          <h4>{{ group.label }}</h4>
+          <div class="sd-editor-form">
+            <label v-for="field in group.fields" :key="field.key" class="sca-field">
+              <span>{{ field.label }}</span>
+              <textarea v-if="field.initial.length > 95 || field.initial.includes('\n') || ['body', 'note', 'story', 'places'].includes(field.key)" :value="selected.text[field.key]" maxlength="3000" rows="3" @input="setValue('text', field.key, ($event.target as HTMLTextAreaElement).value)" />
+              <input v-else :value="selected.text[field.key]" maxlength="300" @input="setValue('text', field.key, ($event.target as HTMLInputElement).value)" />
+            </label>
+          </div>
+        </section>
+        <div v-if="Object.keys(selected.media).length" class="sd-editor-media">
+          <article v-for="([label], key) in selected.media" :key="key" class="sd-editor-media-item">
+            <AdminMediaPicker :label="label" :model-value="selected.images[key]" :api-base="apiBase" :token="token" :disabled="disabled" crop-preview :object-position="mediaPosition(key)" @update:model-value="setValue('images', key, $event)" />
+            <details>
+              <summary>Кадрирование и доступность</summary>
+              <p class="sca-help">Фокус задаёт видимую часть изображения при обрезке. Укажите alt для содержательного изображения; для декоративного оставьте поле пустым.</p>
+              <div class="sd-editor-media-settings">
+                <label class="sca-field"><span>Alt: {{ label.toLowerCase() }}</span><input :value="selected.mediaMeta[key]?.alt || ''" maxlength="300" :disabled="disabled" placeholder="Что изображено" @input="setMediaValue(key, 'alt', ($event.target as HTMLInputElement).value)" /></label>
+                <label class="sca-field"><span>Фокус по горизонтали <span class="sd-editor-focus-value">{{ selected.mediaMeta[key]?.focusX ?? 50 }}%</span></span><input type="range" min="0" max="100" step="1" :value="selected.mediaMeta[key]?.focusX ?? 50" :disabled="disabled" @input="setMediaValue(key, 'focusX', Number(($event.target as HTMLInputElement).value))" /></label>
+                <label class="sca-field"><span>Фокус по вертикали <span class="sd-editor-focus-value">{{ selected.mediaMeta[key]?.focusY ?? 50 }}%</span></span><input type="range" min="0" max="100" step="1" :value="selected.mediaMeta[key]?.focusY ?? 50" :disabled="disabled" @input="setMediaValue(key, 'focusY', Number(($event.target as HTMLInputElement).value))" /></label>
+              </div>
+            </details>
+          </article>
         </div>
         <slot name="additional" :page="page" :block="selected.id" />
         <button v-if="content.layouts[page]?.blocks?.[selected.id]" type="button" class="sca-button sca-button--white sd-editor-reset" @click="resetBlock">Вернуть исходное наполнение</button>

@@ -44,6 +44,9 @@
 .admin-media-library .aml-help,.admin-media-library small { color:var(--aml-muted); font-size:var(--sb-type-caption,.75rem); }
 .admin-media-library .aml-current { width:180px; max-width:100%; height:120px; border:1px solid var(--aml-line); border-radius:14px; overflow:hidden; background:var(--brand-soft); }
 .admin-media-library .aml-current img { display:block; width:100%; height:100%; object-fit:contain; }
+.admin-media-library .aml-current--crop { width:min(320px,100%); height:180px; }
+.admin-media-library .aml-current--crop img { object-fit:cover; }
+.admin-media-library .aml-dimensions { display:block; color:var(--aml-muted,var(--brand-muted)); }
 .admin-media-library .aml-manual { display:grid; gap:12px; }
 .admin-media-library summary { cursor:pointer; color:var(--aml-muted); }
 .admin-media-library .aml-url-row { display:flex; align-items:start; gap:12px; margin-top:12px; }

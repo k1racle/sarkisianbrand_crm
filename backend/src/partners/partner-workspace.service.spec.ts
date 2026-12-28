@@ -45,6 +45,8 @@ function fixture() {
     partnerLegalEntity: { findMany: jest.fn(async () => []) },
     partnerLegalProfile: { findUnique: jest.fn(async () => null) },
     order: { findMany: jest.fn(async () => []) },
+    partnerReward: { findMany: jest.fn(async () => []), groupBy: jest.fn(async () => []) },
+    partnerPayout: { findMany: jest.fn(async () => []), aggregate: jest.fn(async () => ({ _sum: { amount: null } })) },
   };
   const gifts: any = {
     createIn: jest.fn(async (_tx, _actor, dto) => { expect(dto.requestKey).toBe(state.request.id); return { id: 'order', orderNumber: 'GIFT-1', repeated: false }; }),
@@ -98,6 +100,21 @@ describe('Partner memo approval process', () => {
     f.tx.user.findMany.mockResolvedValueOnce([]);
     await expect(f.service.createMemo(actor.id, 'participant', f.dto)).rejects.toMatchObject({ status: 503 });
     expect(f.gifts.createIn).not.toHaveBeenCalled();
+  });
+  it('returns actual rewards and available payment for the participant', async () => {
+    const f = fixture();
+    f.prisma.partnerReward.groupBy.mockResolvedValueOnce([{ unit: 'RUB', status: 'APPROVED', _sum: { amount: '5000.25' } }, { unit: 'RUB', status: 'PENDING', _sum: { amount: '1250.50' } }]);
+    f.prisma.partnerPayout.aggregate.mockResolvedValueOnce({ _sum: { amount: '1250.25' } });
+    const result = await f.service.detail('participant');
+    expect(result.payment).toEqual({ earned: 5000.25, pending: 1250.5, reserved: 1250.25, payable: 3750 });
+  });
+  it('creates a common task on the selected date for the current employee', async () => {
+    const f = fixture();
+    f.tx.user.findFirst = jest.fn(async () => actor);
+    const result = await f.service.createCommonTask(actor.id, { title: 'Запросить акты', dueDate: '2026-12-30', description: 'Собрать документы за декабрь' });
+    expect(result).toMatchObject({ title: 'Запросить акты', assignedToId: actor.id, labels: ['BLOGGERS_COMMON'] });
+    expect(result.dueDate!.toISOString()).toBe('2026-12-30T00:00:00.000Z');
+    expect(f.state.notifications[0]).toMatchObject({ recipientId: actor.id, kind: 'TASK_ASSIGNED' });
   });
   it('returns the same memo for a repeated creation request', async () => {
     const f = fixture(); const first = await f.service.createMemo(actor.id, 'participant', f.dto);

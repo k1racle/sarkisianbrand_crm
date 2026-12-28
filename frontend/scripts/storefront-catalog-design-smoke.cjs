@@ -45,11 +45,16 @@ async function check(browser, width) {
     await page.evaluate(() => document.fonts.ready);
     await page.locator('.sc-page img,.sh-footer img').evaluateAll(imgs => Promise.all(imgs.map(img => { img.loading = 'eager'; return img.decode().catch(() => {}); })));
   };
+  const expectProducts = async (actual, items) => {
+    const expected = items.map(item => typeof item === 'string' ? item : item.nameRu);
+    await page.waitForFunction(names => JSON.stringify([...document.querySelectorAll('.sc-results .sc-product h3')].map(element => element.textContent)) === JSON.stringify(names), expected);
+    assert.deepEqual(await page.locator('.sc-results .sc-product h3').allTextContents(), expected);
+  };
   try {
     await page.goto(base + '/catalog', { waitUntil: 'networkidle' });
     await ready();
-    assert.deepEqual(await page.locator('.sc-product h3').allTextContents(), initial.items.map(item => item.nameRu));
-    assert.equal(await page.locator('.sc-product-placeholder').count(), 0, 'Actual catalog photos restored');
+    await expectProducts(await page.locator('.sc-results .sc-product h3').allTextContents(), initial.items.map(item => item.nameRu));
+    for (const text of await page.locator('.sc-product-placeholder').allTextContents()) assert(text.includes('SARKISIAN'), 'Missing product photos must use the designed accessible placeholder');
     const layout = await page.evaluate(() => {
       const cards = [...document.querySelectorAll('.sc-product')].map(el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, right: b.right, bottom: b.bottom }; });
       const overlaps = cards.flatMap((a, i) => cards.slice(i + 1).filter(b => a.x < b.right - 1 && a.right > b.x + 1 && a.y < b.bottom - 1 && a.bottom > b.y + 1));
@@ -67,10 +72,11 @@ async function check(browser, width) {
     assert.equal(await page.locator('.sc-product-favorite').first().getAttribute('aria-pressed'), 'true');
     await page.locator('.sc-product-favorite').first().click();
     await page.locator('.sc-product-actions button').first().click();
-    await page.locator('.sc-product-actions button').first().filter({ hasText: 'Добавлено' }).waitFor();
+    await page.locator('.sc-product-actions .sb-quantity').first().waitFor();
+    assert.equal(await page.locator('.sc-product-actions .sb-quantity b').first().textContent(), '1');
     assert.equal(writes.length, 1);
     failCart = true;
-    await page.locator('.sc-product-actions button').nth(1).click();
+    await page.locator('.sc-product-actions .sb-design-button').first().click();
     await page.locator('.sc-product-error').filter({ hasText: 'Товар закончился' }).waitFor();
 
     const filters = page.locator('.sc-filters');
@@ -86,7 +92,7 @@ async function check(browser, width) {
     await filters.getByRole('button', { name: 'Применить', exact: true }).click();
     await page.waitForURL('**/*volume=' + volume + '*'); await page.waitForLoadState('networkidle'); await ready();
     const filtered = await get('/products?limit=12&volume=' + volume);
-    assert.deepEqual(await page.locator('.sc-product h3').allTextContents(), filtered.items.map(item => item.nameRu));
+    await expectProducts(await page.locator('.sc-results .sc-product h3').allTextContents(), filtered.items.map(item => item.nameRu));
     await page.reload({ waitUntil: 'networkidle' }); await ready();
     assert(await filters.getByLabel('Объём ' + volume, { exact: true }).isChecked());
     await filters.getByRole('button', { name: 'Сбросить', exact: true }).click();
@@ -103,7 +109,7 @@ async function check(browser, width) {
         await page.getByRole('button', { name: 'Следующая страница', exact: true }).click();
         await page.waitForURL('**/*page=2*'); await page.waitForLoadState('networkidle'); await ready();
         const next = await get('/products?limit=12&page=2');
-        assert.deepEqual(await page.locator('.sc-product h3').allTextContents(), next.items.map(item => item.nameRu));
+        await expectProducts(await page.locator('.sc-results .sc-product h3').allTextContents(), next.items.map(item => item.nameRu));
         await page.goBack({ waitUntil: 'networkidle' }); await ready();
       } else {
         assert.equal(await page.locator('.sc-pagination').count(), 0, 'Single page needs no pagination');
@@ -122,7 +128,8 @@ async function check(browser, width) {
 }
 (async () => {
   fs.mkdirSync(output, { recursive: true });
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] });
+  const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH || (process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : '/usr/bin/chromium');
+  const browser = await chromium.launch({ executablePath, args: process.platform === 'linux' ? ['--no-sandbox'] : [] });
   try { for (const width of (process.env.WIDTHS || '1512,1024,768,390,320').split(',').map(Number)) await check(browser, width); }
   finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exit(1); });

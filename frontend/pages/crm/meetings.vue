@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { CalendarClock, Plus, RefreshCw, X } from '@lucide/vue';
-import { calendarDay, meetingMonthDays, meetingKind, meetingResponse, type CrmMeeting as Meeting, type MeetingPerson as Person } from '~/shared/crm-meetings';
+import { calendarDay, meetingMonthDays, meetingCalendar, meetingCalendars, meetingResponse, type CrmMeeting as Meeting, type MeetingPerson as Person } from '~/shared/crm-meetings';
 useHead({ title: 'Календарь событий — SARKISIAN CRM' });
 const session = useWorkspaceSession(), config = useRuntimeConfig();
 const request = <T,>(path = '', options: any = {}) => $fetch<T>('/crm/meetings' + path, { baseURL: config.public.apiBase, headers: { Authorization: `Bearer ${session.token.value}` }, timeout: 15000, retry: 0, ...options });
 const items = ref<Meeting[]>([]), total = ref(0), page = ref(1), pages = ref(1), canCreate = ref(false);
-const month = ref(''), status = ref('SCHEDULED'), search = ref(''), zone = ref('');
+const month = ref(''), status = ref('SCHEDULED'), search = ref(''), zone = ref(''), calendarFilter = ref('');
 const displayMode=ref('calendar'),day=ref(calendarDay(new Date())),mine=ref(false),syncOpened=ref(false),declining=ref(false),declineReason=ref(''),responseNotice=ref('');
 const route=useRoute();
 const loading = ref(false), saving = ref(false), opening = ref(false), error = ref(''), formError = ref('');
@@ -16,12 +16,12 @@ const activeTab = ref('general'), guestsVisited = ref(false), guestBusy = ref(fa
 const guestPanel = ref<{hasUnsaved:boolean}|null>(null);
 const cardTabs = computed<ReadonlyArray<readonly [string,string]>>(() => selected.value?.canManage ? [['general','Общее'],['participants','Участники'],['guests','Гости']] : [['general','Общее'],['participants','Участники']]);
 watch(activeTab, value => { if(value === 'guests') guestsVisited.value = true; });
-const draft = reactive({ title: '', agenda: '', kind: 'MEETING', location:'',meetingUrl:'',reminderMinutes:30,start: '', end: '', memberIds: [] as string[] });
+const draft = reactive({ title: '', agenda: '', kind: 'MEETING', calendar:'WORK', location:'',meetingUrl:'',reminderMinutes:30,start: '', end: '', memberIds: [] as string[] });
 const dirty = computed(() => opened.value && baseline.value !== JSON.stringify(draft));
 const editable = computed(() => selected.value ? selected.value.canManage : canCreate.value);
 const candidates = computed(() => Array.from(new Map([...team.value, ...(selected.value?.members || [])].map(person => [person.id, person])).values()).filter(person => person.id !== selected.value?.organizerId));
 const label = (person: Person) => [person.firstName, person.lastName].filter(Boolean).join(' ') || 'Сотрудник';
-const kindLabel = meetingKind;
+const kindLabel = (value?:string) => meetingCalendar(value).label;
 const message = (e: any, fallback: string) => Array.isArray(e?.data?.message) ? e.data.message.join('. ') : e?.data?.message || fallback;
 const localInput = (date: Date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 const when = (value: string) => new Date(value).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -34,7 +34,7 @@ async function load(reset = false) {
     if (!/^\d{4}-\d{2}$/.test(month.value)) throw new Error('Выберите месяц');
     const [year, number] = month.value.split('-').map(Number);
     const dates=meetingMonthDays(month.value),calendar=displayMode.value==='calendar';
-    const query={from:(calendar?dates[0]!:new Date(year,number-1,1)).toISOString(),to:(calendar?new Date(dates[41]!.getFullYear(),dates[41]!.getMonth(),dates[41]!.getDate()+1):new Date(year,number,1)).toISOString(),status:status.value,q:search.value.trim(),mine:String(mine.value),page:calendar?1:page.value,limit:calendar?100:30};
+    const query={from:(calendar?dates[0]!:new Date(year,number-1,1)).toISOString(),to:(calendar?new Date(dates[41]!.getFullYear(),dates[41]!.getMonth(),dates[41]!.getDate()+1):new Date(year,number,1)).toISOString(),status:status.value,calendar:calendarFilter.value||undefined,q:search.value.trim(),mine:String(mine.value),page:calendar?1:page.value,limit:calendar?100:30};
     const result = await request<{ items: Meeting[]; total: number; page: number; pages: number; canCreate: boolean }>('', { query });
     if(calendar)for(let next=2;next<=result.pages;next++){if(version!==listVersion)return;const more=await request<{items:Meeting[]}>('',{query:{...query,page:next}});result.items.push(...more.items);}
     if (version !== listVersion) return;
@@ -53,7 +53,7 @@ function fill(row: Meeting | null) {
   selected.value = row; formError.value = ''; cancelMode.value = false; cancelReason.value = '';
   declining.value=false;declineReason.value=row?.myDeclineReason||'';responseNotice.value='';
   const start = new Date(Math.ceil((Date.now() + 3600000) / 900000) * 900000);
-  Object.assign(draft, { title: row?.title || '', agenda: row?.agenda || '', kind: row?.kind || 'MEETING',location:row?.location||'',meetingUrl:row?.meetingUrl||'',reminderMinutes:row?.reminderMinutes??30,start: localInput(row ? new Date(row.startsAt) : start), end: localInput(row ? new Date(row.endsAt) : new Date(+start + 3600000)), memberIds: row?.members.map(member => member.id) || [] });
+  Object.assign(draft, { title: row?.title || '', agenda: row?.agenda || '', kind: row?.kind || 'MEETING',calendar:row?.calendar||'WORK',location:row?.location||'',meetingUrl:row?.meetingUrl||'',reminderMinutes:row?.reminderMinutes??30,start: localInput(row ? new Date(row.startsAt) : start), end: localInput(row ? new Date(row.endsAt) : new Date(+start + 3600000)), memberIds: row?.members.map(member => member.id) || [] });
   baseline.value = JSON.stringify(draft);
 }
 function create(date?:string) {
@@ -93,7 +93,7 @@ async function save() {
   if (guestPanel.value?.hasUnsaved && !leave()) return;
   saving.value = true; formError.value = '';
   try {
-    const body = { title: draft.title.trim(), agenda: draft.agenda.trim(), kind: draft.kind,location:draft.location.trim(),meetingUrl:draft.meetingUrl.trim(),reminderMinutes:draft.reminderMinutes,startsAt: instant(draft.start, selected.value?.startsAt), endsAt: instant(draft.end, selected.value?.endsAt), timezone: zone.value, memberIds: [...draft.memberIds], ...(selected.value ? { version: selected.value.version } : { requestKey: requestKey.value }) };
+    const body = { title: draft.title.trim(), agenda: draft.agenda.trim(), kind: draft.kind,calendar:draft.calendar,location:draft.location.trim(),meetingUrl:draft.meetingUrl.trim(),reminderMinutes:draft.reminderMinutes,startsAt: instant(draft.start, selected.value?.startsAt), endsAt: instant(draft.end, selected.value?.endsAt), timezone: zone.value, memberIds: [...draft.memberIds], ...(selected.value ? { version: selected.value.version } : { requestKey: requestKey.value }) };
     await request(selected.value ? '/' + selected.value.id : '', { method: selected.value ? 'PATCH' : 'POST', body });
     opened.value = false; ++teamVersion; await load();
   } catch (e: any) { formError.value = message(e, e?.message?.startsWith('Проверьте дату') ? e.message : 'Не удалось сохранить встречу. Черновик сохранён в открытой карточке.'); }
@@ -133,6 +133,7 @@ const opsFiltersOpen = ref(false);
       <form id="ops-meetings-filters" :class="{'is-expanded':opsFiltersOpen}" class="crm-toolbar crm-filter-form crm-ops-filters" aria-label="Фильтры встреч" @submit.prevent="load(true)">
       <label class="crm-field">Месяц<input v-model="month" type="month" class="crm-input" required @change="changeMonth(month)" /></label>
       <label class="crm-field">Статус<select v-model="status" class="crm-input" @change="load(true)"><option value="SCHEDULED">Запланированные</option><option value="CANCELLED">Отменённые</option><option value="ALL">Все встречи</option></select></label>
+      <label class="crm-field">Календарь<select v-model="calendarFilter" class="crm-input" @change="load(true)"><option value="">Все календари</option><option v-for="(item,key) in meetingCalendars" :key="key" :value="key">{{item.label}}</option></select></label>
       <label class="crm-field">Поиск по названию<input v-model="search" class="crm-input" maxlength="120" placeholder="Название встречи" /></label>
       <button class="crm-button" type="submit" :disabled="loading">Найти</button>
     </form>
@@ -142,8 +143,8 @@ const opsFiltersOpen = ref(false);
     <section v-else-if="displayMode==='list' && !error" class="crm-surface" aria-label="Расписание встреч" :aria-busy="loading">
       <header class="crm-panel-header"><div><p>КОМАНДА</p><h2>Расписание встреч</h2></div><small>Время устройства: {{ zone || 'определяем…' }}</small></header>
       <div class="crm-register crm-record-list">
-      <article v-for="meeting in items" :key="meeting.id" class="crm-item-card crm-record"><span><strong>{{ meeting.title }}</strong><small>{{ kindLabel(meeting.kind) }} · {{ meeting.status === 'CANCELLED' ? 'Отменено' : 'Запланировано' }}</small><small>{{ when(meeting.startsAt) }} — {{ when(meeting.endsAt) }}</small><small>{{meeting.location||'Онлайн'}}<template v-if="meeting.myResponse"> · {{meetingResponse(meeting.myResponse)}}</template></small></span><span><strong>{{ label(meeting.organizer) }}</strong><small>Организатор · участников: {{ meeting.members.length + 1 }}</small><small v-if="meeting.responses">Подтвердили {{meeting.responses.accepted}} · ждём {{meeting.responses.pending}} · не смогут {{meeting.responses.declined}}</small></span><button class="crm-button" :disabled="opening || loading" :aria-label="`Открыть встречу ${meeting.title}`" @click="open(meeting)">{{ meeting.myResponse==='PENDING'?'Ответить на приглашение':'Открыть' }}</button></article>
-      <div v-if="!loading && !error && !items.length" class="crm-empty"><CalendarClock :size="28" /><h2>Встреч пока нет</h2><p>За выбранный период нет доступных вам встреч. Измените фильтры или запланируйте новую.</p><button v-if="search || mine || status!=='SCHEDULED'" class="crm-button" @click="search='';mine=false;status='SCHEDULED';load(true)">Сбросить фильтры</button><button v-else-if="canCreate" class="crm-button crm-button--primary" @click="create()">Запланировать событие</button></div>
+      <article v-for="meeting in items" :key="meeting.id" class="crm-item-card crm-record"><span><strong>{{ meeting.title }}</strong><small>{{ kindLabel(meeting.calendar) }} · {{ meeting.status === 'CANCELLED' ? 'Отменено' : 'Запланировано' }}</small><small>{{ when(meeting.startsAt) }} — {{ when(meeting.endsAt) }}</small><small>{{meeting.location||'Онлайн'}}<template v-if="meeting.myResponse"> · {{meetingResponse(meeting.myResponse)}}</template></small></span><span><strong>{{ label(meeting.organizer) }}</strong><small>Организатор · участников: {{ meeting.members.length + 1 }}</small><small v-if="meeting.responses">Подтвердили {{meeting.responses.accepted}} · ждём {{meeting.responses.pending}} · не смогут {{meeting.responses.declined}}</small></span><button class="crm-button" :disabled="opening || loading" :aria-label="`Открыть встречу ${meeting.title}`" @click="open(meeting)">{{ meeting.myResponse==='PENDING'?'Ответить на приглашение':'Открыть' }}</button></article>
+      <div v-if="!loading && !error && !items.length" class="crm-empty"><CalendarClock :size="28" /><h2>Встреч пока нет</h2><p>За выбранный период нет доступных вам встреч. Измените фильтры или запланируйте новую.</p><button v-if="search || mine || status!=='SCHEDULED' || calendarFilter" class="crm-button" @click="search='';mine=false;status='SCHEDULED';calendarFilter='';load(true)">Сбросить фильтры</button><button v-else-if="canCreate" class="crm-button crm-button--primary" @click="create()">Запланировать событие</button></div>
       <div v-if="!error" class="crm-pagination"><span>Всего: {{ total }} · {{ page }} / {{ pages }}</span><button class="crm-button" :disabled="loading || page <= 1" @click="page--; load()">Назад</button><button class="crm-button" :disabled="loading || page >= pages" @click="page++; load()">Далее</button></div>
       </div>
     </section>
@@ -162,10 +163,10 @@ const opsFiltersOpen = ref(false);
         <p v-if="selected?.status === 'CANCELLED'">Встреча отменена: {{ selected.cancellationReason }}</p>
         <fieldset class="ui-fieldset-reset crm-stack" :disabled="saving || guestBusy || !editable || cancelMode">
           <label class="crm-field">Тема события<input v-model="draft.title" class="crm-input" maxlength="160" required /></label>
-          <label class="crm-field">Формат<select v-model="draft.kind" class="crm-input"><option value="MEETING">Совещание</option><option value="EVENT">Мероприятие</option><option value="TEAM">Планёрка</option><option value="INTERVIEW">Собеседование</option><option value="OTHER">Другая встреча</option></select></label>
+          <label class="crm-field">Календарь<select v-model="draft.calendar" class="crm-input"><option v-for="(item,key) in meetingCalendars" :key="key" :value="key">{{item.label}}</option></select></label>
           <p>Время вашего устройства: {{ zone }}. Длительность — от 1 минуты до 12 часов.</p>
           <div class="two"><label class="crm-field">Начало<input v-model="draft.start" class="crm-input" type="datetime-local" required /></label><label class="crm-field">Окончание<input v-model="draft.end" class="crm-input" type="datetime-local" required /></label></div>
-          <label class="crm-field">Место проведения<input v-model="draft.location" class="crm-input" maxlength="500" :required="!draft.meetingUrl&&['MEETING','EVENT'].includes(draft.kind)" placeholder="Офис, переговорная, адрес или название площадки"/></label>
+          <label class="crm-field">Место проведения <small class="crm-muted">необязательно</small><input v-model="draft.location" class="crm-input" maxlength="500" placeholder="Офис, переговорная, адрес или название площадки"/></label>
           <label class="crm-field">Ссылка на онлайн-встречу<input v-model="draft.meetingUrl" class="crm-input" type="url" maxlength="2000" placeholder="https://…"/></label>
           <label class="crm-field">Напомнить участникам<select v-model.number="draft.reminderMinutes" class="crm-input"><option :value="0">Без напоминания</option><option :value="5">За 5 минут</option><option :value="15">За 15 минут</option><option :value="30">За 30 минут</option><option :value="60">За час</option><option :value="1440">За день</option></select></label>
           <label class="crm-field">Повестка<textarea v-model="draft.agenda" class="crm-input" rows="4" maxlength="5000" placeholder="Что обсудим и что подготовить участникам" /></label>

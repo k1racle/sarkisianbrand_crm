@@ -10,7 +10,7 @@ import { partnerBusinessActivated, partnerHash } from './partner-lifecycle';
 import { isOrderAdjusted } from '../1c-sync/finance-policy';
 import { PartnerInviteDto, PartnerJoinDto, PartnerParticipantDto, PartnerPayoutDecisionDto, PartnerPayoutRequestDto, PartnerSettingsDto, PartnerTrackDto, PartnerVerificationDto } from './partners.dto';
 import { PartnerManualCreateDto } from './partner-workspace.dto';
-import { instagramChannel } from './partner-workspace.rules';
+import { instagramChannel, telegramChannel } from './partner-workspace.rules';
 
 export function partnerKind(value:string){if(!['REFERRAL','BLOGGER'].includes(value))throw new BadRequestException('Неизвестная программа');return value;}
 export function cashAvailable(earned:unknown,reserved:unknown){return (moneyMinor(earned||0)-moneyMinor(reserved||0))/100;}
@@ -67,8 +67,9 @@ export class PartnersService implements OnModuleInit,OnModuleDestroy {
   return {id:p.id,status:p.status};
  });}
  async createManualBlogger(dto:PartnerManualCreateDto,actorId:string){return this.prisma.$transaction(async tx=>{
-  const email=dto.email.trim().toLowerCase(),phone=dto.phone?.trim()||null,instagram=instagramChannel(dto.instagram),settings=await this.settings('BLOGGER',tx);
+  const email=dto.email.trim().toLowerCase(),phone=dto.phone?.trim()||null,instagram=instagramChannel(dto.instagram),telegram=telegramChannel(dto.telegram),settings=await this.settings('BLOGGER',tx);
   if(!instagram)throw new BadRequestException('Укажите Instagram как @username или ссылку на профиль');
+  if(!telegram)throw new BadRequestException('Укажите Telegram как @username или ссылку на профиль');
   const [existingUser,phoneOwner]=await Promise.all([tx.user.findUnique({where:{email},select:{...safeUser,phone:true,birthDate:true}}),phone?tx.user.findUnique({where:{phone},select:{id:true}}):null]);
   if(existingUser&&(!existingUser.isActive||existingUser.role!=='CUSTOMER_B2C'))throw new ConflictException('Этот email принадлежит недоступному или служебному аккаунту');
   if(phoneOwner&&phoneOwner.id!==existingUser?.id)throw new ConflictException('Этот телефон уже используется другим аккаунтом');
@@ -78,7 +79,7 @@ export class PartnersService implements OnModuleInit,OnModuleDestroy {
   const user=existingUser
    ?await tx.user.update({where:{id:existingUser.id},data:{phone:phone||existingUser.phone,birthDate:birthDate||existingUser.birthDate},select:{...safeUser,phone:true,birthDate:true}})
    :await tx.user.create({data:{email,phone,firstName,lastName:lastNameParts.join(' ')||null,birthDate,password:await bcrypt.hash(randomBytes(36).toString('hex'),12),role:'CUSTOMER_B2C',isActive:true,forcePasswordChange:true},select:safeUser});
-  const participant=await tx.partnerParticipant.create({data:{userId:user.id,kind:'BLOGGER',code:'B'+randomBytes(10).toString('hex'),status:'ACTIVE',displayName:dto.displayName.trim(),channels:instagram.channels as unknown as Prisma.InputJsonValue,instagram:instagram.handle,collaborationType:dto.collaborationType||null,birthDate,shippingAddress:dto.shippingAddress?.trim()||'',description:dto.description?.trim()||'',acceptedTermsAt:new Date(),termsSnapshot:JSON.stringify(this.publicSettings(settings))}});
+  const participant=await tx.partnerParticipant.create({data:{userId:user.id,kind:'BLOGGER',code:'B'+randomBytes(10).toString('hex'),status:'ACTIVE',displayName:dto.displayName.trim(),nickname:dto.nickname?.trim()||'',telegram:telegram.handle,channels:[...instagram.channels,...telegram.channels] as unknown as Prisma.InputJsonValue,instagram:instagram.handle,collaborationType:dto.collaborationType||null,birthDate,shippingAddress:dto.shippingAddress?.trim()||'',description:dto.description?.trim()||'',acceptedTermsAt:new Date(),termsSnapshot:JSON.stringify(this.publicSettings(settings))}});
   await tx.partnerEvent.create({data:{participantId:participant.id,actorId,type:'MANUAL_CREATED',payload:{email,instagram:instagram.handle}}});
   return {id:participant.id,status:participant.status};
  });}
@@ -101,11 +102,11 @@ export class PartnersService implements OnModuleInit,OnModuleDestroy {
  async overview(kind:string,section:string,search='',pageValue='1',collaborationType=''){
   partnerKind(kind);if(!['settings','participants','rewards','payouts','overview','registrations'].includes(section))throw new BadRequestException('Неизвестный раздел');
   const page=Number(pageValue);if(!Number.isInteger(page)||page<1||page>100000)throw new BadRequestException('Некорректная страница');
-  const participant:Prisma.PartnerParticipantWhereInput={kind,...(collaborationType?{collaborationType}:{}),...(search.trim()?{OR:[{displayName:{contains:search.trim(),mode:'insensitive'}},{code:{contains:search.trim(),mode:'insensitive'}},{instagram:{contains:search.trim(),mode:'insensitive'}},{user:{email:{contains:search.trim(),mode:'insensitive'}}}]}:{})};
+  const participant:Prisma.PartnerParticipantWhereInput={kind,...(collaborationType?{collaborationType}:{}),...(search.trim()?{OR:[{displayName:{contains:search.trim(),mode:'insensitive'}},{code:{contains:search.trim(),mode:'insensitive'}},{instagram:{contains:search.trim(),mode:'insensitive'}},{telegram:{contains:search.trim(),mode:'insensitive'}},{nickname:{contains:search.trim(),mode:'insensitive'}},{user:{email:{contains:search.trim(),mode:'insensitive'}}}]}:{})};
   const [settings,participants,active,pending,clicks,registrations,pendingRegistrations,payoutRequests,totals]=await Promise.all([this.settings(kind),this.prisma.partnerParticipant.count({where:{kind}}),this.prisma.partnerParticipant.count({where:{kind,status:'ACTIVE'}}),this.prisma.partnerParticipant.count({where:{kind,status:'PENDING'}}),this.prisma.partnerClick.count({where:{participant:{kind}}}),this.prisma.partnerBusinessRegistration.count({where:{participant:{kind}}}),this.prisma.partnerBusinessRegistration.count({where:{participant:{kind},verifiedAt:null}}),this.prisma.partnerPayout.count({where:{participant:{kind},status:'REQUESTED'}}),this.prisma.partnerReward.groupBy({by:['unit','status'],where:{participant:{kind}},_sum:{amount:true},_count:{_all:true}})]);
-  const args={skip:(page-1)*30,take:30,orderBy:{createdAt:'desc' as const}};
+  const args={skip:(page-1)*30,take:30,orderBy:{createdAt:'desc' as const}},participantOrder=[{status:'asc' as const},{collaborationType:'asc' as const},{createdAt:'desc' as const}];
   let rows:any[]=[],total=0;
-  if(section==='participants'||section==='overview'){[rows,total]=await Promise.all([this.prisma.partnerParticipant.findMany({where:participant,include:{user:{select:safeUser},contentItems:{select:{id:true,status:true,dueDate:true}},shipmentRequests:{select:{createdAt:true},orderBy:{createdAt:'desc'},take:1},_count:{select:{clicks:true,attributions:true,registrations:true}}},...(section==='overview'?{skip:0,take:30,orderBy:args.orderBy}:args)}),this.prisma.partnerParticipant.count({where:participant})]);}
+  if(section==='participants'||section==='overview'){[rows,total]=await Promise.all([this.prisma.partnerParticipant.findMany({where:participant,include:{user:{select:safeUser},contentItems:{select:{id:true,status:true,dueDate:true}},shipmentRequests:{select:{createdAt:true},orderBy:{createdAt:'desc'},take:1},_count:{select:{clicks:true,attributions:true,registrations:true}}},...(section==='overview'?{skip:0,take:30,orderBy:participantOrder}:{...args,orderBy:participantOrder})}),this.prisma.partnerParticipant.count({where:participant})]);}
   if(section==='rewards'){const where={participant};[rows,total]=await Promise.all([this.prisma.partnerReward.findMany({where,include:{participant:{select:{displayName:true,code:true}},order:{select:{orderNumber:true}},registration:{select:{organization:{select:{name:true}}}}},...args}),this.prisma.partnerReward.count({where})]);}
   if(section==='payouts'){const where={participant};[rows,total]=await Promise.all([this.prisma.partnerPayout.findMany({where,include:{participant:{select:{id:true,displayName:true,payoutVerified:true}}},...args}),this.prisma.partnerPayout.count({where})]);}
   if(section==='registrations'){const where={participant};[rows,total]=await Promise.all([this.prisma.partnerBusinessRegistration.findMany({where,include:{participant:{select:{displayName:true}},organization:{select:{name:true,inn:true,status:true}},reward:{select:{status:true}}},...args}),this.prisma.partnerBusinessRegistration.count({where})]);}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '~/assets/css/site-home-reference.css';
+import { siteMediaAttributes } from '~/shared/site-layout';
 
 const config = useRuntimeConfig();
 const { openAuth } = useStorefrontPanels();
@@ -11,6 +12,7 @@ const { content, siteContent, loadStorefrontContent, storefrontMediaUrl } = useS
 await loadStorefrontContent();
 const home = computed(() => siteContent.value.home);
 const { blocks } = useSiteLayout('home');
+const mediaAttrs = (mediaMeta: Parameters<typeof siteMediaAttributes>[0], key: string, alt = '') => siteMediaAttributes(mediaMeta, key, alt);
 const productQuery = computed(() => home.value.bestsellers.mode === 'manual' ? { limit: 8, ids: home.value.bestsellers.productIds.join(','), sort: 'new' } : { limit: 6, sort: 'popular' });
 const apiBase = import.meta.server ? config.seoApiBase : config.public.apiBase;
 const { data, pending, error, refresh } = await useFetch<any>('/products', { baseURL: apiBase, query: productQuery });
@@ -40,7 +42,7 @@ useStorefrontSeo({ title: () => (seoHero.value?.text.title || siteContent.value.
         <SiteDesktopHero :title="text.title" :body="text.body" :slogan="text.slogan" heading-glow />
       </template>
 
-      <template #manifesto="{ text, images }">
+      <template #manifesto="{ text, images, mediaMeta }">
         <section id="about" class="sh-about sh-container" aria-labelledby="home-about-title">
           <h2 id="home-about-title" class="sh-about-label"><span v-for="(part, index) in t(text.title).split(' ')" :key="index">{{ part }}</span></h2>
           <div class="sh-about-intro"><span v-if="text.mark" aria-hidden="true">{{ text.mark }}</span><SiteHomeRevealText as="p" :text="t(text.body)" mode="lines" /></div>
@@ -49,14 +51,14 @@ useStorefrontSeo({ title: () => (seoHero.value?.text.title || siteContent.value.
         </section>
       </template>
 
-      <template #story="{ text, images }">
+      <template #story="{ text, images, mediaMeta }">
         <section class="sh-founder sh-container" :class="{
           'sh-founder--horizontal-name': [text.first, text.last].some(part => t(part).trim().length > 10),
           'sh-founder--source-portrait': images.portrait === '/storefront/desktop/founder-portrait.webp',
         }" aria-labelledby="founder-heading">
           <h2 id="founder-heading"><span class="sh-founder-first sd-heading-glow" data-home-reveal>{{ t(text.first) }}</span><span class="sh-founder-last sd-heading-glow" data-home-reveal>{{ t(text.last) }}</span></h2>
           <SiteHomeRevealText as="p" class="sh-founder-intro" :text="t(text.body)" mode="lines" variant="wipe" />
-          <img v-if="images.portrait" class="sh-founder-portrait" :src="storefrontMediaUrl(images.portrait)" :alt="text.first + ' ' + text.last" width="606" height="909" loading="lazy" />
+          <img v-if="images.portrait" class="sh-founder-portrait" :src="storefrontMediaUrl(images.portrait)" v-bind="mediaAttrs(mediaMeta, 'portrait', text.first + ' ' + text.last)" width="606" height="909" loading="lazy" />
           <ul class="sh-founder-roles"><li>{{ t(text.role) }}</li><li>{{ t(text.blogger) }}</li><li>{{ t(text.master) }}</li></ul>
           <div class="sh-founder-story"><p>{{ t(text.title) }}</p><SiteHomeRevealText as="p" :text="t(text.story)" mode="lines" /></div>
           <SiteHomeRevealText as="p" class="sh-founder-caption" :text="t(text.note)" mode="lines" />
@@ -102,26 +104,26 @@ useStorefrontSeo({ title: () => (seoHero.value?.text.title || siteContent.value.
         </section>
       </template>
 
-      <template #jar="{ text, images }">
+      <template #jar="{ text, images, mediaMeta }">
         <SiteDesktopJar :text="text" :poster="images.poster" />
       </template>
 
-      <template #tools="{ text, images }">
+      <template #tools="{ text, images, mediaMeta }">
         <SiteDesktopTools :text="text" :images="images" />
       </template>
 
-      <template #game="{ text, images }">
+      <template #game="{ text, images, mediaMeta }">
         <SiteDesktopPromoGame :text="text" :images="images" />
       </template>
 
-      <template #business="{ text, images }">
+      <template #business="{ text, images, mediaMeta }">
         <section class="sh-business sd-business sh-container" aria-labelledby="business-heading">
           <div class="sh-business-swatches">
-            <img v-for="key in ['gel', 'base', 'tools'].filter(key => images[key])" :key="key" :src="storefrontMediaUrl(images[key])" alt="" loading="lazy" />
+            <img v-for="key in ['gel', 'base', 'tools'].filter(key => images[key])" :key="key" :src="storefrontMediaUrl(images[key])" v-bind="mediaAttrs(mediaMeta, key)" loading="lazy" />
           </div>
           <div class="sh-business-copy"><p>{{ t(text.body) }}</p><p>{{ t(text.note) }}</p><SiteHomeRevealText id="business-heading" as="h2" class="sd-heading-glow" :text="t(text.title)" mode="wipe" /></div>
           <nav class="sh-business-directions" aria-label="Решения для бизнеса"><NuxtLink to="/b2b">{{ t(text.salon) }}</NuxtLink><NuxtLink to="/b2b?section=catalog">{{ t(text.purchases) }}</NuxtLink></nav>
-          <div class="sh-business-media"><img v-if="images.main" :src="storefrontMediaUrl(images.main)" alt="" loading="lazy" /></div>
+          <div class="sh-business-media"><img v-if="images.main" :src="storefrontMediaUrl(images.main)" v-bind="mediaAttrs(mediaMeta, 'main')" loading="lazy" /></div>
           <NuxtLink to="/business" class="sh-pill sh-business-open">{{ t(text.action) }}</NuxtLink>
         </section>
       </template>
@@ -139,15 +141,15 @@ useStorefrontSeo({ title: () => (seoHero.value?.text.title || siteContent.value.
         </section>
       </template>
 
-      <template #referral="{ text, images }">
-        <SiteDesktopReferralBand :text="text" :images="images" to="/club/referrals" />
+      <template #referral="{ text, images, mediaMeta }">
+        <SiteDesktopReferralBand :text="text" :images="images" :media-meta="mediaMeta" to="/club/referrals" />
       </template>
 
-      <template #bloggers="{ text, images }">
+      <template #bloggers="{ text, images, mediaMeta }">
         <SiteHomeBloggers :text="text" :poster="images.poster" />
       </template>
 
-      <template #world="{ text, images }">
+      <template #world="{ text, images, mediaMeta }">
         <SiteDesktopGlobe :text="text" :image="images.globe" />
       </template>
 

@@ -37,8 +37,7 @@ export class MeetingsService {
   private details(dto:MeetingFieldsDto){
     const location=(dto.location??'').trim(),meetingUrl=(dto.meetingUrl??'').trim(),reminderMinutes=dto.reminderMinutes??30;
     if(meetingUrl){try{const url=new URL(meetingUrl);if(!['http:','https:'].includes(url.protocol)||url.username||url.password||/[\r\n]/.test(meetingUrl))throw new Error();}catch{throw new BadRequestException('Укажите ссылку на онлайн-встречу, начинающуюся с https:// или http://');}}
-    if(['MEETING','EVENT'].includes(dto.kind)&&!location&&!meetingUrl)throw new BadRequestException('Укажите место проведения или ссылку на онлайн-встречу');
-    return {location,meetingUrl,reminderMinutes};
+    return {location,meetingUrl,reminderMinutes,calendar:dto.calendar||'WORK'};
   }
   private async notify(db:Prisma.TransactionClient,meetingId:string,kind:string,actorId:string|null,edition:string|number,recipients:string[],occurredAt=new Date()){
     const ids=[...new Set(recipients)].filter(id=>id!==actorId);
@@ -72,7 +71,7 @@ export class MeetingsService {
     if (!Number.isFinite(+from) || !Number.isFinite(+to) || to <= from || +to - +from > 93 * 86400000) throw new BadRequestException('Выберите период до 93 дней');
     return this.transaction(async db => {
       const actor = await this.actor(db, actorId), page = query.page || 1, limit = query.limit || 30;
-      const where: Prisma.CrmMeetingWhereInput = { AND: [meetingVisibility(actor), ...(query.mine==='true'?[{OR:[{organizerId:actor.id},{members:{some:{userId:actor.id}}}]}]:[]), { startsAt: { lt: to }, endsAt: { gt: from }, ...(query.status === 'ALL' ? {} : { status: query.status === 'CANCELLED' ? 'CANCELLED' : 'SCHEDULED' }), ...(query.q?.trim() ? { title: { contains: query.q.trim(), mode: 'insensitive' } } : {}) }] };
+      const where: Prisma.CrmMeetingWhereInput = { AND: [meetingVisibility(actor), ...(query.mine==='true'?[{OR:[{organizerId:actor.id},{members:{some:{userId:actor.id}}}]}]:[]), { startsAt: { lt: to }, endsAt: { gt: from }, ...(query.status === 'ALL' ? {} : { status: query.status === 'CANCELLED' ? 'CANCELLED' : 'SCHEDULED' }), ...(query.calendar ? { calendar: query.calendar } : {}), ...(query.q?.trim() ? { title: { contains: query.q.trim(), mode: 'insensitive' } } : {}) }] };
       const [items, total] = await Promise.all([db.crmMeeting.findMany({ where, include, orderBy: [{ startsAt: 'asc' }, { id: 'asc' }], take: limit, skip: (page - 1) * limit }), db.crmMeeting.count({ where })]);
       return { items: items.map(row => this.view(row, actor)), total, page, pages: Math.max(1, Math.ceil(total / limit)), canCreate: actor.permissions.has('meetings.write'), videoAvailable: false };
     });
@@ -100,7 +99,7 @@ export class MeetingsService {
       if (!actor.permissions.has('meetings.write')) throw new ForbiddenException('Нет права планировать встречи');
       const details=this.details(dto);
       await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`meeting-create:${actor.id}`}))`;
-      const hash = createHash('sha256').update(JSON.stringify({ title: dto.title.trim(), agenda: dto.agenda.trim(), kind: dto.kind, startsAt: dto.startsAt, endsAt: dto.endsAt, timezone: dto.timezone, memberIds: [...dto.memberIds].sort(),...(details.location?{location:details.location}:{}),...(details.meetingUrl?{meetingUrl:details.meetingUrl}:{}),...(details.reminderMinutes!==30?{reminderMinutes:details.reminderMinutes}:{}) })).digest('hex');
+      const hash = createHash('sha256').update(JSON.stringify({ title: dto.title.trim(), agenda: dto.agenda.trim(), kind: dto.kind, calendar: details.calendar, startsAt: dto.startsAt, endsAt: dto.endsAt, timezone: dto.timezone, memberIds: [...dto.memberIds].sort(),...(details.location?{location:details.location}:{}),...(details.meetingUrl?{meetingUrl:details.meetingUrl}:{}),...(details.reminderMinutes!==30?{reminderMinutes:details.reminderMinutes}:{}) })).digest('hex');
       const existing = await db.crmMeeting.findUnique({ where: { organizerId_requestKey: { organizerId: actor.id, requestKey: dto.requestKey } }, include });
       if (existing) { if (existing.requestHash !== hash) throw new ConflictException('Ключ запроса уже использован для другой встречи'); return this.view(existing, actor); }
       const times = validateMeetingTimes(dto.startsAt, dto.endsAt, dto.timezone), ids = await this.members(db, actor, dto);
@@ -126,13 +125,13 @@ export class MeetingsService {
         if (reserved>0&&ids.length + reserved > 9) throw new BadRequestException('Гостевые приглашения по PIN рассчитаны на 10 мест. Для расширения состава сначала отзовите гостевые приглашения.');
       }
       const previous=await db.crmMeetingMember.findMany({where:{meetingId:id}}),oldIds=new Set(previous.map(m=>m.userId));
-      const changed=moved||row.timezone!==dto.timezone||row.title!==dto.title.trim()||row.agenda!==dto.agenda.trim()||row.kind!==dto.kind||row.location!==details.location||row.meetingUrl!==details.meetingUrl;
+      const changed=moved||row.timezone!==dto.timezone||row.title!==dto.title.trim()||row.agenda!==dto.agenda.trim()||row.kind!==dto.kind||row.calendar!==details.calendar||row.location!==details.location||row.meetingUrl!==details.meetingUrl;
       await db.crmMeetingMember.deleteMany({ where: { meetingId: id,userId:{notIn:ids} } });
       if(changed)await db.crmMeetingMember.updateMany({where:{meetingId:id},data:{response:'PENDING',declineReason:'',respondedAt:null,responseVersion:{increment:1}}});
       await db.crmMeetingMember.createMany({data:ids.filter(userId=>!oldIds.has(userId)).map(userId=>({meetingId:id,userId})),skipDuplicates:true});
       await this.closeMedia(db, id, 'MEETING_CHANGED');
       const updated = await db.crmMeeting.update({ where: { id }, data: { title: dto.title.trim(), agenda: dto.agenda.trim(), kind: dto.kind, ...details, ...times, timezone: dto.timezone, version: { increment: 1 },calendarSequence:{increment:1} }, include });
-      await this.audit(db, actor, id, 'UPDATE', { fromVersion: row.version, version: updated.version, fields: ['title', 'agenda', 'kind', 'startsAt', 'endsAt', 'timezone', 'members'] });
+      await this.audit(db, actor, id, 'UPDATE', { fromVersion: row.version, version: updated.version, fields: ['title', 'agenda', 'kind', 'calendar', 'startsAt', 'endsAt', 'timezone', 'members'] });
       await this.notify(db,id,'MEETING_UPDATED',actor.id,updated.version,[row.organizerId,...ids.filter(userId=>oldIds.has(userId))]);
       await this.notify(db,id,'MEETING_INVITED',actor.id,updated.version,ids.filter(userId=>!oldIds.has(userId)));
       await this.reminders(db,updated);

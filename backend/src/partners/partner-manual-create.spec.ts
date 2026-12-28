@@ -22,7 +22,7 @@ function fixture() {
 }
 
 const dto: any = {
-  displayName: 'Мария Александрова', email: 'MARIA@example.invalid', phone: '+70000000000', instagram: '@maria.author',
+  displayName: 'Мария Александрова', email: 'MARIA@example.invalid', phone: '+70000000000', instagram: '@maria.author', nickname: 'maria-author', telegram: '@maria_tg',
   collaborationType: 'UGC_SARKISIAN', birthDate: '1998-04-12', shippingAddress: 'Москва, Тестовая улица, 1', description: 'Добавлена менеджером',
 };
 
@@ -33,9 +33,9 @@ describe('Manual blogger creation', () => {
     expect(result).toMatchObject({ id: 'participant', status: 'ACTIVE' });
     expect(f.state.user).toMatchObject({ email: 'maria@example.invalid', role: 'CUSTOMER_B2C', forcePasswordChange: true });
     expect(f.state.user.password).not.toBe(dto.email);
-    expect(f.state.participant).toMatchObject({ status: 'ACTIVE', instagram: '@maria.author', collaborationType: 'UGC_SARKISIAN' });
+    expect(f.state.participant).toMatchObject({ status: 'ACTIVE', instagram: '@maria.author', nickname: 'maria-author', telegram: '@maria_tg', collaborationType: 'UGC_SARKISIAN' });
     expect(f.state.participant.acceptedTermsAt).toBeInstanceOf(Date);
-    expect(f.state.participant.channels).toEqual([{ label: '@maria.author', url: 'https://instagram.com/maria.author' }]);
+    expect(f.state.participant.channels).toEqual([{ label: '@maria.author', url: 'https://instagram.com/maria.author' }, { label: '@maria_tg', url: 'https://t.me/maria_tg' }]);
     expect(f.state.events[0]).toMatchObject({ type: 'MANUAL_CREATED', actorId: 'manager' });
   });
 

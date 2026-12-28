@@ -7,7 +7,7 @@ const config = useRuntimeConfig();
 const { token, user } = useWorkspaceSession();
 const data = ref<any>(null), loading = ref(false), busy = ref(false), error = ref(''), notice = ref('');
 const tab = ref<'general' | 'calendar' | 'contracts' | 'shipments' | 'closing'>('general');
-const profile = reactive({ displayName: '', email: '', phone: '', instagram: '', collaborationType: '', birthDate: '', shippingAddress: '', description: '' });
+const profile = reactive({ displayName: '', nickname: '', telegram: '', email: '', phone: '', instagram: '', collaborationType: '', birthDate: '', shippingAddress: '', description: '' });
 const contentDraft = reactive({ title: '', dueDate: new Date().toISOString().slice(0, 10) });
 const comment = ref(''), taskDraft = reactive({ title: '', description: '', assignedToId: '', dueDate: '', priority: 'MEDIUM' });
 const memoOpen = ref(false), memoKey = ref('');
@@ -41,6 +41,10 @@ const date = (value?: string) => value ? new Date(value).toLocaleDateString('ru-
 const dateTime = (value?: string) => value ? new Date(value).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 const day = (value?: string) => value?.slice(0, 10) || '';
 const money = (value: any) => Number(value || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+const payment = computed(() => data.value?.payment || { earned: 0, pending: 0, reserved: 0, payable: 0 });
+const telegramLink = computed(() => data.value?.participant?.telegram ? `https://t.me/${data.value.participant.telegram.replace(/^@/, '')}` : '');
+const instagramLink = computed(() => data.value?.participant?.instagram ? `https://instagram.com/${data.value.participant.instagram.replace(/^@/, '')}` : '');
+const otherChannels = computed(() => (data.value?.participant?.channels || []).filter((channel: any) => !/instagram\.com|(?:t|telegram)\.me/i.test(channel.url || '')));
 function api(path: string, options: any = {}) { return $fetch<any>(`/partners/admin/workspace/${path}`, { baseURL: config.public.apiBase, headers: { Authorization: `Bearer ${token.value}` }, timeout: 30000, ...options }); }
 function message(e: any) { return Array.isArray(e?.data?.message) ? e.data.message.join(' · ') : e?.data?.message || 'Не удалось выполнить действие. Повторите запрос.'; }
 async function load() {
@@ -48,7 +52,7 @@ async function load() {
   try {
     const result = await api(`participants/${props.participantId}`);
     data.value = result;
-    Object.assign(profile, { displayName: result.participant.displayName || '', email: result.participant.user.email || '', phone: result.participant.user.phone || '', instagram: result.participant.instagram || '', collaborationType: result.participant.collaborationType || '', birthDate: day(result.participant.birthDate), shippingAddress: result.participant.shippingAddress || '', description: result.participant.description || '' });
+    Object.assign(profile, { displayName: result.participant.displayName || '', nickname: result.participant.nickname || '', telegram: result.participant.telegram || '', email: result.participant.user.email || '', phone: result.participant.user.phone || '', instagram: result.participant.instagram || '', collaborationType: result.participant.collaborationType || '', birthDate: day(result.participant.birthDate), shippingAddress: result.participant.shippingAddress || '', description: result.participant.description || '' });
     if (!taskDraft.assignedToId) taskDraft.assignedToId = result.team.some((row: any) => row.id === user.value?.id) ? user.value!.id : result.team[0]?.id || '';
     if (!closing.entityId) closing.entityId = result.entities[0]?.id || '';
   } catch (e) { error.value = message(e); } finally { loading.value = false; }
@@ -148,7 +152,7 @@ onMounted(load);
   <section class="participant-card" :aria-busy="loading || busy">
     <header class="participant-card__header">
       <button class="crm-button" type="button" @click="emit('close')"><ArrowLeft :size="17" />К списку</button>
-      <div class="participant-card__identity"><span class="participant-card__avatar"><UserRound :size="22" /></span><div><h2>{{ data?.participant?.displayName || 'Карточка участника' }}</h2><p>{{ data?.participant?.code }} · {{ kind === 'BLOGGER' ? 'Автор и блогер' : 'Партнёр' }}</p></div></div>
+      <div class="participant-card__identity"><span class="participant-card__avatar"><UserRound :size="22" /></span><div><h2>{{ data?.participant?.displayName || 'Карточка участника' }}</h2><p>{{ data?.participant?.code }} · {{ kind === 'BLOGGER' ? 'Автор и блогер' : 'Партнёр' }}<template v-if="data?.participant?.nickname"> · {{ data.participant.nickname }}</template></p></div></div>
       <span v-if="data" class="participant-card__format">{{ data.collaborationLabel }}</span>
       <button class="crm-button crm-button--icon" type="button" aria-label="Обновить карточку" :disabled="loading || busy" @click="load"><RefreshCw :size="18" /></button>
     </header>
@@ -160,12 +164,14 @@ onMounted(load);
       <aside class="participant-profile crm-surface">
         <div class="participant-profile__heading"><span>Профиль</span><span class="crm-badge" :data-status="data.participant.status">{{ data.participant.status === 'ACTIVE' ? 'Активен' : data.participant.status }}</span></div>
         <div class="participant-profile__actions"><button v-if="canWrite" class="crm-button participant-wide" type="button" :disabled="!data.memoSigner" @click="openMemo"><Plus :size="16"/>Собрать заказ</button><button class="crm-button participant-wide" type="button" @click="tab='closing'"><FileCheck2 :size="16"/>Акты и счета</button></div>
-        <div class="participant-profile__contact"><a :href="`mailto:${data.participant.user.email}`"><Mail :size="16" />{{ data.participant.user.email }}</a><a v-for="channel in data.participant.channels" :key="channel.url" :href="channel.url" target="_blank" rel="noopener noreferrer"><AtSign :size="16" />{{ channel.label }}<ArrowUpRight :size="13" /></a><p v-if="data.participant.shippingAddress"><MapPin :size="16" />{{ data.participant.shippingAddress }}</p></div>
+        <div class="participant-profile__contact"><a :href="`mailto:${data.participant.user.email}`"><Mail :size="16" />{{ data.participant.user.email }}</a><p v-if="data.participant.nickname"><AtSign :size="16" />{{ data.participant.nickname }}</p><a v-if="telegramLink" :href="telegramLink" target="_blank" rel="noopener noreferrer"><Send :size="16" />Telegram · {{ data.participant.telegram }}<ArrowUpRight :size="13" /></a><a v-if="instagramLink" :href="instagramLink" target="_blank" rel="noopener noreferrer"><AtSign :size="16" />Instagram · {{ data.participant.instagram }}<ArrowUpRight :size="13" /></a><a v-for="channel in otherChannels" :key="channel.url" :href="channel.url" target="_blank" rel="noopener noreferrer"><Link2 :size="16" />{{ channel.label }}<ArrowUpRight :size="13" /></a><p v-if="data.participant.shippingAddress"><MapPin :size="16" />{{ data.participant.shippingAddress }}</p></div>
         <form class="participant-profile__form" @submit.prevent="saveProfile">
           <fieldset :disabled="!canWrite || busy">
             <label>Имя и фамилия<input v-model="profile.displayName" class="crm-input" required maxlength="120" /></label>
+            <label>Никнейм<input v-model="profile.nickname" class="crm-input" maxlength="120" placeholder="Публичный ник" /></label>
             <label>Email<input v-model="profile.email" class="crm-input" type="email" required maxlength="254" /></label>
             <label>Телефон<input v-model="profile.phone" class="crm-input" maxlength="40" placeholder="+7…" /></label>
+            <label>Telegram<input v-model="profile.telegram" class="crm-input" maxlength="200" placeholder="@username" /></label>
             <label>Instagram<input v-model="profile.instagram" class="crm-input" maxlength="200" placeholder="@username" /></label>
             <label>Формат сотрудничества<select v-model="profile.collaborationType" class="crm-input"><option value="">Не указан</option><option v-for="(label, key) in data.collaborationTypes" :key="key" :value="key">{{ label }}</option></select></label>
             <label>Дата рождения<input v-model="profile.birthDate" class="crm-input" type="date" /></label>
@@ -182,6 +188,11 @@ onMounted(load);
         <div class="participant-main__body">
           <template v-if="tab === 'general'">
             <section class="participant-section-heading"><div><p>Рабочий центр</p><h3>Сотрудничество в одном окне</h3></div><button v-if="canWrite" class="crm-button crm-button--primary" :disabled="!data.memoSigner" @click="openMemo"><FileCheck2 :size="17" />Сформировать служебку</button></section>
+            <section class="participant-payment" aria-label="Оплата">
+              <header><div><p>Оплата</p><h3>К выплате: {{ money(payment.payable) }} ₽</h3></div><small>Расчёт по начислениям и выплатам участника</small></header>
+              <div class="participant-payment__grid"><span>Начислено<strong>{{ money(payment.earned) }} ₽</strong></span><span>В ожидании<strong>{{ money(payment.pending) }} ₽</strong></span><span>Заявки и выплаты<strong>{{ money(payment.reserved) }} ₽</strong></span><span class="participant-payment__available" :data-negative="payment.payable < 0">Доступно<strong>{{ money(payment.payable) }} ₽</strong></span></div>
+              <div class="participant-reward-history"><h4>Начисления за покупки</h4><p v-if="!data.rewards?.length" class="participant-empty">Начислений пока нет.</p><article v-for="row in (data.rewards || []).slice(0, 4)" :key="row.id"><span><strong>{{ row.order?.orderNumber || row.registration?.organization?.name || 'Начисление' }}</strong><small>{{ date(row.createdAt) }} · {{ statusLabels[row.status] || row.status }}</small></span><b>{{ money(row.amount) }} {{ row.unit === 'BONUS' ? 'бонусов' : '₽' }}</b></article></div>
+            </section>
             <div class="participant-summary"><button class="crm-button participant-summary__card" type="button" @click="tab = 'calendar'"><CalendarDays :size="19" /><span>Календарь<strong>{{ data.content.length }}</strong><small>{{ nextContent.length }} требуют внимания</small></span><ChevronRight :size="17" /></button><button class="crm-button participant-summary__card" type="button" @click="tab = 'shipments'"><Truck :size="19" /><span>Отправки<strong>{{ data.requests.length + data.shipments.length }}</strong><small>{{ data.requests.filter((row:any) => row.status === 'PENDING_SIGNATURE').length }} ждут подписи</small></span><ChevronRight :size="17" /></button><button class="crm-button participant-summary__card" type="button" @click="tab = 'closing'"><FileText :size="19" /><span>Акты и счета<strong>{{ closingDocuments.length }}</strong><small>Документы по периодам</small></span><ChevronRight :size="17" /></button></div>
             <section class="participant-block"><header><div><h3>Ближайший контент</h3><p>Даты, сдача материалов и публикации</p></div><button class="crm-button" @click="tab = 'calendar'">Весь календарь</button></header><div v-if="!nextContent.length" class="participant-empty">Добавьте первую дату в контентный календарь.</div><article v-for="row in nextContent" :key="row.id" class="participant-content-compact"><time>{{ date(row.dueDate) }}</time><div><strong>{{ row.title }}</strong><small v-if="row.movedFromDate">Перенесено с {{ date(row.movedFromDate) }}</small></div><span class="participant-status" :data-status="row.status">{{ statusLabels[row.status] }}</span></article></section>
             <section class="participant-block participant-process"><ShieldAlert :size="21" /><div><h3>Как работает служебная записка</h3><p v-if="data.memoSigner">Она сразу появляется у {{ signerName }} в задачах с критическим приоритетом. Только его подпись создаёт заказ на 0 ₽, резервирует товары и передаёт отправку на склад.</p><p v-else>Подписант ещё не настроен. Администратору нужно указать PARTNER_MEMO_SIGNER_ID в настройках сервера; до этого создание служебной записки недоступно.</p></div></section>

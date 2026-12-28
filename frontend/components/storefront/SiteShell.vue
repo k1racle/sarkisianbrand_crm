@@ -12,10 +12,10 @@ const mascot = computed(() => blocks.value.find(block => block.id === 'mascot'))
 <template>
   <div class="sb-storefront sb-home sd-site" :class="{ 'sd-home-reference': homeReference, 'sb-about': about, 'sb-account-editorial': account, 'sb-catalog-editorial': catalog, 'sb-product-editorial': product }" :style="{ '--sd-wall': texture ? 'url(' + JSON.stringify(texture) + ')' : 'none' }">
     <SiteHomeEffects />
-    <SiteHeader :editorial="true" :bare="bareHeader" />
+    <SiteHeader />
     <SiteScrollMenu />
     <main><slot /></main>
-    <SiteHomeFooter reference />
+    <SiteFooter />
     <SiteFloatingActions v-if="!hideDock" reference />
     <NuxtLink v-if="mascot?.images.character" to="/contacts" class="sd-mascot" data-site-block="mascot" :aria-label="mascot.text.title" :title="mascot.text.title">
       <img :src="storefrontMediaUrl(mascot.images.character)" alt="" width="108" height="140" />

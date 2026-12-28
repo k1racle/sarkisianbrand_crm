@@ -1,0 +1,3 @@
+ALTER TABLE "CrmMeeting" ADD COLUMN "calendar" TEXT NOT NULL DEFAULT 'WORK';
+ALTER TABLE "PartnerParticipant" ADD COLUMN "nickname" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "PartnerParticipant" ADD COLUMN "telegram" TEXT NOT NULL DEFAULT '';

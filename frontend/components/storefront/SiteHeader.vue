@@ -1,26 +1,33 @@
 <script setup lang="ts">
-import { ArrowRight, ChevronDown, Grid2X2, Heart, Menu } from '@lucide/vue';
-defineProps<{ editorial?: boolean; bare?: boolean }>();
+import { Menu, X } from '@lucide/vue';
+import { safeSiteContentUrl } from '~/shared/site-content';
 
 const route = useRoute();
 const scrolled = ref(false);
+const menuOpen = ref(false);
 let scrollFrame: number | undefined;
-const { user, favoriteIds, loadCart, loadMe, syncFavorites, bindCart } = useStorefront();
-const { content, siteContent, loadStorefrontContent, storefrontMediaUrl } = useStorefrontContent();
+const { user, loadCart, loadMe, syncFavorites, bindCart } = useStorefront();
+const { siteContent, loadStorefrontContent, storefrontMediaUrl } = useStorefrontContent();
 await loadStorefrontContent();
-const clubMenuOpen = ref(false);
-const primaryMenuItems = computed(() => content.value.menuItems.filter(item => !['/club', '/business', '/partnerships'].includes(item.url)));
-const clubMenuItem = computed(() => content.value.menuItems.find(item => item.url === '/club') || { id: 'club', label: 'О клубе', url: '/club' });
-const clubMenuDirections = [
-  { label: 'Для покупателей', description: 'Бонусы и история покупок', url: '/club/referrals' },
-  { label: 'Для бизнеса', description: 'Закупки, команда и запись', url: '/business' },
-  { label: 'Для блогеров', description: 'Контент и вознаграждение', url: '/partnerships' },
+const { blocks } = useSiteLayout('header');
+const { t } = useHomeLocale();
+const links = [
+  { id: 'referrals', to: '/club/referrals' },
+  { id: 'about', to: '/about' },
+  { id: 'booking', to: '/business#booking' },
+  { id: 'catalog', to: '/catalog' },
+  { id: 'partners', to: '/partnerships' },
+  { id: 'courses', to: '/courses' },
 ];
-const { catalogOpen, authOpen, cartOpen, favoritesOpen, menuOpen, businessRegistrationOpen, closeAll, openCatalog, openAuth, openCart, openFavorites, openMenu, openBusinessRegistration } = useStorefrontPanels();
-const panelOpen = computed(() => catalogOpen.value || authOpen.value || cartOpen.value || favoritesOpen.value || menuOpen.value || businessRegistrationOpen.value);
+const { catalogOpen, authOpen, cartOpen, favoritesOpen, menuOpen: menuDrawerOpen, businessRegistrationOpen, closeAll, openAuth, openCart, openBusinessRegistration } = useStorefrontPanels();
+const panelOpen = computed(() => catalogOpen.value || authOpen.value || cartOpen.value || favoritesOpen.value || menuDrawerOpen.value || businessRegistrationOpen.value);
 let previousOverflow = '';
 let scrollLocked = false;
 let returnFocus: HTMLElement | null = null;
+
+function bookingLink(text: Record<string, string>) {
+  return safeSiteContentUrl(text.bookingUrl) ? text.bookingUrl : '/booking';
+}
 
 function afterPanelLeave() {
   if (panelOpen.value || !scrollLocked) return;
@@ -29,9 +36,14 @@ function afterPanelLeave() {
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
 }
 
+function activeDrawer() {
+  const name = catalogOpen.value ? 'catalog' : authOpen.value ? 'auth' : cartOpen.value ? 'cart' : favoritesOpen.value ? 'favorites' : businessRegistrationOpen.value ? 'business-registration' : 'menu';
+  return document.querySelector<HTMLElement>(`.sb-${name}-drawer`);
+}
+
 function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && menuOpen.value) menuOpen.value = false;
   if (event.key === 'Escape' && panelOpen.value) closeAll();
-  if (event.key === 'Escape' && clubMenuOpen.value) clubMenuOpen.value = false;
   if (event.key !== 'Tab' || !panelOpen.value) return;
   const drawer = activeDrawer();
   const controls = [...(drawer?.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]') || [])].filter(el => el.getClientRects().length);
@@ -40,26 +52,10 @@ function onKeydown(event: KeyboardEvent) {
   else if (!event.shiftKey && (document.activeElement === last || !drawer?.contains(document.activeElement))) { event.preventDefault(); first?.focus(); }
 }
 
-function activeDrawer() {
-  const name = catalogOpen.value ? 'catalog' : authOpen.value ? 'auth' : cartOpen.value ? 'cart' : favoritesOpen.value ? 'favorites' : businessRegistrationOpen.value ? 'business-registration' : 'menu';
-  return document.querySelector<HTMLElement>(`.sb-${name}-drawer`);
-}
-watch([catalogOpen, authOpen, cartOpen, favoritesOpen, menuOpen, businessRegistrationOpen], async () => {
-  if (!import.meta.client || !panelOpen.value) return;
-  await nextTick();
-  const drawer = activeDrawer();
-  drawer?.setAttribute('role', 'dialog'); drawer?.setAttribute('aria-modal', 'true');
-  drawer?.querySelector<HTMLButtonElement>('button[aria-label="Закрыть"]')?.focus({ preventScroll: true });
-});
-
 function accountAction() {
   closeAll();
   if (user.value) navigateTo('/account');
   else openAuth();
-}
-
-function closeAuth() {
-  authOpen.value = false;
 }
 
 function onScroll() {
@@ -72,36 +68,20 @@ function onScroll() {
   });
 }
 
-function onDocumentPointerdown(event: PointerEvent) {
-  if (clubMenuOpen.value && !(event.target instanceof Node && (event.target as Element).closest('.sb-club-menu'))) clubMenuOpen.value = false;
-}
-
 async function syncRoutePanels() {
+  menuOpen.value = false;
   closeAll();
-  clubMenuOpen.value = false;
   await nextTick();
   if (route.path === '/business' && route.query.registration === 'open') openBusinessRegistration();
 }
 
-onMounted(async () => {
-  void syncRoutePanels();
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('keydown', onKeydown);
-  document.addEventListener('pointerdown', onDocumentPointerdown);
-  onScroll();
-  loadStorefrontContent().catch(() => undefined);
-  await loadMe().catch(() => undefined);
-  if (user.value) await bindCart().catch(() => undefined);
-  await loadCart().catch(() => undefined);
-  await syncFavorites();
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onScroll);
-  window.removeEventListener('keydown', onKeydown);
-  document.removeEventListener('pointerdown', onDocumentPointerdown);
-  if (scrollFrame !== undefined) window.cancelAnimationFrame(scrollFrame);
-  if (scrollLocked) document.documentElement.style.overflow = previousOverflow;
+watch([catalogOpen, authOpen, cartOpen, favoritesOpen, menuDrawerOpen, businessRegistrationOpen], async () => {
+  if (!import.meta.client || !panelOpen.value) return;
+  await nextTick();
+  const drawer = activeDrawer();
+  drawer?.setAttribute('role', 'dialog');
+  drawer?.setAttribute('aria-modal', 'true');
+  drawer?.querySelector<HTMLButtonElement>('button[aria-label="Закрыть"]')?.focus({ preventScroll: true });
 });
 
 watch(panelOpen, (open) => {
@@ -113,49 +93,54 @@ watch(panelOpen, (open) => {
 });
 
 watch(() => route.fullPath, () => { void syncRoutePanels(); });
+
+onMounted(async () => {
+  void syncRoutePanels();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('keydown', onKeydown);
+  onScroll();
+  loadStorefrontContent().catch(() => undefined);
+  await loadMe().catch(() => undefined);
+  if (user.value) await bindCart().catch(() => undefined);
+  await loadCart().catch(() => undefined);
+  await syncFavorites();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll);
+  window.removeEventListener('keydown', onKeydown);
+  if (scrollFrame !== undefined) window.cancelAnimationFrame(scrollFrame);
+  if (scrollLocked) document.documentElement.style.overflow = previousOverflow;
+});
 </script>
 
 <template>
-  <div class="sb-site-head" :class="{ 'is-scrolled': scrolled, 'sb-home-head': editorial }">
-    <SiteHomeNavigation v-if="editorial && !bare" @account="accountAction" @cart="openCart" />
-    <div v-if="!editorial && !bare" class="sb-announcement">
-      <span>{{ content.settings.announcementText }}</span>
-    </div>
-
-    <div v-if="!editorial && !bare" class="sb-header-wrap">
-      <header class="sb-header sb-glass-surface">
-        <NuxtLink to="/" class="sb-logo" :aria-label="`${siteContent.brand.name} — на главную`"><img :src="storefrontMediaUrl(siteContent.brand.logoUrl)" :alt="siteContent.brand.name" /></NuxtLink>
-        <button class="sb-catalog-button" @click="openCatalog"><Menu :size="17" /><span>Каталог</span></button>
-
-        <nav class="sb-page-menu" aria-label="Страницы сайта">
-          <div class="sb-club-menu" :class="{ 'is-open': clubMenuOpen }" @mouseenter="clubMenuOpen = true">
-            <button type="button" class="sb-menu-link sb-club-menu__trigger" :aria-expanded="clubMenuOpen" aria-haspopup="true" @click="clubMenuOpen = true"><span>{{ clubMenuItem.label }}</span><ChevronDown :size="15" aria-hidden="true" /></button>
-            <div v-show="clubMenuOpen" class="sb-club-menu__dropdown" role="menu">
-              <NuxtLink class="sb-club-menu__home" to="/club" role="menuitem" @click="clubMenuOpen = false"><strong>О клубе</strong></NuxtLink>
-              <NuxtLink v-for="direction in clubMenuDirections" :key="direction.url" :to="direction.url" role="menuitem" @click="clubMenuOpen = false"><span><strong>{{ direction.label }}</strong><small>{{ direction.description }}</small></span><ArrowRight :size="15" aria-hidden="true" /></NuxtLink>
-            </div>
-          </div>
-          <SiteMenuLink v-for="item in primaryMenuItems" :key="item.id" :item="item" />
-        </nav>
-
-        <nav class="sb-header-actions" aria-label="Покупки и аккаунт">
-          <button aria-label="Избранное" title="Избранное" @click="openFavorites"><Heart :size="22" /><b v-if="favoriteIds.length">{{ favoriteIds.length }}</b></button>
-        </nav>
-      </header>
-
-    </div>
+  <div class="sb-site-head sb-home-head sb-home sd-home-reference" :class="{ 'is-scrolled': scrolled }">
+    <header class="sh-navigation sh-container sd-navigation">
+      <template v-for="block in blocks" :key="block.id">
+        <NuxtLink v-if="block.id === 'logo'" to="/" class="sd-logo" data-site-block="logo" :aria-label="block.text.title">
+          <img v-if="block.images.logo" :src="storefrontMediaUrl(block.images.logo)" :alt="block.text.title" width="215" height="38" />
+          <span v-else>{{ block.text.title }}</span>
+        </NuxtLink>
+        <template v-else-if="block.id === 'menu'">
+          <button class="sh-menu-toggle" type="button" :aria-expanded="menuOpen" aria-controls="home-navigation" :aria-label="t(menuOpen ? 'Закрыть меню' : 'Открыть меню')" @click="menuOpen = !menuOpen">
+            <X v-if="menuOpen" :size="24" /><Menu v-else :size="24" />
+          </button>
+          <nav id="home-navigation" class="sh-navigation-links sd-menu" data-site-block="menu" :class="{ 'is-open': menuOpen }" :aria-label="siteContent.brand.name">
+            <img v-if="block.images.photo" class="sd-menu-photo" :src="storefrontMediaUrl(block.images.photo)" alt="" />
+            <NuxtLink v-for="link in links" :key="link.id" :to="link.id === 'booking' ? bookingLink(block.text) : link.to" @click="menuOpen = false">{{ t(block.text[link.id]) }}</NuxtLink>
+            <button type="button" @click="menuOpen = false; accountAction()">{{ t(block.text.account) }}</button>
+          </nav>
+        </template>
+        <SiteHomeRegion v-else data-site-block="region" :label="block.text.title" :russian-flag="storefrontMediaUrl(block.images.flag)" />
+      </template>
+    </header>
 
     <SiteCatalogDrawer :open="catalogOpen" @close="closeAll" @after-leave="afterPanelLeave" />
-    <SiteAuthDrawer :open="authOpen" @close="closeAuth" @after-leave="afterPanelLeave" />
+    <SiteAuthDrawer :open="authOpen" @close="authOpen = false" @after-leave="afterPanelLeave" />
     <SiteCartDrawer :open="cartOpen" @close="closeAll" @after-leave="afterPanelLeave" />
     <SiteFavoritesDrawer :open="favoritesOpen" @close="closeAll" @after-leave="afterPanelLeave" />
-    <SiteMenuDrawer :open="menuOpen" @close="closeAll" @after-leave="afterPanelLeave" />
+    <SiteMenuDrawer :open="menuDrawerOpen" @close="closeAll" @after-leave="afterPanelLeave" />
     <SiteBusinessRegistrationDrawer :open="businessRegistrationOpen" @close="closeAll" @after-leave="afterPanelLeave" />
   </div>
-
-  <nav v-if="!editorial && !bare" class="sb-mobile-nav sb-glass-surface" aria-label="Основная навигация">
-    <button aria-label="Каталог" :aria-expanded="catalogOpen" :class="{ active: catalogOpen || (!panelOpen && route.path === '/catalog') }" @click="openCatalog"><Grid2X2 :size="23" /></button>
-    <button aria-label="Избранное" :aria-expanded="favoritesOpen" :class="{ active: favoritesOpen }" @click="openFavorites"><Heart :size="23" /><b v-if="favoriteIds.length">{{ favoriteIds.length > 99 ? '99+' : favoriteIds.length }}</b></button>
-    <button class="sb-mobile-nav__menu" aria-label="Меню" :aria-expanded="menuOpen" :class="{ active: menuOpen }" @click="openMenu"><Menu :size="23" /></button>
-  </nav>
 </template>
