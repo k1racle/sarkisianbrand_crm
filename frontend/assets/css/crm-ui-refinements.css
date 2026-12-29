@@ -46,9 +46,9 @@
   html[data-crm-ui] .crm-ops-tasks .crm-saved-views {display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:8px!important;}
   html[data-crm-ui] .crm-ops-tasks .crm-saved-views>.crm-button {flex:0 0 auto!important;white-space:nowrap!important;}
   @media(min-width:1600px) {
-    html[data-crm-ui] .crm-ops-tasks .crm-task-controls {display:flex!important;align-items:center!important;gap:14px!important;flex-wrap:nowrap!important;}
+    html[data-crm-ui] .crm-ops-tasks .crm-task-controls {display:flex!important;align-items:center!important;gap:14px!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:thin;}
     html[data-crm-ui] .crm-ops-tasks .crm-task-viewbar {flex:0 1 auto!important;flex-wrap:nowrap!important;}
-    html[data-crm-ui] .crm-ops-tasks .crm-saved-view-select {flex:0 1 190px!important;min-width:140px!important;}
+    html[data-crm-ui] .crm-ops-tasks .crm-saved-view-select {flex:0 0 190px!important;min-width:190px!important;}
     html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar {flex:1 1 auto!important;flex-wrap:nowrap!important;padding-top:0!important;border-top:0!important;}
     html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.crm-task-pipeline-toolbar>.crm-field {flex:0 1 200px!important;}
     html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.toolbar>.crm-input-group {flex:1 1 180px!important;min-width:140px!important;max-width:260px!important;}
@@ -61,9 +61,12 @@
     html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.toolbar>.crm-input-group {flex:0 1 280px!important;min-width:180px!important;max-width:320px!important;}
     html[data-crm-ui] .crm-ops-tasks .crm-task-view-select {flex:0 0 120px!important;width:120px!important;}
   }
-  html[data-crm-ui] .crm-ops-tasks .crm-ops-result {margin:4px 0 12px!important;}
+  html[data-crm-ui] .crm-ops-tasks .crm-ops-result {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:24px!important;margin:8px 0 12px!important;}
   html[data-crm-ui] .crm-ops-tasks .crm-board {gap:12px!important;}
   html[data-crm-ui] .crm-ops-tasks .crm-board-column>header {padding:12px!important;}
+
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-subtask-comment-toggle {display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;justify-self:start!important;gap:5px!important;width:fit-content!important;max-width:100%!important;min-width:0!important;min-height:24px!important;padding:2px 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--crm-muted)!important;font-size:11px!important;font-weight:500!important;line-height:1.4!important;text-align:left!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-subtask-comment-toggle:hover:not(:disabled) {border:0!important;background:transparent!important;box-shadow:none!important;color:var(--crm-accent)!important;}
 
   /* Publication actions and attachments form one left-aligned command panel. */
   html[data-crm-ui] .crm-content-related {margin-top:16px!important;padding-top:16px!important;}

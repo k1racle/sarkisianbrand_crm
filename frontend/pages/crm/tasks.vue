@@ -683,7 +683,7 @@ onMounted(async () => {
         <div class="crm-task-filterbar">
           <section class="crm-toolbar crm-task-pipeline-toolbar" aria-label="Воронки задач">
             <label class="crm-field"><span class="wn-sr-only">Воронка задач</span><select aria-label="Воронка задач" class="crm-input" :value="pipelineId" :disabled="saving" @change="changePipeline"><option v-for="pipeline in pipelines" :key="pipeline.id" :value="pipeline.id">{{ pipeline.name }}{{ pipeline.department ? ` · ${pipeline.department.name}` : '' }}</option></select></label>
-            <button v-if="canManagePipelines" class="crm-button" :disabled="saving" @click="editPipeline()">Настроить статусы</button>
+            <button v-if="canManagePipelines" class="crm-button" :disabled="saving" @click="editPipeline()">Статусы</button>
             <button v-if="canManagePipelines" class="crm-button crm-button--icon" :disabled="saving" aria-label="Новая воронка" title="Новая воронка" @click="editPipeline(true)"><Plus :size="16" /></button>
           </section>
           <section data-v-ui-acc13851dfa0 class="toolbar crm-toolbar">

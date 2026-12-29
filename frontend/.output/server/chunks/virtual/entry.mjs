@@ -4537,7 +4537,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-b2b-orders",
 		path: "/crm/b2b-orders",
-		component: memoizeRouteComponent(() => import('../build/b2b-orders-CJvHQH-x.mjs'))
+		component: memoizeRouteComponent(() => import('../build/b2b-orders-CdHb-1XZ.mjs'))
 	},
 	{
 		name: "crm-buyers",
@@ -4577,12 +4577,12 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-customers",
 		path: "/crm/customers",
-		component: memoizeRouteComponent(() => import('../build/customers-tKnNgDJI.mjs'))
+		component: memoizeRouteComponent(() => import('../build/customers-B4G8-qb2.mjs'))
 	},
 	{
 		name: "crm-deals",
 		path: "/crm/deals",
-		component: memoizeRouteComponent(() => import('../build/deals-CqSD32W4.mjs'))
+		component: memoizeRouteComponent(() => import('../build/deals-B6pgirQ-.mjs'))
 	},
 	{
 		name: "crm-files",
@@ -4592,7 +4592,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-fulfillment",
 		path: "/crm/fulfillment",
-		component: memoizeRouteComponent(() => import('../build/fulfillment-CW68araV.mjs'))
+		component: memoizeRouteComponent(() => import('../build/fulfillment--03_sBl9.mjs'))
 	},
 	{
 		name: "crm-gift-cards",
@@ -4647,7 +4647,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-tasks",
 		path: "/crm/tasks",
-		component: memoizeRouteComponent(() => import('../build/tasks-xE9qPLKD.mjs'))
+		component: memoizeRouteComponent(() => import('../build/tasks-BVY2ulIu.mjs'))
 	},
 	{
 		name: "crm-work-schedule",
