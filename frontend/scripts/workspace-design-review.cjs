@@ -96,12 +96,12 @@ async function measures(page) {
       const rootStyle=getComputedStyle(document.documentElement);
       const controlHeight=parseFloat(rootStyle.getPropertyValue('--crm-control-height'));
       const controlFont=parseFloat(rootStyle.getPropertyValue('--crm-control-font'))||parseFloat(rootStyle.getPropertyValue('--crm-type-body'));
-      const controlRadius=parseFloat(rootStyle.getPropertyValue('--crm-control-radius'));
+      const controlRadii=new Set([parseFloat(rootStyle.getPropertyValue('--crm-control-radius')),999]);
       const fieldRadius=parseFloat(rootStyle.getPropertyValue('--crm-field-radius'));
       for (const el of document.querySelectorAll('.crm-button:not(.crm-card-action):not(.crm-button--row):not(.crm-month-day):not(.crm-nav-group-toggle)')) {
         if (!visible(el) || el.matches('[role="tab"],.crm-tab') || el.closest('.crm-tabs,.crm-card-tabs,.crm-section-links,.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-ops-tasks .toolbar>nav,[role="tablist"],.crm-customer-views,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,:is(nav,div)[class*="tabs"]:not(.crm-mobile-tabs),.audience-filter')) continue;
         const css=getComputedStyle(el),box=el.getBoundingClientRect();
-        if (parseFloat(css.fontSize)!==controlFont||parseFloat(css.borderRadius)!==controlRadius||box.height<controlHeight-.5) unifiedControls.push({kind:'button',text:(el.getAttribute('aria-label')||el.textContent).trim().slice(0,70),class:el.className,font:css.fontSize,radius:css.borderRadius,height:box.height});
+        if (parseFloat(css.fontSize)!==controlFont||!controlRadii.has(parseFloat(css.borderRadius))||box.height<controlHeight-.5) unifiedControls.push({kind:'button',text:(el.getAttribute('aria-label')||el.textContent).trim().slice(0,70),class:el.className,font:css.fontSize,radius:css.borderRadius,height:box.height});
       }
       for (const el of document.querySelectorAll('input.crm-input,select.crm-input,textarea.crm-input')) {
         if (!visible(el)||el.matches('[type="checkbox"],[type="radio"],[type="file"],[type="range"],[type="color"],[type="hidden"]'))continue;

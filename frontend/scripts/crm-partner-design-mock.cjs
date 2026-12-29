@@ -58,6 +58,7 @@ async function main() {
         if (endpoint==='/partners/admin/workspace/participants/design-partner' && req.method()==='GET') return send(detail);
         if (endpoint==='/partners/admin/workspace/participants/design-partner/avatar' && req.method()==='POST') { assert.match(req.postData()||'',/avatar\.png/);detail.participant.user.avatarUrl='/api/v1/auth/avatar/design-user?v=fixture';requests.push({endpoint,body:'avatar-upload'});return send({avatarUrl:detail.participant.user.avatarUrl}); }
         if (endpoint==='/partners/admin/workspace/participants/design-partner/avatar' && req.method()==='DELETE') { detail.participant.user.avatarUrl=null;requests.push({endpoint,body:'avatar-remove'});return send({removed:true}); }
+        if (endpoint==='/partners/admin/workspace/participants/design-partner/password' && req.method()==='PATCH') { assert.deepEqual(req.postDataJSON(),{password:'NewPassword123'});requests.push({endpoint,body:'password-update'});return send({updated:true}); }
         if (endpoint==='/partners/admin/workspace/memos/memo-design/print' && req.method()==='GET') return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="ru"><head><title>СЗ-20261213-TEST</title></head><body><h1>Служебная записка СЗ-20261213-TEST</h1><p>Ожидает подписи Владимира</p></body></html>'});
         if (endpoint==='/partners/admin/workspace/common-tasks') { const body=req.postDataJSON();requests.push({endpoint,body});return send({id:'common-task',...body}); }
         if (req.method()==='GET') return route.fallback();
@@ -106,7 +107,16 @@ async function main() {
         assert.equal(await p.locator('#participant-profile-details').isVisible(),false,'Profile details start collapsed');
         await p.getByRole('button',{name:'Показать данные профиля',exact:true}).click();
         await p.locator('#participant-profile-details').waitFor({state:'visible'});
+        await p.locator('.participant-profile').evaluate(el=>el.scrollTop=el.scrollHeight);await p.locator('.participant-card-dialog').evaluate(el=>el.scrollTop=el.scrollHeight);
+        await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await p.screenshot({path:path.join(output,`${width}-${dark?'dark':'light'}-participant-access-bottom.png`),fullPage:false});
+        await p.locator('.participant-profile').evaluate(el=>el.scrollTop=0);await p.locator('.participant-card-dialog').evaluate(el=>el.scrollTop=0);
         assert.equal(await p.getByLabel('Никнейм',{exact:true}).inputValue(),'maria-author');
+        await p.getByLabel('Новый пароль',{exact:true}).fill('NewPassword123');
+        await p.getByLabel('Повторите пароль',{exact:true}).fill('NewPassword123');
+        await p.getByRole('button',{name:'Сохранить новый пароль',exact:true}).click();
+        await p.getByRole('status').filter({hasText:'Новый пароль сохранён'}).waitFor();
+        assert.equal(await p.getByLabel('Новый пароль',{exact:true}).inputValue(),'','Password field clears after saving');
         await p.getByRole('button',{name:'Скрыть данные профиля',exact:true}).click();
         await p.locator('#participant-profile-details').waitFor({state:'hidden'});
         await p.locator('.participant-activity__tab').filter({hasText:'Задачи'}).click();
@@ -161,7 +171,12 @@ async function main() {
         fs.writeFileSync(path.join(output,`${width}-${dark?'dark':'light'}-gifts-fresh-layout.json`),JSON.stringify(freshGift,null,2));await p.screenshot({path:path.join(output,`${width}-${dark?'dark':'light'}-gifts-fresh-viewport.png`)});
         await p.getByLabel('Поиск отправок').fill('не существует');await p.getByRole('heading',{name:'Отправки не найдены'}).waitFor();await p.getByRole('button',{name:'Сбросить поиск'}).click();await shot('gifts');
         assert.equal(await p.getByRole('button',{name:'Новая отправка',exact:true}).count(),0,'Direct warehouse gifts require a signed memo');await shot('gifts-monitor');
-        await p.goto(origin+'/crm/bloggers/participants',{waitUntil:'networkidle'});await p.locator('.partner-table tbody tr').waitFor();await shot('partner-participants');await p.getByRole('button',{name:'Изменить',exact:true}).click();await p.getByRole('dialog').getByRole('heading',{name:'Решение по участнику'}).waitFor();await p.keyboard.press('Escape');await p.getByRole('dialog').waitFor({state:'hidden'});
+        await p.goto(origin+'/crm/bloggers/participants',{waitUntil:'networkidle'});await p.locator('.partner-table tbody tr').waitFor();await shot('partner-participants');
+        assert.equal(await p.getByRole('button',{name:'Изменить',exact:true}).count(),0,'Row keeps only the clear Open action');assert.equal(await p.getByRole('button',{name:'Получатель',exact:true}).count(),0,'Recipient verification is moved inside the card');
+        await p.getByRole('button',{name:'Открыть',exact:true}).click();await p.locator('.participant-card__grid').waitFor();
+        await p.getByRole('button',{name:'Показать данные профиля',exact:true}).click();await p.getByRole('button',{name:/Условия участия/}).click();await p.getByRole('heading',{name:'Решение по участнику',exact:true}).waitFor();await p.keyboard.press('Escape');await p.locator('.partner-dialog').waitFor({state:'hidden'});
+        await p.getByRole('button',{name:/Проверка выплат/}).click();await p.getByRole('heading',{name:'Проверка получателя',exact:true}).waitFor();await p.keyboard.press('Escape');await p.locator('.partner-dialog').waitFor({state:'hidden'});
+        await p.getByRole('button',{name:'К списку',exact:true}).click();await p.locator('.partner-table').waitFor();
         await p.getByRole('button',{name:'Открыть',exact:true}).click();await p.locator('.participant-card__grid').waitFor();await shot('participant-card');
         if(width>=1250)assert.equal(await p.locator('.participant-card__grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3,'Desktop card keeps profile, workspace and activity columns');
         await p.getByRole('button',{name:'Сформировать служебку',exact:true}).click();await p.getByRole('button',{name:'Отправить на подпись',exact:true}).waitFor();await p.getByLabel('Товар',{exact:true}).selectOption(product.id);await shot('participant-memo');
@@ -174,7 +189,7 @@ async function main() {
         const row=p.locator('.ticket-row[role=button]').first();await row.focus();await p.keyboard.press('Enter');const ticketDetail=p.getByRole('dialog');await ticketDetail.getByRole('heading',{name:ticket.subject}).waitFor();await p.keyboard.press('Escape');await ticketDetail.waitFor({state:'hidden'});assert.equal(await row.evaluate(el=>el===document.activeElement),true,'Keyboard returns to the opened ticket');await shot('support');
         await p.getByRole('button',{name:'Новая заявка',exact:true}).click();await p.getByLabel('Тема',{exact:true}).waitFor();assert.equal(await p.getByLabel('Тема',{exact:true}).evaluate(el=>el===document.activeElement),true,'New ticket focuses its first field');await p.keyboard.press('Shift+Tab');assert.ok(await p.getByRole('dialog').evaluate(el=>el.contains(document.activeElement)),'Tab stays inside the dialog');await p.keyboard.press('Escape');await p.getByRole('dialog').waitFor({state:'hidden'});
         await p.goto(origin+'/crm/reports/sales',{waitUntil:'networkidle'});await p.locator('.sales-row:not(.head)').first().waitFor();assert.equal(await p.locator('.report-context>span').innerText(),'Последние 30 дней');await shot('reports');
-        assert.deepEqual(requests.map(x=>x.endpoint),['/partners/admin/workspace/common-tasks','/partners/admin/workspace/participants/design-partner/avatar','/partners/admin/workspace/participants/design-partner/avatar','/partners/admin/documents/templates','/partners/admin/documents/generate','/partners/admin/workspace/participants/design-partner/memos']);
+        assert.deepEqual(requests.map(x=>x.endpoint),['/partners/admin/workspace/common-tasks','/partners/admin/workspace/participants/design-partner/avatar','/partners/admin/workspace/participants/design-partner/avatar','/partners/admin/workspace/participants/design-partner/password','/partners/admin/documents/templates','/partners/admin/documents/generate','/partners/admin/workspace/participants/design-partner/memos']);
         for(const name of ['unknownReads','prohibitedWrites','externalRequests','credentialLeaks'])assert.deepEqual(f.traffic[name],[],name);
         assert.deepEqual(f.errors,[]);console.log(`PASS CRM partner/service design ${width}px ${dark?'dark':'light'}: templates/edit/autofill/preview/generate/requisites/signing, gifts/monitor, participant card/memo approval handoff, support/filter/keyboard, report/mobilefields`);cases++;
       } catch (error) { await p.screenshot({path:path.join(output,`${width}-${dark?'dark':'light'}-failure.png`),fullPage:true}); console.error(await p.locator('.pds-generator label').allTextContents()); throw error; } finally { await f.context.close(); }

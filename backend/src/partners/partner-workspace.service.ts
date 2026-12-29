@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
 import { resolve } from 'path';
@@ -7,7 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { driveMime, driveName } from '../crm/drive.service';
 import { PartnerGiftsService } from './partner-gifts.service';
-import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerCommonTaskDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerMemoCreateDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
+import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerCommonTaskDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerMemoCreateDto, PartnerPasswordDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
 import { COLLABORATION_LABELS, chooseAccountant, chooseMemoSigner, collaborationCapabilities, instagramChannel, telegramChannel, memoLabel, participantLabel, staffName } from './partner-workspace.rules';
 import { cashAvailable } from './partners.service';
 
@@ -93,6 +94,23 @@ export class PartnerWorkspaceService {
       await tx.partnerEvent.create({ data: { participantId: id, actorId, type: 'PROFILE_UPDATED', payload: { before: { displayName: before.displayName, collaborationType: before.collaborationType }, after: { displayName: result.displayName, collaborationType: result.collaborationType } } } });
       return result;
     });
+  }
+
+  async setPassword(actorId: string, id: string, dto: PartnerPasswordDto) {
+    const participant = await this.participant(id), password = dto.password;
+    if (password.length < 10 || Buffer.byteLength(password, 'utf8') > 72 || !/[a-zа-я]/i.test(password) || !/\d/.test(password)) throw new BadRequestException('Пароль должен содержать 10–72 знака, буквы и цифры');
+    const hash = await bcrypt.hash(password, 12);
+    await this.prisma.$transaction(async tx => {
+      await tx.user.update({ where: { id: participant.userId }, data: { password: hash, forcePasswordChange: false, passwordChangedAt: new Date() } });
+      await tx.session.deleteMany({ where: { userId: participant.userId } });
+      await tx.partnerEvent.create({
+        data: { participantId: id, actorId, type: 'ACCESS_PASSWORD_CHANGED', payload: { userId: participant.userId } },
+      });
+      await tx.auditLog.create({
+        data: { actorId, resource: 'partner-participant', resourceId: id, action: 'ACCESS_PASSWORD_CHANGED', payload: { userId: participant.userId } },
+      });
+    });
+    return { updated: true };
   }
 
   async saveAvatar(actorId: string, participantId: string, file?: { buffer: Buffer; mimetype: string; size: number }) {

@@ -31,6 +31,7 @@ function fixture() {
     partnerAttachment: { create: jest.fn(async ({ data }) => { const row = { id: 'attachment-1', ...data }; state.attachments.push(row); return row; }) },
     partnerGeneratedDocument: { update: jest.fn(async ({ data }) => { Object.assign(state.document, data); return state.document; }) },
     auditLog: { create: jest.fn(async () => ({})) },
+    session: { deleteMany: jest.fn(async () => ({ count: 1 })) },
     crmTaskComment: { create: jest.fn(async () => ({})) },
   };
   const prisma: any = {
@@ -201,6 +202,28 @@ describe('Blogger self-service', () => {
     expect((await f.service.ownAttachmentContent('customer', saved.id)).buffer.equals(bytes)).toBe(true);
     f.prisma.partnerAttachment.findFirst.mockResolvedValueOnce(null);
     await expect(f.service.ownAttachmentContent('other-user', saved.id)).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('Participant access password', () => {
+  it('hashes the new password, revokes sessions and never logs the secret', async () => {
+    const f = fixture();
+    await f.service.setPassword(actor.id, 'participant', { password: 'NewPassword123' });
+    const update = f.tx.user.update.mock.calls[0][0];
+    expect(update.where.id).toBe('customer');
+    expect(update.data.password).not.toBe('NewPassword123');
+    expect(update.data.password).toMatch(/^\$2/);
+    expect(update.data.forcePasswordChange).toBe(false);
+    expect(f.tx.session.deleteMany).toHaveBeenCalledWith({ where: { userId: 'customer' } });
+    expect(f.state.events.at(-1)).toMatchObject({ type: 'ACCESS_PASSWORD_CHANGED', actorId: actor.id });
+    expect(JSON.stringify(f.state.events)).not.toContain('NewPassword123');
+  });
+
+  it('rejects a weak password without changing the account', async () => {
+    const f = fixture();
+    await expect(f.service.setPassword(actor.id, 'participant', { password: '12345678' })).rejects.toMatchObject({ status: 400 });
+    expect(f.tx.user.update).not.toHaveBeenCalled();
+    expect(f.tx.session.deleteMany).not.toHaveBeenCalled();
   });
 });
 

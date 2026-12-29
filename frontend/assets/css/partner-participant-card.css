@@ -93,6 +93,24 @@
   .participant-form-section h3 { margin:0 0 1px;font-size:12px;line-height:1.4; }
   .participant-profile__footer { display:grid;gap:10px;margin-top:18px;padding-top:18px;border-top:1px solid var(--pc-line); }
   .participant-profile__footer>small { color:var(--pc-muted);font-size:11px;text-align:center; }
+  .participant-access,.participant-admin-actions { display:grid;gap:12px;margin:18px 18px 0;padding-top:18px;border-top:1px solid var(--pc-line); }
+  .participant-admin-actions { margin-bottom:18px; }
+  .participant-access>header,.participant-admin-actions>header { display:flex;align-items:center;gap:9px; }
+  .participant-access>header>svg,.participant-admin-actions>header>svg { flex:none;color:var(--pc-blue); }
+  .participant-access h3,.participant-admin-actions h3 { margin:0;font-size:12px;line-height:1.4; }
+  .participant-access header p,.participant-admin-actions header p { margin:3px 0 0;color:var(--pc-muted);font-size:10px;line-height:1.4; }
+  .participant-access__login { display:grid;gap:5px;padding:12px;border-radius:10px;background:var(--pc-soft); }
+  .participant-access__login>span,.participant-access__login>small { color:var(--pc-muted);font-size:10px;line-height:1.45; }
+  .participant-access__login>strong { font-size:12px;overflow-wrap:anywhere; }
+  .participant-access__password { display:grid;gap:12px;padding-top:12px;border-top:1px solid var(--pc-line); }
+  .participant-access__password>small { color:var(--pc-muted);font-size:10px;line-height:1.5; }
+  .participant-password { position:relative; }
+  .participant-password>.crm-input { padding-right:42px; }
+  .participant-password>button { position:absolute;top:4px;right:4px;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--pc-muted);cursor:pointer; }
+  .participant-card .participant-setting-action { justify-content:space-between;text-align:left;white-space:normal; }
+  .participant-setting-action>span { display:grid;gap:4px;min-width:0; }
+  .participant-setting-action small { color:var(--pc-muted);font-size:10px;font-weight:500;line-height:1.4; }
+  .participant-setting-action>svg { flex:none; }
 
   .participant-main { min-width:0;overflow:hidden; }
   .participant-tabs { display:flex;align-items:center;gap:4px;min-height:62px;padding:9px 10px;overflow-x:auto;border-bottom:1px solid var(--pc-line);background:var(--pc-soft);scrollbar-width:thin; }

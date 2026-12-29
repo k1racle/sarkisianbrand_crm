@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsEmail, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUrl, IsUUID, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsEmail, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUrl, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 import { COLLABORATION_TYPES } from './partner-workspace.rules';
 
 export class PartnerManualCreateDto {
@@ -26,6 +26,13 @@ export class PartnerWorkspaceProfileDto {
   @IsOptional() @IsDateString() birthDate?: string | null;
   @IsOptional() @IsString() @MaxLength(500) shippingAddress?: string;
   @IsOptional() @IsString() @MaxLength(2000) description?: string;
+}
+
+export class PartnerPasswordDto {
+  @IsString() @MinLength(10) @MaxLength(72)
+  @Matches(/[a-zа-я]/i, { message: 'Пароль должен содержать буквы' })
+  @Matches(/\d/, { message: 'Пароль должен содержать цифры' })
+  password!: string;
 }
 
 export class PartnerDocumentReviewDto {

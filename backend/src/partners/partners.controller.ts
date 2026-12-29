@@ -13,7 +13,7 @@ import { PartnerDocumentsService } from './partner-documents.service';
 import { PartnerAdminGenerateDto, PartnerDocumentSettingsDto, PartnerDocumentTemplateDto, PartnerGenerateDocumentsDto, PartnerLegalEntityDto, PartnerLegalProfileDto, PartnerDocumentSignRequestDto, PartnerDocumentVerifyDto } from './partner-documents.dto';
 import { PartnerGiftsService } from './partner-gifts.service';
 import { PartnerWorkspaceService } from './partner-workspace.service';
-import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerCommonTaskDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerManualCreateDto, PartnerMemoCreateDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
+import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerCommonTaskDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerManualCreateDto, PartnerMemoCreateDto, PartnerPasswordDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
 
 const partnerWriteRoles = ['ADMIN', 'SUPERVISOR'];
 
@@ -82,6 +82,7 @@ export class PartnerParticipantWorkspaceController {
  constructor(private readonly workspace:PartnerWorkspaceService){}
  @Get('participants/:id') @Permissions('partners.read') detail(@Param('id') id:string){return this.workspace.detail(id);}
  @Patch('participants/:id') @Roles(...partnerWriteRoles) @Permissions('partners.write') profile(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerWorkspaceProfileDto){return this.workspace.updateProfile(req.user.sub,id,dto);}
+ @Patch('participants/:id/password') @Roles('ADMIN') @Permissions('partners.write') password(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerPasswordDto){return this.workspace.setPassword(req.user.sub,id,dto);}
  @Post('participants/:id/avatar') @Roles(...partnerWriteRoles) @Permissions('partners.write') @UseInterceptors(FileInterceptor('file',{storage:memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0}})) avatar(@Req() req:any,@Param('id') id:string,@UploadedFile() file:any){return this.workspace.saveAvatar(req.user.sub,id,file);}
  @Delete('participants/:id/avatar') @Roles(...partnerWriteRoles) @Permissions('partners.write') removeAvatar(@Req() req:any,@Param('id') id:string){return this.workspace.removeAvatar(req.user.sub,id);}
  @Post('participants/:id/content') @Roles(...partnerWriteRoles) @Permissions('partners.write') content(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerContentCreateDto){return this.workspace.createContent(req.user.sub,id,dto);}

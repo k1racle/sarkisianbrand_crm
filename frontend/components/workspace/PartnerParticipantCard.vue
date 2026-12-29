@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, CalendarDays, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clock3, Download, FileCheck2, FileText, Gift, AtSign, Link2, ListTodo, Mail, MapPin, MessageSquare, Package, Paperclip, Plus, RefreshCw, Save, Send, ShieldAlert, Trash2, Truck, Upload, UserRound, Wallet, X } from '@lucide/vue';
+import { ArrowLeft, ArrowUpRight, CalendarDays, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clock3, Download, Eye, EyeOff, FileCheck2, FileText, Gift, AtSign, KeyRound, Link2, ListTodo, Mail, MapPin, MessageSquare, Package, Paperclip, Plus, RefreshCw, Save, Send, ShieldAlert, ShieldCheck, Trash2, Truck, Upload, UserRound, Wallet, X } from '@lucide/vue';
 
-const props = defineProps<{ participantId: string; kind: 'BLOGGER' | 'REFERRAL'; canWrite: boolean }>();
-const emit = defineEmits<{ close: [] }>();
+const props = withDefaults(defineProps<{ participantId: string; kind: 'BLOGGER' | 'REFERRAL'; canWrite: boolean; canPay?: boolean; canManageAccess?: boolean }>(), { canPay: false, canManageAccess: false });
+const emit = defineEmits<{ close: []; settings: [id: string]; verification: [id: string] }>();
 const config = useRuntimeConfig();
 const { token, user } = useWorkspaceSession();
 const data = ref<any>(null), loading = ref(false), busy = ref(false), error = ref(''), notice = ref('');
@@ -10,6 +10,7 @@ const tab = ref<'general' | 'calendar' | 'contracts' | 'shipments' | 'closing'>(
 const profileExpanded = ref(false);
 const activityTab = ref<'comments' | 'tasks'>('comments');
 const avatarInput = ref<HTMLInputElement | null>(null), avatarFailed = ref(false);
+const passwordDraft = reactive({ password: '', confirmation: '' }), showPassword = ref(false);
 const profile = reactive({ displayName: '', nickname: '', telegram: '', email: '', phone: '', instagram: '', collaborationType: '', birthDate: '', shippingAddress: '', description: '' });
 const contentDraft = reactive({ title: '', dueDate: new Date().toISOString().slice(0, 10) });
 const comment = ref(''), taskDraft = reactive({ title: '', description: '', assignedToId: '', dueDate: '', priority: 'MEDIUM' });
@@ -97,6 +98,12 @@ async function copyBloggerOfficeLink() {
   try { await navigator.clipboard.writeText(`${location.origin}/bloggers`); error.value = ''; notice.value = 'Ссылка на кабинет блогера скопирована'; }
   catch { error.value = 'Не удалось скопировать ссылку автоматически. Откройте /bloggers и скопируйте адрес из строки браузера.'; }
 }
+async function setPassword() {
+  if (passwordDraft.password.length < 10 || !/[a-zа-я]/i.test(passwordDraft.password) || !/\d/.test(passwordDraft.password)) { error.value = 'Пароль должен содержать не менее 10 знаков, включая буквы и цифры.'; return; }
+  if (passwordDraft.password !== passwordDraft.confirmation) { error.value = 'Пароли не совпадают.'; return; }
+  const ok = await run(() => api(`participants/${props.participantId}/password`, { method: 'PATCH', body: { password: passwordDraft.password } }), 'Новый пароль сохранён. Передайте его блогеру. Прежние сессии завершены.');
+  if (ok) { passwordDraft.password = ''; passwordDraft.confirmation = ''; showPassword.value = false; }
+}
 async function addContent() {
   const ok = await run(() => api(`participants/${props.participantId}/content`, { method: 'POST', body: contentDraft }), 'Дата добавлена в контентный календарь');
   if (ok) { contentDraft.title = ''; selectedContentId.value = ''; }
@@ -183,7 +190,7 @@ async function createClosing() {
   await run(() => api(`participants/${props.participantId}/closing-documents`, { method: 'POST', body: { ...closing, amount: closing.documentType === 'INVOICE' ? Number(closing.amount) : undefined } }), closing.documentType === 'INVOICE' ? 'Счёт сформирован, задача бухгалтеру создана' : 'Акт сформирован и передан бухгалтеру на проверку');
 }
 function productName(id: string) { const item = data.value?.products?.find((row: any) => row.id === id); return item ? `${item.productName} · ${item.variantName}` : 'Товар'; }
-watch(() => props.participantId, () => { data.value = null; memoOpen.value = false; selectedContentId.value = ''; profileExpanded.value = false; activityTab.value = 'comments'; tab.value = 'general'; load(); });
+watch(() => props.participantId, () => { data.value = null; memoOpen.value = false; selectedContentId.value = ''; profileExpanded.value = false; activityTab.value = 'comments'; passwordDraft.password = ''; passwordDraft.confirmation = ''; showPassword.value = false; tab.value = 'general'; load(); });
 onMounted(load);
 </script>
 
@@ -265,6 +272,22 @@ onMounted(load);
               </footer>
             </fieldset>
           </form>
+          <section class="participant-access">
+            <header><KeyRound :size="18" /><div><h3>Доступ в кабинет</h3><p>Логин и ссылка для входа блогера</p></div></header>
+            <div class="participant-access__login"><span>Логин</span><strong>{{ data.participant.user.email }}</strong><small>Изменить логин можно в поле Email выше.</small></div>
+            <button class="crm-button participant-wide" type="button" @click="copyBloggerOfficeLink"><Link2 :size="15" />Скопировать ссылку для блогера</button>
+            <form v-if="canManageAccess" class="participant-access__password" @submit.prevent="setPassword">
+              <label>Новый пароль<div class="participant-password"><input v-model="passwordDraft.password" class="crm-input" :type="showPassword ? 'text' : 'password'" minlength="10" maxlength="72" autocomplete="new-password" required placeholder="Не менее 10 знаков, буквы и цифры" /><button type="button" :aria-label="showPassword ? 'Скрыть пароль' : 'Показать пароль'" @click="showPassword = !showPassword"><EyeOff v-if="showPassword" :size="15" /><Eye v-else :size="15" /></button></div></label>
+              <label>Повторите пароль<input v-model="passwordDraft.confirmation" class="crm-input" :type="showPassword ? 'text' : 'password'" minlength="10" maxlength="72" autocomplete="new-password" required placeholder="Введите пароль ещё раз" /></label>
+              <small>После сохранения прежние сессии блогера завершатся. Пароль больше не будет показан.</small>
+              <button class="crm-button crm-button--primary participant-wide" type="submit" :disabled="busy || !passwordDraft.password || !passwordDraft.confirmation"><KeyRound :size="15" />Сохранить новый пароль</button>
+            </form>
+          </section>
+          <section v-if="canWrite || canPay" class="participant-admin-actions">
+            <header><ShieldCheck :size="18" /><div><h3>Участие и выплаты</h3><p>Дополнительные настройки по этому автору</p></div></header>
+            <button v-if="canWrite" class="crm-button participant-setting-action" type="button" @click="emit('settings', participantId)"><span>Условия участия<small>Статус, индивидуальный процент и примечание</small></span><ChevronRight :size="15" /></button>
+            <button v-if="canPay" class="crm-button participant-setting-action" type="button" @click="emit('verification', participantId)"><span>Проверка выплат<small>Получатель и документы для оплаты</small></span><ChevronRight :size="15" /></button>
+          </section>
         </div>
       </aside>
 

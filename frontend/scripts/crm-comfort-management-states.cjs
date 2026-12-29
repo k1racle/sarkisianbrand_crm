@@ -10,6 +10,8 @@ const tab=(p,name)=>p.getByRole('tab',{name,exact:true}).click();
 const docs='/crm/partners/documents',cards='/crm/gift-cards',settings='/crm/settings/';
 const legal=async p=>tab(p,'Реквизиты');
 const cardList=async p=>click(p,'Выданные карты');
+const openParticipantSettings=async p=>{await click(p,'Открыть');await p.locator('.participant-card__grid').waitFor();await click(p,'Показать данные профиля');await p.getByRole('button',{name:/Условия участия/}).click();};
+const openRecipientVerification=async p=>{await click(p,'Открыть');await p.locator('.participant-card__grid').waitFor();await click(p,'Показать данные профиля');await p.getByRole('button',{name:/Проверка выплат/}).click();};
 const cases=[];
 const add=(route,id,open,ready)=>cases.push({route,id,open,ready});
 add('/crm/orders','order-detail',p=>p.locator('.studio-order-open:visible,.studio-mobile-order:visible').first().click(),'.crm-order-webdrawer');
@@ -58,8 +60,8 @@ add(docs,'document-editor-preview',async p=>{await p.getByRole('button',{name:/�
 add(docs,'document-generator-ready-selection',async p=>{await tab(p,'Генератор');await p.locator('.pds-people > button').first().click();await p.getByLabel('Реквизиты компании',{exact:true}).selectOption('qa-management-entity');});
 for(const entityType of ['IP','LLC'])add(docs,'legal-new-'+entityType,async p=>{await legal(p);await click(p,'Добавить реквизиты');await p.getByLabel('Тип стороны',{exact:true}).selectOption(entityType);},'.partner-legal-editor');
 add(docs,'legal-edit',async p=>{await legal(p);await click(p,'Изменить');},'.partner-legal-editor');
-for(const kind of ['bloggers','referrals'])add('/crm/'+kind+'/participants',kind+'-participant-decision',p=>click(p,'Изменить'),'[role=dialog]');
-add('/crm/bloggers/participants','partner-recipient-verification',p=>click(p,'Получатель'),'[role=dialog]');
+for(const kind of ['bloggers','referrals'])add('/crm/'+kind+'/participants',kind+'-participant-decision',p=>openParticipantSettings(p),'[role=dialog]');
+add('/crm/bloggers/participants','partner-recipient-verification',p=>openRecipientVerification(p),'[role=dialog]');
 for(const mode of ['Клиент уже на сайте','Новый участник'])add('/crm/bloggers/participants','partner-invite-'+mode,async p=>{await click(p,'Пригласить партнёра');await click(p,mode);},'[role=dialog]');
 add('/crm/bloggers/registrations','partner-registration-verification',p=>click(p,'Проверить'),'[role=dialog]');
 add('/crm/bloggers/payouts','partner-payout-approval',p=>p.getByRole('button',{name:'Решение',exact:true}).first().click(),'[role=dialog]');
@@ -73,7 +75,7 @@ add(docs,'document-generator-result',async p=>{await tab(p,'Генератор')
 add(settings+'access','access-profile-department-scope',async p=>{await tab(p,'Профили доступа');await click(p,'Новый профиль');await p.getByLabel('Разрешить: Просмотр задач и сделок',{exact:true}).check();await p.getByLabel('Область: Просмотр задач и сделок',{exact:true}).selectOption('SELECTED_DEPARTMENTS');},'[role=dialog]');
 add(settings+'access','access-profile-preview-form',async p=>{await tab(p,'Профили доступа');await click(p,'Проверить и назначить');},'[role=dialog]');
 add('/crm/bloggers/payouts','partner-payout-rejected',async p=>{await p.getByRole('button',{name:'Решение',exact:true}).first().click();await p.getByLabel('Решение по статусу',{exact:true}).selectOption('REJECTED');},'[role=dialog]');
-add('/crm/bloggers/participants','partner-invited-not-active',async p=>{await click(p,'Изменить');},'[role=dialog]');
+add('/crm/bloggers/participants','partner-invited-not-active',p=>openParticipantSettings(p),'[role=dialog]');
 cases.at(-1).modify=map=>{const key='/partners/admin/BLOGGER/participants',data=map.get(key);map.set(key,{...data,rows:data.rows.map((r,i)=>i?r:{...r,status:'INVITED'})});};
 add('/crm/bloggers/gifts','gift-create-no-products',p=>click(p,'Новая отправка'),'.gift-create');
 cases.at(-1).modify=map=>{const data=map.get('/partners/admin/gifts');map.set('/partners/admin/gifts',{...data,products:[]});};
