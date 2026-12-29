@@ -240,12 +240,15 @@ export class AuthService {
   async refresh(dto: RefreshTokenDto, context: SessionContext = {}) {
     try {
       const payload = await this.jwt.verifyAsync<{ sub: string; sid: string }>(dto.refreshToken, { secret: this.config.getOrThrow('JWT_REFRESH_SECRET') });
-      const session = await this.prisma.session.findUnique({ where: { id: payload.sid }, include: { user: true } });
-      if (!session || !session.user.isActive || session.expiresAt < new Date() || !(await bcrypt.compare(dto.refreshToken, session.refreshToken))) throw new UnauthorizedException();
-      await this.prisma.session.delete({ where: { id: session.id } });
-      return this.issueTokens(session.user.id, session.user.role, {
-        userAgent: context.userAgent || session.userAgent || undefined,
-        ipAddress: context.ipAddress || session.ipAddress || undefined,
+      return await this.prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT id FROM "Session" WHERE id = ${payload.sid} FOR UPDATE`;
+        const session = await tx.session.findUnique({ where: { id: payload.sid }, include: { user: true } });
+        if (!session || !session.user.isActive || session.expiresAt < new Date() || !(await bcrypt.compare(dto.refreshToken, session.refreshToken))) throw new UnauthorizedException();
+        await tx.session.delete({ where: { id: session.id } });
+        return this.issueTokens(session.user.id, session.user.role, {
+          userAgent: context.userAgent || session.userAgent || undefined,
+          ipAddress: context.ipAddress || session.ipAddress || undefined,
+        }, tx);
       });
     } catch {
       throw new UnauthorizedException('Сессия истекла. Войдите снова');
@@ -290,13 +293,13 @@ export class AuthService {
     return { buffer: await readFile(path), mime: extension === '.png' ? 'image/png' : extension === '.webp' ? 'image/webp' : 'image/jpeg' };
   }
 
-  private async issueTokens(userId: string, role: UserRole, context: SessionContext = {}) {
+  private async issueTokens(userId: string, role: UserRole, context: SessionContext = {}, db: Prisma.TransactionClient | PrismaService = this.prisma) {
     const sid = randomUUID();
     const [accessToken, refreshToken] = await Promise.all([
       this.jwt.signAsync({ sub: userId, sid, role }, { secret: this.config.getOrThrow('JWT_SECRET'), expiresIn: this.config.get('JWT_EXPIRATION', '15m') }),
       this.jwt.signAsync({ sub: userId, sid, role }, { secret: this.config.getOrThrow('JWT_REFRESH_SECRET'), expiresIn: this.config.get('JWT_REFRESH_EXPIRATION', '7d') }),
     ]);
-    await this.prisma.session.create({ data: { id: sid, userId, refreshToken: await bcrypt.hash(refreshToken, 12), expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), userAgent: context.userAgent?.slice(0, 500), ipAddress: context.ipAddress?.slice(0, 100) } });
+    await db.session.create({ data: { id: sid, userId, refreshToken: await bcrypt.hash(refreshToken, 12), expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), userAgent: context.userAgent?.slice(0, 500), ipAddress: context.ipAddress?.slice(0, 100) } });
     return { accessToken, refreshToken };
   }
 

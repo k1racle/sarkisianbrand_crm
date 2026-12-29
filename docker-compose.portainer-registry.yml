@@ -1,0 +1,19 @@
+# Optional: pull CI-built images instead of compiling them on the VPS.
+# Add after docker-compose.production.yml and docker-compose.portainer.yml.
+services:
+  migrations:
+    build: !reset null
+    image: ${RELEASE_IMAGE_PREFIX:-ghcr.io/k1racle/sarkisianbrand_crm}/migrations:${RELEASE_TAG:-main}
+    pull_policy: always
+  backend:
+    build: !reset null
+    image: ${RELEASE_IMAGE_PREFIX:-ghcr.io/k1racle/sarkisianbrand_crm}/backend:${RELEASE_TAG:-main}
+    pull_policy: always
+  frontend:
+    build: !reset null
+    image: ${RELEASE_IMAGE_PREFIX:-ghcr.io/k1racle/sarkisianbrand_crm}/frontend:${RELEASE_TAG:-main}
+    pull_policy: always
+  gateway:
+    build: !reset null
+    image: ${RELEASE_IMAGE_PREFIX:-ghcr.io/k1racle/sarkisianbrand_crm}/portainer-gateway:${RELEASE_TAG:-main}
+    pull_policy: always

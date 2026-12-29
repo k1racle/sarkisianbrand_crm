@@ -9,14 +9,15 @@ const loginDestination = computed(() => ({ path: '/crm/login', query: { redirect
 // destroy their draft. A login/logout generation change does switch identity.
 const identity = computed(() => JSON.stringify([session.generation.value, session.user.value?.id, route.path]));
 const permitted = computed(() => hasSession.value && access.ready.value && Boolean(active.value));
+const checking = computed(() => hasSession.value && Boolean(access.loading?.value));
 const mountedIdentity = ref('');
 
-// A failed refresh must not mount an unchecked page, or destroy the draft of a
-// previously checked page. Hide that page until access has been verified again.
-// A confirmed revocation, route change or identity change discards the old view.
-watch([identity, access.ready, permitted], ([key, ready, allowed]) => {
-  if (mountedIdentity.value !== key || (ready && !allowed)) mountedIdentity.value = '';
+// An initial or failed refresh never mounts an unchecked page. During background
+// revalidation an already checked page stays visible but inert, without a loader
+// flash or remount. Confirmed revocation or identity change discards the old view.
+watch([identity, access.ready, permitted, checking], ([key, ready, allowed]) => {
   if (allowed) mountedIdentity.value = key;
+  else if (!hasSession.value || (ready && !checking.value)) mountedIdentity.value = '';
 }, { immediate: true, flush: 'sync' });
 </script>
 
@@ -30,7 +31,7 @@ watch([identity, access.ready, permitted], ([key, ready, allowed]) => {
       </div>
     </section>
   </div>
-  <WorkspaceLoading v-else-if="!access.ready.value && !access.error.value" label="Проверяем доступ к разделу" />
+  <WorkspaceLoading v-else-if="!access.ready.value && !access.error.value && mountedIdentity !== identity" label="Проверяем доступ к разделу" />
   <div v-if="hasSession && (access.error.value || (access.ready.value && !permitted))" class="crm-standard">
     <section v-if="access.error.value" class="crm-surface" role="alert" aria-labelledby="crm-access-error-title">
       <header class="crm-panel-header"><h2 id="crm-access-error-title">Не удалось проверить доступ</h2></header>
@@ -47,7 +48,7 @@ watch([identity, access.ready, permitted], ([key, ready, allowed]) => {
       </div>
     </section>
   </div>
-  <div v-if="hasSession && mountedIdentity === identity" v-show="permitted" :inert="!permitted || undefined">
+  <div v-if="hasSession && mountedIdentity === identity" v-show="permitted || checking" :inert="!permitted || checking || undefined">
     <slot />
   </div>
 </template>

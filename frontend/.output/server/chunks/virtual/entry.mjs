@@ -2977,6 +2977,7 @@ function useWorkspaceAccess() {
 	const identity = computed(() => `${session.user.value?.id || ""}:${session.token.value}`);
 	const state = useState("workspace-access", () => ({
 		identity: "",
+		owner: "",
 		permissions: [],
 		ready: false,
 		loading: false,
@@ -2989,11 +2990,13 @@ function useWorkspaceAccess() {
 	async function refresh() {
 		const actor = session.generation.value, pending = workspaceAccessFlights.get(app);
 		if (pending?.generation === actor) return pending.promise;
-		const version = state.value.version + 1;
+		const version = state.value.version + 1, owner = session.user.value?.id || "";
+		const retained = Boolean(owner && state.value.owner === owner && state.value.ready);
 		state.value = {
 			identity: identity.value,
-			permissions: [],
-			ready: false,
+			owner,
+			permissions: retained ? state.value.permissions : [],
+			ready: retained,
 			loading: Boolean(session.token.value || session.refreshToken.value),
 			error: "",
 			version
@@ -3011,6 +3014,7 @@ function useWorkspaceAccess() {
 					if (!Array.isArray(result.permissions) || result.permissions.some((key) => typeof key !== "string")) throw new Error("Invalid access response");
 					state.value = {
 						identity: requestedIdentity,
+						owner,
 						permissions: result.permissions,
 						ready: true,
 						loading: false,
@@ -3023,6 +3027,7 @@ function useWorkspaceAccess() {
 			} catch {
 				if (session.generation.value === actor && state.value.version === version) state.value = {
 					identity: identity.value,
+					owner,
 					permissions: [],
 					ready: false,
 					loading: false,
@@ -4577,7 +4582,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-deals",
 		path: "/crm/deals",
-		component: memoizeRouteComponent(() => import('../build/deals-IiJ6w6YQ.mjs'))
+		component: memoizeRouteComponent(() => import('../build/deals-DMd6t_2f.mjs'))
 	},
 	{
 		name: "crm-files",
@@ -4607,7 +4612,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-meetings",
 		path: "/crm/meetings",
-		component: memoizeRouteComponent(() => import('../build/meetings-DObw5h8c.mjs'))
+		component: memoizeRouteComponent(() => import('../build/meetings-DEriYHIK.mjs'))
 	},
 	{
 		name: "crm-messages",
@@ -4642,7 +4647,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-tasks",
 		path: "/crm/tasks",
-		component: memoizeRouteComponent(() => import('../build/tasks-W2qLq4V6.mjs'))
+		component: memoizeRouteComponent(() => import('../build/tasks-DKLEcBoG.mjs'))
 	},
 	{
 		name: "crm-work-schedule",

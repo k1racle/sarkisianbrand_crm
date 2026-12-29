@@ -131,13 +131,15 @@ const opsFiltersOpen = ref(false);
     <div class="crm-page-content crm-page-content--stack">
     <button class="crm-button crm-ops-filter-toggle" type="button" :aria-expanded="opsFiltersOpen" aria-controls="ops-meetings-filters" @click="opsFiltersOpen=!opsFiltersOpen">Период, статус и поиск</button>
       <form id="ops-meetings-filters" :class="{'is-expanded':opsFiltersOpen}" class="crm-toolbar crm-filter-form crm-ops-filters" aria-label="Фильтры встреч" @submit.prevent="load(true)">
+      <div class="crm-meeting-filter-fields">
       <label class="crm-field">Месяц<input v-model="month" type="month" class="crm-input" required @change="changeMonth(month)" /></label>
       <label class="crm-field">Статус<select v-model="status" class="crm-input" @change="load(true)"><option value="SCHEDULED">Запланированные</option><option value="CANCELLED">Отменённые</option><option value="ALL">Все встречи</option></select></label>
       <label class="crm-field">Календарь<select v-model="calendarFilter" class="crm-input" @change="load(true)"><option value="">Все календари</option><option v-for="(item,key) in meetingCalendars" :key="key" :value="key">{{item.label}}</option></select></label>
       <label class="crm-field">Поиск по названию<input v-model="search" class="crm-input" maxlength="120" placeholder="Название встречи" /></label>
       <button class="crm-button" type="submit" :disabled="loading">Найти</button>
+      </div>
+      <div class="crm-action-bar crm-meetings-filter-actions"><div class="crm-view-switch" role="group" aria-label="Вид расписания"><button class="crm-button" type="button" :aria-pressed="displayMode==='calendar'" @click="displayMode='calendar';load(true)">Календарь</button><button class="crm-button" type="button" :aria-pressed="displayMode==='list'" @click="displayMode='list';load(true)">Список</button></div><label class="crm-toggle-row"><input v-model="mine" type="checkbox" class="crm-check" @change="load(true)"/>Только мои события</label><small>Время встреч · {{zone}}</small></div>
     </form>
-    <div class="crm-action-bar crm-meetings-filter-actions"><div class="crm-view-switch" role="group" aria-label="Вид расписания"><button class="crm-button" :aria-pressed="displayMode==='calendar'" @click="displayMode='calendar';load(true)">Календарь</button><button class="crm-button" :aria-pressed="displayMode==='list'" @click="displayMode='list';load(true)">Список</button></div><label class="crm-toggle-row"><input v-model="mine" type="checkbox" class="crm-check" @change="load(true)"/>Только мои события</label><small>Время встреч · {{zone}}</small></div>
     <p v-if="error" class="operation-error" role="alert">{{ error }}<button class="crm-button" :disabled="loading" @click="load(true)">Повторить загрузку</button></p><p v-if="loading" role="status">Загружаем встречи…</p><p v-if="opening" role="status">Открываем карточку…</p>
     <CrmMeetingCalendar v-if="displayMode==='calendar' && !error" :items="items" :month="month" :day="day" :can-create="canCreate" :loading="loading||opening" @day="day=$event" @month="changeMonth" @open="open" @create="create"/>
     <section v-else-if="displayMode==='list' && !error" class="crm-surface" aria-label="Расписание встреч" :aria-busy="loading">
@@ -190,5 +192,6 @@ const opsFiltersOpen = ref(false);
 </template>
 <style scoped>
 .crm-meetings-page .crm-page-content{grid-template-columns:minmax(0,1fr)}.crm-meetings-page .crm-action-bar{min-width:0;max-width:100%;flex-wrap:wrap}.crm-meetings-page .crm-page-header>div{min-width:0}.crm-meetings-page .crm-action-bar>small{white-space:normal}
+@media(max-width:1299px){.crm-meeting-filter-fields{display:contents}}
 .meeting-rsvp{padding:20px}.meeting-rsvp h3{margin:0}.meeting-response-row{display:grid;gap:8px;padding:16px 0;border-bottom:1px solid var(--crm-line);overflow-wrap:anywhere}.meeting-response-row p{margin:0;white-space:pre-wrap}.meeting-response-row small{color:var(--crm-muted)}
 </style>

@@ -1,6 +1,18 @@
 
-import type { DefineComponent, SlotsType } from 'vue'
-type IslandComponent<T> = DefineComponent<{}, {refresh: () => Promise<void>}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, SlotsType<{ fallback: { error: unknown } }>> & T
+import type { DefineComponent, SlotsType, VNodeProps } from 'vue'
+
+type IslandSerialized<T> = T extends string | number | boolean | null | undefined
+  ? T
+  : T extends ((...args: any[]) => any) | Date | Map<any, any> | Set<any> | RegExp | bigint | symbol
+    ? never
+    : T extends object
+      ? { [K in keyof T]: IslandSerialized<T[K]> }
+      : T
+type IslandProps<T> = T extends new (...args: any) => { $props: infer P }
+  ? new () => { $props: { [K in keyof P]: K extends `on${Capitalize<string>}` | keyof VNodeProps ? P[K] : P[K] & IslandSerialized<P[K]> } }
+  : unknown
+type IslandComponent<T> = DefineComponent<{}, {refresh: () => Promise<void>}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, SlotsType<{ fallback: { error: unknown } }>> & T & IslandProps<T>
+
 
 type HydrationStrategies = {
   hydrateOnVisible?: IntersectionObserverInit | true
@@ -74,19 +86,24 @@ interface _GlobalComponents {
   CrmEmployeeAccessReview: typeof import("../../components/crm/CrmEmployeeAccessReview.vue")['default']
   CrmInstallButton: typeof import("../../components/crm/CrmInstallButton.vue")['default']
   CrmKnowledgeBase: typeof import("../../components/crm/CrmKnowledgeBase.vue")['default']
+  CrmLiquidMaterial: typeof import("../../components/crm/CrmLiquidMaterial.vue")['default']
   CrmMarketplaceMapping: typeof import("../../components/crm/CrmMarketplaceMapping.vue")['default']
   CrmMeetingCalendar: typeof import("../../components/crm/CrmMeetingCalendar.vue")['default']
   CrmMeetingCalendarSync: typeof import("../../components/crm/CrmMeetingCalendarSync.vue")['default']
   CrmMeetingGuests: typeof import("../../components/crm/CrmMeetingGuests.vue")['default']
+  CrmMemoCard: typeof import("../../components/crm/CrmMemoCard.vue")['default']
   CrmNotificationCenter: typeof import("../../components/crm/CrmNotificationCenter.vue")['default']
   CrmOrderAdjustments: typeof import("../../components/crm/CrmOrderAdjustments.vue")['default']
   CrmOrderExecution: typeof import("../../components/crm/CrmOrderExecution.vue")['default']
   CrmOrderFinance: typeof import("../../components/crm/CrmOrderFinance.vue")['default']
   CrmOrdersRegister: typeof import("../../components/crm/CrmOrdersRegister.vue")['default']
   CrmReceivables: typeof import("../../components/crm/CrmReceivables.vue")['default']
+  CrmSavedViews: typeof import("../../components/crm/CrmSavedViews.vue")['default']
   CrmSchedulePatterns: typeof import("../../components/crm/CrmSchedulePatterns.vue")['default']
   CrmSectionNavigation: typeof import("../../components/crm/CrmSectionNavigation.vue")['default']
+  CrmSetupReadiness: typeof import("../../components/crm/CrmSetupReadiness.vue")['default']
   CrmShell: typeof import("../../components/crm/CrmShell.vue")['default']
+  CrmShipmentPanel: typeof import("../../components/crm/CrmShipmentPanel.vue")['default']
   CrmTaskPipelineEditor: typeof import("../../components/crm/CrmTaskPipelineEditor.vue")['default']
   CrmThemeToggle: typeof import("../../components/crm/CrmThemeToggle.vue")['default']
   CrmTimeCorrections: typeof import("../../components/crm/CrmTimeCorrections.vue")['default']
@@ -127,6 +144,13 @@ interface _GlobalComponents {
   NailEffects: typeof import("../../components/sarkisian-studio/nail-effects")['default']
   NailShapes: typeof import("../../components/sarkisian-studio/nail-shapes")['default']
   PhotoLighting: typeof import("../../components/sarkisian-studio/photo-lighting")['default']
+  CourseCertificate: typeof import("../../components/storefront/CourseCertificate.vue")['default']
+  CourseCertificatesList: typeof import("../../components/storefront/CourseCertificatesList.vue")['default']
+  CourseHomeworkStudent: typeof import("../../components/storefront/CourseHomeworkStudent.vue")['default']
+  CourseLiveStudent: typeof import("../../components/storefront/CourseLiveStudent.vue")['default']
+  CourseProtectedAssets: typeof import("../../components/storefront/CourseProtectedAssets.vue")['default']
+  CourseQuizStudent: typeof import("../../components/storefront/CourseQuizStudent.vue")['default']
+  PaymentProviderSelect: typeof import("../../components/storefront/PaymentProviderSelect.vue")['default']
   ProductCard: typeof import("../../components/storefront/ProductCard.vue")['default']
   SiteAboutPage: typeof import("../../components/storefront/SiteAboutPage.vue")['default']
   SiteAccountAddresses: typeof import("../../components/storefront/SiteAccountAddresses.vue")['default']
@@ -160,21 +184,33 @@ interface _GlobalComponents {
   SiteContactForm: typeof import("../../components/storefront/SiteContactForm.vue")['default']
   SiteContentEditor: typeof import("../../components/storefront/SiteContentEditor.vue")['default']
   SiteContentPage: typeof import("../../components/storefront/SiteContentPage.vue")['default']
+  SiteDesktopContacts: typeof import("../../components/storefront/SiteDesktopContacts.vue")['default']
+  SiteDesktopGlobe: typeof import("../../components/storefront/SiteDesktopGlobe.vue")['default']
+  SiteDesktopHero: typeof import("../../components/storefront/SiteDesktopHero.vue")['default']
+  SiteDesktopJar: typeof import("../../components/storefront/SiteDesktopJar.vue")['default']
+  SiteDesktopPromoGame: typeof import("../../components/storefront/SiteDesktopPromoGame.vue")['default']
+  SiteDesktopReferralBand: typeof import("../../components/storefront/SiteDesktopReferralBand.vue")['default']
+  SiteDesktopToolDiagram: typeof import("../../components/storefront/SiteDesktopToolDiagram.vue")['default']
+  SiteDesktopTools: typeof import("../../components/storefront/SiteDesktopTools.vue")['default']
   SiteFavoritesDrawer: typeof import("../../components/storefront/SiteFavoritesDrawer.vue")['default']
   SiteFloatingActions: typeof import("../../components/storefront/SiteFloatingActions.vue")['default']
   SiteFooter: typeof import("../../components/storefront/SiteFooter.vue")['default']
   SiteFounderBiography: typeof import("../../components/storefront/SiteFounderBiography.vue")['default']
   SiteGiftCardsEditor: typeof import("../../components/storefront/SiteGiftCardsEditor.vue")['default']
   SiteHeader: typeof import("../../components/storefront/SiteHeader.vue")['default']
+  SiteHomeBloggers: typeof import("../../components/storefront/SiteHomeBloggers.vue")['default']
   SiteHomeCourses: typeof import("../../components/storefront/SiteHomeCourses.vue")['default']
   SiteHomeEffects: typeof import("../../components/storefront/SiteHomeEffects.vue")['default']
-  SiteHomeFooter: typeof import("../../components/storefront/SiteHomeFooter.vue")['default']
-  SiteHomeNavigation: typeof import("../../components/storefront/SiteHomeNavigation.vue")['default']
+  SiteHomePortraitGallery: typeof import("../../components/storefront/SiteHomePortraitGallery.vue")['default']
   SiteHomeRegion: typeof import("../../components/storefront/SiteHomeRegion.vue")['default']
+  SiteHomeRevealText: typeof import("../../components/storefront/SiteHomeRevealText.vue")['default']
+  SiteLayoutEditor: typeof import("../../components/storefront/SiteLayoutEditor.vue")['default']
+  SiteLayoutFlow: typeof import("../../components/storefront/SiteLayoutFlow.vue")['default']
   SiteLoyaltyPreview: typeof import("../../components/storefront/SiteLoyaltyPreview.vue")['default']
   SiteMenuDrawer: typeof import("../../components/storefront/SiteMenuDrawer.vue")['default']
   SiteMenuLink: typeof import("../../components/storefront/SiteMenuLink.vue")['default']
   SitePageArt: typeof import("../../components/storefront/SitePageArt.vue")['default']
+  SitePageBlockImages: typeof import("../../components/storefront/SitePageBlockImages.vue")['default']
   SitePagesEditor: typeof import("../../components/storefront/SitePagesEditor.vue")['default']
   SitePartnerAccount: typeof import("../../components/storefront/SitePartnerAccount.vue")['default']
   SitePartnerLink: typeof import("../../components/storefront/SitePartnerLink.vue")['default']
@@ -185,14 +221,26 @@ interface _GlobalComponents {
   SiteProductPage: typeof import("../../components/storefront/SiteProductPage.vue")['default']
   SitePromoCodesEditor: typeof import("../../components/storefront/SitePromoCodesEditor.vue")['default']
   SiteQuantityControl: typeof import("../../components/storefront/SiteQuantityControl.vue")['default']
+  SiteScrollMenu: typeof import("../../components/storefront/SiteScrollMenu.vue")['default']
   SiteShell: typeof import("../../components/storefront/SiteShell.vue")['default']
   SiteSocialLoginButtons: typeof import("../../components/storefront/SiteSocialLoginButtons.vue")['default']
   ChannelsWorkspacePage: typeof import("../../components/workspace/ChannelsWorkspacePage.vue")['default']
   ContactMessagesWorkspace: typeof import("../../components/workspace/ContactMessagesWorkspace.vue")['default']
+  CourseCoverEditor: typeof import("../../components/workspace/CourseCoverEditor.vue")['default']
+  CourseHomeworkAdmin: typeof import("../../components/workspace/CourseHomeworkAdmin.vue")['default']
+  CourseLessonAssets: typeof import("../../components/workspace/CourseLessonAssets.vue")['default']
+  CourseLiveHost: typeof import("../../components/workspace/CourseLiveHost.vue")['default']
+  CourseLiveManagement: typeof import("../../components/workspace/CourseLiveManagement.vue")['default']
+  CourseLivePage: typeof import("../../components/workspace/CourseLivePage.vue")['default']
+  CourseManagementPage: typeof import("../../components/workspace/CourseManagementPage.vue")['default']
+  CourseQuizEditor: typeof import("../../components/workspace/CourseQuizEditor.vue")['default']
+  CourseSettingsPage: typeof import("../../components/workspace/CourseSettingsPage.vue")['default']
+  CourseStudentsPage: typeof import("../../components/workspace/CourseStudentsPage.vue")['default']
   MarketplaceExchangePanel: typeof import("../../components/workspace/MarketplaceExchangePanel.vue")['default']
   PartnerDocumentsSettingsPage: typeof import("../../components/workspace/PartnerDocumentsSettingsPage.vue")['default']
   PartnerGiftsPage: typeof import("../../components/workspace/PartnerGiftsPage.vue")['default']
   PartnerLegalEntitiesPage: typeof import("../../components/workspace/PartnerLegalEntitiesPage.vue")['default']
+  PartnerParticipantCard: typeof import("../../components/workspace/PartnerParticipantCard.vue")['default']
   PartnerWorkspacePage: typeof import("../../components/workspace/PartnerWorkspacePage.vue")['default']
   ReportsWorkspacePage: typeof import("../../components/workspace/ReportsWorkspacePage.vue")['default']
   SalonSubscriptionSettings: typeof import("../../components/workspace/SalonSubscriptionSettings.vue")['default']
@@ -213,7 +261,13 @@ interface _GlobalComponents {
    */
   NuxtLayout: typeof import("../../node_modules/nuxt/dist/app/components/nuxt-layout")['default']
   /**
-   * Catches client-side errors from its default slot and renders an error slot.
+   * Catches errors from its default slot, on the server and the client, and renders an error slot.
+   *
+   * @see https://nuxt.com/docs/4.x/api/components/nuxt-error-boundary
+   */
+  NuxtErrorBoundary: typeof import("../../node_modules/nuxt/dist/app/components/nuxt-error-boundary.vue")['default']
+  /**
+   * Catches errors from its default slot, on the server and the client, and renders an error slot.
    *
    * @see https://nuxt.com/docs/4.x/api/components/nuxt-error-boundary
    */
@@ -354,19 +408,24 @@ interface _GlobalComponents {
   LazyCrmEmployeeAccessReview: LazyComponent<typeof import("../../components/crm/CrmEmployeeAccessReview.vue")['default']>
   LazyCrmInstallButton: LazyComponent<typeof import("../../components/crm/CrmInstallButton.vue")['default']>
   LazyCrmKnowledgeBase: LazyComponent<typeof import("../../components/crm/CrmKnowledgeBase.vue")['default']>
+  LazyCrmLiquidMaterial: LazyComponent<typeof import("../../components/crm/CrmLiquidMaterial.vue")['default']>
   LazyCrmMarketplaceMapping: LazyComponent<typeof import("../../components/crm/CrmMarketplaceMapping.vue")['default']>
   LazyCrmMeetingCalendar: LazyComponent<typeof import("../../components/crm/CrmMeetingCalendar.vue")['default']>
   LazyCrmMeetingCalendarSync: LazyComponent<typeof import("../../components/crm/CrmMeetingCalendarSync.vue")['default']>
   LazyCrmMeetingGuests: LazyComponent<typeof import("../../components/crm/CrmMeetingGuests.vue")['default']>
+  LazyCrmMemoCard: LazyComponent<typeof import("../../components/crm/CrmMemoCard.vue")['default']>
   LazyCrmNotificationCenter: LazyComponent<typeof import("../../components/crm/CrmNotificationCenter.vue")['default']>
   LazyCrmOrderAdjustments: LazyComponent<typeof import("../../components/crm/CrmOrderAdjustments.vue")['default']>
   LazyCrmOrderExecution: LazyComponent<typeof import("../../components/crm/CrmOrderExecution.vue")['default']>
   LazyCrmOrderFinance: LazyComponent<typeof import("../../components/crm/CrmOrderFinance.vue")['default']>
   LazyCrmOrdersRegister: LazyComponent<typeof import("../../components/crm/CrmOrdersRegister.vue")['default']>
   LazyCrmReceivables: LazyComponent<typeof import("../../components/crm/CrmReceivables.vue")['default']>
+  LazyCrmSavedViews: LazyComponent<typeof import("../../components/crm/CrmSavedViews.vue")['default']>
   LazyCrmSchedulePatterns: LazyComponent<typeof import("../../components/crm/CrmSchedulePatterns.vue")['default']>
   LazyCrmSectionNavigation: LazyComponent<typeof import("../../components/crm/CrmSectionNavigation.vue")['default']>
+  LazyCrmSetupReadiness: LazyComponent<typeof import("../../components/crm/CrmSetupReadiness.vue")['default']>
   LazyCrmShell: LazyComponent<typeof import("../../components/crm/CrmShell.vue")['default']>
+  LazyCrmShipmentPanel: LazyComponent<typeof import("../../components/crm/CrmShipmentPanel.vue")['default']>
   LazyCrmTaskPipelineEditor: LazyComponent<typeof import("../../components/crm/CrmTaskPipelineEditor.vue")['default']>
   LazyCrmThemeToggle: LazyComponent<typeof import("../../components/crm/CrmThemeToggle.vue")['default']>
   LazyCrmTimeCorrections: LazyComponent<typeof import("../../components/crm/CrmTimeCorrections.vue")['default']>
@@ -407,6 +466,13 @@ interface _GlobalComponents {
   LazyNailEffects: LazyComponent<typeof import("../../components/sarkisian-studio/nail-effects")['default']>
   LazyNailShapes: LazyComponent<typeof import("../../components/sarkisian-studio/nail-shapes")['default']>
   LazyPhotoLighting: LazyComponent<typeof import("../../components/sarkisian-studio/photo-lighting")['default']>
+  LazyCourseCertificate: LazyComponent<typeof import("../../components/storefront/CourseCertificate.vue")['default']>
+  LazyCourseCertificatesList: LazyComponent<typeof import("../../components/storefront/CourseCertificatesList.vue")['default']>
+  LazyCourseHomeworkStudent: LazyComponent<typeof import("../../components/storefront/CourseHomeworkStudent.vue")['default']>
+  LazyCourseLiveStudent: LazyComponent<typeof import("../../components/storefront/CourseLiveStudent.vue")['default']>
+  LazyCourseProtectedAssets: LazyComponent<typeof import("../../components/storefront/CourseProtectedAssets.vue")['default']>
+  LazyCourseQuizStudent: LazyComponent<typeof import("../../components/storefront/CourseQuizStudent.vue")['default']>
+  LazyPaymentProviderSelect: LazyComponent<typeof import("../../components/storefront/PaymentProviderSelect.vue")['default']>
   LazyProductCard: LazyComponent<typeof import("../../components/storefront/ProductCard.vue")['default']>
   LazySiteAboutPage: LazyComponent<typeof import("../../components/storefront/SiteAboutPage.vue")['default']>
   LazySiteAccountAddresses: LazyComponent<typeof import("../../components/storefront/SiteAccountAddresses.vue")['default']>
@@ -440,21 +506,33 @@ interface _GlobalComponents {
   LazySiteContactForm: LazyComponent<typeof import("../../components/storefront/SiteContactForm.vue")['default']>
   LazySiteContentEditor: LazyComponent<typeof import("../../components/storefront/SiteContentEditor.vue")['default']>
   LazySiteContentPage: LazyComponent<typeof import("../../components/storefront/SiteContentPage.vue")['default']>
+  LazySiteDesktopContacts: LazyComponent<typeof import("../../components/storefront/SiteDesktopContacts.vue")['default']>
+  LazySiteDesktopGlobe: LazyComponent<typeof import("../../components/storefront/SiteDesktopGlobe.vue")['default']>
+  LazySiteDesktopHero: LazyComponent<typeof import("../../components/storefront/SiteDesktopHero.vue")['default']>
+  LazySiteDesktopJar: LazyComponent<typeof import("../../components/storefront/SiteDesktopJar.vue")['default']>
+  LazySiteDesktopPromoGame: LazyComponent<typeof import("../../components/storefront/SiteDesktopPromoGame.vue")['default']>
+  LazySiteDesktopReferralBand: LazyComponent<typeof import("../../components/storefront/SiteDesktopReferralBand.vue")['default']>
+  LazySiteDesktopToolDiagram: LazyComponent<typeof import("../../components/storefront/SiteDesktopToolDiagram.vue")['default']>
+  LazySiteDesktopTools: LazyComponent<typeof import("../../components/storefront/SiteDesktopTools.vue")['default']>
   LazySiteFavoritesDrawer: LazyComponent<typeof import("../../components/storefront/SiteFavoritesDrawer.vue")['default']>
   LazySiteFloatingActions: LazyComponent<typeof import("../../components/storefront/SiteFloatingActions.vue")['default']>
   LazySiteFooter: LazyComponent<typeof import("../../components/storefront/SiteFooter.vue")['default']>
   LazySiteFounderBiography: LazyComponent<typeof import("../../components/storefront/SiteFounderBiography.vue")['default']>
   LazySiteGiftCardsEditor: LazyComponent<typeof import("../../components/storefront/SiteGiftCardsEditor.vue")['default']>
   LazySiteHeader: LazyComponent<typeof import("../../components/storefront/SiteHeader.vue")['default']>
+  LazySiteHomeBloggers: LazyComponent<typeof import("../../components/storefront/SiteHomeBloggers.vue")['default']>
   LazySiteHomeCourses: LazyComponent<typeof import("../../components/storefront/SiteHomeCourses.vue")['default']>
   LazySiteHomeEffects: LazyComponent<typeof import("../../components/storefront/SiteHomeEffects.vue")['default']>
-  LazySiteHomeFooter: LazyComponent<typeof import("../../components/storefront/SiteHomeFooter.vue")['default']>
-  LazySiteHomeNavigation: LazyComponent<typeof import("../../components/storefront/SiteHomeNavigation.vue")['default']>
+  LazySiteHomePortraitGallery: LazyComponent<typeof import("../../components/storefront/SiteHomePortraitGallery.vue")['default']>
   LazySiteHomeRegion: LazyComponent<typeof import("../../components/storefront/SiteHomeRegion.vue")['default']>
+  LazySiteHomeRevealText: LazyComponent<typeof import("../../components/storefront/SiteHomeRevealText.vue")['default']>
+  LazySiteLayoutEditor: LazyComponent<typeof import("../../components/storefront/SiteLayoutEditor.vue")['default']>
+  LazySiteLayoutFlow: LazyComponent<typeof import("../../components/storefront/SiteLayoutFlow.vue")['default']>
   LazySiteLoyaltyPreview: LazyComponent<typeof import("../../components/storefront/SiteLoyaltyPreview.vue")['default']>
   LazySiteMenuDrawer: LazyComponent<typeof import("../../components/storefront/SiteMenuDrawer.vue")['default']>
   LazySiteMenuLink: LazyComponent<typeof import("../../components/storefront/SiteMenuLink.vue")['default']>
   LazySitePageArt: LazyComponent<typeof import("../../components/storefront/SitePageArt.vue")['default']>
+  LazySitePageBlockImages: LazyComponent<typeof import("../../components/storefront/SitePageBlockImages.vue")['default']>
   LazySitePagesEditor: LazyComponent<typeof import("../../components/storefront/SitePagesEditor.vue")['default']>
   LazySitePartnerAccount: LazyComponent<typeof import("../../components/storefront/SitePartnerAccount.vue")['default']>
   LazySitePartnerLink: LazyComponent<typeof import("../../components/storefront/SitePartnerLink.vue")['default']>
@@ -465,14 +543,26 @@ interface _GlobalComponents {
   LazySiteProductPage: LazyComponent<typeof import("../../components/storefront/SiteProductPage.vue")['default']>
   LazySitePromoCodesEditor: LazyComponent<typeof import("../../components/storefront/SitePromoCodesEditor.vue")['default']>
   LazySiteQuantityControl: LazyComponent<typeof import("../../components/storefront/SiteQuantityControl.vue")['default']>
+  LazySiteScrollMenu: LazyComponent<typeof import("../../components/storefront/SiteScrollMenu.vue")['default']>
   LazySiteShell: LazyComponent<typeof import("../../components/storefront/SiteShell.vue")['default']>
   LazySiteSocialLoginButtons: LazyComponent<typeof import("../../components/storefront/SiteSocialLoginButtons.vue")['default']>
   LazyChannelsWorkspacePage: LazyComponent<typeof import("../../components/workspace/ChannelsWorkspacePage.vue")['default']>
   LazyContactMessagesWorkspace: LazyComponent<typeof import("../../components/workspace/ContactMessagesWorkspace.vue")['default']>
+  LazyCourseCoverEditor: LazyComponent<typeof import("../../components/workspace/CourseCoverEditor.vue")['default']>
+  LazyCourseHomeworkAdmin: LazyComponent<typeof import("../../components/workspace/CourseHomeworkAdmin.vue")['default']>
+  LazyCourseLessonAssets: LazyComponent<typeof import("../../components/workspace/CourseLessonAssets.vue")['default']>
+  LazyCourseLiveHost: LazyComponent<typeof import("../../components/workspace/CourseLiveHost.vue")['default']>
+  LazyCourseLiveManagement: LazyComponent<typeof import("../../components/workspace/CourseLiveManagement.vue")['default']>
+  LazyCourseLivePage: LazyComponent<typeof import("../../components/workspace/CourseLivePage.vue")['default']>
+  LazyCourseManagementPage: LazyComponent<typeof import("../../components/workspace/CourseManagementPage.vue")['default']>
+  LazyCourseQuizEditor: LazyComponent<typeof import("../../components/workspace/CourseQuizEditor.vue")['default']>
+  LazyCourseSettingsPage: LazyComponent<typeof import("../../components/workspace/CourseSettingsPage.vue")['default']>
+  LazyCourseStudentsPage: LazyComponent<typeof import("../../components/workspace/CourseStudentsPage.vue")['default']>
   LazyMarketplaceExchangePanel: LazyComponent<typeof import("../../components/workspace/MarketplaceExchangePanel.vue")['default']>
   LazyPartnerDocumentsSettingsPage: LazyComponent<typeof import("../../components/workspace/PartnerDocumentsSettingsPage.vue")['default']>
   LazyPartnerGiftsPage: LazyComponent<typeof import("../../components/workspace/PartnerGiftsPage.vue")['default']>
   LazyPartnerLegalEntitiesPage: LazyComponent<typeof import("../../components/workspace/PartnerLegalEntitiesPage.vue")['default']>
+  LazyPartnerParticipantCard: LazyComponent<typeof import("../../components/workspace/PartnerParticipantCard.vue")['default']>
   LazyPartnerWorkspacePage: LazyComponent<typeof import("../../components/workspace/PartnerWorkspacePage.vue")['default']>
   LazyReportsWorkspacePage: LazyComponent<typeof import("../../components/workspace/ReportsWorkspacePage.vue")['default']>
   LazySalonSubscriptionSettings: LazyComponent<typeof import("../../components/workspace/SalonSubscriptionSettings.vue")['default']>
@@ -499,7 +589,15 @@ interface _GlobalComponents {
   /**
    * Lazy-loaded version of `<NuxtErrorBoundary>`.
    *
-   * Catches client-side errors from its default slot and renders an error slot.
+   * Catches errors from its default slot, on the server and the client, and renders an error slot.
+   *
+   * @see https://nuxt.com/docs/4.x/api/components/nuxt-error-boundary
+   */
+  LazyNuxtErrorBoundary: LazyComponent<typeof import("../../node_modules/nuxt/dist/app/components/nuxt-error-boundary.vue")['default']>
+  /**
+   * Lazy-loaded version of `<NuxtErrorBoundary>`.
+   *
+   * Catches errors from its default slot, on the server and the client, and renders an error slot.
    *
    * @see https://nuxt.com/docs/4.x/api/components/nuxt-error-boundary
    */

@@ -117,6 +117,17 @@ async function main() {
         await p.getByRole('button', { name: 'Повторить проверку', exact: true }).click();
         await card.waitFor({ state: 'visible' });
         assert.equal(await description.inputValue(), draft);
+        await p.evaluate(() => {
+          const state = document.getElementById('__nuxt').__vue_app__.config.globalProperties.$nuxt.payload.state['$sworkspace-access'];
+          document.getElementById('__nuxt').__vue_app__.config.globalProperties.$nuxt.payload.state['$sworkspace-access'] = { ...state, loading: true };
+        });
+        assert.ok(await card.isVisible(), 'Background revalidation does not hide or remount the current draft');
+        assert.equal(await p.locator('#task-general-panel textarea').inputValue(), draft);
+        await p.waitForFunction(() => document.querySelector('.crm-workspace-content')?.parentElement?.inert === true, undefined, { timeout: 5000 });
+        await p.evaluate(() => {
+          const state = document.getElementById('__nuxt').__vue_app__.config.globalProperties.$nuxt.payload.state['$sworkspace-access'];
+          document.getElementById('__nuxt').__vue_app__.config.globalProperties.$nuxt.payload.state['$sworkspace-access'] = { ...state, loading: false };
+        });
         // A confirmed denial is different from an outage: the page must unmount.
         await p.evaluate(() => {
           const state = document.getElementById('__nuxt').__vue_app__.config.globalProperties.$nuxt.payload.state;

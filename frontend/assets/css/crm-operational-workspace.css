@@ -128,6 +128,16 @@
  html[data-crm-ui] .automation>nav>.crm-button[aria-pressed=true] {background:var(--crm-accent-soft)!important;color:var(--crm-accent-ink)!important;border-color:transparent!important;}
  html[data-crm-ui] .automation>nav>.crm-button>em {display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:20px!important;height:20px!important;padding:0 4px!important;border-radius:4px!important;background:var(--crm-tint)!important;color:var(--crm-muted)!important;font-size:12px!important;font-style:normal!important;font-weight:500!important;}
  html[data-crm-ui] .crm-stock-rule-dialog h3 {font-size:16px!important;line-height:1.5!important;}
+ @media(min-width:1000px) and (max-width:1599px) {
+  html[data-crm-ui] .crm-ops-meetings :is(.crm-meeting-filter-fields,.crm-meetings-filter-actions) {grid-column:1/-1!important;}
+  html[data-crm-ui] .crm-ops-meetings .crm-meeting-filter-fields {display:grid!important;grid-template-columns:minmax(130px,160px) minmax(150px,180px) minmax(150px,180px) minmax(200px,1fr) auto!important;align-items:end!important;gap:12px!important;}
+ }
+ @media(min-width:1600px) {
+  html[data-crm-ui] .crm-app .crm-operational-page.crm-ops-meetings .crm-page-content>.crm-filter-form {display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:end!important;gap:14px!important;}
+  html[data-crm-ui] .crm-app .crm-ops-meetings .crm-meeting-filter-fields {display:grid!important;grid-template-columns:160px 180px 180px minmax(180px,1fr) auto!important;align-items:end!important;gap:12px!important;min-width:0!important;}
+  html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions {margin:0!important;flex-wrap:nowrap!important;}
+  html[data-crm-ui] .crm-ops-meetings .crm-meetings-filter-actions>small {display:none!important;}
+ }
  @media(max-width:1000px) {
   html[data-crm-ui] .crm-operational-page>.crm-page-header {align-items:start!important;flex-wrap:wrap!important;gap:18px!important;}
   html[data-crm-ui] .crm-operational-page>.crm-page-header>div:last-child:not(:first-child) {width:100%!important;}

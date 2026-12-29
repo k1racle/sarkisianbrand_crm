@@ -1,5 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, TaskStatus } from '@prisma/client';
+import { createHash } from 'crypto';
+import { CreateChecklistItemDto, CreateTaskMemoDto, RespondTaskMemoDto, UpdateChecklistItemDto } from './dto/task-workflows.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CrmReadAccess, CrmReadPolicy } from './read-access';
 import { CrmReadService } from './crm-read.service';
@@ -76,14 +78,9 @@ export class CrmTaskWriteService {
     }
   }
   private async createIn(ctx: Context, dto: CreateTaskDto, actorId: string) {
+    if (dto.parentId) throw new BadRequestException('Подзадачи создаются как пункты чек-листа внутри основной задачи');
     await this.assignee(ctx, dto.assignedToId || actorId); await this.references(ctx, dto); await this.parents(ctx, dto.parentId);
-    let pipelineId = dto.pipelineId;
-    if (dto.parentId) {
-      const parent = await this.task(ctx, dto.parentId);
-      if (dto.pipelineId && dto.pipelineId !== parent.pipelineId) throw new BadRequestException('Подзадача должна находиться в воронке родительской задачи');
-      dto = { ...dto, pipelineId: parent.pipelineId };
-      pipelineId = parent.pipelineId;
-    }
+    const pipelineId = dto.pipelineId;
     await this.pipeline(ctx, pipelineId || DEFAULT_TASK_PIPELINE, dto.status);
     const task = await ctx.core.createTask(dto, actorId, true);
     if (dto.participantIds?.length) await addTaskParticipants(ctx.db, this.access, task.id, actorId, dto.participantIds);
@@ -102,6 +99,10 @@ export class CrmTaskWriteService {
       const current = await this.task(ctx, id);
       const memoError = memoMutationError(current, dto);
       if (memoError) throw new BadRequestException(memoError);
+      if (dto.parentId) throw new BadRequestException('Нельзя создать вложенную задачу. Используйте чек-лист основной задачи');
+      await this.memoGuard(ctx, current, dto);
+      if (dto.status === 'DONE' && await ctx.db.crmTaskChecklistItem.count({ where: { taskId: id, completed: false } })) throw new BadRequestException('Сначала отметьте все пункты чек-листа');
+      if (dto.progress !== undefined && await ctx.db.crmTaskChecklistItem.count({ where: { taskId: id } })) throw new BadRequestException('Прогресс меняется чекбоксами в чек-листе');
       const pipelineId = dto.pipelineId || current.pipelineId || DEFAULT_TASK_PIPELINE;
       if (dto.status || dto.pipelineId) await this.pipeline(ctx, pipelineId, dto.status || current.status);
       if (dto.pipelineId && dto.pipelineId !== current.pipelineId) {
@@ -131,6 +132,7 @@ export class CrmTaskWriteService {
       const task = await this.task(ctx, id);
       const archiveError = memoArchiveError(task.labels, task.status);
       if (archiveError) throw new BadRequestException(archiveError);
+      if (await ctx.db.crmTaskMemo.findUnique({ where: { taskId: id, status: 'PENDING_APPROVAL' }, select: { taskId: true } })) throw new BadRequestException('Нельзя архивировать служебную записку во время согласования');
       await this.children(ctx, id); await this.parents(ctx, task.parentId);
       await ctx.core.archiveTask(id, actorId); return ctx.reader.task(actorId, id);
     });
@@ -154,6 +156,126 @@ export class CrmTaskWriteService {
       const comment = await ctx.core.addTaskComment(id, dto, actorId, mentions);
       return { ...comment, participants: await ctx.db.crmTaskParticipant.findMany({ where: { taskId: id }, ...taskParticipants }) };
     }, permission);
+  }
+  private async checklistProgress(ctx: Context, taskId: string) {
+    const [total, completed] = await Promise.all([
+      ctx.db.crmTaskChecklistItem.count({ where: { taskId } }),
+      ctx.db.crmTaskChecklistItem.count({ where: { taskId, completed: true } }),
+    ]);
+    const progress = total ? Math.round(completed * 100 / total) : 0;
+    await ctx.db.task.update({ where: { id: taskId }, data: { progress } });
+    return progress;
+  }
+  createChecklistItem(actorId: string, taskId: string, dto: CreateChecklistItemDto) {
+    return this.run(actorId, async ctx => {
+      await this.task(ctx, taskId);
+      const title = dto.title.trim();
+      if (!title) throw new BadRequestException('Введите название подзадачи');
+      const aggregate = await ctx.db.crmTaskChecklistItem.aggregate({ where: { taskId }, _max: { position: true } });
+      const item = await ctx.db.crmTaskChecklistItem.create({ data: { taskId, title, comment: dto.comment?.trim() || '', position: (aggregate._max.position ?? -1) + 1 } });
+      await this.checklistProgress(ctx, taskId);
+      await recordCrmChange(ctx.db, actorId, 'crm.task', taskId, { checklist: '' }, { checklist: item.title }, ['checklist'], 'Добавлен пункт чек-листа');
+      return item;
+    });
+  }
+  updateChecklistItem(actorId: string, taskId: string, itemId: string, dto: UpdateChecklistItemDto) {
+    return this.run(actorId, async ctx => {
+      await this.task(ctx, taskId);
+      const current = await ctx.db.crmTaskChecklistItem.findFirst({ where: { id: itemId, taskId } });
+      if (!current) throw new NotFoundException('Пункт чек-листа не найден');
+      if (dto.title !== undefined && !dto.title.trim()) throw new BadRequestException('Введите название подзадачи');
+      let position: number | undefined;
+      if (dto.beforeId !== undefined) {
+        if (dto.beforeId === itemId) throw new BadRequestException('Нельзя переместить пункт перед самим собой');
+        if (dto.beforeId) {
+          const target = await ctx.db.crmTaskChecklistItem.findFirst({ where: { id: dto.beforeId, taskId }, select: { position: true } });
+          if (!target) throw new NotFoundException('Позиция чек-листа не найдена');
+          position = target.position;
+          await ctx.db.crmTaskChecklistItem.updateMany({ where: { taskId, position: { gte: position } }, data: { position: { increment: 1 } } });
+        } else {
+          const aggregate = await ctx.db.crmTaskChecklistItem.aggregate({ where: { taskId }, _max: { position: true } });
+          position = (aggregate._max.position ?? -1) + 1;
+        }
+      }
+      const item = await ctx.db.crmTaskChecklistItem.update({ where: { id: itemId }, data: {
+        title: dto.title?.trim(), comment: dto.comment?.trim(), completed: dto.completed,
+        completedAt: dto.completed === undefined ? undefined : dto.completed ? new Date() : null,
+        ...(position === undefined ? {} : { position }),
+      } });
+      await this.checklistProgress(ctx, taskId);
+      await recordCrmChange(ctx.db, actorId, 'crm.task', taskId, { checklist: current.title, completed: current.completed }, { checklist: item.title, completed: item.completed }, ['checklist', 'completed'], 'Изменён пункт чек-листа');
+      return item;
+    });
+  }
+  deleteChecklistItem(actorId: string, taskId: string, itemId: string) {
+    return this.run(actorId, async ctx => {
+      await this.task(ctx, taskId);
+      const current = await ctx.db.crmTaskChecklistItem.findFirst({ where: { id: itemId, taskId } });
+      if (!current) throw new NotFoundException('Пункт чек-листа не найден');
+      await ctx.db.crmTaskChecklistItem.delete({ where: { id: itemId } });
+      await this.checklistProgress(ctx, taskId);
+      await recordCrmChange(ctx.db, actorId, 'crm.task', taskId, { checklist: current.title }, { checklist: '' }, ['checklist'], 'Удалён пункт чек-листа');
+      return { deleted: true };
+    });
+  }
+  private async memoGuard(ctx: Context, current: any, dto: UpdateTaskDto) {
+    const memo = await ctx.db.crmTaskMemo.findUnique({ where: { taskId: current.id }, select: { status: true } });
+    if (!memo) return;
+    if (dto.assignedToId && dto.assignedToId !== current.assignedToId) throw new BadRequestException('Исполнитель служебной записки фиксируется при создании');
+    if (dto.status && dto.status !== current.status && memo.status !== 'APPROVED') throw new BadRequestException('Служебную записку переводит в работу только согласование всех указанных сотрудников');
+  }
+  private async memoNotify(ctx: Context, taskId: string, kind: string, actorId: string, version: number, recipients: string[]) {
+    const ids = [...new Set(recipients)].filter(id => id !== actorId);
+    if (ids.length) await ctx.db.crmNotificationEvent.createMany({ data: ids.map(recipientId => ({ sourceKey: `memo:${taskId}:${kind}:${version}:${recipientId}`, category: 'TASK', kind, actorId, recipientId, taskId })), skipDuplicates: true });
+  }
+  createMemo(actorId: string, dto: CreateTaskMemoDto) {
+    return this.run(actorId, async ctx => {
+      if (dto.approverIds.includes(actorId) || dto.approverIds.includes(dto.executorId)) throw new BadRequestException('Инициатор и исполнитель не могут согласовать служебную записку сами за себя');
+      await this.assignee(ctx, dto.executorId);
+      for (const id of dto.approverIds) await this.assignee(ctx, id);
+      const requestHash = createHash('sha256').update(JSON.stringify({ title: dto.title.trim(), description: dto.description?.trim() || '', executorId: dto.executorId, approverIds: dto.approverIds, dueDate: dto.dueDate || '', priority: dto.priority || 'MEDIUM' })).digest('hex');
+      const existing = await ctx.db.crmTaskMemo.findUnique({ where: { requestKey: dto.requestKey }, include: { task: true } });
+      if (existing) {
+        if (existing.requestHash !== requestHash || existing.task.createdById !== actorId) throw new ConflictException('Ключ запроса уже использован для другой служебной записки');
+        return ctx.reader.task(actorId, existing.taskId);
+      }
+      const created = await this.createIn(ctx, { title: dto.title.trim(), description: dto.description?.trim() || '', assignedToId: actorId, status: 'REVIEW', priority: dto.priority || 'MEDIUM', dueDate: dto.dueDate, reminderBeforeMinutes: dto.reminderBeforeMinutes ?? 60, labels: ['TASK_MEMO_APPROVAL'] }, actorId);
+      await ctx.db.crmTaskMemo.create({ data: { taskId: created.id, executorId: dto.executorId, requestKey: dto.requestKey, requestHash, approvals: { create: dto.approverIds.map(approverId => ({ approverId })) } } });
+      await addTaskParticipants(ctx.db, this.access, created.id, actorId, dto.approverIds, false);
+      await this.memoNotify(ctx, created.id, 'MEMO_APPROVAL_REQUESTED', actorId, 1, dto.approverIds);
+      await recordCrmChange(ctx.db, actorId, 'crm.task', created.id, { memoStatus: '' }, { memoStatus: 'PENDING_APPROVAL', executorId: dto.executorId, approverIds: dto.approverIds }, ['memoStatus', 'executorId', 'approverIds'], 'Создана служебная записка');
+      return ctx.reader.task(actorId, created.id);
+    });
+  }
+  respondMemo(actorId: string, taskId: string, dto: RespondTaskMemoDto) {
+    return this.run(actorId, async ctx => {
+      await this.task(ctx, taskId);
+      const memo = await ctx.db.crmTaskMemo.findUnique({ where: { taskId }, include: { task: true, approvals: true } });
+      if (!memo) throw new NotFoundException('Служебная записка не найдена');
+      if (memo.version !== dto.version) throw new ConflictException('Служебная записка изменилась. Обновите карточку перед ответом.');
+      if (memo.status !== 'PENDING_APPROVAL') throw new ConflictException('Согласование уже завершено');
+      const current = memo.approvals.find(row => row.approverId === actorId);
+      if (!current) throw new ForbiddenException('Вы не указаны согласующим в этой служебной записке');
+      const reason = dto.reason?.trim() || '';
+      if (dto.decision === 'REJECTED' && !reason) throw new BadRequestException('Укажите причину отклонения');
+      if (current.status !== 'PENDING') {
+        if (current.status === dto.decision && current.comment === reason) return ctx.reader.task(actorId, taskId);
+        throw new ConflictException('Ваш ответ уже сохранён');
+      }
+      await ctx.db.crmTaskMemoApproval.update({ where: { id: current.id }, data: { status: dto.decision, comment: reason, respondedAt: new Date() } });
+      const approved = dto.decision === 'APPROVED' && memo.approvals.every(row => row.id === current.id || row.status === 'APPROVED');
+      const rejected = dto.decision === 'REJECTED';
+      const status = rejected ? 'REJECTED' : approved ? 'APPROVED' : 'PENDING_APPROVAL';
+      const updated = await ctx.db.crmTaskMemo.update({ where: { taskId }, data: { status, rejectionReason: rejected ? reason : '', version: { increment: 1 } } });
+      if (approved) await ctx.db.task.update({ where: { id: taskId }, data: { assignedToId: memo.executorId, status: 'TODO' } });
+      await recordCrmChange(ctx.db, actorId, 'crm.task', taskId, { memoStatus: memo.status }, { memoStatus: status, comment: reason }, ['memoStatus', 'comment'], dto.decision === 'APPROVED' ? 'Согласование служебной записки' : 'Отклонение служебной записки');
+      if (approved) {
+        await this.memoNotify(ctx, taskId, 'MEMO_EXECUTION_READY', actorId, updated.version, [memo.executorId]);
+        await this.memoNotify(ctx, taskId, 'MEMO_APPROVED', actorId, updated.version, [memo.task.createdById]);
+      } else if (rejected) await this.memoNotify(ctx, taskId, 'MEMO_REJECTED', actorId, updated.version, [memo.task.createdById]);
+      else await this.memoNotify(ctx, taskId, 'MEMO_APPROVAL_PROGRESS', actorId, updated.version, [memo.task.createdById]);
+      return ctx.reader.task(actorId, taskId);
+    }, 'crm.read');
   }
   people(actorId: string, query = '', taskId?: string) {
     return this.run(actorId, async ctx => {

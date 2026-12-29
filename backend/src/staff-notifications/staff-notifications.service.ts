@@ -29,6 +29,7 @@ export function notificationVisibility(actor: { id: string; role: string; access
         // Legacy broadcast comments predate membership: don't show them as new to invitees.
         { OR: [{ recipientId: id }, { kind: 'TASK_STATUS' }, { task: { OR: [{ assignedToId: id }, { createdById: id }] } }] },
       ] },
+      { kind: { in: ['MEMO_APPROVAL_REQUESTED', 'MEMO_APPROVAL_PROGRESS', 'MEMO_APPROVED', 'MEMO_REJECTED', 'MEMO_EXECUTION_READY'] }, task: { AND: [task, { OR: [{ assignedToId: id }, { createdById: id }, { participants: { some: { userId: id } } }] }] } },
       { kind: 'TASK_REMINDER', reminder: { recipientId: id, dismissedAt: null, task: { AND: [task, { status: { notIn: ['DONE', 'CANCELLED'] } }] } } },
       { category: 'ORDER', order: orderRoles.includes(actor.role) ? orderScopeWhere(decisions, 'oms.read') : { id: { in: [] } } },
       { kind: { in: ['TICKET_CREATED', 'TICKET_ASSIGNED'] }, ticket },
@@ -43,6 +44,7 @@ export function notificationVisibility(actor: { id: string; role: string; access
 
 const titles: Record<string, string> = {
   MEETING_INVITED:'Вас пригласили на событие', MEETING_UPDATED:'Событие изменено', MEETING_CANCELLED:'Событие отменено', MEETING_ACCEPTED:'Участие подтверждено', MEETING_DECLINED:'Участник не сможет прийти', MEETING_REMINDER:'Скоро начнётся событие',
+  MEMO_APPROVAL_REQUESTED: 'Требуется согласование служебной записки', MEMO_APPROVAL_PROGRESS: 'Новый ответ по служебной записке', MEMO_APPROVED: 'Служебная записка согласована', MEMO_REJECTED: 'Служебная записка отклонена', MEMO_EXECUTION_READY: 'Служебная записка передана вам в работу',
   TASK_MENTION: 'Вас упомянули в задаче', TASK_PARTICIPANT_ADDED: 'Вас добавили в задачу',
   CHAT_MESSAGE: 'Новое сообщение', TASK_CREATED: 'Новая задача', TASK_ASSIGNED: 'Вам назначена задача', TASK_COMMENT: 'Комментарий к задаче', TASK_STATUS: 'Изменён статус задачи', TASK_REMINDER: 'Напоминание о задаче',
   ORDER_CREATED: 'Новый заказ', ORDER_ASSIGNED: 'Вам назначен заказ', ORDER_STATUS: 'Изменён статус заказа', TICKET_CREATED: 'Новое обращение', TICKET_ASSIGNED: 'Вам назначено обращение', TICKET_COMMENT: 'Ответ в обращении', CONTACT_CREATED: 'Сообщение с сайта',

@@ -45,6 +45,8 @@ export class CrmReadService {
   private taskInclude(policy: CrmReadPolicy) {
     return { assignedTo: { select: person }, createdBy: { select: person }, participants: taskParticipants,
       children: { where: { AND: [policy.tasks(), { status: { not: TaskStatus.CANCELLED } }] }, orderBy: [{ createdAt: 'asc' as const }, { id: 'asc' as const }], select: { id: true, title: true, status: true, priority: true, progress: true, dueDate: true, assignedToId: true, assignedTo: { select: person } } },
+      checklist: { orderBy: [{ position: 'asc' as const }, { createdAt: 'asc' as const }, { id: 'asc' as const }] },
+      memo: { include: { executor: { select: person }, approvals: { include: { approver: { select: person } }, orderBy: [{ createdAt: 'asc' as const }, { id: 'asc' as const }] } } },
       reminders: { where: { recipientId: policy.actorId, dismissedAt: null }, orderBy: { remindAt: 'asc' as const } },
       comments: { include: { author: { select: person } }, orderBy: [{ createdAt: 'desc' as const }, { id: 'desc' as const }], take: 10 },
       _count: { select: { children: { where: { AND: [policy.tasks(), { status: { not: TaskStatus.CANCELLED } }] } }, comments: true } },
@@ -63,7 +65,9 @@ export class CrmReadService {
     ]);
     const maps = { parent: byId(parents), lead: byId(leads), customer: byId(customers), organization: byId(organizations), order: byId(orders), template: byId(templates) };
     return rows.map(row => {
-      const output = { ...withDeadline(row, now), children: row.children?.map((child: any) => withDeadline(child, now)) } as any;
+      const output = { ...withDeadline(row, now), children: row.children?.map((child: any) => withDeadline(child, now)),
+        memo: row.memo ? { ...row.memo, approvals: row.memo.approvals.map((approval: any) => ({ ...approval, canRespond: row.memo.status === 'PENDING_APPROVAL' && approval.status === 'PENDING' && approval.approverId === policy.actorId })) } : null,
+      } as any;
       for (const [relation, map] of Object.entries(maps)) {
         output[relation] = map.get(row[`${relation}Id`]) || null;
         if (!output[relation]) output[`${relation}Id`] = null;

@@ -21,6 +21,13 @@ try {
   assert.equal(config.services.backend.depends_on.migrations.condition, 'service_completed_successfully');
   assert.ok(!config.services.migrations.profiles?.length, 'Migrations must run on normal startup');
   assert.equal(config.networks.portainer_proxy.external, true);
+  const registry = JSON.parse(compose(['-f', 'docker-compose.portainer-registry.yml', 'config', '--format', 'json']));
+  for (const name of ['backend', 'frontend', 'gateway', 'migrations']) {
+    assert.ok(!registry.services[name].build, `${name} must not rebuild on the VPS in registry mode`);
+    assert.equal(registry.services[name].pull_policy, 'always', `${name} must pull the selected release`);
+    assert.ok(registry.services[name].image.endsWith(':fixture'), `${name} must use the immutable release tag when configured`);
+  }
+  assert.equal(registry.services.backend.depends_on.migrations.condition, 'service_completed_successfully');
   stage = 'fixture network'; docker(['network','create','--internal',network]); networkCreated = true;
   stage = 'build'; compose(['build']);
   stage = 'start and migrate'; compose(['up','-d','--wait','--wait-timeout','240','gateway']);

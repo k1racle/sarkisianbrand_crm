@@ -1,0 +1,69 @@
+name: Release images
+on:
+  workflow_run:
+    workflows: [Release checks]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: release-images-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  backend:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      IMAGE_PREFIX: ghcr.io/${{ github.repository }}
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Prepare BuildKit cache
+        run: docker buildx create --name release-images --driver docker-container --use --bootstrap
+      - name: Sign in to GHCR
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+      - name: Publish API and migrations with shared build layers
+        run: |
+          set -eu
+          for target in backend migrations; do
+            docker buildx build --file Dockerfile.production --target "$target" \
+              --cache-from "type=gha,scope=backend" --cache-to "type=gha,mode=max,scope=backend" \
+              --tag "$IMAGE_PREFIX/$target:$RELEASE_SHA" --tag "$IMAGE_PREFIX/$target:$GITHUB_REF_NAME" \
+              --push .
+          done
+      - name: Publish Portainer gateway
+        run: |
+          docker buildx build --file deploy/Dockerfile.portainer-gateway \
+            --cache-from "type=gha,scope=gateway" --cache-to "type=gha,mode=max,scope=gateway" \
+            --tag "$IMAGE_PREFIX/portainer-gateway:$RELEASE_SHA" --tag "$IMAGE_PREFIX/portainer-gateway:$GITHUB_REF_NAME" \
+            --push .
+  frontend:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      IMAGE_PREFIX: ghcr.io/${{ github.repository }}
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Prepare BuildKit cache
+        run: docker buildx create --name release-images --driver docker-container --use --bootstrap
+      - name: Sign in to GHCR
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+      - name: Publish Nuxt frontend
+        run: |
+          docker buildx build --file Dockerfile.production --target frontend \
+            --cache-from "type=gha,scope=frontend" --cache-to "type=gha,mode=max,scope=frontend" \
+            --tag "$IMAGE_PREFIX/frontend:$RELEASE_SHA" --tag "$IMAGE_PREFIX/frontend:$GITHUB_REF_NAME" \
+            --push .

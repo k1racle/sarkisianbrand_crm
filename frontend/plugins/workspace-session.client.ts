@@ -29,8 +29,8 @@ export default defineNuxtPlugin(async nuxtApp => {
     let retry = false;
     const promise = (async () => {
       try {
-        // Fail closed while a resumed/expired session is checked. The boundary
-        // keeps the same employee's draft hidden and inert until grants return.
+        // Fail closed while a resumed/expired session is checked. An already
+        // verified draft stays mounted but inert until current grants return.
         const permissions = access.refresh();
         const expiry = expiresAt();
         if ((!session.token.value || (expiry !== null && expiry - Date.now() <= 60000)) && !(await session.refresh())) return;

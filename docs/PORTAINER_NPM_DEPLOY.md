@@ -46,6 +46,20 @@ node scripts/init-production-env.cjs sarkisianbrand.com admin@example.com
 
 Обновления делайте только с проверенного ref и с сохранением прежних секретов и томов. Поскольку Portainer при обновлении Git может заново клонировать директорию с bind-mounted файлами, используйте **Pull and redeploy / Re-pull image and redeploy** после принятого изменения и проверяйте, что контейнеры пересозданы с актуальными файлами. [Особенность Git bind mounts в Portainer](https://docs.portainer.io/faqs/troubleshooting/stacks-deployments-and-updates/empty-relative-bind-mounts).
 
+## Быстрые обновления через готовые образы
+
+Основной способ выше по-прежнему собирает проект на VPS. Чтобы не повторять установку зависимостей и сборку Nuxt/Nest на каждом обновлении, используйте образы, которые GitHub Actions публикует в GHCR после успешного **Release checks**. При ручном запуске workflow **Release images** также можно выпустить образы для уже проверенного коммита. Workflow публикует `backend`, `frontend`, `migrations` и `portainer-gateway` с тегами ветки и SHA коммита. Кэш слоёв хранится в GitHub Actions и переиспользуется между сборками.
+
+Разовая настройка:
+
+1. Дождитесь успешного **Release images** для нужного коммита и проверьте наличие четырёх пакетов в GHCR репозитория.
+2. Если пакеты приватные, в Portainer → **Registries** добавьте `ghcr.io` с учётной записью GitHub и токеном только с правом `read:packages`. Токен храните в Portainer, не в Git. Для публичных пакетов отдельный токен не нужен.
+3. В **Additional paths** стека укажите последовательно: `docker-compose.portainer.yml`, затем `docker-compose.portainer-registry.yml`. Основной `docker-compose.production.yml` остаётся первым.
+4. Задайте `RELEASE_IMAGE_PREFIX=ghcr.io/k1racle/sarkisianbrand_crm` и `RELEASE_TAG=main`. Для неизменяемого релиза и простого отката вместо `main` укажите SHA коммита, для которого опубликованы образы.
+5. Выберите **Pull and redeploy / Re-pull image and redeploy**. Override убирает локальные `build` у приложений и включает `pull_policy: always`: VPS скачивает готовые слои, а не компилирует проект. Время обновления теперь зависит от скорости сети, объёма изменившихся слоёв и health checks, а не от повторной сборки.
+
+Не добавляйте registry override до первой успешной публикации образов. Секреты базы, JWT и интеграций в образы не включаются. Миграции по-прежнему запускаются отдельным контейнером до backend; ускорение не меняет резервное копирование и порядок отката. Если GHCR недоступен, временно уберите последний override и используйте обычную сборку из проверенного Git ref.
+
 ## Первый администратор
 
 После успешного старта откройте в Portainer **Containers → backend → Console** и подключитесь как текущий пользователь контейнера. Выполните:

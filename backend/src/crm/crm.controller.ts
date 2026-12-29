@@ -15,6 +15,7 @@ import { CrmLeadWriteService } from './lead-write.service';
 import { CrmRemindersService } from './reminders.service';
 import { CrmTaskPipelinesService, CreateTaskPipelineDto, ReorderTaskPipelinesDto, UpdateTaskPipelineDto } from './task-pipelines.service';
 import { AddTaskParticipantDto, MoveTaskDto, TaskPeopleQueryDto } from './dto/crm.dto';
+import { CreateChecklistItemDto, CreateTaskMemoDto, RespondTaskMemoDto, UpdateChecklistItemDto } from './dto/task-workflows.dto';
 import { CreateInteractionDto, CreateLeadDto, CreatePipelineDto, CreatePipelineStageDto, CreateTaskCommentDto, CreateTaskDto, CreateTaskFromTemplateDto, CreateTaskTemplateDto, ReorderPipelineStagesDto, UpdateLeadDto, UpdatePipelineDto, UpdatePipelineStageDto, UpdateTaskDto, UpdateTaskTemplateDto } from './dto/crm.dto';
 
 const crmSalesRoles = ['ADMIN', 'MANAGER_B2B', 'MANAGER_SALES', 'SUPERVISOR', 'EXECUTIVE'];
@@ -53,6 +54,11 @@ export class CrmController {
 
   @Get('tasks') @Header('Cache-Control', 'private, no-store') @Permissions('crm.read') tasks(@Req() req: any, @Query('status', new ParseEnumPipe(TaskStatus, { optional: true })) status?: TaskStatus, @Query('assignedToId') assignedToId?: string, @Query('pipelineId') pipelineId?: string, @Query('search') search?: string, @Query('limit', new OptionalIntPipe()) limit?: number) { return this.reads.tasks(req.user.sub, status, assignedToId, pipelineId, search, limit); }
   @Get('tasks/:id') @Header('Cache-Control', 'private, no-store') @Permissions('crm.read') task(@Param('id') id: string, @Req() req: any) { return this.reads.task(req.user.sub, id); }
+  @Post('tasks/memo') @Header('Cache-Control', 'private, no-store') @Permissions('crm.write') createMemo(@Body() dto: CreateTaskMemoDto, @Req() request: any) { return this.tasksWrite.createMemo(request.user.sub, dto); }
+  @Post('tasks/:id/memo/respond') @Header('Cache-Control', 'private, no-store') @Permissions('crm.read') respondMemo(@Param('id') id: string, @Body() dto: RespondTaskMemoDto, @Req() request: any) { return this.tasksWrite.respondMemo(request.user.sub, id, dto); }
+  @Post('tasks/:id/checklist') @Header('Cache-Control', 'private, no-store') @Permissions('crm.write') createChecklistItem(@Param('id') id: string, @Body() dto: CreateChecklistItemDto, @Req() request: any) { return this.tasksWrite.createChecklistItem(request.user.sub, id, dto); }
+  @Patch('tasks/:id/checklist/:itemId') @Header('Cache-Control', 'private, no-store') @Permissions('crm.write') updateChecklistItem(@Param('id') id: string, @Param('itemId') itemId: string, @Body() dto: UpdateChecklistItemDto, @Req() request: any) { return this.tasksWrite.updateChecklistItem(request.user.sub, id, itemId, dto); }
+  @Delete('tasks/:id/checklist/:itemId') @Header('Cache-Control', 'private, no-store') @Permissions('crm.write') deleteChecklistItem(@Param('id') id: string, @Param('itemId') itemId: string, @Req() request: any) { return this.tasksWrite.deleteChecklistItem(request.user.sub, id, itemId); }
   @Post('tasks') @Header('Cache-Control', 'private, no-store') @Permissions('crm.write') createTask(@Body() dto: CreateTaskDto, @Req() request: any) { return this.tasksWrite.create(request.user.sub, dto); }
   @Patch('tasks/:id') @Header('Cache-Control', 'private, no-store') @Permissions('crm.write') updateTask(@Param('id') id: string, @Body() dto: UpdateTaskDto, @Req() request:any) { return this.tasksWrite.update(request.user.sub, id, dto); }
   @Delete('tasks/:id') @Header('Cache-Control', 'private, no-store') @Permissions('crm.write') archiveTask(@Param('id') id: string, @Req() request:any) { return this.tasksWrite.archive(request.user.sub, id); }

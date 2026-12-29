@@ -42,7 +42,7 @@ function boundary(session, access) {
   assert.deepEqual(compileTemplate({ source: descriptor.template.content, filename: file, id: 'session-boundary' }).errors, []);
   const route = reactive({ path: '/crm/deals', fullPath: '/crm/deals?pipeline=one#card' });
   const context = { computed, ref, watch, useRoute: () => route, useWorkspaceSession: () => session, useWorkspaceAccess: () => access, useCrmNavigation: () => ({ active: ref({ id: 'pipeline' }), home: ref('/crm/') }) };
-  vm.runInNewContext(stripTypeScriptTypes(descriptor.scriptSetup.content) + '\nthis.boundary={hasSession,loginDestination,permitted,mountedIdentity};', context);
+  vm.runInNewContext(stripTypeScriptTypes(descriptor.scriptSetup.content) + '\nthis.boundary={hasSession,loginDestination,permitted,checking,mountedIdentity};', context);
   return context.boundary;
 }
 async function main() {
@@ -60,12 +60,13 @@ async function main() {
   assert.equal(parallel.access.ready.value, true); assert.equal(parallel.access.can('crm.read'), true);
   assert.equal(parallel.state['workspace-access'].identity, 'employee:fresh');
   assert.ok(accesses >= 2, 'Permissions must be checked again under the rotated identity');
-  const draftAccess = { ready: ref(true), error: ref('') }, draftBoundary = boundary(parallel.session, draftAccess);
+  const draftAccess = { ready: ref(true), loading: ref(false), error: ref('') }, draftBoundary = boundary(parallel.session, draftAccess);
   const mountedBeforeRotation = draftBoundary.mountedIdentity.value;
-  draftAccess.ready.value = false; parallel.session.token.value = 'rotated-again';
-  assert.equal(draftBoundary.permitted.value, false, 'Pending permission check keeps the draft hidden');
+  draftAccess.ready.value = false; draftAccess.loading.value = true; parallel.session.token.value = 'rotated-again';
+  assert.equal(draftBoundary.permitted.value, false, 'Pending permission check does not enable interactions');
+  assert.equal(draftBoundary.checking.value, true, 'Background permission check keeps the current view mounted and inert');
   assert.equal(draftBoundary.mountedIdentity.value, mountedBeforeRotation, 'Same employee token rotation must not destroy their draft');
-  draftAccess.ready.value = true; assert.equal(draftBoundary.mountedIdentity.value, mountedBeforeRotation);
+  draftAccess.ready.value = true; draftAccess.loading.value = false; assert.equal(draftBoundary.mountedIdentity.value, mountedBeforeRotation);
   parallel.session.logout(); assert.equal(draftBoundary.mountedIdentity.value, '', 'A real signout discards the old view');
 
   const offline = setup(async () => { throw failure(503); });
