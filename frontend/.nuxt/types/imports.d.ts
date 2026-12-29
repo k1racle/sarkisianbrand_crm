@@ -2,6 +2,8 @@
 export {}
 declare global {
   const $fetch: typeof import('../fetch').$fetch
+  const JAR_DURATION: typeof import('../../utils/desktop-jar-scene').JAR_DURATION
+  const JAR_MAX_LID_ANGLE: typeof import('../../utils/desktop-jar-scene').JAR_MAX_LID_ANGLE
   const WORKSPACE_AREAS: typeof import('../../composables/useWorkspaceNavigation').WORKSPACE_AREAS
   const WORKSPACE_NAVIGATION: typeof import('../../composables/useWorkspaceNavigation').WORKSPACE_NAVIGATION
   const abortNavigation: typeof import('../../node_modules/nuxt/dist/app/composables/router').abortNavigation
@@ -13,7 +15,9 @@ declare global {
   const clearNuxtData: typeof import('../../node_modules/nuxt/dist/app/composables/asyncData').clearNuxtData
   const clearNuxtState: typeof import('../../node_modules/nuxt/dist/app/composables/state').clearNuxtState
   const computed: typeof import('vue').computed
+  const createDesktopJarScene: typeof import('../../utils/desktop-jar-scene').createDesktopJarScene
   const createError: typeof import('../../node_modules/nuxt/dist/app/composables/error').createError
+  const createStorefrontGlobe: typeof import('../../utils/storefront-globe').createStorefrontGlobe
   const createUseAsyncData: typeof import('../../node_modules/nuxt/dist/app/composables/asyncData').createUseAsyncData
   const createUseFetch: typeof import('../../node_modules/nuxt/dist/app/composables/fetch').createUseFetch
   const customRef: typeof import('vue').customRef
@@ -130,12 +134,14 @@ declare global {
   const useContextMenu: typeof import('../../composables/useContextMenu').useContextMenu
   const useCookie: typeof import('../../node_modules/nuxt/dist/app/composables/cookie').useCookie
   const useCreatorReactions: typeof import('../../composables/useCreatorReactions').useCreatorReactions
+  const useCrmBoardScroll: typeof import('../../composables/useCrmBoardScroll').useCrmBoardScroll
   const useCrmCardDrag: typeof import('../../composables/useCrmCardDrag').useCrmCardDrag
   const useCrmDayWidgets: typeof import('../../composables/useCrmDayWidgets').useCrmDayWidgets
   const useCrmDensity: typeof import('../../composables/useCrmDensity').useCrmDensity
   const useCrmDrive: typeof import('../../composables/useCrmDrive').useCrmDrive
   const useCrmNavigation: typeof import('../../composables/useCrmNavigation').useCrmNavigation
   const useCrmNotifications: typeof import('../../composables/useCrmNotifications').useCrmNotifications
+  const useCrmPointerSort: typeof import('../../composables/useCrmPointerSort').useCrmPointerSort
   const useCrmPwa: typeof import('../../composables/useCrmPwa').useCrmPwa
   const useCrmReminders: typeof import('../../composables/useCrmReminders').useCrmReminders
   const useCrmTheme: typeof import('../../composables/useCrmTheme').useCrmTheme
@@ -157,7 +163,7 @@ declare global {
   const useModel: typeof import('vue').useModel
   const useNuxtApp: typeof import('../../node_modules/nuxt/dist/app/nuxt').useNuxtApp
   const useNuxtData: typeof import('../../node_modules/nuxt/dist/app/composables/asyncData').useNuxtData
-  const useNuxtDevTools: typeof import('../../node_modules/@nuxt/devtools/dist/runtime/use-nuxt-devtools').useNuxtDevTools
+  const usePaymentProviders: typeof import('../../composables/usePaymentProviders').usePaymentProviders
   const usePlatformChat: typeof import('../../composables/usePlatformChat').usePlatformChat
   const usePreviewMode: typeof import('../../node_modules/nuxt/dist/app/composables/preview').usePreviewMode
   const useRequestEvent: typeof import('../../node_modules/nuxt/dist/app/composables/ssr').useRequestEvent
@@ -219,6 +225,8 @@ declare global {
   const useServerHeadSafe: typeof import('../../node_modules/nuxt/dist/app/composables/head').useServerHeadSafe
   const useServerSeoMeta: typeof import('../../node_modules/nuxt/dist/app/composables/head').useServerSeoMeta
   const useShadowRoot: typeof import('vue').useShadowRoot
+  const useSiteLayout: typeof import('../../composables/useSiteLayout').useSiteLayout
+  const useSiteLayoutPreview: typeof import('../../composables/useSiteLayout').useSiteLayoutPreview
   const useSlots: typeof import('vue').useSlots
   const useState: typeof import('../../node_modules/nuxt/dist/app/composables/state').useState
   const useStorefront: typeof import('../../composables/useStorefront').useStorefront
@@ -291,7 +299,7 @@ declare global {
   export type { WorkspaceLeaf, WorkspaceGroup, WorkspaceDestination, WorkspacePreferences } from '../../composables/useWorkspaceNavigation'
   import('../../composables/useWorkspaceNavigation')
   // @ts-ignore
-  export type { WorkspaceUser } from '../../composables/useWorkspaceSession'
+  export type { WorkspaceUser, WorkspaceLoginChallenge } from '../../composables/useWorkspaceSession'
   import('../../composables/useWorkspaceSession')
 }
 // for vue template auto import
@@ -299,6 +307,8 @@ import { UnwrapRef } from 'vue'
 declare module 'vue' {
   interface ComponentCustomProperties {
     readonly $fetch: UnwrapRef<typeof import('../fetch')['$fetch']>
+    readonly JAR_DURATION: UnwrapRef<typeof import('../../utils/desktop-jar-scene')['JAR_DURATION']>
+    readonly JAR_MAX_LID_ANGLE: UnwrapRef<typeof import('../../utils/desktop-jar-scene')['JAR_MAX_LID_ANGLE']>
     readonly WORKSPACE_AREAS: UnwrapRef<typeof import('../../composables/useWorkspaceNavigation')['WORKSPACE_AREAS']>
     readonly WORKSPACE_NAVIGATION: UnwrapRef<typeof import('../../composables/useWorkspaceNavigation')['WORKSPACE_NAVIGATION']>
     readonly abortNavigation: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/router')['abortNavigation']>
@@ -310,7 +320,9 @@ declare module 'vue' {
     readonly clearNuxtData: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/asyncData')['clearNuxtData']>
     readonly clearNuxtState: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/state')['clearNuxtState']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
+    readonly createDesktopJarScene: UnwrapRef<typeof import('../../utils/desktop-jar-scene')['createDesktopJarScene']>
     readonly createError: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/error')['createError']>
+    readonly createStorefrontGlobe: UnwrapRef<typeof import('../../utils/storefront-globe')['createStorefrontGlobe']>
     readonly createUseAsyncData: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/asyncData')['createUseAsyncData']>
     readonly createUseFetch: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/fetch')['createUseFetch']>
     readonly customRef: UnwrapRef<typeof import('vue')['customRef']>
@@ -427,12 +439,14 @@ declare module 'vue' {
     readonly useContextMenu: UnwrapRef<typeof import('../../composables/useContextMenu')['useContextMenu']>
     readonly useCookie: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/cookie')['useCookie']>
     readonly useCreatorReactions: UnwrapRef<typeof import('../../composables/useCreatorReactions')['useCreatorReactions']>
+    readonly useCrmBoardScroll: UnwrapRef<typeof import('../../composables/useCrmBoardScroll')['useCrmBoardScroll']>
     readonly useCrmCardDrag: UnwrapRef<typeof import('../../composables/useCrmCardDrag')['useCrmCardDrag']>
     readonly useCrmDayWidgets: UnwrapRef<typeof import('../../composables/useCrmDayWidgets')['useCrmDayWidgets']>
     readonly useCrmDensity: UnwrapRef<typeof import('../../composables/useCrmDensity')['useCrmDensity']>
     readonly useCrmDrive: UnwrapRef<typeof import('../../composables/useCrmDrive')['useCrmDrive']>
     readonly useCrmNavigation: UnwrapRef<typeof import('../../composables/useCrmNavigation')['useCrmNavigation']>
     readonly useCrmNotifications: UnwrapRef<typeof import('../../composables/useCrmNotifications')['useCrmNotifications']>
+    readonly useCrmPointerSort: UnwrapRef<typeof import('../../composables/useCrmPointerSort')['useCrmPointerSort']>
     readonly useCrmPwa: UnwrapRef<typeof import('../../composables/useCrmPwa')['useCrmPwa']>
     readonly useCrmReminders: UnwrapRef<typeof import('../../composables/useCrmReminders')['useCrmReminders']>
     readonly useCrmTheme: UnwrapRef<typeof import('../../composables/useCrmTheme')['useCrmTheme']>
@@ -454,7 +468,7 @@ declare module 'vue' {
     readonly useModel: UnwrapRef<typeof import('vue')['useModel']>
     readonly useNuxtApp: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/nuxt')['useNuxtApp']>
     readonly useNuxtData: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/asyncData')['useNuxtData']>
-    readonly useNuxtDevTools: UnwrapRef<typeof import('../../node_modules/@nuxt/devtools/dist/runtime/use-nuxt-devtools')['useNuxtDevTools']>
+    readonly usePaymentProviders: UnwrapRef<typeof import('../../composables/usePaymentProviders')['usePaymentProviders']>
     readonly usePlatformChat: UnwrapRef<typeof import('../../composables/usePlatformChat')['usePlatformChat']>
     readonly usePreviewMode: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/preview')['usePreviewMode']>
     readonly useRequestEvent: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/ssr')['useRequestEvent']>
@@ -516,6 +530,8 @@ declare module 'vue' {
     readonly useServerHeadSafe: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/head')['useServerHeadSafe']>
     readonly useServerSeoMeta: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/head')['useServerSeoMeta']>
     readonly useShadowRoot: UnwrapRef<typeof import('vue')['useShadowRoot']>
+    readonly useSiteLayout: UnwrapRef<typeof import('../../composables/useSiteLayout')['useSiteLayout']>
+    readonly useSiteLayoutPreview: UnwrapRef<typeof import('../../composables/useSiteLayout')['useSiteLayoutPreview']>
     readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>
     readonly useState: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/state')['useState']>
     readonly useStorefront: UnwrapRef<typeof import('../../composables/useStorefront')['useStorefront']>

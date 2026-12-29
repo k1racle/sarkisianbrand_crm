@@ -4577,12 +4577,12 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-customers",
 		path: "/crm/customers",
-		component: memoizeRouteComponent(() => import('../build/customers-B4G8-qb2.mjs'))
+		component: memoizeRouteComponent(() => import('../build/customers-CxB5tzQK.mjs'))
 	},
 	{
 		name: "crm-deals",
 		path: "/crm/deals",
-		component: memoizeRouteComponent(() => import('../build/deals-B6pgirQ-.mjs'))
+		component: memoizeRouteComponent(() => import('../build/deals-DSqlXuU-.mjs'))
 	},
 	{
 		name: "crm-files",
@@ -4612,7 +4612,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-meetings",
 		path: "/crm/meetings",
-		component: memoizeRouteComponent(() => import('../build/meetings-CagZM00-.mjs'))
+		component: memoizeRouteComponent(() => import('../build/meetings-BD-C-8Jm.mjs'))
 	},
 	{
 		name: "crm-messages",
@@ -4647,12 +4647,12 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-tasks",
 		path: "/crm/tasks",
-		component: memoizeRouteComponent(() => import('../build/tasks-BVY2ulIu.mjs'))
+		component: memoizeRouteComponent(() => import('../build/tasks-2lYmYXzg.mjs'))
 	},
 	{
 		name: "crm-work-schedule",
 		path: "/crm/work-schedule",
-		component: memoizeRouteComponent(() => import('../build/work-schedule-CHPtMSe5.mjs'))
+		component: memoizeRouteComponent(() => import('../build/work-schedule-DpSxTq1B.mjs'))
 	},
 	{
 		name: "crm-work-time",

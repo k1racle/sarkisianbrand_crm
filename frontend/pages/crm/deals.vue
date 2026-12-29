@@ -70,7 +70,7 @@ const money = (v: any) =>
     maximumFractionDigits: 0,
   }).format(Number(v || 0));
 const dealSavedView = ref('all');
-function matchesDealView(lead:any){return dealSavedView.value==='mine'?Boolean(user.value?.id) && lead.managerId===user.value?.id:dealSavedView.value==='no-contact'?!lead.nextContactAt && !['WON','LOST'].includes(lead.status):true;}
+function matchesDealView(lead:any, view=dealSavedView.value){return view==='mine'?Boolean(user.value?.id) && lead.managerId===user.value?.id:view==='no-contact'?!lead.nextContactAt && !['WON','LOST'].includes(lead.status):true;}
 const dealCount = computed(()=>filteredStages.value.reduce((sum:number,stage:any)=>sum+stage.leads.length,0));
 function resetDealSearch(){search.value='';dealSavedView.value='all';}
 const filteredStages = computed(() =>
@@ -85,6 +85,23 @@ const filteredStages = computed(() =>
     ),
   })),
 );
+const board = ref<HTMLElement | null>(null);
+const { boardScrollLeft, boardScrollMax, syncBoardScroll } = useCrmBoardScroll(board, [() => filteredStages.value.length]);
+const dealSavedViews = computed(() => [
+  { id: 'all', label: 'Все сделки' },
+  { id: 'mine', label: 'Мои сделки' },
+  { id: 'no-contact', label: 'Без следующего контакта' },
+].map(item => ({ ...item, count: pipeline.value.stages.flatMap((stage: any) => stage.leads).filter((lead: any) => matchesDealView(lead, item.id)).length })));
+const currentDealSavedView = computed(() => ({ search: search.value, view: dealSavedView.value, pipelineId: activePipelineId.value }));
+async function applyDealSavedView(filters: Record<string, any>) {
+  search.value = String(filters.search || '');
+  dealSavedView.value = ['mine', 'no-contact'].includes(filters.view) ? filters.view : 'all';
+  const nextPipelineId = String(filters.pipelineId || '');
+  if (nextPipelineId && nextPipelineId !== activePipelineId.value && pipelines.value.some(item => item.id === nextPipelineId)) {
+    activePipelineId.value = nextPipelineId;
+    await switchPipeline();
+  }
+}
 async function load() {
   loading.value = true;
   error.value = '';
@@ -290,7 +307,7 @@ onMounted(async () => {
 });
 </script>
 <template>
-  <main data-v-ui-c1ada31b5812 class="pipeline-page crm-standard crm-operational-page crm-ops-deals">
+  <main data-v-ui-c1ada31b5812 class="pipeline-page crm-standard crm-operational-page crm-ops-deals crm-task-layout">
     <WorkspaceLoading
       v-if="loading && !pageLoaded"
       label="Загружаем воронку продаж"
@@ -301,9 +318,6 @@ onMounted(async () => {
           <span data-v-ui-c1ada31b5812>Сделки, прогноз и история контактов в едином процессе</span>
         </div>
         <div data-v-ui-c1ada31b5812>
-          <button v-if="can('crm.write')" data-v-ui-c1ada31b5812 class="light crm-button" @click="settingsOpen = true">
-            <Settings2 data-v-ui-c1ada31b5812 :size="16" />Настроить
-          </button>
           <button data-v-ui-c1ada31b5812 class="light crm-button crm-button--refresh" @click="load">
             <RefreshCw data-v-ui-c1ada31b5812 :size="16" />Обновить</button
           ><button v-if="can('crm.write')" class="crm-button crm-button--primary" data-v-ui-c1ada31b5812 @click="openCreate()">
@@ -313,42 +327,12 @@ onMounted(async () => {
       </header>
       <p data-v-ui-c1ada31b5812 v-if="error" class="operation-error" role="alert">{{ error }} <button class="crm-button" :disabled="loading" @click="load">Повторить загрузку</button></p>
       <section v-if="pipeline.requiresSetup" class="crm-surface crm-register crm-stack" role="status"><h2>Воронка ещё не создана</h2><p>{{ can('crm.write') ? 'Создайте первую сделку — появится основная воронка со стандартными этапами. Или добавьте свою в настройках.' : 'Сотрудник с правом настройки продаж должен создать воронку.' }}</p></section>
-      <nav class="crm-ops-views" aria-label="Представления сделок"><button class="crm-button crm-button--quiet" :aria-pressed="dealSavedView==='all'" @click="dealSavedView='all'">Все сделки</button><button class="crm-button crm-button--quiet" :aria-pressed="dealSavedView==='mine'" @click="dealSavedView='mine'">Мои сделки</button><button class="crm-button crm-button--quiet" :aria-pressed="dealSavedView==='no-contact'" @click="dealSavedView='no-contact'">Без следующего контакта</button></nav>
-      <section data-v-ui-c1ada31b5812 class="toolbar crm-toolbar crm-filter-toolbar">
-        <select class="crm-input" data-v-ui-c1ada31b5812 v-model="activePipelineId" :disabled="!pipelines.length" aria-label="Воронка продаж" @change="switchPipeline">
-          <option v-if="!pipelines.length" value="">Нет активных воронок</option>
-          <option data-v-ui-c1ada31b5812 v-for="item in pipelines" :key="item.id" :value="item.id">
-            {{ item.name }}
-          </option>
-        </select>
-        <label class="crm-input-group" data-v-ui-c1ada31b5812
-          ><Search data-v-ui-c1ada31b5812 :size="16" /><input class="crm-input" data-v-ui-c1ada31b5812
-            id="pipeline-query"
-            aria-label="Поиск сделок"
-            v-model="search"
-            placeholder="Название, контакт, телефон или компания" /></label
-        ><span data-v-ui-c1ada31b5812
-          >{{
-            pipeline.stages.reduce(
-              (sum: number, s: any) => sum + s.leads.length,
-              0,
-            )
-          }}
-          сделок</span
-        ><b data-v-ui-c1ada31b5812>{{
-          money(
-            pipeline.stages.reduce(
-              (sum: number, s: any) =>
-                sum +
-                s.leads.reduce((a: number, l: any) => a + Number(l.amount), 0),
-              0,
-            ),
-          )
-        }}</b>
-      </section>
+      <div class="crm-task-controls"><div class="crm-task-viewbar"><nav class="crm-ops-views" aria-label="Представления сделок"><button v-for="item in dealSavedViews" :key="item.id" :aria-label="item.label" class="crm-button crm-button--quiet" :aria-pressed="dealSavedView===item.id" @click="dealSavedView=item.id">{{ item.label }}<span>{{ item.count }}</span></button></nav><CrmSavedViews :storage-key="`deals:${user?.id || 'unknown'}`" :current="currentDealSavedView" @apply="applyDealSavedView" /></div>
+      <div class="crm-task-filterbar"><section class="crm-toolbar crm-task-pipeline-toolbar" aria-label="Воронка продаж"><label class="crm-field"><span class="wn-sr-only">Воронка продаж</span><select class="crm-input" v-model="activePipelineId" :disabled="!pipelines.length" aria-label="Воронка продаж" @change="switchPipeline"><option v-if="!pipelines.length" value="">Нет активных воронок</option><option v-for="item in pipelines" :key="item.id" :value="item.id">{{ item.name }}</option></select></label><button v-if="can('crm.write')" class="crm-button" @click="settingsOpen = true"><Settings2 :size="16" />Настроить</button><button v-if="can('crm.write')" class="crm-button crm-button--icon" aria-label="Новая воронка" title="Новая воронка" @click="settingsOpen = true"><Plus :size="16" /></button></section><section class="toolbar crm-toolbar"><label class="crm-input-group"><Search :size="16" /><input class="crm-input" id="pipeline-query" aria-label="Поиск сделок" v-model="search" placeholder="Название, контакт, телефон или компания" /></label><div class="crm-deal-summary"><span>{{ pipeline.stages.reduce((sum: number, stage: any) => sum + stage.leads.length, 0) }} сделок</span><b>{{ money(pipeline.stages.reduce((sum: number, stage: any) => sum + stage.leads.reduce((amount: number, lead: any) => amount + Number(lead.amount), 0), 0)) }}</b></div></section></div></div>
       <div v-if="!error" class="crm-ops-result"><span role="status">Найдено сделок: {{ dealCount }}</span><button v-if="search || dealSavedView!=='all'" class="crm-button crm-button--text" @click="resetDealSearch">Сбросить фильтры</button></div>
+      <div v-if="!error && dealCount" class="crm-board-scroll-top"><input v-model.number="boardScrollLeft" class="crm-board-scroll-range" type="range" min="0" :max="Math.max(1, boardScrollMax)" step="1" :disabled="boardScrollMax === 0" aria-label="Горизонтальная прокрутка колонок сделок" @input="syncBoardScroll('top')" /></div>
       <div v-if="!error && !dealCount && !pipeline.requiresSetup" class="crm-ops-empty"><Search :size="28" /><h2>{{ search || dealSavedView!=='all'?'Сделки не найдены':'Начните с первой сделки' }}</h2><p>{{ search || dealSavedView!=='all'?'Измените запрос или выберите другое представление.':'Добавьте клиента, сумму и следующий контакт — команда увидит движение по этапам.' }}</p><button v-if="search || dealSavedView!=='all'" class="crm-button" @click="resetDealSearch">Показать все сделки</button><button v-else-if="can('crm.write')" class="crm-button crm-button--primary" @click="openCreate()">Создать сделку</button></div>
-      <section data-v-ui-c1ada31b5812 v-show="!error" class="board crm-board">
+      <section data-v-ui-c1ada31b5812 v-show="!error" ref="board" class="board crm-board" @scroll.passive="syncBoardScroll('board')">
         <article data-v-ui-c1ada31b5812
           v-for="stage in filteredStages"
           :key="stage.id"
@@ -404,6 +388,7 @@ onMounted(async () => {
               <p data-v-ui-c1ada31b5812 v-if="lead.contactPhone">
                 <Phone data-v-ui-c1ada31b5812 :size="13" />{{ lead.contactPhone }}
               </p>
+              <progress max="100" :value="Number(lead.probability || 0)" :aria-label="`Вероятность ${lead.probability || 0}%`"></progress>
               <footer data-v-ui-c1ada31b5812>
                 <b data-v-ui-c1ada31b5812>{{ money(lead.amount) }}</b
                 ><span data-v-ui-c1ada31b5812>{{ lead.probability }}%</span>

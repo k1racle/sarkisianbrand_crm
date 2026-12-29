@@ -28,30 +28,30 @@
   html[data-crm-ui] .crm-app .crm-section-links>.crm-section-settings {flex:0 0 40px!important;width:40px!important;padding-inline:9px!important;}
   html[data-crm-ui] .crm-app .crm-section-links>.crm-section-settings>svg {width:18px!important;height:18px!important;}
 
-  /* Tasks: separate view and filter rows with room for every control. */
-  html[data-crm-ui] .crm-ops-tasks .crm-task-controls {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;padding:16px!important;margin:0 0 12px!important;border:1px solid var(--crm-line)!important;border-radius:12px!important;background:var(--crm-surface)!important;overflow:visible!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-task-viewbar {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;flex-wrap:wrap!important;width:100%!important;min-width:0!important;}
-  html[data-crm-ui] .crm-ops-tasks :is(.crm-task-viewbar>.crm-ops-views,.crm-task-viewbar>.crm-saved-views) {margin:0!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-task-viewbar>.crm-ops-views {flex:0 1 auto!important;max-width:100%!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-task-viewbar>.crm-saved-views {justify-content:flex-end!important;flex:0 0 auto!important;margin-left:auto!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-saved-view-select {position:relative!important;flex:0 0 200px!important;width:200px!important;max-width:100%!important;min-width:0!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-saved-view-select>select {flex:1 1 auto!important;width:0!important;padding-right:30px!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-saved-view-select>svg {flex:none!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-saved-view-select>svg:last-child {position:absolute!important;right:10px!important;margin:0!important;pointer-events:none!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar {display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important;width:100%!important;min-width:0!important;padding-top:14px!important;border-top:1px solid var(--crm-line)!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.crm-task-pipeline-toolbar {display:flex!important;align-items:center!important;flex:0 0 auto!important;flex-wrap:nowrap!important;gap:8px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.crm-task-pipeline-toolbar>.crm-field {flex:0 0 280px!important;width:auto!important;max-width:100%!important;min-width:0!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.toolbar {display:flex!important;align-items:center!important;flex:1 1 360px!important;flex-wrap:nowrap!important;gap:8px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.toolbar>.crm-input-group {flex:1 1 240px!important;min-width:180px!important;max-width:none!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-task-view-select {flex:0 0 128px!important;width:128px!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-saved-views {display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:8px!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-saved-views>.crm-button {flex:0 0 auto!important;white-space:nowrap!important;}
+  /* Shared task, deal and customer controls: separate view and filter rows. */
+  html[data-crm-ui] .crm-task-layout .crm-task-controls {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;padding:16px!important;margin:0 0 12px!important;border:1px solid var(--crm-line)!important;border-radius:12px!important;background:var(--crm-surface)!important;overflow:visible!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-viewbar {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;flex-wrap:wrap!important;width:100%!important;min-width:0!important;}
+  html[data-crm-ui] .crm-task-layout :is(.crm-task-viewbar>.crm-ops-views,.crm-task-viewbar>.crm-saved-views) {margin:0!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-viewbar>.crm-ops-views {flex:0 1 auto!important;max-width:100%!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-viewbar>.crm-saved-views {justify-content:flex-end!important;flex:0 0 auto!important;margin-left:auto!important;}
+  html[data-crm-ui] .crm-task-layout .crm-saved-view-select {position:relative!important;flex:0 0 200px!important;width:200px!important;max-width:100%!important;min-width:0!important;}
+  html[data-crm-ui] .crm-task-layout .crm-saved-view-select>select {flex:1 1 auto!important;width:0!important;padding-right:30px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-saved-view-select>svg {flex:none!important;}
+  html[data-crm-ui] .crm-task-layout .crm-saved-view-select>svg:last-child {position:absolute!important;right:10px!important;margin:0!important;pointer-events:none!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-filterbar {display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important;width:100%!important;min-width:0!important;padding-top:14px!important;border-top:1px solid var(--crm-line)!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-filterbar>.crm-task-pipeline-toolbar {display:flex!important;align-items:center!important;flex:0 0 auto!important;flex-wrap:nowrap!important;gap:8px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-filterbar>.crm-task-pipeline-toolbar>.crm-field {flex:0 0 280px!important;width:auto!important;max-width:100%!important;min-width:0!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-filterbar>.toolbar {display:flex!important;align-items:center!important;flex:1 1 360px!important;flex-wrap:nowrap!important;gap:8px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-filterbar>.toolbar>.crm-input-group {flex:1 1 240px!important;min-width:180px!important;max-width:none!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-view-select {flex:0 0 128px!important;width:128px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-saved-views {display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:8px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-saved-views>.crm-button {flex:0 0 auto!important;white-space:nowrap!important;}
   @media(min-width:1200px) {
-    html[data-crm-ui] .crm-ops-tasks :is(.crm-task-viewbar,.crm-task-filterbar) {flex-wrap:nowrap!important;}
-    html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.toolbar {margin-left:auto!important;}
+    html[data-crm-ui] .crm-task-layout :is(.crm-task-viewbar,.crm-task-filterbar) {flex-wrap:nowrap!important;}
+    html[data-crm-ui] .crm-task-layout .crm-task-filterbar>.toolbar {margin-left:auto!important;}
   }
   @media(max-width:767px) {
-    html[data-crm-ui] .crm-ops-tasks .crm-task-viewbar>.crm-saved-views {flex-wrap:wrap!important;margin-left:0!important;}
+    html[data-crm-ui] .crm-task-layout .crm-task-viewbar>.crm-saved-views {flex-wrap:wrap!important;margin-left:0!important;}
   }
 
   /* Calendar filters and view switch keep distinct surfaces and spacing. */
@@ -60,6 +60,11 @@
   html[data-crm-ui] .crm-app .crm-ops-meetings .crm-view-switch>.crm-button {display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;box-sizing:border-box!important;width:auto!important;max-width:100%!important;min-width:0!important;min-height:36px!important;height:36px!important;padding:6px 12px!important;margin:0!important;border:0!important;border-radius:7px!important;background:transparent!important;box-shadow:none!important;color:var(--crm-muted)!important;transform:none!important;}
   html[data-crm-ui] .crm-app .crm-ops-meetings .crm-view-switch>.crm-button[aria-pressed="true"] {border:0!important;background:var(--crm-surface)!important;box-shadow:none!important;color:var(--crm-accent-ink)!important;}
   html[data-crm-ui] .crm-app .crm-ops-meetings .crm-view-switch>.crm-button:hover:not(:disabled) {border:0!important;background:var(--crm-surface)!important;box-shadow:none!important;transform:none!important;}
+  html[data-crm-ui] .crm-app .crm-ops-meetings .crm-meetings-filter-actions>.crm-toggle-row {display:inline-flex!important;align-items:center!important;gap:8px!important;min-height:36px!important;line-height:1.4!important;}
+  html[data-crm-ui] .crm-app .crm-ops-meetings .crm-meetings-filter-actions>.crm-toggle-row>input {display:block!important;align-self:center!important;flex:0 0 20px!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;margin:0!important;}
+  html[data-crm-ui] .crm-app .crm-ops-meetings .crm-meeting-mine-label {display:block!important;min-height:20px!important;margin:0!important;line-height:20px!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .meeting-duration-fields {align-items:start!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .meeting-duration-end {display:block!important;min-height:18px!important;margin-top:2px!important;font-size:12px!important;line-height:1.5!important;}
   @media(min-width:1000px) {
     html[data-crm-ui] .crm-app .crm-operational-page.crm-ops-meetings .crm-page-content>.crm-filter-form {display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:end!important;gap:14px!important;}
     html[data-crm-ui] .crm-app .crm-ops-meetings .crm-meeting-filter-fields {display:grid!important;grid-column:1/-1!important;grid-template-columns:160px 180px 180px minmax(200px,1fr) auto!important;align-items:end!important;gap:12px!important;min-width:0!important;}
@@ -71,10 +76,100 @@
   html[data-crm-ui] .crm-app .crm-ops-files .crm-drive-toolbar {gap:12px!important;padding:0!important;margin:0 0 16px!important;}
   html[data-crm-ui] .crm-app .crm-ops-files .crm-drive-crumbs {margin:0 0 4px!important;padding:4px 0 0!important;}
   html[data-crm-ui] .crm-app .crm-ops-files .crm-drive-items {margin-top:16px!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-ops-result {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:24px!important;margin:8px 0 12px!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-board {gap:12px!important;}
-  html[data-crm-ui] .crm-ops-tasks .crm-board-column>header {padding:12px!important;}
 
+  /* Work schedule uses the same rectangular month composition as meetings. */
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-calendar {overflow:hidden!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-calendar>.crm-register {gap:0!important;padding:0!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-calendar-head {display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:12px!important;padding:20px!important;border-bottom:1px solid var(--crm-line)!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-calendar-head>div {display:flex!important;align-items:center!important;gap:12px!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-calendar-head h2 {margin:0!important;font-size:20px!important;text-transform:none!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-calendar-tools {display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:12px!important;padding:12px 20px!important;border-bottom:1px solid var(--crm-line)!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-calendar-tools .crm-view-switch {margin:0!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-weekdays,.crm-schedule-month-grid {display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-weekdays {background:var(--crm-bg)!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-weekdays>span {padding:12px!important;text-align:center!important;color:var(--crm-muted)!important;font-size:12px!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-month-grid {gap:0!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-calendar .crm-schedule-month-grid .crm-schedule-day {display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:6px!important;box-sizing:border-box!important;width:auto!important;max-width:100%!important;min-width:0!important;min-height:110px!important;height:auto!important;padding:8px!important;margin:0!important;border:0!important;border-top:1px solid var(--crm-line)!important;border-right:1px solid var(--crm-line)!important;border-radius:0!important;background:var(--crm-surface)!important;box-shadow:none!important;color:var(--crm-ink)!important;text-align:left!important;white-space:normal!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-day:nth-child(7n) {border-right:0!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-day>strong {display:grid!important;place-items:center!important;flex:none!important;width:27px!important;height:27px!important;border-radius:50%!important;font-size:12px!important;line-height:1!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-day.is-today>strong {background:var(--crm-ink)!important;color:var(--crm-surface)!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-day.is-selected {background:var(--crm-accent-soft)!important;box-shadow:inset 0 0 0 2px var(--crm-accent)!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-day.is-outside {background:var(--crm-bg)!important;color:var(--crm-muted)!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-day .crm-month-count {box-sizing:border-box!important;max-width:100%!important;margin-top:2px!important;padding:3px 5px!important;border-radius:4px!important;background:var(--crm-tint)!important;color:var(--crm-accent-ink)!important;font-size:11px!important;line-height:1.35!important;text-align:left!important;overflow-wrap:anywhere!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-month-count--full {display:inline!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-month-count--compact {display:none!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-records {display:grid!important;gap:16px!important;padding:18px 20px!important;border-top:1px solid var(--crm-line)!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-records>.crm-toggle-row {display:inline-flex!important;align-items:center!important;justify-self:start!important;gap:8px!important;}
+  html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-records>.crm-toggle-row>input {order:-1!important;margin:0!important;}
+  @media(max-width:600px) {
+    html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-calendar-head {padding:14px!important;}
+    html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-calendar-head h2 {font-size:17px!important;}
+    html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-calendar-tools {align-items:flex-start!important;padding:12px 14px!important;}
+    html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-calendar-tools .crm-view-switch {flex-wrap:wrap!important;width:100%!important;overflow:visible!important;}
+    html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-weekdays>span {padding:9px 0!important;font-size:11px!important;}
+    html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-day {min-height:64px!important;padding:4px!important;gap:4px!important;}
+    html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-day>strong {width:24px!important;height:24px!important;}
+    html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-day .crm-month-count {padding:2px 3px!important;font-size:10px!important;}
+    html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-month-count--full {display:none!important;}
+    html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-month-count--compact {display:inline!important;}
+    html[data-crm-ui] .crm-app .crm-ops-work-schedule .crm-schedule-records {padding:16px!important;}
+  }
+
+  html[data-crm-ui] .crm-task-layout .crm-ops-result {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:24px!important;margin:8px 0 12px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-board {gap:12px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-board-scroll-top {box-sizing:border-box!important;display:flex!important;align-items:center!important;width:100%!important;height:16px!important;margin:0 0 10px!important;}
+  html[data-crm-ui] .crm-task-layout input.crm-board-scroll-range {appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;display:block!important;width:100%!important;min-width:0!important;min-height:16px!important;height:16px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;cursor:ew-resize!important;}
+  html[data-crm-ui] .crm-task-layout .crm-board-scroll-range::-webkit-slider-runnable-track {height:6px!important;border-radius:999px!important;background:var(--crm-line)!important;}
+  html[data-crm-ui] .crm-task-layout .crm-board-scroll-range::-webkit-slider-thumb {appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;width:72px!important;height:14px!important;margin-top:-4px!important;border:0!important;border-radius:999px!important;background:var(--crm-accent)!important;box-shadow:0 0 0 1px var(--crm-accent)!important;}
+  html[data-crm-ui] .crm-task-layout .crm-board-scroll-range::-moz-range-track {height:6px!important;border-radius:999px!important;background:var(--crm-line)!important;}
+  html[data-crm-ui] .crm-task-layout .crm-board-scroll-range::-moz-range-thumb {box-sizing:border-box!important;width:72px!important;height:14px!important;border:0!important;border-radius:999px!important;background:var(--crm-accent)!important;box-shadow:0 0 0 1px var(--crm-accent)!important;}
+  html[data-crm-ui] .crm-task-layout .crm-board-scroll-range:disabled {opacity:.45!important;cursor:default!important;}
+  html[data-crm-ui] .crm-task-layout .crm-board-scroll-range:focus-visible {outline:2px solid var(--crm-accent)!important;outline-offset:4px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-board-column>header {padding:12px!important;}
+
+  /* Deals use the task board composition while keeping their own data and actions. */
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .crm-deal-summary {display:flex!important;align-items:center!important;justify-content:flex-end!important;flex:0 0 auto!important;gap:12px!important;white-space:nowrap!important;color:var(--crm-muted)!important;font-size:12px!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .crm-deal-summary>b {color:var(--crm-ink)!important;font-size:14px!important;font-weight:600!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .crm-board {display:flex!important;grid-auto-flow:initial!important;grid-auto-columns:initial!important;grid-template-rows:initial!important;min-height:0!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .crm-board-column {display:block!important;grid-row:auto!important;grid-template-rows:none!important;row-gap:0!important;flex:0 0 255px!important;min-height:590px!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .crm-board-column>header {display:grid!important;grid-template-columns:4px minmax(0,1fr)!important;align-items:stretch!important;min-height:52px!important;padding:12px!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .crm-board-column>header>i {height:auto!important;min-height:34px!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .crm-board-column>header>div {display:flex!important;align-items:center!important;justify-content:space-between!important;grid-template-rows:none!important;gap:8px!important;min-width:0!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .crm-board-column>header strong {font-size:14px!important;font-weight:600!important;line-height:1.45!important;overflow-wrap:anywhere!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .crm-board-column>header small {flex:none!important;color:var(--crm-muted)!important;font-size:12px!important;white-space:nowrap!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .crm-board-column>.cards {display:grid!important;align-content:start!important;gap:8px!important;padding:8px!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .deal {display:grid!important;gap:8px!important;min-width:0!important;padding:12px!important;border:1px solid var(--crm-line)!important;border-radius:10px!important;background:var(--crm-surface)!important;box-shadow:none!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .deal-top {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;color:var(--crm-muted)!important;font-size:11px!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .deal-top>em {padding:2px 6px!important;border-radius:4px!important;background:var(--crm-tint)!important;color:var(--crm-muted)!important;font-size:11px!important;font-style:normal!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .deal>h3 {margin:0!important;font-size:14px!important;line-height:1.45!important;overflow-wrap:anywhere!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .deal>p {display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;margin:0!important;color:var(--crm-muted)!important;font-size:12px!important;line-height:1.5!important;overflow-wrap:anywhere!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .deal>p>svg {flex:none!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .deal>progress {width:100%!important;height:4px!important;accent-color:var(--crm-accent)!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .deal>footer {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;font-size:12px!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .deal>footer>b {font-size:14px!important;font-weight:600!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .deal>footer>span {color:var(--crm-muted)!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .deal>.next {display:flex!important;align-items:center!important;gap:4px!important;color:var(--crm-muted)!important;font-size:11px!important;line-height:1.4!important;}
+  html[data-crm-ui] .crm-task-layout.crm-ops-deals .add-card {display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:36px!important;padding:8px!important;border:1px solid var(--crm-line)!important;border-radius:999px!important;background:var(--crm-surface)!important;}
+  @media(max-width:767px) {
+    html[data-crm-ui] .crm-task-layout.crm-ops-deals .crm-deal-summary {justify-content:space-between!important;width:100%!important;}
+  }
+
+  /* Customer directory shares the workspace controls and quiet My Day surfaces. */
+  html[data-crm-ui] .crm-task-layout.crm-customers-page .crm-customer-sort {flex:0 0 190px!important;width:190px!important;max-width:100%!important;}
+  html[data-crm-ui] .crm-task-layout.crm-customers-page .crm-customer-filter-bar {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;padding:14px 0 0!important;margin:0!important;border:0!important;border-top:1px solid var(--crm-line)!important;border-radius:0!important;background:transparent!important;}
+  html[data-crm-ui] .crm-task-layout.crm-customers-page .crm-customer-table {border:1px solid var(--crm-line)!important;border-radius:12px!important;background:var(--crm-surface)!important;box-shadow:none!important;}
+  html[data-crm-ui] .crm-task-layout.crm-customers-page .crm-customer-preview {min-width:0!important;padding:16px!important;border:1px solid var(--crm-line)!important;border-radius:12px!important;background:var(--crm-surface)!important;box-shadow:none!important;}
+  html[data-crm-ui] .crm-task-layout.crm-customers-page .crm-customer-preview-top {margin-bottom:16px!important;}
+  @media(max-width:767px) {
+    html[data-crm-ui] .crm-task-layout.crm-customers-page .crm-customer-sort {flex:0 0 auto!important;width:100%!important;}
+    html[data-crm-ui] .crm-task-layout.crm-customers-page .crm-customer-filter-bar {grid-template-columns:minmax(0,1fr)!important;}
+  }
+
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-detail-subtask>.crm-check {display:block!important;flex:none!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;margin:9px 0 0!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-detail-subtask :is(.crm-subtask-drag,.crm-subtask-remove) {display:grid!important;place-items:center!important;width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;padding:4px!important;border:0!important;border-radius:6px!important;background:transparent!important;box-shadow:none!important;color:var(--crm-muted)!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-detail-subtask :is(.crm-subtask-drag,.crm-subtask-remove)>svg {color:currentColor!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-detail-subtask :is(.crm-subtask-drag,.crm-subtask-remove):hover:not(:disabled) {border:0!important;background:var(--crm-tint)!important;box-shadow:none!important;color:var(--crm-accent-ink)!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-detail-subtask .crm-subtask-remove:hover:not(:disabled) {background:var(--crm-danger-bg)!important;color:var(--crm-danger)!important;}
   html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-subtask-comment-toggle {display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;justify-self:start!important;gap:5px!important;width:fit-content!important;max-width:100%!important;min-width:0!important;min-height:24px!important;padding:2px 0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--crm-muted)!important;font-size:11px!important;font-weight:500!important;line-height:1.4!important;text-align:left!important;}
   html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-subtask-comment-toggle:hover:not(:disabled) {border:0!important;background:transparent!important;box-shadow:none!important;color:var(--crm-accent)!important;}
 
@@ -160,7 +255,7 @@
   html[data-crm-ui] .partner-command-shortcuts svg {flex:none!important;}
 
   @media(max-width:1199px) {
-    html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.toolbar {flex-basis:100%!important;min-width:0!important;}
+    html[data-crm-ui] .crm-task-layout .crm-task-filterbar>.toolbar {flex-basis:100%!important;min-width:0!important;}
     html[data-crm-ui] .partner-command-grid {grid-template-columns:minmax(0,1fr)!important;}
     html[data-crm-ui] .partner-command-side {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
     html[data-crm-ui] .partner-command-side>.partner-command-panel:last-child {grid-column:1/-1!important;}
@@ -168,14 +263,14 @@
   @media(max-width:767px) {
     html[data-crm-ui] .crm-standard {padding:20px 16px!important;}
     html[data-crm-ui] :is(.admin-dialog>.crm-card-tabs,.crm-detail-card>.crm-card-tabs) {width:calc(100% - 24px)!important;margin-inline:12px!important;}
-    html[data-crm-ui] .crm-ops-tasks .crm-task-viewbar {align-items:stretch!important;flex-direction:column!important;}
-    html[data-crm-ui] .crm-ops-tasks :is(.crm-task-viewbar>.crm-ops-views,.crm-task-viewbar>.crm-saved-views) {width:100%!important;}
-    html[data-crm-ui] .crm-ops-tasks .crm-saved-view-select {flex:1 1 100%!important;width:100%!important;min-width:0!important;}
-    html[data-crm-ui] .crm-ops-tasks .crm-saved-views>.crm-button {width:100%!important;}
-    html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.crm-task-pipeline-toolbar {width:100%!important;flex-wrap:wrap!important;}
-    html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.crm-task-pipeline-toolbar>.crm-field {flex:1 1 100%!important;min-width:0!important;}
-    html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.toolbar {flex-direction:column!important;align-items:stretch!important;}
-    html[data-crm-ui] .crm-ops-tasks :is(.crm-task-filterbar>.toolbar>.crm-input-group,.crm-task-view-select) {width:100%!important;min-width:0!important;flex:0 0 auto!important;}
+    html[data-crm-ui] .crm-task-layout .crm-task-viewbar {align-items:stretch!important;flex-direction:column!important;}
+    html[data-crm-ui] .crm-task-layout :is(.crm-task-viewbar>.crm-ops-views,.crm-task-viewbar>.crm-saved-views) {width:100%!important;}
+    html[data-crm-ui] .crm-task-layout .crm-saved-view-select {flex:1 1 100%!important;width:100%!important;min-width:0!important;}
+    html[data-crm-ui] .crm-task-layout .crm-saved-views>.crm-button {width:100%!important;}
+    html[data-crm-ui] .crm-task-layout .crm-task-filterbar>.crm-task-pipeline-toolbar {width:100%!important;flex-wrap:wrap!important;}
+    html[data-crm-ui] .crm-task-layout .crm-task-filterbar>.crm-task-pipeline-toolbar>.crm-field {flex:1 1 100%!important;min-width:0!important;}
+    html[data-crm-ui] .crm-task-layout .crm-task-filterbar>.toolbar {flex-direction:column!important;align-items:stretch!important;}
+    html[data-crm-ui] .crm-task-layout :is(.crm-task-filterbar>.toolbar>.crm-input-group,.crm-task-view-select) {width:100%!important;min-width:0!important;flex:0 0 auto!important;}
     html[data-crm-ui] .crm-content-related-actions {display:grid!important;grid-template-columns:minmax(0,1fr)!important;}
     html[data-crm-ui] .crm-task-files--compact>.crm-work-header {flex-wrap:wrap!important;}
     html[data-crm-ui] .crm-task-files--compact .crm-work-actions {width:100%!important;margin-left:0!important;}

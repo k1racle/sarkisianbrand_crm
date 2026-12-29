@@ -229,6 +229,8 @@ const filtered = computed(() =>
   ),
 );
 const boardTasks = computed(() => filtered.value.filter(task => search.value || !task.parentId));
+const board = ref<HTMLElement | null>(null);
+const { boardScrollLeft, boardScrollMax, syncBoardScroll } = useCrmBoardScroll(board, [() => columns.value.length, () => filtered.value.length]);
 const monthLabel = computed(() =>
   month.value.toLocaleDateString("ru-RU", { month: "long", year: "numeric" }),
 );
@@ -653,7 +655,7 @@ onMounted(async () => {
 });
 </script>
 <template>
-  <main data-v-ui-acc13851dfa0 class="tasks-page crm-standard crm-operational-page crm-ops-tasks">
+  <main data-v-ui-acc13851dfa0 class="tasks-page crm-standard crm-operational-page crm-ops-tasks crm-task-layout">
     <div data-v-ui-acc13851dfa0 v-if="error" class="operation-error" role="alert">{{ error }} <button class="crm-button" data-v-ui-acc13851dfa0 v-if="!selected && !dialog" :disabled="loading || saving" @click="load">Повторить загрузку</button></div>
     <WorkspaceLoading
       v-if="loading"
@@ -693,8 +695,9 @@ onMounted(async () => {
         </div>
       </div>
       <div v-if="!error" class="crm-ops-result"><span role="status">Найдено задач: {{ filtered.length }}</span><button v-if="search || taskSavedView!=='all'" class="crm-button crm-button--text" @click="resetTaskSearch">Сбросить фильтры</button></div>
+      <div v-if="view === 'kanban' && !error && filtered.length" class="crm-board-scroll-top"><input v-model.number="boardScrollLeft" class="crm-board-scroll-range" type="range" min="0" :max="Math.max(1, boardScrollMax)" step="1" :disabled="boardScrollMax === 0" aria-label="Горизонтальная прокрутка колонок задач" @input="syncBoardScroll('top')" /></div>
       <section v-if="!error && !filtered.length" class="crm-ops-empty" aria-label="Нет подходящих задач"><ListChecks :size="28" /><h2>{{ search || taskSavedView!=='all'?'Задачи не найдены':'Запланируйте работу команды' }}</h2><p>{{ search || taskSavedView!=='all'?'Измените запрос или выберите другое представление.':'Создайте задачу, назначьте ответственного и укажите срок.' }}</p><button v-if="search || taskSavedView!=='all'" class="crm-button" @click="resetTaskSearch">Показать все задачи</button><button v-else-if="writable" class="crm-button crm-button--primary" @click="openCreate()">Создать задачу</button></section>
-      <section data-v-ui-acc13851dfa0 v-if="view === 'kanban'" v-show="!error" class="kanban crm-board">
+      <section data-v-ui-acc13851dfa0 v-if="view === 'kanban'" v-show="!error" ref="board" class="kanban crm-board" @scroll.passive="syncBoardScroll('board')">
         <article class="crm-board-column crm-surface" data-v-ui-acc13851dfa0
           v-for="col in columns"
           :key="col.id"

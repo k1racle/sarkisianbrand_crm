@@ -40,7 +40,7 @@ onBeforeUnmount(() => { if (poll) clearInterval(poll); if (signal) clearTimeout(
           </article>
           <button v-if="nextCursor" class="crm-button crm-notification-more" :disabled="loading" @click="load(true)">Показать ещё</button>
         </div>
-        <footer><button class="crm-button" type="button" :aria-pressed="popupsEnabled" :disabled="busy" @click="togglePopups"><Bell v-if="popupsEnabled" :size="18" /><BellOff v-else :size="18" /><span>Всплывающие уведомления <b>{{popupsEnabled ? 'включены' : 'выключены'}}</b></span><span class="crm-notification-switch" :class="{ active: popupsEnabled }" /></button><small>Во время работы в CRM. История сохраняется независимо от этой настройки.</small></footer>
+        <footer><button class="crm-button crm-button--quiet" type="button" aria-label="Всплывающие уведомления" :aria-pressed="popupsEnabled" :disabled="busy" @click="togglePopups"><Bell v-if="popupsEnabled" :size="18" /><BellOff v-else :size="18" /><span>Уведомления</span><span class="crm-notification-switch" :class="{ active: popupsEnabled }" /></button></footer>
       </section>
     </div>
     <aside v-if="toasts.length && !open" class="crm-notification-toasts" aria-label="Новые уведомления" aria-live="polite" aria-relevant="additions">

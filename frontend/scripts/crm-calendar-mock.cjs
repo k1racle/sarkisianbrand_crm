@@ -37,7 +37,7 @@ const out=path.resolve(__dirname,'../.screenshots/crm-calendar');fs.mkdirSync(ou
     return send(row,201);
    }
    assert.equal(endpoint,'');assert.deepEqual(await validate(plainToInstance(CreateMeetingDto,body),{whitelist:true,forbidNonWhitelisted:true}),[]);
-   assert.equal(body.location,'');assert.equal(body.calendar,'BEAUTY_IDEA');assert.deepEqual(body.memberIds,[peer.id]);return send({...row,...body},201);
+   assert.equal(body.location,'');assert.equal(body.calendar,'BEAUTY_IDEA');assert.deepEqual(body.memberIds,[peer.id]);assert.equal(new Date(body.endsAt).getTime()-new Date(body.startsAt).getTime(),90*60*1000);return send({...row,...body},201);
   });
   try{
    await p.goto((process.env.ADMIN_DESIGN_URL||'http://127.0.0.1:3001')+'/crm/meetings',{waitUntil:'networkidle'});await p.getByRole('heading',{name:'Календарь событий',exact:true}).waitFor();
@@ -48,7 +48,7 @@ const out=path.resolve(__dirname,'../.screenshots/crm-calendar');fs.mkdirSync(ou
    const clipped=await p.locator('.crm-meetings-page .crm-page-content > *, .crm-page-header .crm-action-bar').evaluateAll(elements=>elements.map(el=>({name:el.className,left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right})).filter(box=>box.left<0||box.right>innerWidth+1));assert.deepEqual(clipped,[],'No clipped calendar/toolbars even when the body hides overflow');
    await p.getByRole('button',{name:'Новое событие',exact:true}).click();let dialog=p.getByRole('dialog');await dialog.waitFor();
    await dialog.getByLabel('Тема события',{exact:true}).fill('Обучение команды');await dialog.getByLabel(/^Календарь/).selectOption('BEAUTY_IDEA');
-   await dialog.getByLabel('Начало',{exact:true}).fill(day.toISOString().slice(0,10)+'T10:00');await dialog.getByLabel('Окончание',{exact:true}).fill(day.toISOString().slice(0,10)+'T11:00');
+   await dialog.getByLabel('Начало',{exact:true}).fill(day.toISOString().slice(0,10)+'T10:00');await dialog.getByLabel('Длительность',{exact:true}).selectOption('90');
    await dialog.getByRole('checkbox',{name:'Мария Иванова'}).check();await p.screenshot({path:path.join(out,`${width}-${theme}-create.png`)});await dialog.getByRole('button',{name:'Создать и пригласить',exact:true}).click();await dialog.waitFor({state:'hidden'});
    assert.equal(writes.length,1);
    await p.getByRole('button',{name:'Подключить календарь',exact:true}).click();dialog=p.getByRole('dialog');await dialog.getByRole('heading',{name:'Google, Яндекс и Apple'}).waitFor();await dialog.getByRole('button',{name:'Создать ссылку подписки'}).click();await dialog.getByLabel('Ссылка на ваш календарь',{exact:true}).waitFor();
