@@ -4295,22 +4295,22 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-settings-access",
 		path: "/crm/settings/access",
-		component: memoizeRouteComponent(() => import('../build/access-CU6B23Vi.mjs'))
+		component: memoizeRouteComponent(() => import('../build/access-CkGJsjlN.mjs'))
 	},
 	{
 		name: "crm-settings-accounts",
 		path: "/crm/settings/accounts",
-		component: memoizeRouteComponent(() => import('../build/accounts-Qsz726kb.mjs'))
+		component: memoizeRouteComponent(() => import('../build/accounts-Bdn0CHyu.mjs'))
 	},
 	{
 		name: "crm-settings-audit",
 		path: "/crm/settings/audit",
-		component: memoizeRouteComponent(() => import('../build/audit-WkPZao1H.mjs'))
+		component: memoizeRouteComponent(() => import('../build/audit-CzjPjPYg.mjs'))
 	},
 	{
 		name: "crm-settings-bot-commands",
 		path: "/crm/settings/bot-commands",
-		component: memoizeRouteComponent(() => import('../build/bot-commands-yyfJtQcm.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bot-commands-B8zPj90e.mjs'))
 	},
 	{
 		name: "crm-settings-departments",
@@ -4320,17 +4320,17 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-settings-integrations",
 		path: "/crm/settings/integrations",
-		component: memoizeRouteComponent(() => import('../build/integrations-CERNfFq9.mjs'))
+		component: memoizeRouteComponent(() => import('../build/integrations-PZLab_50.mjs'))
 	},
 	{
 		name: "crm-settings-logs",
 		path: "/crm/settings/logs",
-		component: memoizeRouteComponent(() => import('../build/logs-D8LoK1Wm.mjs'))
+		component: memoizeRouteComponent(() => import('../build/logs-2_f4Op-p.mjs'))
 	},
 	{
 		name: "crm-settings-overview",
 		path: "/crm/settings/overview",
-		component: memoizeRouteComponent(() => import('../build/overview-vLFG6Nvq.mjs'))
+		component: memoizeRouteComponent(() => import('../build/overview-LgmVKBMf.mjs'))
 	},
 	{
 		name: "crm-settings-salon-subscription",
@@ -4340,12 +4340,12 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-settings-staff",
 		path: "/crm/settings/staff",
-		component: memoizeRouteComponent(() => import('../build/staff-CMM8YLKw.mjs'))
+		component: memoizeRouteComponent(() => import('../build/staff-CLkBb28T.mjs'))
 	},
 	{
 		name: "crm-settings-trash",
 		path: "/crm/settings/trash",
-		component: memoizeRouteComponent(() => import('../build/trash-klP-w_Sg.mjs'))
+		component: memoizeRouteComponent(() => import('../build/trash-BTe52zxK.mjs'))
 	},
 	{
 		name: "crm-support-knowledge",
@@ -4562,7 +4562,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-course-settings",
 		path: "/crm/course-settings",
-		component: memoizeRouteComponent(() => import('../build/course-settings-C6GjAKA-.mjs'))
+		component: memoizeRouteComponent(() => import('../build/course-settings-CMtJ6rc-.mjs'))
 	},
 	{
 		name: "crm-course-students",
@@ -4582,12 +4582,12 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-deals",
 		path: "/crm/deals",
-		component: memoizeRouteComponent(() => import('../build/deals-DMd6t_2f.mjs'))
+		component: memoizeRouteComponent(() => import('../build/deals-CqSD32W4.mjs'))
 	},
 	{
 		name: "crm-files",
 		path: "/crm/files",
-		component: memoizeRouteComponent(() => import('../build/files-CckLoo23.mjs'))
+		component: memoizeRouteComponent(() => import('../build/files-Bh7srYNM.mjs'))
 	},
 	{
 		name: "crm-fulfillment",
@@ -4647,7 +4647,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-tasks",
 		path: "/crm/tasks",
-		component: memoizeRouteComponent(() => import('../build/tasks-DKLEcBoG.mjs'))
+		component: memoizeRouteComponent(() => import('../build/tasks-xE9qPLKD.mjs'))
 	},
 	{
 		name: "crm-work-schedule",
@@ -4697,37 +4697,37 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "system-settings-access",
 		path: "/system-settings/access",
-		component: memoizeRouteComponent(() => import('../build/access-BN3nduno.mjs'))
+		component: memoizeRouteComponent(() => import('../build/access-DwJXAk62.mjs'))
 	},
 	{
 		name: "system-settings-accounts",
 		path: "/system-settings/accounts",
-		component: memoizeRouteComponent(() => import('../build/accounts-99c6hcvd.mjs'))
+		component: memoizeRouteComponent(() => import('../build/accounts-DOXENCVS.mjs'))
 	},
 	{
 		name: "system-settings-audit",
 		path: "/system-settings/audit",
-		component: memoizeRouteComponent(() => import('../build/audit-DlOw4cs7.mjs'))
+		component: memoizeRouteComponent(() => import('../build/audit-Zc8_sVGT.mjs'))
 	},
 	{
 		name: "system-settings-bot-commands",
 		path: "/system-settings/bot-commands",
-		component: memoizeRouteComponent(() => import('../build/bot-commands-DKJEsPkh.mjs'))
+		component: memoizeRouteComponent(() => import('../build/bot-commands-CjPFitFv.mjs'))
 	},
 	{
 		name: "system-settings-integrations",
 		path: "/system-settings/integrations",
-		component: memoizeRouteComponent(() => import('../build/integrations-D4hVz6z2.mjs'))
+		component: memoizeRouteComponent(() => import('../build/integrations-CceefznP.mjs'))
 	},
 	{
 		name: "system-settings-logs",
 		path: "/system-settings/logs",
-		component: memoizeRouteComponent(() => import('../build/logs-DRjTf1T2.mjs'))
+		component: memoizeRouteComponent(() => import('../build/logs-IUVc9ML9.mjs'))
 	},
 	{
 		name: "system-settings-overview",
 		path: "/system-settings/overview",
-		component: memoizeRouteComponent(() => import('../build/overview-BwDSCugl.mjs'))
+		component: memoizeRouteComponent(() => import('../build/overview-URBE8iFR.mjs'))
 	},
 	{
 		name: "system-settings-salon-subscription",
@@ -4737,12 +4737,12 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "system-settings-staff",
 		path: "/system-settings/staff",
-		component: memoizeRouteComponent(() => import('../build/staff-BwF0hYOi.mjs'))
+		component: memoizeRouteComponent(() => import('../build/staff-Dds5Trl9.mjs'))
 	},
 	{
 		name: "system-settings-trash",
 		path: "/system-settings/trash",
-		component: memoizeRouteComponent(() => import('../build/trash-BMaZjDHc.mjs'))
+		component: memoizeRouteComponent(() => import('../build/trash-D4rvjwjL.mjs'))
 	},
 	{
 		name: "booking-manage-organizationId",

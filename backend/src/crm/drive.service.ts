@@ -13,6 +13,7 @@ import { driveReadPermission, driveWhere, DriveReadPermission, DriveWritePermiss
 import { recordCrmChange } from './history';
 import { DriveFolderDto, DriveListDto, DriveLocationDto, DriveUpdateDto } from './drive.dto';
 import { NasWebdavService } from './nas-webdav.service';
+import { NasSmbService } from './nas-smb.service';
 
 export const driveSelect = { id: true, name: true, kind: true, scope: true, ownerId: true, parentId: true, mime: true, size: true, storageBackend: true, restricted: true, deletedAt: true, createdAt: true, updatedAt: true } as const;
 export function driveName(value: string) {
@@ -39,7 +40,7 @@ export function driveMime(name: string, buffer: Buffer) {
 
 @Injectable()
 export class CrmDriveService {
-  constructor(private readonly prisma: PrismaService, private readonly config: ConfigService, private readonly policies: CrmReadAccess, private readonly nas?: NasWebdavService) {}
+  constructor(private readonly prisma: PrismaService, private readonly config: ConfigService, private readonly policies: CrmReadAccess, private readonly nas?: NasWebdavService, private readonly nasSmb?: NasSmbService) {}
   private storageScope(actor: string, scope: string) { return scope === 'TEAM' ? { scope: 'TEAM' } : { scope: 'PERSONAL', ownerId: actor }; }
   private read<T>(operation: (db: Prisma.TransactionClient) => Promise<T>) {
     return this.prisma.$transaction(operation, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, timeout: 15000 });
@@ -108,6 +109,8 @@ export class CrmDriveService {
       return db.crmDriveNode.create({ data: { name: driveName(dto.name), kind: 'FOLDER', scope: dto.scope, ownerId: actor, parentId: dto.parentId || null }, select: driveSelect });
     });
   }
+  private async activeStorageBackend() { return this.nasSmb ? await this.nasSmb.activeBackend() : this.nas ? await this.nas.activeBackend() : 'LOCAL'; }
+  private remoteService(backend: string) { return backend === 'NAS_SMB' ? this.nasSmb : backend === 'NAS_WEBDAV' ? this.nas : undefined; }
   private async storeUpload<T>(file: any, save: (data: { name: string; mime: string; storageKey: string; size: number; storageBackend: string }) => Promise<T>) {
     const buffered = Buffer.isBuffer(file?.buffer), streamed = typeof file?.path === 'string';
     if (!buffered && !streamed) throw new BadRequestException('Выберите файл');
@@ -124,10 +127,10 @@ export class CrmDriveService {
       finally { await handle.close(); }
     }
     const mime = driveMime(name, prefix), storageKey = randomUUID();
-    const storageBackend = this.nas ? await this.nas.activeBackend() : 'LOCAL';
+    const storageBackend = await this.activeStorageBackend(), remote = this.remoteService(storageBackend);
     const path = resolve(this.root(), storageKey);
     try {
-      if (storageBackend === 'NAS_WEBDAV') await this.nas!.put(storageKey, buffered ? file.buffer : createReadStream(file.path));
+      if (remote) await remote.put(storageKey, buffered ? file.buffer : createReadStream(file.path));
       else {
         await mkdir(this.root(), { recursive: true });
         if (buffered) await writeFile(path, file.buffer, { flag: 'wx', mode: 0o600 });
@@ -135,7 +138,7 @@ export class CrmDriveService {
       }
       return await save({ name, mime, storageKey, size, storageBackend });
     } catch (error) {
-      if (storageBackend === 'NAS_WEBDAV') await this.nas!.remove(storageKey);
+      if (remote) await remote.remove(storageKey);
       else await unlink(path).catch(() => undefined);
       throw error;
     } finally {
@@ -220,16 +223,21 @@ export class CrmDriveService {
     if (!this.nas) throw new BadRequestException('Подключение NAS недоступно');
     return this.nas.test();
   }
+  testSmb() {
+    if (!this.nasSmb) throw new BadRequestException('Подключение SMB NAS недоступно');
+    return this.nasSmb.test();
+  }
   async copyLocalToNas(confirm: boolean) {
     if (confirm !== true) throw new BadRequestException('Подтвердите копирование существующих файлов на NAS');
-    if (!this.nas || await this.nas.activeBackend() !== 'NAS_WEBDAV') throw new BadRequestException('Сначала включите и проверьте подключение NAS');
+    const storageBackend = await this.activeStorageBackend(), remote = this.remoteService(storageBackend);
+    if (!remote) throw new BadRequestException('Сначала включите и проверьте подключение NAS');
     const rows = await this.prisma.crmDriveNode.findMany({ where: { kind:'FILE', storageBackend:'LOCAL', storageKey:{ not:null } }, select:{ id:true, storageKey:true }, orderBy:{ createdAt:'asc' }, take:100 });
     let processed = 0;
     for (const row of rows) {
       if (!/^[a-f0-9-]{36}$/.test(row.storageKey || '')) throw new NotFoundException('Обнаружен некорректный storageKey; перенос остановлен');
       const buffer = await readFile(resolve(this.root(), row.storageKey!)).catch(() => { throw new NotFoundException('Локальный файл недоступен; перенос остановлен'); });
-      await this.nas.put(row.storageKey!, buffer);
-      const updated = await this.prisma.crmDriveNode.updateMany({ where:{ id:row.id, storageBackend:'LOCAL' }, data:{ storageBackend:'NAS_WEBDAV' } });
+      await remote.put(row.storageKey!, buffer);
+      const updated = await this.prisma.crmDriveNode.updateMany({ where:{ id:row.id, storageBackend:'LOCAL' }, data:{ storageBackend } });
       processed += updated.count;
     }
     const remaining = await this.prisma.crmDriveNode.count({ where:{ kind:'FILE', storageBackend:'LOCAL' } });
@@ -240,7 +248,8 @@ export class CrmDriveService {
     const node = await visible();
     if (node.kind !== 'FILE' || !/^[a-f0-9-]{36}$/.test(node.storageKey || '')) throw new NotFoundException('Файл не найден');
     let buffer: Buffer;
-    try { buffer = node.storageBackend === 'NAS_WEBDAV' ? await this.nas!.read(node.storageKey!) : await readFile(resolve(this.root(), node.storageKey)); }
+    const remote = this.remoteService(node.storageBackend);
+    try { buffer = remote ? await remote.read(node.storageKey!) : await readFile(resolve(this.root(), node.storageKey)); }
     catch { throw new NotFoundException('Содержимое файла недоступно. Обратитесь к администратору.'); }
     const fresh = await visible(); // Access may have changed during disk I/O.
     if (fresh.storageKey !== node.storageKey || fresh.storageBackend !== node.storageBackend) throw new NotFoundException('Содержимое файла изменилось. Повторите запрос.');
@@ -251,8 +260,9 @@ export class CrmDriveService {
     const node = await visible();
     if (node.kind !== 'FILE' || !/^[a-f0-9-]{36}$/.test(node.storageKey || '')) throw new NotFoundException('Файл не найден');
     let stream: Readable, size: number | null = null;
+    const remote = this.remoteService(node.storageBackend);
     try {
-      if (node.storageBackend === 'NAS_WEBDAV') ({ stream, size } = await this.nas!.stream(node.storageKey!));
+      if (remote) ({ stream, size } = await remote.stream(node.storageKey!));
       else { size = (await stat(resolve(this.root(), node.storageKey))).size; stream = createReadStream(resolve(this.root(), node.storageKey)); }
     } catch { throw new NotFoundException('Содержимое файла недоступно. Обратитесь к администратору.'); }
     const fresh = await visible();

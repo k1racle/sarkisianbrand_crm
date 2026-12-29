@@ -43,6 +43,16 @@
   html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.toolbar {display:flex!important;align-items:center!important;flex:1 1 360px!important;flex-wrap:nowrap!important;gap:8px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;}
   html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.toolbar>.crm-input-group {flex:1 1 240px!important;min-width:160px!important;}
   html[data-crm-ui] .crm-ops-tasks .crm-task-view-select {flex:0 0 128px!important;width:128px!important;}
+  html[data-crm-ui] .crm-ops-tasks .crm-saved-views {display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:8px!important;}
+  html[data-crm-ui] .crm-ops-tasks .crm-saved-views>.crm-button {flex:0 0 auto!important;white-space:nowrap!important;}
+  @media(min-width:1600px) {
+    html[data-crm-ui] .crm-ops-tasks .crm-task-controls {display:flex!important;align-items:center!important;gap:14px!important;flex-wrap:nowrap!important;}
+    html[data-crm-ui] .crm-ops-tasks .crm-task-viewbar {flex:0 1 auto!important;flex-wrap:nowrap!important;}
+    html[data-crm-ui] .crm-ops-tasks .crm-saved-view-select {flex:0 1 190px!important;min-width:140px!important;}
+    html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar {flex:1 1 auto!important;flex-wrap:nowrap!important;padding-top:0!important;border-top:0!important;}
+    html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.crm-task-pipeline-toolbar>.crm-field {flex:0 1 200px!important;}
+    html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.toolbar>.crm-input-group {flex:1 1 180px!important;min-width:140px!important;max-width:260px!important;}
+  }
   @media(min-width:1200px) {
     html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar {flex-wrap:nowrap!important;gap:10px!important;}
     html[data-crm-ui] .crm-ops-tasks .crm-task-filterbar>.crm-task-pipeline-toolbar {flex:0 0 auto!important;}

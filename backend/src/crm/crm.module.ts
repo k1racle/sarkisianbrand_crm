@@ -16,7 +16,10 @@ import { CrmLeadWriteService } from './lead-write.service';
 import { CrmRemindersService } from './reminders.service';
 import { CrmTaskPipelinesService } from './task-pipelines.service';
 import { NasWebdavService } from './nas-webdav.service';
+import { NasSmbService } from './nas-smb.service';
 import { SystemSettingsModule } from '../system-settings/system-settings.module';
+import { CrmMaterialsController } from './materials.controller';
+import { CrmMaterialsService } from './materials.service';
 
-@Module({ imports: [AuthModule, PlatformChatModule, SystemSettingsModule], controllers: [CrmController, CrmDriveController, CrmContentController], providers: [CrmTaskPipelinesService, CrmService, CrmReadService, CrmReadAccess, CrmTaskWriteService, CrmLeadWriteService, CrmDriveService, CrmContentService, CrmRemindersService, CrmReminderScheduler, NasWebdavService, RolesGuard] })
+@Module({ imports: [AuthModule, PlatformChatModule, SystemSettingsModule], controllers: [CrmController, CrmDriveController, CrmContentController, CrmMaterialsController], providers: [CrmTaskPipelinesService, CrmService, CrmReadService, CrmReadAccess, CrmTaskWriteService, CrmLeadWriteService, CrmDriveService, CrmContentService, CrmMaterialsService, CrmRemindersService, CrmReminderScheduler, NasWebdavService, NasSmbService, RolesGuard] })
 export class CrmModule {}

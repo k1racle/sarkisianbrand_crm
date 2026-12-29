@@ -233,6 +233,18 @@ export const integrationDefinitions: IntegrationDefinition[] = [
     ],
   },
   {
+    key: 'NAS_SMB', provider: 'SMB', name: 'Файлы CRM на SMB/CIFS NAS', category: IntegrationCategory.STORAGE,
+    description: 'Новые файлы CRM сохраняются в выделенную общую папку NAS по SMB/CIFS. Серверу нужен сетевой доступ к NAS напрямую или через VPN. Скачивание остаётся внутри проверки прав CRM.',
+    documentationUrl: 'https://www.samba.org/samba/docs/current/man-html/smbclient.1.html',
+    fields: [
+      { key: 'host', label: 'Сервер NAS', type: 'text', required: true, placeholder: 'nas.example.local или 192.168.1.20' },
+      { key: 'share', label: 'Общая папка SMB', type: 'text', required: true, placeholder: 'CRM-Files' },
+      { key: 'remotePath', label: 'Путь внутри общей папки', type: 'text', required: true, placeholder: '/sarkisian-crm' },
+      { key: 'username', label: 'Служебный пользователь SMB', type: 'text', required: true, placeholder: 'DOMAIN\\crm-service или crm-service' },
+      { key: 'password', label: 'Пароль служебного пользователя', type: 'secret', required: true },
+    ],
+  },
+  {
     key: 'SMS_AERO', provider: 'SMS_AERO', name: 'SMS Aero', category: IntegrationCategory.COMMUNICATION,
     description: 'Отправка SMS через SMS Aero и одноразовые коды подписи партнёрских документов. Требуются включённая интеграция и внешние запросы на проверенном стенде.',
     documentationUrl: 'https://smsaero.ru/integration/documentation/api/',

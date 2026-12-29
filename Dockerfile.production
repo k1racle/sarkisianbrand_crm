@@ -4,7 +4,10 @@ RUN apk add --no-cache openssl
 WORKDIR /app
 ENV NODE_ENV=production
 
-FROM node-base AS backend-build
+FROM node-base AS backend-base
+RUN apk add --no-cache samba-client
+
+FROM backend-base AS backend-build
 RUN apk add --no-cache python3 make g++
 COPY backend/package*.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --include=dev --no-audit --no-fund
@@ -19,7 +22,7 @@ CMD ["migrate", "deploy"]
 FROM backend-build AS backend-dependencies
 RUN npm prune --omit=dev --ignore-scripts --no-audit --no-fund
 
-FROM node-base AS backend
+FROM backend-base AS backend
 COPY --from=backend-dependencies --chown=node:node /app/node_modules ./node_modules
 COPY --from=backend-build --chown=node:node /app/dist ./dist
 COPY --from=backend-build --chown=node:node /app/package.json ./package.json

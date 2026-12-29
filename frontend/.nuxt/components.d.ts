@@ -88,6 +88,7 @@ export const CrmInstallButton: typeof import("../components/crm/CrmInstallButton
 export const CrmKnowledgeBase: typeof import("../components/crm/CrmKnowledgeBase.vue")['default']
 export const CrmLiquidMaterial: typeof import("../components/crm/CrmLiquidMaterial.vue")['default']
 export const CrmMarketplaceMapping: typeof import("../components/crm/CrmMarketplaceMapping.vue")['default']
+export const CrmMaterialsLibrary: typeof import("../components/crm/CrmMaterialsLibrary.vue")['default']
 export const CrmMeetingCalendar: typeof import("../components/crm/CrmMeetingCalendar.vue")['default']
 export const CrmMeetingCalendarSync: typeof import("../components/crm/CrmMeetingCalendarSync.vue")['default']
 export const CrmMeetingGuests: typeof import("../components/crm/CrmMeetingGuests.vue")['default']
@@ -410,6 +411,7 @@ export const LazyCrmInstallButton: LazyComponent<typeof import("../components/cr
 export const LazyCrmKnowledgeBase: LazyComponent<typeof import("../components/crm/CrmKnowledgeBase.vue")['default']>
 export const LazyCrmLiquidMaterial: LazyComponent<typeof import("../components/crm/CrmLiquidMaterial.vue")['default']>
 export const LazyCrmMarketplaceMapping: LazyComponent<typeof import("../components/crm/CrmMarketplaceMapping.vue")['default']>
+export const LazyCrmMaterialsLibrary: LazyComponent<typeof import("../components/crm/CrmMaterialsLibrary.vue")['default']>
 export const LazyCrmMeetingCalendar: LazyComponent<typeof import("../components/crm/CrmMeetingCalendar.vue")['default']>
 export const LazyCrmMeetingCalendarSync: LazyComponent<typeof import("../components/crm/CrmMeetingCalendarSync.vue")['default']>
 export const LazyCrmMeetingGuests: LazyComponent<typeof import("../components/crm/CrmMeetingGuests.vue")['default']>
