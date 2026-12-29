@@ -1,3 +1,6 @@
+import { BadRequestException } from '@nestjs/common';
+import { createHash } from 'crypto';
+
 export const COLLABORATION_TYPES = ['COMMERCIAL', 'NONCOMMERCIAL', 'UGC_SARKISIAN', 'UGC_SVETLANA', 'ONE_OFF', 'BEAUTY_DAY'] as const;
 export const COLLABORATION_LABELS: Record<string, string> = {
   COMMERCIAL: 'Коммерческое сотрудничество',
@@ -15,6 +18,48 @@ export function collaborationCapabilities(type: string | null | undefined) {
     canCreateInvoice: known && ['COMMERCIAL', 'UGC_SARKISIAN', 'UGC_SVETLANA'].includes(type!),
     requiresVideoSubmission: Boolean(type?.startsWith('UGC_')),
   };
+}
+
+export const SOCIAL_PLATFORMS = ['INSTAGRAM', 'YOUTUBE', 'TELEGRAM', 'VK', 'MAX'] as const;
+export const SOCIAL_LABELS: Record<string, string> = { INSTAGRAM: 'Instagram', YOUTUBE: 'YouTube', TELEGRAM: 'Telegram', VK: 'VK', MAX: 'MAX' };
+const SOCIAL_HOSTS: Record<string, string[]> = { INSTAGRAM: ['instagram.com'], YOUTUBE: ['youtube.com', 'youtu.be'], TELEGRAM: ['t.me', 'telegram.me'], VK: ['vk.com'], MAX: ['max.ru'] };
+
+export function platformFromUrl(value: string, label = '') {
+  const input = `${value} ${label}`.toLowerCase();
+  if (input.includes('instagram.com') || input.includes('instagram')) return 'INSTAGRAM';
+  if (input.includes('youtube.com') || input.includes('youtu.be') || input.includes('youtube')) return 'YOUTUBE';
+  if (input.includes('t.me') || input.includes('telegram.me') || input.includes('telegram')) return 'TELEGRAM';
+  if (input.includes('vk.com') || input.includes('vk')) return 'VK';
+  if (input.includes('max.ru') || input.includes('max')) return 'MAX';
+  throw new BadRequestException('Выберите площадку Instagram, YouTube, Telegram, VK или MAX');
+}
+
+export function channelKey(platform: string, url: string) { return createHash('sha256').update(`${platform}:${url}`).digest('hex').slice(0, 20); }
+
+function socialUrl(platform: string, value: string) {
+  const raw = value.trim();
+  if (raw.length > 500) throw new BadRequestException('Ссылка на соцсеть слишком длинная');
+  let url: URL;
+  try { url = new URL(raw); } catch { throw new BadRequestException('Укажите ссылку на соцсеть с https://'); }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || !SOCIAL_HOSTS[platform]?.some(host => url.hostname === host || url.hostname.endsWith(`.${host}`))) throw new BadRequestException(`Укажите корректную ссылку на ${SOCIAL_LABELS[platform]}`);
+  return url.toString();
+}
+
+export function socialChannels(value: any, previous: any = [], verifiedByDefault = false) {
+  const before = new Map<string, boolean>();
+  for (const channel of Array.isArray(previous) ? previous : []) {
+    try {
+      const platform = SOCIAL_PLATFORMS.includes(channel.platform) ? channel.platform : platformFromUrl(channel.url || '', channel.label || '');
+      before.set(channelKey(platform, socialUrl(platform, String(channel.url || ''))), channel.verified !== false);
+    } catch { /* legacy channel is retained only when valid */ }
+  }
+  const result = new Map<string, { id: string; platform: string; label: string; url: string; verified: boolean }>();
+  for (const channel of Array.isArray(value) ? value : []) {
+    const platform = SOCIAL_PLATFORMS.includes(channel.platform) ? channel.platform : platformFromUrl(channel.url || '', channel.label || '');
+    const url = socialUrl(platform, String(channel.url || '')), id = channelKey(platform, url);
+    result.set(id, { id, platform, label: SOCIAL_LABELS[platform], url, verified: before.has(id) ? before.get(id)! : verifiedByDefault });
+  }
+  return [...result.values()];
 }
 
 export function instagramChannel(value: string | null | undefined) {

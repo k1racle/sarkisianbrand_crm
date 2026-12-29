@@ -1854,6 +1854,7 @@ model PartnerContentItem {
   status String @default("PENDING")
   submittedAt DateTime?
   publishedUrl String @default("")
+  platforms String[] @default([])
   movedFromDate DateTime? @db.Date
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

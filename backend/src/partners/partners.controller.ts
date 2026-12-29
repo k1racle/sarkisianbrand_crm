@@ -1,6 +1,9 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { memoryStorage } from 'multer';
+import { diskStorage, memoryStorage } from 'multer';
+import { randomUUID } from 'crypto';
+import { mkdirSync } from 'fs';
+import { resolve } from 'path';
 import { Response } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -13,9 +16,13 @@ import { PartnerDocumentsService } from './partner-documents.service';
 import { PartnerAdminGenerateDto, PartnerDocumentSettingsDto, PartnerDocumentTemplateDto, PartnerGenerateDocumentsDto, PartnerLegalEntityDto, PartnerLegalProfileDto, PartnerDocumentSignRequestDto, PartnerDocumentVerifyDto } from './partner-documents.dto';
 import { PartnerGiftsService } from './partner-gifts.service';
 import { PartnerWorkspaceService } from './partner-workspace.service';
-import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerCommonTaskDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerManualCreateDto, PartnerMemoCreateDto, PartnerPasswordDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
+import { PartnerCardTaskDto, PartnerChannelVerificationDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerCommonTaskDto, PartnerContentCreateDto, PartnerContentSubmitDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerManualCreateDto, PartnerMemoCreateDto, PartnerPasswordDto, PartnerSelfProfileDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
 
 const partnerWriteRoles = ['ADMIN', 'SUPERVISOR'];
+const partnerVideoStorage = diskStorage({
+  destination: (_req, _file, callback) => { const root = resolve(process.env.CRM_DRIVE_STORAGE_DIR || 'private-crm-files', 'partner-attachments'); mkdirSync(root, { recursive: true, mode: 0o700 }); callback(null, root); },
+  filename: (_req, _file, callback) => callback(null, randomUUID()),
+});
 
 @Controller('partners/link')
 @UseGuards(ThrottlerGuard)
@@ -28,6 +35,8 @@ export class PartnerLinkController {
 @UseGuards(JwtAuthGuard)
 export class PartnersController {
  constructor(private readonly service:PartnersService,private readonly docs:PartnerDocumentsService,private readonly workspaceService:PartnerWorkspaceService){}
+ @Get('me/profile') selfProfile(@Req() req:any){return this.workspaceService.selfProfile(req.user.sub);}
+ @Patch('me/profile') updateSelfProfile(@Req() req:any,@Body() dto:PartnerSelfProfileDto){return this.workspaceService.updateSelfProfile(req.user.sub,dto);}
  @Get('me/:kind') me(@Req() req:any,@Param('kind') kind:string){return this.service.me(req.user.sub,kind);}
  @Get('documents/:kind') documents(@Req() req:any,@Param('kind') kind:string){return this.docs.workspace(req.user.sub,kind);}
  @Patch('legal-profile') legalProfile(@Req() req:any,@Body() dto:PartnerLegalProfileDto){return this.docs.saveProfile(req.user.sub,dto);}
@@ -40,7 +49,9 @@ export class PartnersController {
  @Post('payouts') payout(@Req() req:any,@Body() dto:PartnerPayoutRequestDto){return this.service.requestPayout(req.user.sub,dto);}
  @Post('payouts/:id/cancel') cancel(@Req() req:any,@Param('id') id:string){return this.service.cancelPayout(req.user.sub,id);}
  @Post('content') createOwnContent(@Req() req:any,@Body() dto:PartnerContentCreateDto){return this.workspaceService.createOwnContent(req.user.sub,dto);}
- @Post('content/:id/submit') submitContent(@Req() req:any,@Param('id') id:string){return this.workspaceService.submitContent(req.user.sub,id);}
+ @Post('content/:id/video') @UseInterceptors(FileInterceptor('file',{storage:partnerVideoStorage,limits:{fileSize:200*1024*1024,files:1,fields:0}})) uploadVideo(@Req() req:any,@Param('id') id:string,@UploadedFile() file:any){return this.workspaceService.uploadOwnVideo(req.user.sub,id,file);}
+ @Post('content/:id/comments') commentOwnContent(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerCommentDto){return this.workspaceService.commentOwnContent(req.user.sub,id,dto);}
+ @Post('content/:id/submit') submitContent(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerContentSubmitDto){return this.workspaceService.submitContent(req.user.sub,id,dto);}
 }
 
 @Controller('partners/admin/legal-entities')
@@ -82,6 +93,7 @@ export class PartnerParticipantWorkspaceController {
  constructor(private readonly workspace:PartnerWorkspaceService){}
  @Get('participants/:id') @Permissions('partners.read') detail(@Param('id') id:string){return this.workspace.detail(id);}
  @Patch('participants/:id') @Roles(...partnerWriteRoles) @Permissions('partners.write') profile(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerWorkspaceProfileDto){return this.workspace.updateProfile(req.user.sub,id,dto);}
+ @Patch('participants/:id/channels/:channelId') @Roles(...partnerWriteRoles) @Permissions('partners.write') verifyChannel(@Req() req:any,@Param('id') id:string,@Param('channelId') channelId:string,@Body() dto:PartnerChannelVerificationDto){return this.workspace.verifyChannel(req.user.sub,id,channelId,dto);}
  @Patch('participants/:id/password') @Roles('ADMIN') @Permissions('partners.write') password(@Req() req:any,@Param('id') id:string,@Body() dto:PartnerPasswordDto){return this.workspace.setPassword(req.user.sub,id,dto);}
  @Post('participants/:id/avatar') @Roles(...partnerWriteRoles) @Permissions('partners.write') @UseInterceptors(FileInterceptor('file',{storage:memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:0}})) avatar(@Req() req:any,@Param('id') id:string,@UploadedFile() file:any){return this.workspace.saveAvatar(req.user.sub,id,file);}
  @Delete('participants/:id/avatar') @Roles(...partnerWriteRoles) @Permissions('partners.write') removeAvatar(@Req() req:any,@Param('id') id:string){return this.workspace.removeAvatar(req.user.sub,id);}

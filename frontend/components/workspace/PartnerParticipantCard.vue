@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, CalendarDays, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clock3, Download, Eye, EyeOff, FileCheck2, FileText, Gift, AtSign, KeyRound, Link2, ListTodo, Mail, MapPin, MessageSquare, Package, Paperclip, Plus, RefreshCw, Save, Send, ShieldAlert, ShieldCheck, Trash2, Truck, Upload, UserRound, Wallet, X } from '@lucide/vue';
+import { ArrowLeft, ArrowUpRight, CalendarDays, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clock3, Download, Eye, EyeOff, FileCheck2, FileText, Gift, AtSign, KeyRound, Link2, ListTodo, Mail, MapPin, MessageSquare, Package, Paperclip, Plus, RefreshCw, Save, Send, ShieldAlert, ShieldCheck, Trash2, Truck, Upload, UserRound, Video, Wallet, X } from '@lucide/vue';
 
 const props = withDefaults(defineProps<{ participantId: string; kind: 'BLOGGER' | 'REFERRAL'; canWrite: boolean; canPay?: boolean; canManageAccess?: boolean }>(), { canPay: false, canManageAccess: false });
 const emit = defineEmits<{ close: []; settings: [id: string]; verification: [id: string] }>();
@@ -12,8 +12,8 @@ const activityTab = ref<'comments' | 'tasks'>('comments');
 const avatarInput = ref<HTMLInputElement | null>(null), avatarFailed = ref(false);
 const passwordDraft = reactive({ password: '', confirmation: '' }), showPassword = ref(false);
 const profile = reactive({ displayName: '', nickname: '', telegram: '', email: '', phone: '', instagram: '', collaborationType: '', birthDate: '', shippingAddress: '', description: '' });
-const contentDraft = reactive({ title: '', dueDate: new Date().toISOString().slice(0, 10) });
-const comment = ref(''), taskDraft = reactive({ title: '', description: '', assignedToId: '', dueDate: '', priority: 'MEDIUM' });
+const contentDraft = reactive({ title: '', dueDate: new Date().toISOString().slice(0, 10), platforms: [] as string[] });
+const comment = ref(''), contentComment = ref(''), taskDraft = reactive({ title: '', description: '', assignedToId: '', dueDate: '', priority: 'MEDIUM' });
 const memoOpen = ref(false), memoKey = ref('');
 const memo = reactive<any>({ title: '', recipientName: '', recipientPhone: '', recipientEmail: '', deliveryAddress: '', deliveryService: 'СДЭК', note: '', items: [{ variantId: '', quantity: 1 }] });
 const closing = reactive<any>({ entityId: '', documentType: 'SERVICE_ACT', month: new Date().toISOString().slice(0, 7), amount: undefined });
@@ -64,6 +64,16 @@ const otherChannels = computed(() => (data.value?.participant?.channels || []).f
   if (instagramLink.value && /instagram/i.test(label)) return false;
   return !/instagram\.com|(?:t|telegram)\.me/i.test(channel.url || '');
 }));
+const platformLabels: Record<string, string> = { INSTAGRAM: 'Instagram', YOUTUBE: 'YouTube', TELEGRAM: 'Telegram', VK: 'VK', MAX: 'MAX' };
+const platformIcon = (platform: string) => platform === 'MAX' ? '/blogger-platforms/max.png' : `/blogger-platforms/${platform.toLowerCase()}.svg`;
+const socialChannels = computed(() => {
+  const channels = new Map<string, any>();
+  for (const channel of data.value?.participant?.channels || []) if (channel.platform && platformLabels[channel.platform]) channels.set(channel.id || channel.url, { ...channel, verified: channel.verified !== false });
+  return [...channels.values()];
+});
+const verifiedPlatforms = computed(() => [...new Set(socialChannels.value.filter(channel => channel.verified).map(channel => channel.platform))] as string[]);
+const selectedContentComments = computed(() => (data.value?.comments || []).filter((entry: any) => entry.payload?.contentId === selectedContentId.value));
+const contentVideoAttachments = computed(() => (data.value?.attachments || []).filter((file: any) => file.category === 'UGC_VIDEO' && file.requestId === selectedContentId.value));
 function api(path: string, options: any = {}) { return $fetch<any>(`/partners/admin/workspace/${path}`, { baseURL: config.public.apiBase, headers: { Authorization: `Bearer ${token.value}` }, timeout: 30000, ...options }); }
 function message(e: any) { return Array.isArray(e?.data?.message) ? e.data.message.join(' · ') : e?.data?.message || 'Не удалось выполнить действие. Повторите запрос.'; }
 async function load() {
@@ -116,8 +126,14 @@ function shiftMonth(offset: number) {
   calendarMonth.value = `${nextYear}-${String(nextMonth).padStart(2, '0')}`;
   selectedContentId.value = '';
 }
-function selectContent(row: any) { selectedContentId.value = row.id; }
-async function saveContent(row: any) { const ok = await run(() => api(`content/${row.id}`, { method: 'PATCH', body: { title: row.title, dueDate: day(row.dueDate), status: row.status, publishedUrl: row.publishedUrl || '' } }), 'Пункт календаря обновлён'); if (ok && day(row.dueDate)) calendarMonth.value = day(row.dueDate).slice(0, 7); }
+function selectContent(row: any) { selectedContentId.value = row.id; contentComment.value = ''; }
+async function saveContent(row: any) { const ok = await run(() => api(`content/${row.id}`, { method: 'PATCH', body: { title: row.title, dueDate: day(row.dueDate), status: row.status, publishedUrl: row.publishedUrl || '', platforms: row.platforms || [] } }), 'Пункт календаря обновлён'); if (ok && day(row.dueDate)) calendarMonth.value = day(row.dueDate).slice(0, 7); }
+async function verifyChannel(channel: any, verified: boolean) { await run(() => api(`participants/${props.participantId}/channels/${channel.id}`, { method: 'PATCH', body: { verified } }), verified ? `${channel.label} подтверждён и доступен для публикаций` : `Подтверждение ${channel.label} отменено`); }
+async function addContentComment() {
+  if (!contentComment.value.trim() || !selectedContentId.value) return;
+  const ok = await run(() => api(`participants/${props.participantId}/comments`, { method: 'POST', body: { body: contentComment.value.trim(), contentId: selectedContentId.value } }), 'Комментарий к материалу добавлен');
+  if (ok) contentComment.value = '';
+}
 function requestAttachments(requestId: string, category: string) { return (data.value?.attachments || []).filter((file: any) => file.requestId === requestId && file.category === category); }
 function pickAttachment(category: string, requestId?: string) {
   const input = document.createElement('input'); input.type = 'file'; input.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png,.webp';
@@ -259,6 +275,7 @@ onMounted(load);
                 <label>Telegram<input v-model="profile.telegram" class="crm-input" maxlength="200" placeholder="@username" /></label>
                 <label>Instagram<input v-model="profile.instagram" class="crm-input" maxlength="200" placeholder="@username" /></label>
                 <label>Формат сотрудничества<select v-model="profile.collaborationType" class="crm-input"><option value="">Не указан</option><option v-for="(label, key) in data.collaborationTypes" :key="key" :value="key">{{ label }}</option></select></label>
+                <div class="participant-channel-review"><h3>Площадки блогера</h3><p class="participant-hint">Проверьте ссылку перед тем как разрешить публикации на площадке.</p><article v-for="channel in socialChannels" :key="channel.id"><img :src="platformIcon(channel.platform)" alt="" /><div><strong>{{ channel.label }}</strong><a :href="channel.url" target="_blank" rel="noopener noreferrer">{{ channel.url }}</a><small :data-verified="channel.verified">{{ channel.verified ? 'Подтверждено' : 'Ожидает проверки' }}</small></div><button v-if="canWrite" class="crm-button" type="button" :disabled="busy" @click="verifyChannel(channel, !channel.verified)"><Check v-if="!channel.verified" :size="13" />{{ channel.verified ? 'Отменить' : 'Проверить' }}</button></article></div>
               </section>
               <section class="participant-form-section">
                 <h3>Дополнительно</h3>
@@ -272,22 +289,6 @@ onMounted(load);
               </footer>
             </fieldset>
           </form>
-          <section class="participant-access">
-            <header><KeyRound :size="18" /><div><h3>Доступ в кабинет</h3><p>Логин и ссылка для входа блогера</p></div></header>
-            <div class="participant-access__login"><span>Логин</span><strong>{{ data.participant.user.email }}</strong><small>Изменить логин можно в поле Email выше.</small></div>
-            <button class="crm-button participant-wide" type="button" @click="copyBloggerOfficeLink"><Link2 :size="15" />Скопировать ссылку для блогера</button>
-            <form v-if="canManageAccess" class="participant-access__password" @submit.prevent="setPassword">
-              <label>Новый пароль<div class="participant-password"><input v-model="passwordDraft.password" class="crm-input" :type="showPassword ? 'text' : 'password'" minlength="10" maxlength="72" autocomplete="new-password" required placeholder="Не менее 10 знаков, буквы и цифры" /><button type="button" :aria-label="showPassword ? 'Скрыть пароль' : 'Показать пароль'" @click="showPassword = !showPassword"><EyeOff v-if="showPassword" :size="15" /><Eye v-else :size="15" /></button></div></label>
-              <label>Повторите пароль<input v-model="passwordDraft.confirmation" class="crm-input" :type="showPassword ? 'text' : 'password'" minlength="10" maxlength="72" autocomplete="new-password" required placeholder="Введите пароль ещё раз" /></label>
-              <small>После сохранения прежние сессии блогера завершатся. Пароль больше не будет показан.</small>
-              <button class="crm-button crm-button--primary participant-wide" type="submit" :disabled="busy || !passwordDraft.password || !passwordDraft.confirmation"><KeyRound :size="15" />Сохранить новый пароль</button>
-            </form>
-          </section>
-          <section v-if="canWrite || canPay" class="participant-admin-actions">
-            <header><ShieldCheck :size="18" /><div><h3>Участие и выплаты</h3><p>Дополнительные настройки по этому автору</p></div></header>
-            <button v-if="canWrite" class="crm-button participant-setting-action" type="button" @click="emit('settings', participantId)"><span>Условия участия<small>Статус, индивидуальный процент и примечание</small></span><ChevronRight :size="15" /></button>
-            <button v-if="canPay" class="crm-button participant-setting-action" type="button" @click="emit('verification', participantId)"><span>Проверка выплат<small>Получатель и документы для оплаты</small></span><ChevronRight :size="15" /></button>
-          </section>
         </div>
       </aside>
 
@@ -331,10 +332,11 @@ onMounted(load);
 
           <template v-else-if="tab === 'calendar'">
             <section class="participant-section-heading"><div><p>Контент-план</p><h3>Календарь публикаций и UGC</h3><p class="participant-calendar-progress">Получено {{ monthDone }} из {{ monthContent.length }} за {{ monthLabel }}</p></div><div class="participant-calendar-nav"><button class="crm-button crm-button--icon" type="button" aria-label="Предыдущий месяц" @click="shiftMonth(-1)"><ChevronLeft :size="18"/></button><button class="crm-button crm-button--icon" type="button" aria-label="Следующий месяц" @click="shiftMonth(1)"><ChevronRight :size="18"/></button></div></section>
-            <form v-if="canWrite" class="participant-inline-form" @submit.prevent="addContent"><label>Новый материал<input v-model="contentDraft.title" class="crm-input" required minlength="2" maxlength="240" placeholder="Например, обзор новой коллекции" /></label><label>Дата сдачи<input v-model="contentDraft.dueDate" class="crm-input" type="date" required /></label><button class="crm-button crm-button--primary" type="submit" :disabled="busy"><Plus :size="16" />Добавить</button></form>
-            <div class="participant-calendar" aria-label="Календарь контента"><span v-for="weekday in ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']" :key="weekday" class="participant-calendar__weekday">{{ weekday }}</span><template v-for="(cell,index) in calendarCells" :key="cell?.key||`empty-${index}`"><span v-if="!cell" class="participant-calendar__empty"/><div v-else class="participant-calendar__day" :class="{selected:cell.items.some((row:any)=>row.id===selectedContentId)}"><time>{{ cell.day }}</time><button v-for="row in cell.items" :key="row.id" type="button" class="participant-calendar__item" :data-status="row.status" @click="selectContent(row)"><span>{{ row.title }}</span><small>{{ statusLabels[row.status] }}</small></button></div></template></div>
-            <p class="participant-hint participant-calendar-hint">UGC-автор отмечает отправку видео в личном кабинете. Чтобы перенести сдачу, выберите материал и измените дату — прежняя дата сохранится в истории.</p>
-            <form v-if="selectedContent" class="participant-content-editor" @submit.prevent="saveContent(selectedContent)"><header><div><h3>{{ date(selectedContent.dueDate) }}</h3><p>Материал и публикация</p></div><button class="crm-button crm-button--icon" type="button" aria-label="Закрыть материал" @click="selectedContentId=''"><X :size="17"/></button></header><label>Название<input v-model="selectedContent.title" class="crm-input" required minlength="2" maxlength="240" :readonly="!canWrite" /></label><div class="participant-content-editor__grid"><label>Дата / перенос<input :value="day(selectedContent.dueDate)" class="crm-input" type="date" required :disabled="!canWrite" @input="selectedContent.dueDate=($event.target as HTMLInputElement).value" /></label><label>Статус<select v-model="selectedContent.status" class="crm-input" :disabled="!canWrite"><option value="PENDING">Ожидает материал</option><option value="SUBMITTED">Материал прислан</option><option value="PUBLISHED">Опубликовано</option></select></label></div><label>Ссылка на публикацию<input v-model="selectedContent.publishedUrl" class="crm-input" type="url" :readonly="!canWrite" placeholder="https://…" /></label><footer><span v-if="selectedContent.submittedAt">Прислано {{ dateTime(selectedContent.submittedAt) }}</span><span v-if="selectedContent.movedFromDate">Перенесено с {{ date(selectedContent.movedFromDate) }}</span><a v-if="selectedContent.publishedUrl" :href="selectedContent.publishedUrl" target="_blank" rel="noopener noreferrer"><Link2 :size="14" />Открыть публикацию</a><button v-if="canWrite" class="crm-button crm-button--primary" type="submit" :disabled="busy||(selectedContent.status==='PUBLISHED'&&!selectedContent.publishedUrl)"><Save :size="16" />Сохранить</button></footer></form>
+            <form v-if="canWrite" class="participant-inline-form" @submit.prevent="addContent"><label>Новый материал<input v-model="contentDraft.title" class="crm-input" required minlength="2" maxlength="240" placeholder="Например, обзор новой коллекции" /></label><label>Дата сдачи<input v-model="contentDraft.dueDate" class="crm-input" type="date" required /></label><button class="crm-button crm-button--primary" type="submit" :disabled="busy"><Plus :size="16" />Добавить</button><fieldset class="participant-platform-picker"><legend>Площадки для публикации</legend><label v-for="(label, platform) in platformLabels" :key="platform" :class="{ selected: contentDraft.platforms.includes(platform) }"><input v-model="contentDraft.platforms" type="checkbox" :value="platform" /><img :src="platformIcon(platform)" alt="" /><span>{{ label }}</span></label></fieldset></form>
+            <div class="participant-calendar" aria-label="Календарь контента"><span v-for="weekday in ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']" :key="weekday" class="participant-calendar__weekday">{{ weekday }}</span><template v-for="(cell,index) in calendarCells" :key="cell?.key||`empty-${index}`"><span v-if="!cell" class="participant-calendar__empty"/><div v-else class="participant-calendar__day" :class="{selected:cell.items.some((row:any)=>row.id===selectedContentId)}"><time>{{ cell.day }}</time><button v-for="row in cell.items" :key="row.id" type="button" class="participant-calendar__item" :data-status="row.status" @click="selectContent(row)"><span>{{ row.title }}</span><small class="participant-post-platforms"><img v-for="platform in row.platforms" :key="platform" :src="platformIcon(platform)" :alt="platformLabels[platform]" :title="platformLabels[platform]" /><span>{{ statusLabels[row.status] }}</span></small></button></div></template></div>
+            <p class="participant-hint participant-calendar-hint">Блогер отправляет ссылку или видеофайл в личном кабинете. Проверьте материал и обсудите правки в комментариях ниже.</p>
+            <form v-if="selectedContent" class="participant-content-editor" @submit.prevent="saveContent(selectedContent)"><header><div><h3>{{ date(selectedContent.dueDate) }}</h3><p>Материал и публикация</p></div><button class="crm-button crm-button--icon" type="button" aria-label="Закрыть материал" @click="selectedContentId=''"><X :size="17"/></button></header><label>Название<input v-model="selectedContent.title" class="crm-input" required minlength="2" maxlength="240" :readonly="!canWrite" /></label><fieldset class="participant-platform-picker"><legend>Площадки</legend><label v-for="platform in verifiedPlatforms" :key="platform" :class="{ selected: selectedContent.platforms?.includes(platform) }"><input v-model="selectedContent.platforms" type="checkbox" :value="platform" :disabled="!canWrite" /><img :src="platformIcon(platform)" alt="" /><span>{{ platformLabels[platform] }}</span></label><small v-if="!verifiedPlatforms.length">Соцсети ещё не подтверждены.</small></fieldset><div class="participant-content-editor__grid"><label>Дата / перенос<input :value="day(selectedContent.dueDate)" class="crm-input" type="date" required :disabled="!canWrite" @input="selectedContent.dueDate=($event.target as HTMLInputElement).value" /></label><label>Статус<select v-model="selectedContent.status" class="crm-input" :disabled="!canWrite"><option value="PENDING">Ожидает материал</option><option value="SUBMITTED">Материал прислан</option><option value="PUBLISHED">Опубликовано</option></select></label></div><label>Ссылка на видео или публикацию<input v-model="selectedContent.publishedUrl" class="crm-input" type="url" :readonly="!canWrite" placeholder="https://…" /></label><div v-if="contentVideoAttachments.length" class="participant-content-videos"><button v-for="file in contentVideoAttachments" :key="file.id" class="crm-button" type="button" @click="downloadAttachment(file)"><Video :size="15" /><span>{{ file.fileName }}</span><Download :size="14" /></button></div><p v-if="selectedContent.status === 'SUBMITTED' && !contentVideoAttachments.length && !selectedContent.publishedUrl" class="participant-hint">Для проверки нужна ссылка на видео или прикреплённый файл.</p><footer><span v-if="selectedContent.submittedAt">Прислано {{ dateTime(selectedContent.submittedAt) }}</span><span v-if="selectedContent.movedFromDate">Перенесено с {{ date(selectedContent.movedFromDate) }}</span><a v-if="selectedContent.publishedUrl" :href="selectedContent.publishedUrl" target="_blank" rel="noopener noreferrer"><Link2 :size="14" />Открыть видео</a><button v-if="canWrite" class="crm-button crm-button--primary" type="submit" :disabled="busy||(selectedContent.status==='PUBLISHED'&&!selectedContent.publishedUrl&&!contentVideoAttachments.length)"><Save :size="16" />Сохранить</button></footer></form>
+            <section v-if="selectedContent" class="participant-post-comments"><header><h3><MessageSquare :size="16" />Обсуждение материала</h3><span>{{ selectedContentComments.length }}</span></header><p v-if="!selectedContentComments.length" class="participant-empty">Комментариев пока нет. Напишите блогеру о правках или согласовании.</p><article v-for="entry in selectedContentComments" :key="entry.id"><strong>{{ entry.actorName }}</strong><time>{{ dateTime(entry.createdAt) }}</time><p>{{ entry.payload.body }}</p></article><form v-if="canWrite" @submit.prevent="addContentComment"><textarea v-model="contentComment" class="crm-input" rows="3" required maxlength="3000" placeholder="Комментарий к этому материалу…" /><button class="crm-button" type="submit" :disabled="busy || !contentComment.trim()"><Send :size="15" />Отправить блогеру</button></form></section>
             <div v-else-if="!monthContent.length" class="participant-empty">В этом месяце нет материалов. Добавьте первую дату выше.</div>
           </template>
 
@@ -409,6 +411,24 @@ onMounted(load);
             </form>
           </div>
         </section>
+        <div v-show="profileExpanded" class="participant-side__access">
+          <section class="participant-access crm-surface">
+            <header><KeyRound :size="18" /><div><h3>Доступ в кабинет</h3><p>Логин и ссылка для входа</p></div></header>
+            <div class="participant-access__login"><span>Логин</span><strong>{{ data.participant.user.email }}</strong><small>Меняется в поле Email профиля.</small></div>
+            <button class="crm-button participant-wide" type="button" @click="copyBloggerOfficeLink"><Link2 :size="15" />Скопировать ссылку</button>
+            <form v-if="canManageAccess" class="participant-access__password" @submit.prevent="setPassword">
+              <label>Новый пароль<div class="participant-password"><input v-model="passwordDraft.password" class="crm-input" :type="showPassword ? 'text' : 'password'" minlength="10" maxlength="72" autocomplete="new-password" required placeholder="10+ знаков, буквы и цифры" /><button type="button" :aria-label="showPassword ? 'Скрыть пароль' : 'Показать пароль'" @click="showPassword = !showPassword"><EyeOff v-if="showPassword" :size="15" /><Eye v-else :size="15" /></button></div></label>
+              <label>Повторите пароль<input v-model="passwordDraft.confirmation" class="crm-input" :type="showPassword ? 'text' : 'password'" minlength="10" maxlength="72" autocomplete="new-password" required placeholder="Ещё раз" /></label>
+              <small>Старые сессии завершатся. Пароль не показывается.</small>
+              <button class="crm-button crm-button--primary participant-wide" type="submit" :disabled="busy || !passwordDraft.password || !passwordDraft.confirmation"><KeyRound :size="15" />Сохранить пароль</button>
+            </form>
+          </section>
+          <section v-if="canWrite || canPay" class="participant-admin-actions crm-surface">
+            <header><ShieldCheck :size="18" /><div><h3>Участие и выплаты</h3><p>Настройки автора</p></div></header>
+            <button v-if="canWrite" class="crm-button crm-card-action participant-setting-action" type="button" @click="emit('settings', participantId)"><span>Условия участия<small>Статус, процент, примечание</small></span><ChevronRight :size="15" /></button>
+            <button v-if="canPay" class="crm-button crm-card-action participant-setting-action" type="button" @click="emit('verification', participantId)"><span>Проверка выплат<small>Получатель и документы</small></span><ChevronRight :size="15" /></button>
+          </section>
+        </div>
       </aside>
     </div>
   </section>

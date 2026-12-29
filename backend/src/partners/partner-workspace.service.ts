@@ -2,14 +2,14 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { Prisma } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
-import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
+import { mkdir, open, readFile, unlink, writeFile } from 'fs/promises';
 import { resolve } from 'path';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { driveMime, driveName } from '../crm/drive.service';
 import { PartnerGiftsService } from './partner-gifts.service';
-import { PartnerCardTaskDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerCommonTaskDto, PartnerContentCreateDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerMemoCreateDto, PartnerPasswordDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
-import { COLLABORATION_LABELS, chooseAccountant, chooseMemoSigner, collaborationCapabilities, instagramChannel, telegramChannel, memoLabel, participantLabel, staffName } from './partner-workspace.rules';
+import { PartnerCardTaskDto, PartnerChannelVerificationDto, PartnerClosingDocumentDto, PartnerCommentDto, PartnerCommonTaskDto, PartnerContentCreateDto, PartnerContentSubmitDto, PartnerContentUpdateDto, PartnerDocumentReviewDto, PartnerMemoCreateDto, PartnerPasswordDto, PartnerSelfProfileDto, PartnerWorkspaceProfileDto } from './partner-workspace.dto';
+import { COLLABORATION_LABELS, chooseAccountant, chooseMemoSigner, collaborationCapabilities, instagramChannel, socialChannels, telegramChannel, memoLabel, participantLabel, staffName } from './partner-workspace.rules';
 import { cashAvailable } from './partners.service';
 
 const DEFAULT_PIPELINE = '00000000-0000-4000-8000-000000000001';
@@ -61,7 +61,8 @@ export class PartnerWorkspaceService {
     const rewardSum = (status: string) => rewardTotals.filter(row => row.unit === 'RUB' && row.status === status).reduce((sum, row) => sum + Number(row._sum.amount || 0), 0);
     const earned = rewardSum('APPROVED'), pending = rewardSum('PENDING'), reserved = Number(payoutTotal._sum.amount || 0);
     const payment = { earned, pending, reserved, payable: cashAvailable(earned, reserved) };
-    const participantView = { ...participant, user: { email: participant.user.email, phone: participant.user.phone, firstName: participant.user.firstName, lastName: participant.user.lastName, avatarUrl: participant.user.avatarStorageKey ? this.avatarUrl(participant.userId, participant.user.avatarStorageKey) : null } };
+    const channels = socialChannels([...(instagramChannel(participant.instagram)?.channels || []), ...(telegramChannel(participant.telegram)?.channels || []), ...(Array.isArray(participant.channels) ? participant.channels : [])], participant.channels, true);
+    const participantView = { ...participant, channels, user: { email: participant.user.email, phone: participant.user.phone, firstName: participant.user.firstName, lastName: participant.user.lastName, avatarUrl: participant.user.avatarStorageKey ? this.avatarUrl(participant.userId, participant.user.avatarStorageKey) : null } };
     return {
       participant: participantView,
       rewards, payouts, payment,
@@ -71,9 +72,40 @@ export class PartnerWorkspaceService {
       content, documents, attachments, tasks, requests: requestViews, entities, legalProfile, team,
       products: giftWorkspace.products,
       shipments: giftWorkspace.shipments.filter((row: any) => row.participantId === id),
-      comments: events.filter(event => event.type === 'COMMENT').map(event => ({ ...event, actorName: actorNames.get(event.actorId || '') || 'Сотрудник' })),
+      comments: events.filter(event => event.type === 'COMMENT').map(event => ({ ...event, actorName: actorNames.get(event.actorId || '') || (event.actorId === participant.userId ? participant.displayName : 'Сотрудник') })),
       memoSigner: signer ? { id: signer.id, name: staffName(signer) } : null,
     };
+  }
+
+  async selfProfile(userId: string) {
+    const participant = await this.prisma.partnerParticipant.findFirst({ where: { userId, kind: 'BLOGGER' }, include: { user: { select: { phone: true } } } });
+    if (!participant) throw new NotFoundException('Участник не найден');
+    const channels = socialChannels([...(instagramChannel(participant.instagram)?.channels || []), ...(telegramChannel(participant.telegram)?.channels || []), ...(Array.isArray(participant.channels) ? participant.channels : [])], participant.channels, true);
+    return { displayName: participant.displayName, phone: participant.user.phone || '', shippingAddress: participant.shippingAddress, description: participant.description, channels, canEdit: participant.status === 'ACTIVE' };
+  }
+
+  async updateSelfProfile(userId: string, dto: PartnerSelfProfileDto) {
+    const before = await this.prisma.partnerParticipant.findFirst({ where: { userId, kind: 'BLOGGER' } });
+    if (!before || before.status !== 'ACTIVE') throw new ForbiddenException('Редактирование доступно только активному участнику');
+    const dedicated = socialChannels([...(instagramChannel(before.instagram)?.channels || []), ...(telegramChannel(before.telegram)?.channels || [])], before.channels, true);
+    const additional = socialChannels(dto.channels || [], before.channels, false).filter((channel: any) => !['INSTAGRAM', 'TELEGRAM'].includes(channel.platform));
+    await this.prisma.$transaction(async tx => {
+      await tx.partnerParticipant.update({ where: { id: before.id }, data: { displayName: dto.displayName.trim(), shippingAddress: dto.shippingAddress?.trim() || '', description: dto.description?.trim() || '', channels: [...dedicated, ...additional] as unknown as Prisma.InputJsonValue } });
+      await tx.user.update({ where: { id: userId }, data: { phone: dto.phone?.trim() || null } });
+      await tx.partnerEvent.create({ data: { participantId: before.id, actorId: userId, type: 'PROFILE_UPDATED_BY_AUTHOR', payload: { displayName: dto.displayName.trim(), channels: additional.map((channel: any) => channel.id) } } });
+    });
+    return this.selfProfile(userId);
+  }
+
+  async verifyChannel(actorId: string, participantId: string, channelId: string, dto: PartnerChannelVerificationDto) {
+    const before = await this.participant(participantId), channels = socialChannels(before.channels, before.channels, true);
+    if (!channels.some((channel: any) => channel.id === channelId)) throw new NotFoundException('Соцсеть не найдена');
+    const updated = channels.map((channel: any) => channel.id === channelId ? { ...channel, verified: dto.verified } : channel);
+    await this.prisma.$transaction(async tx => {
+      await tx.partnerParticipant.update({ where: { id: participantId }, data: { channels: updated as unknown as Prisma.InputJsonValue } });
+      await tx.partnerEvent.create({ data: { participantId, actorId, type: 'CHANNEL_VERIFICATION', payload: { channelId, verified: dto.verified, note: dto.note?.trim() || '' } } });
+    });
+    return { channels: updated };
   }
 
   async updateProfile(actorId: string, id: string, dto: PartnerWorkspaceProfileDto) {
@@ -147,18 +179,22 @@ export class PartnerWorkspaceService {
 
   async createContent(actorId: string, participantId: string, dto: PartnerContentCreateDto) {
     await this.participant(participantId);
-    return this.prisma.partnerContentItem.create({ data: { participantId, title: dto.title.trim(), dueDate: new Date(`${dto.dueDate.slice(0, 10)}T00:00:00.000Z`) } });
+    return this.prisma.partnerContentItem.create({ data: { participantId, title: dto.title.trim(), dueDate: new Date(`${dto.dueDate.slice(0, 10)}T00:00:00.000Z`), platforms: dto.platforms || [] } });
   }
 
   async createOwnContent(userId: string, dto: PartnerContentCreateDto) {
     const participant = await this.prisma.partnerParticipant.findFirst({ where: { userId, kind: 'BLOGGER' } });
     if (!participant || participant.status !== 'ACTIVE') throw new ForbiddenException('Календарь доступен только активному участнику программы');
+    const allowed = new Set(socialChannels(participant.channels, participant.channels, true).filter((channel: any) => channel.verified).map((channel: any) => channel.platform));
+    const platforms = [...new Set(dto.platforms || [])];
+    if (!platforms.length) throw new BadRequestException('Выберите хотя бы одну площадку для публикации');
+    if (platforms.some(platform => !allowed.has(platform))) throw new ForbiddenException('Площадка станет доступна после проверки менеджером');
     const title = dto.title.trim(), dueDate = new Date(`${dto.dueDate.slice(0, 10)}T00:00:00.000Z`);
     const existing = await this.prisma.partnerContentItem.findFirst({ where: { participantId: participant.id, dueDate, title: { equals: title, mode: 'insensitive' } } });
     if (existing) return existing;
     return this.prisma.$transaction(async tx => {
-      const item = await tx.partnerContentItem.create({ data: { participantId: participant.id, title, dueDate } });
-      await tx.partnerEvent.create({ data: { participantId: participant.id, actorId: userId, type: 'CONTENT_CREATED_BY_AUTHOR', payload: { contentId: item.id, title, dueDate } } });
+      const item = await tx.partnerContentItem.create({ data: { participantId: participant.id, title, dueDate, platforms } });
+      await tx.partnerEvent.create({ data: { participantId: participant.id, actorId: userId, type: 'CONTENT_CREATED_BY_AUTHOR', payload: { contentId: item.id, title, dueDate, platforms } } });
       return item;
     });
   }
@@ -168,25 +204,43 @@ export class PartnerWorkspaceService {
     if (!before) throw new NotFoundException('Пункт контентного календаря не найден');
     const dueDate = dto.dueDate ? new Date(`${dto.dueDate.slice(0, 10)}T00:00:00.000Z`) : undefined;
     const moved = dueDate && dueDate.getTime() !== before.dueDate.getTime();
-    const status = dto.status || before.status;
-    if (status === 'PUBLISHED' && !dto.publishedUrl && !before.publishedUrl) throw new BadRequestException('Добавьте ссылку на опубликованный материал');
-    const result = await this.prisma.partnerContentItem.update({ where: { id }, data: { title: dto.title?.trim(), dueDate, movedFromDate: moved ? before.dueDate : before.movedFromDate, status, submittedAt: status === 'PENDING' ? null : before.submittedAt || new Date(), publishedUrl: dto.publishedUrl === undefined ? before.publishedUrl : dto.publishedUrl.trim() } });
+    const status = dto.status || before.status, publishedUrl = dto.publishedUrl === undefined ? before.publishedUrl : dto.publishedUrl.trim();
+    const video = status === 'PUBLISHED' && !publishedUrl ? await this.prisma.partnerAttachment.findFirst({ where: { requestId: id, category: 'UGC_VIDEO' }, select: { id: true } }) : null;
+    if (status === 'PUBLISHED' && !publishedUrl && !video) throw new BadRequestException('Добавьте ссылку или прикрепите видео перед публикацией');
+    const result = await this.prisma.partnerContentItem.update({ where: { id }, data: { title: dto.title?.trim(), dueDate, movedFromDate: moved ? before.dueDate : before.movedFromDate, status, submittedAt: status === 'PENDING' ? null : before.submittedAt || new Date(), publishedUrl, platforms: dto.platforms === undefined ? before.platforms : dto.platforms } });
     await this.prisma.partnerEvent.create({ data: { participantId: before.participantId, actorId, type: 'CONTENT_UPDATED', payload: { contentId: id, before: { dueDate: before.dueDate, status: before.status }, after: { dueDate: result.dueDate, status: result.status } } } });
     return result;
   }
 
-  async submitContent(userId: string, id: string) {
+  async submitContent(userId: string, id: string, dto: PartnerContentSubmitDto = {}) {
     const row = await this.prisma.partnerContentItem.findFirst({ where: { id, participant: { userId, status: 'ACTIVE' } } });
     if (!row) throw new NotFoundException('Пункт календаря не найден');
+    const publishedUrl = (dto.publishedUrl ?? row.publishedUrl).trim();
+    const video = await this.prisma.partnerAttachment.findFirst({ where: { requestId: id, category: 'UGC_VIDEO' }, select: { id: true } });
+    if (!publishedUrl && !video) throw new BadRequestException('Добавьте ссылку на видео или прикрепите файл перед отправкой');
+    if (publishedUrl) {
+      try { const url = new URL(publishedUrl); if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error(); }
+      catch { throw new BadRequestException('Укажите ссылку на видео, начинающуюся с https:// или http://'); }
+    }
     if (row.status !== 'PENDING') return row;
-    const result = await this.prisma.partnerContentItem.update({ where: { id }, data: { status: 'SUBMITTED', submittedAt: new Date() } });
-    await this.prisma.partnerEvent.create({ data: { participantId: row.participantId, actorId: userId, type: 'CONTENT_SUBMITTED', payload: { contentId: id, title: row.title } } });
+    const result = await this.prisma.partnerContentItem.update({ where: { id }, data: { status: 'SUBMITTED', submittedAt: row.submittedAt || new Date(), publishedUrl } });
+    await this.prisma.partnerEvent.create({ data: { participantId: row.participantId, actorId: userId, type: 'CONTENT_SUBMITTED', payload: { contentId: id, title: row.title, hasVideo: Boolean(video), hasLink: Boolean(publishedUrl) } } });
     return result;
   }
 
   async comment(actorId: string, participantId: string, dto: PartnerCommentDto) {
     await this.participant(participantId);
-    return this.prisma.partnerEvent.create({ data: { participantId, actorId, type: 'COMMENT', payload: { body: dto.body.trim() } } });
+    if (dto.contentId) {
+      const content = await this.prisma.partnerContentItem.findFirst({ where: { id: dto.contentId, participantId }, select: { id: true } });
+      if (!content) throw new NotFoundException('Материал не найден');
+    }
+    return this.prisma.partnerEvent.create({ data: { participantId, actorId, type: 'COMMENT', payload: { body: dto.body.trim(), contentId: dto.contentId || null } } });
+  }
+
+  async commentOwnContent(userId: string, contentId: string, dto: PartnerCommentDto) {
+    const content = await this.prisma.partnerContentItem.findFirst({ where: { id: contentId, participant: { userId, status: 'ACTIVE' } } });
+    if (!content) throw new NotFoundException('Материал не найден');
+    return this.prisma.partnerEvent.create({ data: { participantId: content.participantId, actorId: userId, type: 'COMMENT', payload: { body: dto.body.trim(), contentId } } });
   }
 
   async createCommonTask(actorId: string, dto: PartnerCommonTaskDto) {
@@ -369,6 +423,30 @@ export class PartnerWorkspaceService {
       await unlink(path).catch(() => undefined);
       throw error;
     }
+  }
+
+  async uploadOwnVideo(userId: string, contentId: string, file: any) {
+    const content = await this.prisma.partnerContentItem.findFirst({ where: { id: contentId, participant: { userId, status: 'ACTIVE' } }, include: { participant: { select: { displayName: true } } } });
+    const cleanup = () => file?.path ? unlink(file.path).catch(() => undefined) : undefined;
+    if (!content) { await cleanup(); throw new NotFoundException('Материал не найден'); }
+    if (!file || !file.size || !file.filename) { await cleanup(); throw new BadRequestException('Выберите видеофайл'); }
+    if (!['video/mp4', 'video/quicktime', 'video/webm'].includes(file.mimetype)) { await cleanup(); throw new BadRequestException('Поддерживаются MP4, MOV и WebM'); }
+    let header: Buffer;
+    try {
+      const handle = await open(file.path, 'r');
+      header = Buffer.alloc(12);
+      try { await handle.read(header, 0, 12, 0); } finally { await handle.close(); }
+    } catch { await cleanup(); throw new BadRequestException('Не удалось прочитать видеофайл'); }
+    const valid = file.mimetype === 'video/webm' ? header.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])) : header.subarray(4, 8).toString() === 'ftyp';
+    const fileName = driveName(file.originalname || 'video');
+    if (!valid || !/\.(mp4|mov|webm)$/i.test(fileName)) { await cleanup(); throw new BadRequestException('Содержимое файла не соответствует MP4, MOV или WebM'); }
+    try {
+      return await this.prisma.$transaction(async tx => {
+        const attachment = await tx.partnerAttachment.create({ data: { participantId: content.participantId, requestId: contentId, category: 'UGC_VIDEO', fileName, storageKey: file.filename, mime: file.mimetype, size: file.size, createdById: userId, createdByName: content.participant.displayName } });
+        await tx.partnerEvent.create({ data: { participantId: content.participantId, actorId: userId, type: 'VIDEO_ATTACHED', payload: { contentId, attachmentId: attachment.id, fileName } } });
+        return attachment;
+      });
+    } catch (error) { await cleanup(); throw error; }
   }
 
   async ownAttachmentContent(userId: string, id: string) {

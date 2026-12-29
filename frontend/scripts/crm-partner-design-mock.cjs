@@ -114,7 +114,7 @@ async function main() {
         assert.equal(await p.getByLabel('Никнейм',{exact:true}).inputValue(),'maria-author');
         await p.getByLabel('Новый пароль',{exact:true}).fill('NewPassword123');
         await p.getByLabel('Повторите пароль',{exact:true}).fill('NewPassword123');
-        await p.getByRole('button',{name:'Сохранить новый пароль',exact:true}).click();
+        await p.getByRole('button',{name:'Сохранить пароль',exact:true}).click();
         await p.getByRole('status').filter({hasText:'Новый пароль сохранён'}).waitFor();
         assert.equal(await p.getByLabel('Новый пароль',{exact:true}).inputValue(),'','Password field clears after saving');
         await p.getByRole('button',{name:'Скрыть данные профиля',exact:true}).click();
