@@ -4612,7 +4612,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-meetings",
 		path: "/crm/meetings",
-		component: memoizeRouteComponent(() => import('../build/meetings-DEriYHIK.mjs'))
+		component: memoizeRouteComponent(() => import('../build/meetings-CagZM00-.mjs'))
 	},
 	{
 		name: "crm-messages",
