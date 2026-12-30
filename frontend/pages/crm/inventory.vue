@@ -57,7 +57,7 @@ onMounted(load);
 onBeforeUnmount(() => { ++generation; ++detailGeneration; controller?.abort(); clearTimeout(timer); });
 </script>
 <template>
- <main class="crm-standard crm-inventory crm-operational-page crm-ops-inventory">
+ <main class="crm-standard crm-inventory crm-operational-page crm-ops-inventory crm-task-layout">
   <header class="crm-page-header"><div><h1>Товары и остатки</h1><p>Наличие, резервы и предстоящие отгрузки по товарным позициям</p></div><button type="button" class="crm-button crm-button--refresh" :disabled="loading || detailLoading" @click="refresh"><RefreshCw :size="18" />Обновить</button></header>
   <CrmCardTabs v-model="section" prefix="inventory-page" :tabs="sections" label="Разделы товаров и остатков" />
   <section id="inventory-page-rules-panel" class="crm-order-tab-panel" role="tabpanel" aria-labelledby="inventory-page-rules-tab" :hidden="section !== 'rules'" :inert="section !== 'rules'"><CrmStockRules v-if="section === 'rules'" /></section>
@@ -69,18 +69,20 @@ onBeforeUnmount(() => { ++generation; ++detailGeneration; controller?.abort(); c
    <article class="crm-surface"><span>Последний резерв</span><strong>{{ data.summary.reserved }} шт.</strong><small>Данные 1С и временные удержания CRM</small></article>
    <article class="crm-surface"><span>{{ data.allOrdersVisible ? 'К отгрузке' : 'К отгрузке по доступным заказам' }}</span><strong>{{ data.summary.toShip }} шт.</strong><small>{{ data.allOrdersVisible ? 'По заказам с резервом' : 'По доступным вам заказам с резервом' }}</small></article>
   </div>
-  <nav class="crm-ops-views" aria-label="Представления остатков"><button v-for="item in stockViews" :key="item.value" class="crm-button crm-button--quiet" :aria-pressed="stock===item.value" @click="stock=item.value">{{ item.label }}</button></nav>
-  <section class="crm-surface crm-inventory-register" aria-label="Товарные позиции">
-   <div class="crm-toolbar crm-inventory-filters" :class="{'is-expanded':inventoryFiltersOpen}">
+  <section class="crm-task-controls" aria-label="Фильтры товаров">
+   <div class="crm-task-viewbar"><nav class="crm-ops-views" aria-label="Представления остатков"><button v-for="item in stockViews" :key="item.value" class="crm-button crm-button--quiet" :aria-pressed="stock===item.value" @click="stock=item.value">{{ item.label }}</button></nav></div>
+   <div class="crm-toolbar crm-inventory-filters crm-task-filterbar" :class="{'is-expanded':inventoryFiltersOpen}">
     <label class="crm-input-group"><Search :size="18" /><input v-model="search" class="crm-input" aria-label="Поиск товаров" placeholder="Название, артикул или вариант" maxlength="200" /></label>
     <button class="crm-button crm-ops-filter-toggle" type="button" :aria-expanded="inventoryFiltersOpen" aria-controls="inventory-category-filter inventory-stock-filter inventory-activity-filter" @click="inventoryFiltersOpen=!inventoryFiltersOpen">Фильтры<span v-if="categoryId||stock!=='ALL'||activity!=='ALL'"> · {{ Number(Boolean(categoryId))+Number(stock!=='ALL')+Number(activity!=='ALL') }}</span></button>
     <select id="inventory-category-filter" v-model="categoryId" class="crm-input crm-inventory-advanced" aria-label="Категория товаров"><option value="">Все категории</option><option v-for="category in categories" :key="category.id" :value="category.id">{{ category.nameRu }}</option></select>
     <select id="inventory-stock-filter" v-model="stock" class="crm-input crm-inventory-advanced" aria-label="Фильтр остатков"><option value="ALL">Все остатки</option><option value="RESERVED">Есть резерв</option><option value="AVAILABLE">Есть свободный остаток</option><option value="SHORTAGE">Не хватает под резерв</option><option value="EMPTY">Нет на остатке</option><option value="DAMAGED">Есть повреждённые</option></select>
     <select id="inventory-activity-filter" v-model="activity" class="crm-input crm-inventory-advanced" aria-label="Активность товаров"><option value="ALL">Все позиции</option><option value="ACTIVE">Активные</option><option value="INACTIVE">Неактивные</option></select>
    </div>
-   <div v-if="hasStockFilters" class="crm-ops-result"><span>Применены фильтры</span><button class="crm-button crm-button--text" @click="resetStockFilters">Сбросить фильтры</button></div>
-   <p class="crm-inventory-note" role="status">{{ loading ? 'Загружаем остатки…' : `Найдено: ${data?.total || 0}` }}<span v-if="data && !loading"> · Сводка по последним сохранённым данным на {{ date(data.asOf) }}. Актуальность 1С показана у каждой позиции.</span></p>
-   <p v-if="data && !data.allOrdersVisible" class="crm-inventory-note">Остаток и резерв показаны по компании. Отгрузки и расшифровка заказов — в пределах вашего доступа.</p>
+  </section>
+  <div class="crm-ops-result"><span role="status">{{ loading ? 'Загружаем остатки…' : `Найдено товаров: ${data?.total || 0}` }}</span><button v-if="hasStockFilters" class="crm-button crm-button--text" @click="resetStockFilters">Сбросить фильтры</button></div>
+  <section class="crm-surface crm-inventory-register" aria-label="Товарные позиции">
+   <div class="crm-inventory-data-notes"><p v-if="data && !loading" class="crm-inventory-note">Сводка по последним сохранённым данным на {{ date(data.asOf) }}. Актуальность 1С показана у каждой позиции.</p>
+   <p v-if="data && !data.allOrdersVisible" class="crm-inventory-note">Остаток и резерв показаны по компании. Отгрузки и расшифровка заказов — в пределах вашего доступа.</p></div>
    <div class="crm-table-head crm-inventory-row crm-inventory-head" aria-hidden="true"><span>Товарная позиция</span><span>На остатке</span><span>Резерв</span><span>Свободно</span><span>Отгрузить</span><span>Собрано</span><span /></div>
    <div :aria-busy="loading">
     <button v-for="item in data?.items || []" :key="item.id" type="button" class="crm-table-row crm-inventory-row crm-card-action" :disabled="loading" :aria-label="`Резервы: ${item.name}, ${item.sku}`" @click="open(item)">

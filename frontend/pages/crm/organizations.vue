@@ -114,7 +114,7 @@ onMounted(load);
 </script>
 
 <template>
-  <main class="org-page crm-standard crm-directory crm-organizations-page crm-operational-page crm-ops-organizations">
+  <main class="org-page crm-standard crm-directory crm-organizations-page crm-operational-page crm-ops-organizations crm-task-layout">
     <header class="crm-page-header">
       <div><h1>Организации <span v-if="pageLoaded" class="crm-org-count">{{ filteredOrganizations.length }}</span></h1><span>Компании, представители и история работы</span></div>
       <div class="crm-org-header-actions">
@@ -125,18 +125,22 @@ onMounted(load);
     <p v-if="error && !selected" class="operation-error" role="alert">{{ error }} <button class="crm-button" :disabled="loading" @click="load">Повторить загрузку</button></p>
     <WorkspaceLoading v-if="loading && !pageLoaded" label="Загружаем организации" />
     <div v-else-if="pageLoaded" class="crm-page-content crm-directory-content">
-      <section class="crm-surface crm-org-register" :class="{ 'is-filters-open': filtersExpanded }" aria-label="Список организаций" :aria-busy="loading">
-        <nav class="crm-org-statuses crm-tabs" aria-label="Представления организаций">
-          <button class="crm-button crm-button--quiet" :aria-pressed="!assignment" @click="assignment=''">Все организации</button><button class="crm-button crm-button--quiet" :aria-pressed="assignment==='mine'" @click="assignment='mine'">Мои организации</button><button class="crm-button crm-button--quiet" :aria-pressed="assignment==='unassigned'" @click="assignment='unassigned'">Без ответственного</button>
-        </nav>
-        <div class="crm-org-tools">
+      <section class="crm-task-controls crm-org-register" :class="{ 'is-filters-open': filtersExpanded }" aria-label="Фильтры организаций">
+        <div class="crm-task-viewbar">
+          <nav class="crm-org-statuses crm-tabs" aria-label="Представления организаций">
+            <button class="crm-button crm-button--quiet" :aria-pressed="!assignment" @click="assignment=''">Все организации</button><button class="crm-button crm-button--quiet" :aria-pressed="assignment==='mine'" @click="assignment='mine'">Мои организации</button><button class="crm-button crm-button--quiet" :aria-pressed="assignment==='unassigned'" @click="assignment='unassigned'">Без ответственного</button>
+          </nav>
+        </div>
+        <div class="crm-task-filterbar crm-org-tools">
           <div class="crm-input-group crm-org-search"><Search :size="18" aria-hidden="true" /><input v-model="search" class="crm-input" type="search" aria-label="Поиск организаций" placeholder="Название или ИНН…" title="Поиск по названию, юридическому лицу или ИНН" /><button v-if="search" class="crm-directory-clear crm-button crm-button--icon" aria-label="Очистить поиск" @click="search = ''"><X :size="16" /></button></div>
           <button class="crm-button crm-button--icon crm-org-filter-toggle" :aria-expanded="filtersExpanded" :aria-label="'Фильтры и сортировка' + (extraFilterCount ? ': ' + extraFilterCount : '')" aria-controls="organization-status organization-owner organization-sort" @click="filtersExpanded = !filtersExpanded"><SlidersHorizontal :size="18" /><span v-if="extraFilterCount">{{ extraFilterCount }}</span></button>
           <select id="organization-status" v-model="status" class="crm-input crm-org-status-select crm-org-extra-filter" aria-label="Статус организации"><option v-for="filter in statusFilters" :key="filter.value" :value="filter.value">{{ filter.label }}</option></select>
           <select id="organization-owner" v-model="assignment" class="crm-input crm-org-extra-filter" aria-label="Ответственный менеджер"><option value="">Все ответственные</option><option value="mine">Мои организации</option><option value="unassigned">Без менеджера</option></select>
           <select id="organization-sort" v-model="sort" class="crm-input crm-org-extra-filter" aria-label="Сортировка организаций"><option value="updated">Последние изменения</option><option value="name">По названию: А–Я</option><option value="orders">Больше заказов</option></select>
         </div>
-        <div v-if="hasFilters" class="crm-org-filter-summary"><span role="status">Найдено: {{ filteredOrganizations.length }}<template v-if="status"> · {{ statusFilters.find(filter => filter.value === status)?.label }}</template></span><button class="crm-button crm-button--text" @click="resetFilters"><X :size="14" /> Сбросить фильтры</button></div>
+      </section>
+      <div class="crm-ops-result"><span role="status">Найдено организаций: {{ filteredOrganizations.length }}<template v-if="status"> · {{ statusFilters.find(filter => filter.value === status)?.label }}</template></span><button v-if="hasFilters" class="crm-button crm-button--text" @click="resetFilters"><X :size="14" /> Сбросить фильтры</button></div>
+      <section class="crm-surface crm-org-data" aria-label="Список организаций" :aria-busy="loading">
         <div v-if="filteredOrganizations.length" class="crm-org-columns" aria-hidden="true"><span>Организация</span><span>Реквизиты</span><span>Ответственный</span><span>История</span></div>
         <div class="crm-org-rows">
           <article v-for="item in visibleOrganizations" :key="item.id" class="org-row crm-org-row crm-card-action" :aria-label="item.name" role="button" tabindex="0" @keydown.enter.self="openOrganization(item)" @keydown.space.self.prevent="openOrganization(item)" @click="openRow($event, item)" @contextmenu.prevent="organizationMenu($event, item)">

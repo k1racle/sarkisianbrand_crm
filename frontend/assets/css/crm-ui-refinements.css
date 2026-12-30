@@ -309,4 +309,128 @@
     html[data-crm-ui] .partner-command-person>.partner-status {max-width:100px!important;white-space:normal!important;text-align:center!important;}
     html[data-crm-ui] .partner-command-empty {align-items:flex-start!important;flex-wrap:wrap!important;}
   }
+
+  html[data-crm-ui] .crm-setup-readiness {min-width:0!important;padding:0!important;overflow:hidden!important;border:1px solid var(--crm-line)!important;border-radius:12px!important;background:var(--crm-surface)!important;box-shadow:none!important;}
+  html[data-crm-ui] .crm-setup-readiness-header {display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:16px!important;padding:20px!important;margin:0!important;}
+  html[data-crm-ui] .crm-setup-readiness-header>div {min-width:0!important;}
+  html[data-crm-ui] .crm-setup-readiness-header h2 {margin:0!important;font-size:18px!important;line-height:1.4!important;font-weight:650!important;}
+  html[data-crm-ui] .crm-setup-readiness-header p {max-width:720px!important;margin:6px 0 0!important;color:var(--crm-muted)!important;font-size:13px!important;line-height:1.55!important;}
+  html[data-crm-ui] .crm-setup-readiness-header>.crm-button {flex:none!important;}
+  html[data-crm-ui] .crm-setup-readiness-message {margin:0!important;padding:16px 20px!important;border-top:1px solid var(--crm-line)!important;}
+  html[data-crm-ui] .crm-setup-readiness-list {display:grid!important;min-width:0!important;margin:0!important;padding:0!important;list-style:none!important;counter-reset:none!important;}
+  html[data-crm-ui] .crm-setup-readiness-list>li {min-width:0!important;margin:0!important;padding:0!important;list-style:none!important;}
+  html[data-crm-ui] .crm-setup-readiness-list>li+li {border-top:1px solid var(--crm-line)!important;}
+  html[data-crm-ui] .crm-setup-readiness-item {display:grid!important;grid-template-columns:58px minmax(0,1fr) auto!important;align-items:center!important;gap:16px!important;min-width:0!important;padding:15px 20px!important;color:var(--crm-ink)!important;text-decoration:none!important;transition:background-color .15s ease!important;}
+  html[data-crm-ui] .crm-setup-readiness-item:hover {background:var(--crm-tint)!important;}
+  html[data-crm-ui] .crm-setup-readiness-item:focus-visible {position:relative!important;outline:3px solid var(--crm-accent)!important;outline-offset:-3px!important;}
+  html[data-crm-ui] .crm-setup-readiness-marker {display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;color:var(--crm-muted)!important;}
+  html[data-crm-ui] .crm-setup-readiness-marker>small {font-size:12px!important;line-height:1!important;font-weight:600!important;font-variant-numeric:tabular-nums!important;}
+  html[data-crm-ui] .crm-setup-readiness-marker>svg {flex:none!important;color:var(--crm-muted)!important;}
+  html[data-crm-ui] .crm-setup-readiness-list>li[data-status="READY"] .crm-setup-readiness-marker>svg {color:var(--crm-success)!important;}
+  html[data-crm-ui] .crm-setup-readiness-list>li[data-status="ATTENTION"] .crm-setup-readiness-marker>svg {color:var(--crm-warning)!important;}
+  html[data-crm-ui] .crm-setup-readiness-copy {display:grid!important;gap:4px!important;min-width:0!important;}
+  html[data-crm-ui] .crm-setup-readiness-copy>strong {font-size:14px!important;line-height:1.45!important;font-weight:600!important;overflow-wrap:anywhere!important;}
+  html[data-crm-ui] .crm-setup-readiness-copy>small {display:block!important;color:var(--crm-muted)!important;font-size:12px!important;line-height:1.55!important;overflow-wrap:anywhere!important;}
+  html[data-crm-ui] .crm-setup-readiness-status {justify-self:end!important;padding:5px 9px!important;border-radius:6px!important;background:var(--crm-tint)!important;color:var(--crm-muted)!important;font-size:11px!important;line-height:1.35!important;font-style:normal!important;font-weight:600!important;white-space:nowrap!important;}
+  html[data-crm-ui] .crm-setup-readiness-list>li[data-status="READY"] .crm-setup-readiness-status {background:#edf8f2!important;color:#246747!important;}
+  html[data-crm-ui] .crm-setup-readiness-list>li[data-status="ATTENTION"] .crm-setup-readiness-status {background:#fff3e2!important;color:#8a5618!important;}
+  html[data-crm-ui] .crm-setup-readiness-footer {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px 16px!important;flex-wrap:wrap!important;padding:13px 20px!important;border-top:1px solid var(--crm-line)!important;background:var(--crm-tint)!important;color:var(--crm-muted)!important;font-size:12px!important;line-height:1.5!important;}
+  html[data-crm-ui] .crm-setup-readiness-footer>.has-attention {color:var(--crm-warning)!important;font-weight:600!important;}
+
+  html[data-crm-ui] .crm-task-layout>.crm-page-header h1 {font-weight:600!important;}
+  html[data-crm-ui] .crm-task-layout :is(.crm-org-data,.crm-orders-data,.crm-inventory-register,.crm-payment-register) {box-sizing:border-box!important;min-width:0!important;overflow:hidden!important;border:1px solid var(--crm-line)!important;border-radius:12px!important;background:var(--crm-surface)!important;box-shadow:none!important;}
+  html[data-crm-ui] .crm-task-layout :is(.crm-task-viewbar>.crm-org-statuses,.crm-task-viewbar>.crm-view-switch) {margin:0!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-viewbar>.crm-view-switch {flex:0 0 auto!important;margin-left:auto!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-filterbar.crm-org-tools {display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important;padding:14px 0 0!important;margin:0!important;border:0!important;border-top:1px solid var(--crm-line)!important;border-radius:0!important;background:transparent!important;}
+  html[data-crm-ui] .crm-task-layout .crm-org-tools>.crm-org-search {flex:1 1 240px!important;width:auto!important;min-width:180px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-org-tools>.crm-org-extra-filter {flex:0 1 185px!important;width:auto!important;min-width:150px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-org-tools>.crm-org-filter-toggle {flex:0 0 var(--crm-control-height)!important;}
+  html[data-crm-ui] .crm-task-layout .crm-ops-result>span {min-width:0!important;color:var(--crm-muted)!important;font-size:12px!important;line-height:1.5!important;}
+  html[data-crm-ui] .crm-task-layout .crm-ops-result>span>small {color:var(--crm-muted)!important;font-size:12px!important;}
+
+  html[data-crm-ui] .crm-task-layout .crm-task-filterbar>.crm-directory-toolbar {flex:1 1 560px!important;width:auto!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;}
+  html[data-crm-ui] .crm-task-layout .crm-directory-toolbar>.crm-directory-search {flex:1 1 260px!important;min-width:180px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-directory-toolbar>select {flex:0 1 200px!important;width:200px!important;min-width:150px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-orders-review-filter {display:inline-flex!important;flex-direction:row!important;align-items:center!important;flex:0 0 auto!important;min-height:36px!important;padding:0!important;margin:0!important;color:var(--crm-muted)!important;font-size:12px!important;line-height:1.5!important;white-space:nowrap!important;}
+  html[data-crm-ui] .crm-task-layout .crm-orders-review-filter>input {flex:none!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;margin:0!important;accent-color:var(--crm-accent)!important;}
+  html[data-crm-ui] .crm-orders-data>.crm-orders-error {margin:16px 20px!important;}
+  html[data-crm-ui] .crm-orders-data>.crm-directory-columns {border-top:0!important;}
+
+  html[data-crm-ui] .crm-task-layout :is(.crm-inventory-kpis,.crm-ops-month-summary .crm-summary-grid) {gap:0!important;padding:0!important;margin:0 0 16px!important;overflow:hidden!important;border:1px solid var(--crm-line)!important;border-radius:12px!important;background:var(--crm-surface)!important;box-shadow:none!important;}
+  html[data-crm-ui] .crm-task-layout :is(.crm-inventory-kpis>article,.crm-ops-month-summary .crm-summary-grid>div) {padding:16px!important;border:0!important;border-left:1px solid var(--crm-line)!important;}
+  html[data-crm-ui] .crm-task-layout :is(.crm-inventory-kpis>article:first-child,.crm-ops-month-summary .crm-summary-grid>div:first-child) {padding-left:16px!important;border-left:0!important;}
+  html[data-crm-ui] .crm-task-layout .crm-ops-month-summary {border:0!important;}
+  html[data-crm-ui] .crm-task-layout .crm-inventory-filters.crm-task-filterbar {display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important;padding:14px 0 0!important;margin:0!important;border:0!important;border-top:1px solid var(--crm-line)!important;border-radius:0!important;background:transparent!important;}
+  html[data-crm-ui] .crm-task-layout .crm-inventory-filters>.crm-input-group {flex:1 1 240px!important;width:auto!important;min-width:180px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-inventory-filters>.crm-inventory-advanced {flex:0 1 190px!important;width:auto!important;min-width:150px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-inventory-filters>.crm-ops-filter-toggle {flex:0 0 auto!important;width:auto!important;}
+  html[data-crm-ui] .crm-inventory-data-notes {padding:16px 16px 0!important;}
+  html[data-crm-ui] .crm-inventory-data-notes>.crm-inventory-note {padding:0!important;margin:0 0 6px!important;color:var(--crm-muted)!important;line-height:1.55!important;}
+  html[data-crm-ui] .crm-task-layout .crm-inventory-register>.crm-inventory-head {border-top:1px solid var(--crm-line)!important;}
+  html[data-crm-ui] .crm-task-layout .crm-inventory-register>.crm-pagination {padding:12px 16px!important;border-top:1px solid var(--crm-line)!important;}
+
+  html[data-crm-ui] .crm-task-layout .crm-task-filterbar.crm-filter-form {display:flex!important;align-items:end!important;gap:12px!important;min-width:0!important;padding:14px 0 0!important;margin:0!important;border:0!important;border-top:1px solid var(--crm-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-filterbar.crm-filter-form>.crm-field {flex:0 1 180px!important;min-width:150px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-filterbar.crm-filter-form>.crm-payment-search {flex:1 1 260px!important;}
+  html[data-crm-ui] .crm-task-layout .crm-task-filterbar.crm-filter-form>.crm-button {flex:0 0 auto!important;}
+  html[data-crm-ui] .crm-payment-register>.crm-panel-header {justify-content:flex-start!important;padding:16px 20px!important;}
+  html[data-crm-ui] .crm-payment-register>.crm-panel-header h2 {font-size:18px!important;line-height:1.4!important;font-weight:600!important;text-transform:none!important;}
+  html[data-crm-ui] .crm-payment-register>.crm-register {gap:16px!important;padding:20px!important;}
+  html[data-crm-ui] .crm-payment-register .crm-month-grid {gap:0!important;overflow:hidden!important;border:1px solid var(--crm-line)!important;border-radius:10px!important;background:var(--crm-surface)!important;}
+  html[data-crm-ui] .crm-payment-register .crm-month-weekday {padding:11px 6px!important;border-bottom:1px solid var(--crm-line)!important;background:var(--crm-tint)!important;color:var(--crm-muted)!important;font-size:12px!important;text-align:center!important;}
+  html[data-crm-ui] .crm-payment-register .crm-month-grid>span[aria-hidden="true"] {min-height:88px!important;border-bottom:1px solid var(--crm-line)!important;background:var(--crm-tint)!important;}
+  html[data-crm-ui] .crm-task-layout .crm-payment-register .crm-button.crm-month-day {align-items:flex-start!important;gap:6px!important;min-height:96px!important;padding:10px!important;border:0!important;border-right:1px solid var(--crm-line)!important;border-bottom:1px solid var(--crm-line)!important;border-radius:0!important;background:var(--crm-surface)!important;box-shadow:none!important;}
+  html[data-crm-ui] .crm-payment-register .crm-month-day>strong {display:grid!important;place-items:center!important;width:28px!important;height:28px!important;font-size:12px!important;line-height:1!important;font-weight:600!important;}
+  html[data-crm-ui] .crm-payment-register .crm-month-day[aria-current="date"]>strong {border-radius:50%!important;background:var(--crm-accent)!important;color:var(--crm-on-accent)!important;}
+  html[data-crm-ui] .crm-task-layout .crm-payment-register .crm-month-day[aria-pressed="true"] {border-color:var(--crm-line)!important;background:var(--crm-accent-soft)!important;box-shadow:inset 0 0 0 2px var(--crm-accent)!important;}
+
+  @container (max-width:1000px) {
+    html[data-crm-ui] .crm-task-layout .crm-org-tools>.crm-org-extra-filter {flex:1 1 100%!important;min-width:0!important;}
+  }
+  @media(max-width:1000px) {
+    html[data-crm-ui] .crm-task-layout :is(.crm-inventory-kpis,.crm-ops-month-summary .crm-summary-grid)> :is(article,div):nth-child(odd) {padding-left:16px!important;border-left:0!important;}
+    html[data-crm-ui] .crm-task-layout :is(.crm-inventory-kpis,.crm-ops-month-summary .crm-summary-grid)> :is(article,div):nth-child(n+3) {border-top:1px solid var(--crm-line)!important;}
+  }
+  @media(max-width:767px) {
+    html[data-crm-ui] .crm-setup-readiness-header {padding:16px!important;}
+    html[data-crm-ui] .crm-setup-readiness-item {grid-template-columns:48px minmax(0,1fr)!important;align-items:start!important;gap:12px!important;padding:14px 16px!important;}
+    html[data-crm-ui] .crm-setup-readiness-marker {gap:6px!important;padding-top:2px!important;}
+    html[data-crm-ui] .crm-setup-readiness-status {grid-column:2!important;justify-self:start!important;margin-top:2px!important;}
+    html[data-crm-ui] .crm-setup-readiness-footer {align-items:flex-start!important;flex-direction:column!important;padding:12px 16px!important;}
+    html[data-crm-ui] .crm-task-layout .crm-task-controls {gap:12px!important;padding:12px!important;}
+    html[data-crm-ui] .crm-task-layout .crm-task-viewbar>.crm-view-switch {width:100%!important;margin-left:0!important;}
+    html[data-crm-ui] .crm-task-layout .crm-task-filterbar.crm-org-tools,
+    html[data-crm-ui] .crm-task-layout .crm-inventory-filters.crm-task-filterbar,
+    html[data-crm-ui] .crm-task-layout .crm-task-filterbar.crm-filter-form {align-items:stretch!important;flex-direction:column!important;padding-top:12px!important;}
+    html[data-crm-ui] .crm-task-layout .crm-org-tools>.crm-org-search,
+    html[data-crm-ui] .crm-task-layout .crm-org-tools>.crm-org-extra-filter,
+    html[data-crm-ui] .crm-task-layout .crm-inventory-filters>.crm-input-group,
+    html[data-crm-ui] .crm-task-layout .crm-inventory-filters>.crm-inventory-advanced,
+    html[data-crm-ui] .crm-task-layout .crm-task-filterbar.crm-filter-form>.crm-field,
+    html[data-crm-ui] .crm-task-layout .crm-task-filterbar.crm-filter-form>.crm-payment-search {flex:0 0 auto!important;width:100%!important;min-width:0!important;}
+    html[data-crm-ui] .crm-task-layout .crm-task-filterbar.crm-filter-form>.crm-button {width:100%!important;}
+    html[data-crm-ui] .crm-task-layout .crm-orders-review-filter {align-self:flex-start!important;}
+    html[data-crm-ui] .crm-task-layout :is(.crm-inventory-kpis,.crm-ops-month-summary .crm-summary-grid)> :is(article,div) {display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;gap:5px!important;padding:12px!important;}
+    html[data-crm-ui] .crm-task-layout :is(.crm-inventory-kpis,.crm-ops-month-summary .crm-summary-grid)> :is(article,div):nth-child(odd) {padding-left:12px!important;}
+    html[data-crm-ui] .crm-task-layout .crm-ops-month-summary .crm-summary-grid>div {padding-block:12px!important;}
+    html[data-crm-ui] .crm-task-layout .crm-inventory-kpis>article>small {display:block!important;}
+    html[data-crm-ui] .crm-payment-register>.crm-panel-header {padding:12px 14px!important;}
+    html[data-crm-ui] .crm-payment-register>.crm-register {padding:14px!important;gap:12px!important;}
+    html[data-crm-ui] .crm-payment-register .crm-month-weekday {padding:9px 2px!important;font-size:11px!important;}
+    html[data-crm-ui] .crm-task-layout .crm-payment-register .crm-button.crm-month-day {min-height:64px!important;padding:6px!important;gap:3px!important;}
+    html[data-crm-ui] .crm-payment-register .crm-month-grid>span[aria-hidden="true"] {min-height:64px!important;}
+    html[data-crm-ui] .crm-payment-register .crm-month-day>strong {width:24px!important;height:24px!important;}
+  }
+  @media(max-width:600px) {
+    html[data-crm-ui] .crm-organizations-page>.crm-page-header {display:grid!important;grid-template-columns:minmax(0,1fr) var(--crm-control-height)!important;align-items:center!important;gap:12px!important;}
+    html[data-crm-ui] .crm-organizations-page .crm-page-header>.crm-org-header-actions {display:contents!important;}
+    html[data-crm-ui] .crm-organizations-page .crm-org-header-actions>.crm-button--icon {grid-column:2!important;grid-row:1!important;}
+    html[data-crm-ui] .crm-organizations-page .crm-org-header-actions>.crm-org-add {grid-column:1/-1!important;width:100%!important;}
+    html[data-crm-ui] .crm-task-layout .crm-task-filterbar.crm-org-tools {flex-direction:row!important;flex-wrap:wrap!important;}
+    html[data-crm-ui] .crm-task-layout .crm-org-tools>.crm-org-search {flex:1 1 calc(100% - var(--crm-control-height) - 12px)!important;width:auto!important;min-width:0!important;}
+    html[data-crm-ui] .crm-task-layout .crm-org-tools>.crm-org-extra-filter {flex:1 1 100%!important;width:100%!important;}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    html[data-crm-ui] .crm-setup-readiness-item {transition:none!important;}
+  }
 }

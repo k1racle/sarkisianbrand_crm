@@ -210,21 +210,28 @@ onBeforeRouteLeave(leave);
 </script>
 
 <template>
-  <main class="crm-standard crm-directory crm-orders-page">
+  <main class="crm-standard crm-directory crm-orders-page crm-operational-page crm-task-layout" :class="props.fulfillment ? 'crm-ops-fulfillment' : 'crm-ops-b2b-orders'">
     <header v-if="!selected" class="crm-page-header"><div><h1>{{ props.fulfillment ? 'Сборка и отгрузка' : 'Заказы B2B' }}</h1><p>{{ props.fulfillment ? 'Монитор склада 1С: передача заказов, отбор, проверка и отгрузка' : 'Заказы партнёров: от согласования до подтверждённой отгрузки из 1С' }}</p></div><button v-if="registerTab === 'orders'" class="crm-button crm-button--refresh" :disabled="loading || saving" @click="load"><RefreshCw :size="18" />Обновить</button></header>
     <div v-show="!selected" class="crm-directory-content">
       <CrmCardTabs v-if="registerTabs.length > 1" v-model="registerTab" prefix="orders-register" :tabs="registerTabs" label="Разделы заказов B2B" />
-      <section id="orders-register-orders-panel" v-show="registerTab === 'orders'" class="crm-surface crm-directory-register" role="tabpanel" :aria-labelledby="registerTabs.length > 1 ? 'orders-register-orders-tab' : undefined" aria-label="Реестр заказов">
-        <div class="crm-directory-register-heading"><h2>Реестр заказов <span>{{ total }}</span></h2><small>Новые заказы сверху</small></div>
-        <nav class="crm-directory-tabs" aria-label="Быстрые фильтры заказов"><button v-for="[value, label] in quickStatuses" :key="value" class="crm-button" :aria-pressed="status === value" @click="status = value">{{ label }}</button></nav>
-        <div class="crm-directory-toolbar">
+      <section id="orders-register-orders-panel" v-show="registerTab === 'orders'" class="crm-orders-register-panel" role="tabpanel" :aria-labelledby="registerTabs.length > 1 ? 'orders-register-orders-tab' : undefined" aria-label="Реестр заказов">
+        <h2 class="wn-sr-only">Реестр заказов</h2>
+        <section class="crm-task-controls" aria-label="Фильтры заказов">
+          <div class="crm-task-viewbar">
+            <nav class="crm-directory-tabs crm-ops-views" aria-label="Быстрые фильтры заказов"><button v-for="[value, label] in quickStatuses" :key="value" class="crm-button" :aria-pressed="status === value" @click="status = value">{{ label }}</button></nav>
+            <CrmSavedViews :storage-key="`orders:${props.fulfillment ? 'fulfillment' : 'b2b'}:${session.user.value?.id || 'unknown'}`" :current="currentSavedView" @apply="applySavedView" />
+          </div>
+          <div class="crm-task-filterbar">
+            <div class="crm-toolbar crm-directory-toolbar">
           <select v-if="props.fulfillment" v-model="source" class="crm-input" aria-label="Источник заказа"><option value="">Все каналы</option><option value="B2B">B2B</option><option value="WEB">Сайт</option><option value="MANUAL">Ручные и подарочные</option><option value="ONE_C">1С</option><option value="OZON">Ozon</option><option value="WILDBERRIES">Wildberries</option><option value="YANDEX_MARKET">Яндекс Маркет</option><option value="MEGAMARKET">Мегамаркет</option></select>
           <div class="crm-input-group crm-directory-search"><Search :size="18" aria-hidden="true" /><input v-model="search" class="crm-input" type="search" :aria-label="props.fulfillment ? 'Поиск заказов' : 'Поиск B2B-заказов'" placeholder="Номер заказа, компания, ИНН или email" maxlength="200" /><button v-if="search" class="crm-directory-clear crm-button" aria-label="Очистить поиск" @click="search = ''"><X :size="16" /></button></div>
           <select v-model="status" class="crm-input" aria-label="Статус заказа"><option value="">Все статусы</option><option v-for="(label, key) in names" :key="key" :value="key">{{ label }}</option></select>
-          <button v-if="hasFilters" class="crm-button crm-button--text" @click="resetFilters"><X :size="16" /> Сбросить</button>
-        </div>
-        <CrmSavedViews :storage-key="`orders:${props.fulfillment ? 'fulfillment' : 'b2b'}:${session.user.value?.id || 'unknown'}`" :current="currentSavedView" @apply="applySavedView" />
-        <label v-if="props.fulfillment" class="crm-orders-review-filter"><input class="crm-check" v-model="needsReview" type="checkbox" /> Только расхождения с площадкой</label>
+            </div>
+            <label v-if="props.fulfillment" class="crm-orders-review-filter"><input class="crm-check" v-model="needsReview" type="checkbox" /> Только расхождения с площадкой</label>
+          </div>
+        </section>
+        <div class="crm-ops-result"><span role="status">{{ loading ? 'Загружаем заказы…' : 'Найдено заказов: ' + total }} <small>· Новые заказы сверху</small></span><button v-if="hasFilters" class="crm-button crm-button--text" @click="resetFilters"><X :size="16" /> Сбросить</button></div>
+        <section class="crm-surface crm-directory-register crm-orders-data" aria-label="Список заказов">
         <p v-if="error" class="crm-orders-error" role="alert">{{ error }}</p>
         <div v-if="rows.length" class="crm-directory-columns crm-orders-columns" aria-hidden="true"><span>Заказ</span><span>Компания и менеджер</span><span>Статус и передача в 1С</span><span>Сумма заказа</span><span /></div>
         <div class="crm-directory-rows" :aria-busy="loading">
@@ -237,7 +244,8 @@ onBeforeRouteLeave(leave);
           </button>
         </div>
         <div v-if="!loading && !rows.length && !error" class="crm-directory-empty"><Search v-if="hasFilters" :size="28" /><PackageCheck v-else :size="28" /><strong>{{ hasFilters ? 'Заказы не найдены' : 'Заказов пока нет' }}</strong><p>{{ hasFilters ? 'Попробуйте другой номер или измените фильтры.' : props.fulfillment ? 'Здесь появятся заказы выбранного канала.' : 'Здесь появятся закупки из кабинетов B2B-клиентов.' }}</p><button v-if="hasFilters" class="crm-button" @click="resetFilters">Сбросить фильтры</button></div>
-        <footer class="crm-directory-footer"><small role="status">{{ loading ? 'Загружаем заказы…' : 'Найдено: ' + total }}</small><nav v-if="pages > 1" class="crm-directory-pagination" aria-label="Страницы заказов"><button class="crm-button crm-button--icon" aria-label="Предыдущая страница" :disabled="page <= 1 || loading" @click="turn(-1)"><ArrowLeft :size="18" /></button><span>{{ page }} / {{ pages }}</span><button class="crm-button crm-button--icon" aria-label="Следующая страница" :disabled="page >= pages || loading" @click="turn(1)"><ArrowRight :size="18" /></button></nav><small v-else class="crm-directory-hint">Нажмите на заказ, чтобы открыть состав и действия</small></footer>
+          <footer class="crm-directory-footer"><small role="status">{{ loading ? 'Загружаем заказы…' : 'Найдено: ' + total }}</small><nav v-if="pages > 1" class="crm-directory-pagination" aria-label="Страницы заказов"><button class="crm-button crm-button--icon" aria-label="Предыдущая страница" :disabled="page <= 1 || loading" @click="turn(-1)"><ArrowLeft :size="18" /></button><span>{{ page }} / {{ pages }}</span><button class="crm-button crm-button--icon" aria-label="Следующая страница" :disabled="page >= pages || loading" @click="turn(1)"><ArrowRight :size="18" /></button></nav><small v-else class="crm-directory-hint">Нажмите на заказ, чтобы открыть состав и действия</small></footer>
+        </section>
       </section>
       <section v-if="financeVisited && !props.fulfillment && access.can('order_finance.read')" id="orders-register-finance-panel" v-show="registerTab === 'finance'" role="tabpanel" aria-labelledby="orders-register-finance-tab">
         <CrmReceivables :refresh-key="selected?.updatedAt || ''" @open="openFinance" />
