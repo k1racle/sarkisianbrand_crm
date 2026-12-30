@@ -5,6 +5,11 @@
   html[data-crm-ui] .crm-page-content--stack {gap:var(--crm-space-section)!important;}
   html[data-crm-ui] .crm-day-widget {padding:var(--crm-space-card)!important;}
   html[data-crm-ui] .crm-management-workspace :is(.panel,.partner-panel,.pds-editor,.pds-settings,.pds-participant,.pds-generation-summary,.partner-legal-editor) {padding:var(--crm-space-card)!important;}
+  html[data-crm-ui] .crm-search-dialog {margin-top:24px!important;max-height:calc(100dvh - 56px)!important;}
+  html[data-crm-ui] .crm-search-dialog label.crm-search-field {display:flex!important;align-items:center!important;gap:10px!important;}
+  html[data-crm-ui] .crm-search-dialog .crm-search-field>svg {position:static!important;flex:0 0 18px!important;width:18px!important;height:18px!important;margin:0!important;color:var(--crm-accent-ink)!important;}
+  html[data-crm-ui] .crm-search-dialog .crm-search-field>.crm-input {min-width:0!important;}
+  html[data-crm-ui] .crm-app .crm-sidebar-search {margin-top:12px!important;}
 
   /* Every section/card switch uses the same segmented tabs. */
   html[data-crm-ui] :is(.crm-app,.admin-dialog) :is(.crm-tabs,.crm-card-tabs,.crm-section-links,[role="tablist"],.crm-ops-views,.crm-directory-tabs,.crm-view-switch,.crm-content-view-switch,.crm-org-statuses,.crm-org-card-tabs,.crm-customer-views,.crm-customer-record-tabs,.crm-order-tabs,.studio-order-views,.sca-tabs,.pds-tabs,.partner-invite-tabs,.audience-filter) {
@@ -165,11 +170,20 @@
     html[data-crm-ui] .crm-task-layout.crm-customers-page .crm-customer-filter-bar {grid-template-columns:minmax(0,1fr)!important;}
   }
 
-  html[data-crm-ui] .crm-app .crm-ops-meetings .crm-meetings-filter-actions>.crm-meeting-mine-toggle {display:inline-grid!important;grid-template-columns:18px max-content!important;align-items:center!important;justify-self:start!important;gap:8px!important;box-sizing:border-box!important;width:fit-content!important;height:36px!important;min-height:36px!important;padding:0 10px!important;border:1px solid var(--crm-line)!important;border-radius:8px!important;background:var(--crm-surface)!important;}
-  html[data-crm-ui] .crm-app .crm-ops-meetings .crm-meetings-filter-actions>.crm-meeting-mine-toggle>.crm-check {position:relative!important;display:block!important;flex:none!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;margin:0!important;padding:0!important;}
+  html[data-crm-ui] .crm-app .crm-ops-meetings .crm-meetings-filter-actions>.crm-meeting-mine-toggle {display:inline-grid!important;grid-template-columns:max-content 30px!important;align-items:center!important;justify-self:start!important;gap:8px!important;box-sizing:border-box!important;width:fit-content!important;height:36px!important;min-height:36px!important;padding:0 10px!important;border:1px solid var(--crm-line)!important;border-radius:8px!important;background:var(--crm-surface)!important;}
   html[data-crm-ui] .crm-app .crm-ops-meetings .crm-meeting-mine-toggle>.crm-meeting-mine-label {display:flex!important;align-items:center!important;height:18px!important;min-height:18px!important;margin:0!important;line-height:18px!important;}
-  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-subtask-checkbox {display:grid!important;place-items:center!important;grid-column:1!important;grid-row:1!important;box-sizing:border-box!important;width:28px!important;height:36px!important;margin:0!important;padding:0!important;}
-  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-subtask-checkbox>.crm-check {position:relative!important;display:block!important;flex:none!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;margin:0!important;padding:0!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-subtask-checkbox {display:grid!important;place-items:center!important;grid-column:1!important;grid-row:1!important;box-sizing:border-box!important;width:32px!important;height:36px!important;margin:0!important;padding:0!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-switch-track {appearance:none!important;position:relative!important;display:inline-flex!important;align-items:center!important;flex:0 0 30px!important;box-sizing:border-box!important;width:30px!important;min-width:30px!important;height:18px!important;min-height:18px!important;padding:2px!important;margin:0!important;border:1px solid var(--crm-line)!important;border-radius:999px!important;background:var(--crm-line)!important;box-shadow:none!important;cursor:pointer!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-switch-thumb {display:block!important;flex:none!important;width:14px!important;height:14px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 1px 2px rgb(23 35 59 / 22%)!important;transform:translateX(0)!important;transition:transform 160ms ease!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-switch-track[aria-checked="true"] {border-color:var(--crm-accent)!important;background:var(--crm-accent)!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-switch-track[aria-checked="true"]>.crm-switch-thumb {transform:translateX(12px)!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-switch-track:hover:not(:disabled) {border-color:var(--crm-accent)!important;background:var(--crm-line)!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-switch-track[aria-checked="true"]:hover:not(:disabled) {background:var(--crm-accent)!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-switch-track:disabled {opacity:.45!important;cursor:not-allowed!important;}
+  html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-switch-track:focus-visible {outline:2px solid var(--crm-accent)!important;outline-offset:3px!important;}
+  @media(prefers-reduced-motion:reduce) {
+    html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-switch-thumb {transition:none!important;}
+  }
   @media(max-width:767px) {
     html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-subtask-checkbox {height:44px!important;}
     html[data-crm-ui] :is(.crm-app,.admin-dialog) .crm-detail-body .crm-detail-subtask .crm-subtask-copy>.crm-input {height:44px!important;min-height:44px!important;}

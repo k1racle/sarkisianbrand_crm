@@ -74,7 +74,7 @@
   html[data-crm-ui] :is(.crm-input-group,.crm-search-field):focus-within {outline:3px solid var(--crm-accent)!important;outline-offset:2px!important;}
   html[data-crm-ui] .crm-input-group:has([aria-invalid="true"]) {border-color:var(--crm-danger)!important;}
   html[data-crm-ui] .crm-field {display:grid!important;gap:7px!important;min-width:0!important;font-size:var(--crm-label-font)!important;font-weight:500!important;line-height:1.5!important;color:var(--crm-muted)!important;}
-  html[data-crm-ui] label:not(.crm-input-group):not(.crm-saved-view-select):has(> .crm-input) {display:grid!important;gap:7px!important;min-width:0!important;color:var(--crm-muted)!important;font-size:var(--crm-label-font)!important;font-weight:500!important;}
+  html[data-crm-ui] label:not(.crm-input-group):not(.crm-saved-view-select):not(.crm-search-field):has(> .crm-input) {display:grid!important;gap:7px!important;min-width:0!important;color:var(--crm-muted)!important;font-size:var(--crm-label-font)!important;font-weight:500!important;}
   html[data-crm-ui] .crm-field > :is(.crm-input,.crm-input-group) {width:100%!important;}
   html[data-crm-ui] .crm-field > :is(small,.crm-field-help) {font-size:12px!important;line-height:1.6!important;color:var(--crm-muted)!important;font-weight:400!important;}
   html[data-crm-ui] .crm-field > .crm-field-error {color:var(--crm-danger)!important;}

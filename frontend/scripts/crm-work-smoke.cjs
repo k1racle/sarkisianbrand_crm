@@ -5,7 +5,7 @@ const {pdf} = require('./crm-pdf-fixture.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const output = path.resolve(__dirname,'../.screenshots/crm-work');
-const base='http://127.0.0.1:3001', api='http://localhost:3000/api/v1';
+const base=process.env.ADMIN_DESIGN_URL || 'http://127.0.0.1:3001', api='http://localhost:3000/api/v1';
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const person={id:id(90),firstName:'Анна',lastName:'Соколова',email:'mock@example.invalid'};
 const now='2026-09-22T09:00:00.000Z';
@@ -17,7 +17,7 @@ async function main() {
     let tasks=[{id:id(10),title:'Подготовить запуск коллекции',description:'Согласовать материалы с командой',assignedToId:person.id,assignedTo:person,status:'TODO',priority:'HIGH',progress:50,position:0,labels:[],children:[],comments:[],_count:{comments:0},createdAt:now}, {id:id(11),title:'Проверить макеты',assignedToId:person.id,assignedTo:person,status:'TODO',priority:'MEDIUM',progress:0,position:1,labels:[],children:[],comments:[],_count:{comments:0},createdAt:now}];
     let counter=100; const writes=[], links=[];
     nodes.push({id:id(4),name:'Презентация.pdf',kind:'FILE',scope:'PERSONAL',parentId:null,size:600,mime:'application/pdf',updatedAt:now});
-    const fixtures = new Map([['/auth/access',{permissions:['crm.read','crm.write','admin.read','customers.read']}],['/crm/team',[person]],['/crm/leads',[]]]);
+    const fixtures = new Map([['/auth/access',{permissions:['crm.read','crm.write','admin.read','customers.read']}],['/crm/team',[person]],['/crm/leads',[]],['/crm/task-pipelines',{pipelines:[{id:'default',name:'Основная',labels:{BACKLOG:'Бэклог',TODO:'К выполнению',IN_PROGRESS:'В работе',REVIEW:'Проверка',OVERDUE:'Просрочено',DONE:'Готово'},stageOrder:['BACKLOG','TODO','IN_PROGRESS','REVIEW','OVERDUE','DONE']}],departments:[],canManage:false}]]);
     const f=await isolatedContext(browser,width,false,false,{fixtures,allowFixtureForms:true});
     const page=f.page;
     page.removeAllListeners('dialog'); page.on('dialog',dialog=>dialog.accept());
@@ -43,11 +43,21 @@ async function main() {
         if(match[2]==='restore') node.deletedAt=null; else if(method==='DELETE') node.deletedAt=now; else if(method==='PATCH') Object.assign(node,body);
         return response(route,node);
       }
-      if(endpoint==='tasks' && method==='GET') return response(route,tasks);
-      if(endpoint==='tasks' && method==='POST') { const task={...tasks[1],...body,id:id(++counter),children:[],progress:0,comments:[],_count:{comments:0}}; tasks.push(task); const parent=tasks.find(t=>t.id===body.parentId); if(parent) parent.children.push(task); return response(route,task); }
-      const tm=endpoint.match(/^tasks\/([^/]+)(?:\/(move|comments|files)(?:\/([^/]+))?)?$/);
+      if(endpoint==='tasks' && method==='GET') return response(route,tasks.map(task=>({...task,checklist:task.checklist||[]})));
+      if(endpoint==='tasks' && method==='POST') { const task={...tasks[1],...body,id:id(++counter),children:[],checklist:[],progress:0,comments:[],_count:{comments:0}}; tasks.push(task); const parent=tasks.find(t=>t.id===body.parentId); if(parent) parent.children.push(task); return response(route,task); }
+      const tm=endpoint.match(/^tasks\/([^/]+)(?:\/(move|comments|files|checklist)(?:\/([^/]+))?)?$/);
       if(tm) {
         const task=tasks.find(t=>t.id===tm[1]); if(!task) return response(route,{},404);
+        task.checklist ||= [];
+        if(tm[2]==='checklist') {
+          if(method==='GET') return response(route,task.checklist);
+          if(!tm[3] && method==='POST') { const item={id:id(++counter),title:body.title,comment:body.comment||'',completed:false,position:task.checklist.length,createdAt:now,updatedAt:now}; task.checklist.push(item); return response(route,item); }
+          const item=task.checklist.find(item=>item.id===tm[3]); if(!item) return response(route,{message:'Подзадача не найдена'},404);
+          if(method==='DELETE') { task.checklist.splice(task.checklist.indexOf(item),1); return response(route,{}); }
+          if(body.beforeId!==undefined) { task.checklist.splice(task.checklist.indexOf(item),1); const before=body.beforeId?task.checklist.findIndex(row=>row.id===body.beforeId):task.checklist.length; task.checklist.splice(before<0?task.checklist.length:before,0,item); }
+          else Object.assign(item,body);
+          return response(route,item);
+        }
         if(tm[2]==='files') {
           if(method==='GET') return response(route,links);
           if(method==='DELETE') { links.splice(links.findIndex(x=>x.nodeId===tm[3]),1); return response(route,{}); }
@@ -124,7 +134,7 @@ async function main() {
       }
       await card.focus(); await page.keyboard.press('Enter'); await page.getByRole('tab',{name:'Подзадачи',exact:true}).click(); await page.getByLabel('Название подзадачи').fill('Согласовать тексты');
       await page.getByRole('button',{name:'Добавить подзадачу',exact:true}).click(); await page.locator('.crm-detail-subtask').waitFor();
-      await page.getByRole('checkbox',{name:'Выполнено: Согласовать тексты'}).check();
+      await page.getByRole('switch',{name:'Выполнено: Согласовать тексты'}).click();
       await page.getByRole('tab',{name:'Комментарии',exact:true}).click();
       await page.getByLabel('Текст комментария').fill('Проверила макеты.\nМожно согласовывать.');
       await page.getByRole('button',{name:'Отправить',exact:true}).click();
@@ -135,8 +145,8 @@ async function main() {
       await page.locator('.crm-attachment').waitFor();
       await page.screenshot({path:path.join(output,`task-${width}.png`),fullPage:true});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Task mobile overflow');
-      const wrong=await page.locator('.crm-frame h1,.admin-dialog h2').evaluateAll(elements=>elements.filter(e=>getComputedStyle(e).fontSize!=='20px').map(e=>e.outerHTML.slice(0,120)));
-      assert.deepEqual(wrong,[],'All headings 20px');
+      const wrong=await page.locator('.crm-frame h1,.admin-dialog h2').evaluateAll(elements=>elements.filter(e=>{const style=getComputedStyle(e),token=e.matches('.crm-frame h1')?'--crm-type-page':'--crm-type-heading';return style.fontSize!==style.getPropertyValue(token).trim()}).map(e=>e.outerHTML.slice(0,120)));
+      assert.deepEqual(wrong,[],'Headings follow the CRM type scale');
       assert.equal(f.errors.length,0,JSON.stringify(f.errors));
       for(const key of ['unknownReads','prohibitedWrites','credentialLeaks','externalRequests']) assert.deepEqual(f.traffic[key],[],key);
       console.log(width+'px drive folders/whole-card move/upload/trash/restore/preview and task subtasks/progress/comments/attachments PASS; mocked writes: '+writes.length);
