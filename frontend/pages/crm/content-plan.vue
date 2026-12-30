@@ -36,11 +36,11 @@ function resetFilters(){search.value='';platform.value='';status.value='';assign
 const humanDay=(value:string)=>new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z'));
 const periodHeading=computed(()=>period.value==='month'?heading.value:humanDay(bounds.value.from)+' — '+humanDay(days.value.at(-1)!));
 const calendarCells=computed(()=>{
- const leading=period.value==='month'?(new Date(bounds.value.from+'T12:00:00Z').getUTCDay()+6)%7:0;
- const cells:(string|null)[]=[...Array(leading).fill(null),...days.value];
- while(cells.length%7)cells.push(null);
- return cells;
+ if(period.value!=='month')return days.value;
+ const leading=(new Date(bounds.value.from+'T12:00:00Z').getUTCDay()+6)%7,start=new Date(bounds.value.from+'T12:00:00Z');
+ return Array.from({length:42},(_,index)=>{const day=new Date(start);day.setUTCDate(day.getUTCDate()+index-leading);return day.toISOString().slice(0,10);});
 });
+const insideMonth=(day:string)=>period.value!=='month'||day.startsWith(bounds.value.from.slice(0,7));
 const focusedDay=ref(date.value);
 watch(bounds,value=>{if(focusedDay.value<value.from||focusedDay.value>=value.to)focusedDay.value=today.value>=value.from&&today.value<value.to?today.value:value.from;});
 const focusedItems=computed(()=>planned.value.filter(row=>dayKey(row)===focusedDay.value));
@@ -71,11 +71,11 @@ onMounted(async()=>{if(window.innerWidth<=800)view.value='list';window.addEventL
 onBeforeUnmount(()=>{sequence++;clearTimeout(timer);window.removeEventListener('beforeunload',beforeUnload);});
 </script>
 <template>
- <main class="crm-work-page crm-content-page crm-standard crm-operational-page crm-ops-content-plan">
-  <header class="crm-work-header crm-page-header"><h1>Контент-план</h1><div class="crm-work-actions"><button class="crm-work-button crm-button crm-button--refresh" :disabled="loading" @click="load()"><RefreshCw :size="18" />Обновить</button><button v-if="writable" class="crm-primary-button crm-button crm-button--primary" @click="open()"><Plus :size="18" />Новая публикация</button></div></header>
+ <main class="crm-work-page crm-content-page crm-standard crm-operational-page crm-ops-content-plan crm-task-layout">
+  <header class="crm-work-header crm-page-header"><div><h1>Контент-план</h1><p>Публикации, идеи и согласование материалов команды</p></div><div class="crm-work-actions"><button class="crm-work-button crm-button crm-button--refresh" :disabled="loading" @click="load()"><RefreshCw :size="18" />Обновить</button><button v-if="writable" class="crm-primary-button crm-button crm-button--primary" @click="open()"><Plus :size="18" />Новая публикация</button></div></header>
   <p v-if="error" role="alert" class="crm-work-error">{{ error }}<button class="crm-button" :disabled="loading" @click="load()">Повторить загрузку</button></p><p v-if="notice" role="status" class="crm-content-notice">{{ notice }}</p>
-  <section class="crm-content-workbar crm-surface" aria-label="Управление контент-планом">
-    <div class="crm-content-navigation">
+  <section class="crm-content-workbar crm-surface crm-task-controls" aria-label="Управление контент-планом">
+    <div class="crm-content-navigation crm-task-viewbar">
       <div class="crm-content-date-controls">
         <div class="crm-content-period-picker"><button class="crm-button crm-button--icon" aria-label="Предыдущий период" @click="shift(-1)"><ChevronLeft :size="18" /></button><strong>{{ periodHeading }}</strong><button class="crm-button crm-button--icon" aria-label="Следующий период" @click="shift(1)"><ChevronRight :size="18" /></button></div>
         <button class="crm-button" @click="goToday">Сегодня</button>
@@ -115,16 +115,14 @@ onBeforeUnmount(()=>{sequence++;clearTimeout(timer);window.removeEventListener('
       <template v-if="view==='calendar'">
         <div class="crm-content-weekdays" aria-hidden="true"><span v-for="day in ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']" :key="day">{{ day }}</span></div>
         <div class="crm-content-month-grid">
-          <template v-for="(day,index) in calendarCells" :key="day||'blank-'+index">
-            <section v-if="day" class="crm-content-date-cell" :class="{'is-today':day===today,'is-selected':day===focusedDay}" @dragover.prevent @drop="moveDay($event,day)">
-              <header><span class="crm-content-desktop-day">{{ Number(day.slice(-2)) }}</span><button class="crm-content-day-number crm-button crm-card-action" :aria-label="'Публикации на '+humanDay(day)" :aria-pressed="focusedDay===day" @click="focusedDay=day">{{ Number(day.slice(-2)) }}</button><button v-if="writable&&!archived" class="crm-button crm-button--icon crm-content-day-add" :aria-label="'Добавить публикацию на '+day" @click="open(null,day)"><Plus :size="15" /></button></header>
-              <span v-if="planned.some(x=>dayKey(x)===day)" class="crm-content-day-count">{{ planned.filter(x=>dayKey(x)===day).length }}</span>
-              <button v-for="row in planned.filter(x=>dayKey(x)===day)" :key="row.id" :draggable="writable&&!archived" class="crm-publication crm-button crm-card-action crm-item-card crm-content-calendar-entry" :title="row.task.title" @dragstart="$event.dataTransfer?.setData('text/plain',row.id)" @click="open(row)">
-                <small :class="{'crm-content-late':late(row)}">{{ contentLocal(row.scheduledAt,zone).slice(11) }} · {{ publicationMeta(row) }}</small><strong>{{ row.task.title }}</strong><span class="crm-badge" :data-stage="row.status">{{ stages[row.status] }}</span>
-              </button>
-            </section>
-            <div v-else class="crm-content-date-placeholder" aria-hidden="true" />
-          </template>
+          <section v-for="day in calendarCells" :key="day" class="crm-content-date-cell" :class="{'is-today':day===today,'is-selected':day===focusedDay,'is-outside':!insideMonth(day)}" @dragover.prevent @drop="insideMonth(day)&&moveDay($event,day)">
+            <header><span class="crm-content-desktop-day">{{ Number(day.slice(-2)) }}</span><button class="crm-content-day-number crm-button crm-card-action" :disabled="!insideMonth(day)" :aria-label="'Публикации на '+humanDay(day)" :aria-pressed="focusedDay===day" @click="focusedDay=day"><span>{{ Number(day.slice(-2)) }}</span></button><button v-if="writable&&!archived&&insideMonth(day)" class="crm-button crm-button--icon crm-content-day-add" :aria-label="'Добавить публикацию на '+day" @click="open(null,day)"><Plus :size="15" /></button></header>
+            <span v-if="planned.some(x=>dayKey(x)===day)" class="crm-content-day-count">{{ planned.filter(x=>dayKey(x)===day).length }}</span>
+            <button v-for="row in planned.filter(x=>dayKey(x)===day).slice(0,1)" :key="row.id" :draggable="writable&&!archived" class="crm-publication crm-button crm-card-action crm-item-card crm-content-calendar-entry" :title="row.task.title" @dragstart="$event.dataTransfer?.setData('text/plain',row.id)" @click="open(row)">
+              <small :class="{'crm-content-late':late(row)}">{{ contentLocal(row.scheduledAt,zone).slice(11) }} · {{ publicationMeta(row) }}</small><strong>{{ row.task.title }}</strong><span class="crm-badge" :data-stage="row.status">{{ stages[row.status] }}</span>
+            </button>
+            <button v-if="planned.filter(x=>dayKey(x)===day).length>1" class="crm-button crm-card-action crm-content-day-more" @click="focusedDay=day">Ещё {{ planned.filter(x=>dayKey(x)===day).length-1 }}</button>
+          </section>
         </div>
         <section class="crm-content-day-agenda" aria-label="Публикации выбранного дня">
           <header><strong>{{ humanDay(focusedDay) }}</strong><button v-if="writable&&!archived" class="crm-button crm-button--icon" :aria-label="'Добавить публикацию на '+focusedDay" @click="open(null,focusedDay)"><Plus :size="16" /></button></header>

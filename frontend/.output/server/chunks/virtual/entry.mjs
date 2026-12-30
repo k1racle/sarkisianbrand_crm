@@ -4552,7 +4552,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-content-plan",
 		path: "/crm/content-plan",
-		component: memoizeRouteComponent(() => import('../build/content-plan-BhtmPqdd.mjs'))
+		component: memoizeRouteComponent(() => import('../build/content-plan-DXuYj0ol.mjs'))
 	},
 	{
 		name: "crm-course-live",
@@ -4632,7 +4632,7 @@ var virtual_nuxt_node_modules_2F_cache_2Fnuxt_2F_nuxt_2Froutes_default = [
 	{
 		name: "crm-payment-calendar",
 		path: "/crm/payment-calendar",
-		component: memoizeRouteComponent(() => import('../build/payment-calendar-C3Yoa8bb.mjs'))
+		component: memoizeRouteComponent(() => import('../build/payment-calendar-BJHyhrd1.mjs'))
 	},
 	{
 		name: "crm-promotions",
